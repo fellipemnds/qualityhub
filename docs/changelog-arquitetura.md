@@ -9,6 +9,46 @@ documento de arquitetura.
 
 ## Decisões já aplicadas
 
+### Entrega à Nortetel em 07/12 (branches `entrega/<data>`, a partir de 2026-12-02)
+
+Contexto: o supervisor pediu o sistema completo em uso pela equipe na
+segunda, 07/12, numa VPS Hostinger (KVM 2, Ubuntu 24.04, Brasil), num
+subdomínio do nortetel.com. Matthew entra de férias no mesmo dia e aceitou
+o prazo de propósito, registrando os riscos por e-mail (03/12). As decisões
+abaixo são **exceções de prazo**, de Matthew, e valem para esta entrega.
+
+- **O nome volta a ser QualityHub** (sai o Andon, provisório desde
+  2026-10-20). O código é da Nortetel; o repositório fica privado (ou vai
+  para a Nortetel) antes do deploy, e nada da Nortetel (subdomínio,
+  configuração) entra em commit antes disso.
+- **Escopo:** o Bloco C inteiro (C0 a C8) e a D1, no celular e no
+  computador. O que não ficar bom vai para a lista de "conhecido e não
+  resolvido", entregue junto. As redes de segurança **não saem**: backup
+  diário fora da máquina, teste de restauração antes de segunda, a
+  planilha em paralelo até a volta de Matthew e uma pessoa da Nortetel
+  responsável (ADMIN, com um guia de operação).
+- **Portão G3 pulado.** O teste da B4 com os 3 colegas não aconteceu; a
+  B4 entra na `main` parcial (PR #15: o protótipo e o roteiro, como
+  referência das telas). A C0 começa sem o portão. Risco aceito: uma tela
+  que confunda só aparece com a equipe usando, e a planilha em paralelo
+  cobre esse período.
+- **Quem escreve (exceção ao "Itens 🧑" do `CLAUDE.md`):** nesta entrega,
+  Claude escreve o código, inclusive o que seria 🧑, e Matthew revisa por
+  fatia. Risco aceito: na volta das férias, Matthew encontra um front que
+  não escreveu; o passeio guiado pelo front entra no plano da volta.
+- **Uma branch e um PR por dia** (`entrega/2026-12-02-quarta` e as
+  seguintes), no lugar de um por fase: cinco merges em vez de dez. O CI
+  verde continua exigido, e o merge continua de Matthew.
+- **Foto obrigatória já ao criar a NC** (Matthew), não só ao publicar: o
+  rascunho também nasce com ao menos uma foto. Claude recomendou exigir
+  só no publicar (o rascunho serve para guardar o que está pela metade, e
+  no computador nem sempre há câmera); Matthew manteve. Para não perder o
+  formulário com o sinal fraco do chão de fábrica, a foto sobe antes, numa
+  requisição própria (com nova tentativa), e a NC nasce citando-a; o texto
+  do formulário fica guardado no aparelho até a NC ser criada.
+- **Deploy no fim de semana pelo PC de casa**, se a VPS sair a tempo; o
+  primeiro deploy é do PC do trabalho, quinta à noite ou sexta.
+
 ### Antes da C0 — o Andon como SaaS (sessão de `idea-refine`, 2026-11-03)
 
 - **O SaaS fica para depois do MVP (Matthew).** Ainda não há segunda
