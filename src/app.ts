@@ -14,6 +14,7 @@ import {
 import { ZodError, z } from "zod";
 import { atribuicaoRoutes } from "./compartilhado/atribuicao/atribuicao.routes.js";
 import { AppError, MuitasTentativasError } from "./compartilhado/errors/errors.js";
+import { prisma } from "./compartilhado/prisma/cliente.js";
 import { interfaceDaDocumentacao } from "./interface-documentacao.js";
 import { authRoutes } from "./modulos/auth/auth.routes.js";
 import { COOKIE_SESSAO } from "./modulos/auth/cookie-sessao.js";
@@ -67,11 +68,27 @@ app.register(interfaceDaDocumentacao, { ligada: process.env.NODE_ENV === "develo
 // Toda rota da API sob /api (TRD §7.1): o Caddy entrega o frontend em "/" e repassa "/api" ao backend
 app.register(
     async (api) => {
-        // Para saber se o servidor está de pé, sem login. Testar o banco também fica para a D1, quando houver quem pergunte
+        // Para saber se o servidor e o banco estão de pé, sem login (D1: o Docker e o Caddy perguntam aqui).
+        // Sem o banco, 503: o app sozinho não serve para nada. O motivo vai para o log, nunca para a resposta
         api.withTypeProvider<ZodTypeProvider>().get(
             "/saude",
-            { schema: { response: { 200: z.object({ status: z.literal("ok") }) } } },
-            async () => ({ status: "ok" as const }),
+            {
+                schema: {
+                    response: {
+                        200: z.object({ status: z.literal("ok") }),
+                        503: z.object({ status: z.literal("indisponivel") }),
+                    },
+                },
+            },
+            async (request, reply) => {
+                try {
+                    await prisma.$queryRaw`SELECT 1`;
+                    return { status: "ok" as const };
+                } catch (erro) {
+                    request.log.error({ err: erro }, "Saúde: o banco não respondeu");
+                    return reply.code(503).send({ status: "indisponivel" as const });
+                }
+            },
         );
         api.register(authRoutes);
         api.register(usuarioRoutes);

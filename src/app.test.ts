@@ -1,17 +1,32 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { app } from "./app.js";
 import { prisma } from "./compartilhado/prisma/cliente.js";
 import { chamar, type Metodo, ncPublicada } from "./testes/cenarios.js";
 import { loginComo } from "./testes/fabricas.js";
 
 describe("GET /api/saude", () => {
-    it("responde que o servidor está de pé, sem login", async () => {
+    it("responde que o servidor e o banco estão de pé, sem login", async () => {
         // Chama
         const resposta = await app.inject({ method: "GET", url: "/api/saude" });
 
         // Confere
         expect(resposta.statusCode).toBe(200);
         expect(resposta.json()).toEqual({ status: "ok" });
+    });
+
+    it("responde 503 quando o banco não responde, sem contar o motivo (D1: o Docker reinicia o app)", async () => {
+        // Prepara: a próxima consulta ao banco falha, como com o Postgres fora do ar
+        const consulta = vi.spyOn(prisma, "$queryRaw").mockRejectedValueOnce(new Error("conexão recusada"));
+        // Restaura mesmo se o teste falhar: senão a falha sobra e cai na limpeza do banco do próximo teste
+        onTestFinished(() => consulta.mockRestore());
+
+        // Chama
+        const resposta = await app.inject({ method: "GET", url: "/api/saude" });
+
+        // Confere: a rota perguntou ao banco, e o detalhe do erro não vaza para fora
+        expect(consulta).toHaveBeenCalledOnce();
+        expect(resposta.statusCode).toBe(503);
+        expect(resposta.json()).toEqual({ status: "indisponivel" });
     });
 
     it("o GET / não existe mais: em produção, o / é do frontend (TRD §7.1)", async () => {
