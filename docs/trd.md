@@ -39,16 +39,16 @@ mais que entregar rápido*, PRD §2):
 
 ```mermaid
 flowchart LR
-    Nav[Navegador<br/>SPA React] -->|HTTPS| Nginx
-    Nginx -->|/ → arquivos estáticos| Nav
-    Nginx -->|/api → proxy| App[Fastify]
+    Nav[Navegador<br/>SPA React] -->|HTTPS| Caddy
+    Caddy -->|/ → arquivos estáticos| Nav
+    Caddy -->|/api → proxy| App[Fastify]
     App --> PG[(PostgreSQL 17)]
     App --> Arq[(Anexos<br/>disco ou objetos, §8.1)]
     Backup[Backup] --> PG
     Backup --> Arq
 ```
 
-Um único endereço (ex.: `https://qualityhub.empresa.com.br`): o Nginx
+Um único endereço (ex.: `https://qualityhub.empresa.com.br`): o Caddy
 entrega o frontend em `/` e repassa `/api` ao backend. **Mesma origem**
 para front e back, então não há CORS, e o cookie de sessão funciona com
 a configuração mais restritiva (§4).
@@ -138,7 +138,7 @@ Justificativas de cada peça visual: `docs/ui-ux.md` §1.1.
 
 ### 3.4 Infraestrutura
 
-Docker Compose com **nginx**, **app**, **postgres** e **backup**, mais
+Docker Compose com **caddy**, **app**, **postgres** e **backup**, mais
 **minio** se os anexos forem para armazenamento de objetos próprio
 (§10). Onde isso roda ainda está em decisão (§10.6).
 
@@ -463,13 +463,13 @@ de TI envolvida** — quem opera o sistema é Matthew. Então desempenho não
 
 | Serviço | Imagem | Função |
 |---|---|---|
-| `nginx` | nginx | HTTPS; entrega o frontend; repassa `/api` ao `app` |
+| `caddy` | caddy | HTTPS automático (tira e renova o certificado sozinho, ADR no changelog, "Entrega à Nortetel"); entrega o frontend; repassa `/api` ao `app` |
 | `app` | Node 24 (build próprio) | Backend. Ao subir: `prisma migrate deploy` e depois o servidor |
 | `postgres` | postgres:17 | Banco |
 | `backup` | imagem simples com `pg_dump` + cron | Backups (§10.3) |
 | `minio` | minio | **Só se** essa for a opção de anexos (§8.1) |
 
-Só o `nginx` expõe porta para a rede. O resto fica acessível apenas
+Só o `caddy` expõe porta para a rede. O resto fica acessível apenas
 dentro do Compose. Em plataforma gerenciada (PaaS), cada serviço vira um
 recurso da plataforma, mas a divisão é a mesma.
 

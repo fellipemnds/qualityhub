@@ -64,7 +64,7 @@ app.register(fastifySwagger, {
     transform: jsonSchemaTransform,
 });
 app.register(interfaceDaDocumentacao, { ligada: process.env.NODE_ENV === "development" });
-// Toda rota da API sob /api (TRD §7.1): o nginx entrega o frontend em "/" e repassa "/api" ao backend
+// Toda rota da API sob /api (TRD §7.1): o Caddy entrega o frontend em "/" e repassa "/api" ao backend
 app.register(
     async (api) => {
         // Para saber se o servidor está de pé, sem login. Testar o banco também fica para a D1, quando houver quem pergunte

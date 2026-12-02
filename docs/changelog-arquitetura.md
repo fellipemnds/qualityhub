@@ -46,6 +46,15 @@ abaixo são **exceções de prazo**, de Matthew, e valem para esta entrega.
   publicar" antes de ficar assim. A foto sobe numa requisição própria
   (com nova tentativa), para o sinal fraco do chão de fábrica não
   derrubar o formulário inteiro.
+- **Caddy no lugar do nginx** (Matthew, 2026-12-02; TRD §10.1). O nginx
+  veio do planejamento de setembro, sem alternativa registrada. Pelo
+  critério do próprio TRD (§10, "simplicidade de operar sozinho"), o
+  Caddy ganha: tira e renova o certificado do Let's Encrypt sozinho
+  (sem `certbot` nem agendamento de renovação) e a configuração do mesmo
+  papel cabe em umas 10 linhas. O risco que ele tira: o certificado vence
+  em 90 dias, e uma renovação mal configurada derrubaria o sistema em
+  março, nas mãos de quem não é de TI. O desenho não muda: ele é o único
+  com porta aberta, entrega o front em `/` e repassa `/api` ao app.
 - **Deploy no fim de semana pelo PC de casa**, se a VPS sair a tempo; o
   primeiro deploy é do PC do trabalho, quinta à noite ou sexta.
 
