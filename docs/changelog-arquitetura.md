@@ -39,13 +39,13 @@ abaixo são **exceções de prazo**, de Matthew, e valem para esta entrega.
 - **Uma branch e um PR por dia** (`entrega/2026-12-02-quarta` e as
   seguintes), no lugar de um por fase: cinco merges em vez de dez. O CI
   verde continua exigido, e o merge continua de Matthew.
-- **Foto obrigatória ao publicar a NC** (Matthew): o rascunho pode ficar
-  sem foto (ele serve para guardar o que está pela metade, e no
-  computador nem sempre há câmera); publicar exige ao menos uma, como um
-  requisito a mais do validador do `publicar`. A primeira decisão foi
-  exigir já ao criar; Matthew trocou no mesmo dia. A foto sobe numa
-  requisição própria (com nova tentativa), para o sinal fraco do chão de
-  fábrica não derrubar o formulário inteiro.
+- **Anexos opcionais, também a foto da NC** (Matthew, 2026-12-02): nenhum
+  item exige anexo, nem para criar nem para publicar; a NC aceita fotos
+  (com a câmera no celular) como qualquer outro anexo. No mesmo dia, a
+  decisão passou por "foto obrigatória ao criar" e "obrigatória ao
+  publicar" antes de ficar assim. A foto sobe numa requisição própria
+  (com nova tentativa), para o sinal fraco do chão de fábrica não
+  derrubar o formulário inteiro.
 - **Deploy no fim de semana pelo PC de casa**, se a VPS sair a tempo; o
   primeiro deploy é do PC do trabalho, quinta à noite ou sexta.
 
