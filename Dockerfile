@@ -2,7 +2,7 @@
 # para rodar. O Compose de produção está em deploy/compose.yaml
 
 # Debian (glibc): o bcrypt 6 traz o binário pronto para ele, sem compilador
-FROM node:24.20.0-bookworm-slim AS base
+FROM node:24.23.0-bookworm-slim AS base
 WORKDIR /app
 
 # 1. Todas as dependências, as de desenvolvimento também (o TypeScript e o gerador do Prisma)
