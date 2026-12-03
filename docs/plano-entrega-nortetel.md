@@ -159,7 +159,13 @@ Antes: Matthew manda o e-mail (com o corte) e faz o merge do PR #16.
   conferido na tela antes de gravar (`faltaParaPublicar`, com teste). Sair com algo preenchido pede confirmação.
   Conferida no navegador (1280 e 375 px). Sem anexos (nível B, B1).
 - **T13 · T-06: cabeçalho, dados e ações** (M), com a função pura `acoesDisponiveis` (testada, reaproveitada
-  pela T18) e o `DialogoMotivo`. Matthew revisa a `acoesDisponiveis`.
+  pela T18) e o `DialogoMotivo`. Matthew revisa a `acoesDisponiveis`. **Feito** (2026-12-03, `85c2644`): a capa (código, título, estado, etapa,
+  indicadores e as ações, com o Mais), os Dados editáveis por quem colabora (só leitura para o resto) e o último
+  motivo de reprovação. A `acoesDisponiveis` cobre os seis tipos (18 casos de teste); a revisão de Matthew fica para a
+  volta, como as outras do modo entrega. Conferida no navegador: salvar, publicar, o envio recusado com o motivo,
+  cancelar com motivo, excluir rascunho e a NC excluída (404). Aprovar, reprovar, retirar e reabrir não foram
+  clicados no navegador (falta um aprovador no banco de dev): a regra está nos testes, e a chamada é a mesma das
+  outras.
 - **Checkpoint:** merge (sem deploy); criar, publicar, reprovar e cancelar uma NC no navegador; Matthew
   decide os itens do B que ainda valem.
 
