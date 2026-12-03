@@ -135,7 +135,7 @@ Antes: Matthew manda o e-mail (com o corte) e faz o merge do PR #16.
 - **Checkpoint (~18h):** merge; Matthew revisa no navegador; **deploy 1** pelo T01. O ADMIN da Nortetel cria
   os **setores**; as pessoas só a partir de domingo à noite (o convite vale 72 h). Sem VPS: o ensaio no PC.
 - **T07 · `calcularEtapa`** (M, se couber; senão abre a sexta): as 10 regras e os 3 indicadores do
-  `fluxo-app.md` §4, função pura com teste de tabela. Matthew revisa a tabela.
+  `fluxo-app.md` §4, função pura com teste de tabela. Matthew revisa a tabela. **Feito** (2026-12-03, `324641c`, na branch da sexta): `src/modulos/nc/nc/calcular-etapa.ts`, com as regras 4 a 6 tiradas da `avaliarFechamentoNC` (uma definição só) e o "hoje" recebido de fora; 36 casos na tabela. A revisão da tabela foi dispensada (até a entrega, só entregar).
 
 ### Sexta 04/12 (`entrega/2026-12-04-sexta`): "registrar e ver uma NC"
 
