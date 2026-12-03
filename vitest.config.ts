@@ -2,6 +2,8 @@ import { defineConfig } from "vitest/config";
 
 export default defineConfig({
     test: {
+        // Só o backend: o front (web/) tem o Vitest dele, com o atalho @/, e roda no CI pelo npm test --prefix web
+        include: ["src/**/*.test.ts"],
         globalSetup: "src/testes/global-setup.ts",
         setupFiles: ["src/testes/setup-ambiente.ts", "src/testes/limpar-banco.ts"],
 

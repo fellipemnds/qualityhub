@@ -100,16 +100,27 @@ abaixo são **exceções de prazo**, de Matthew, e valem para esta entrega.
     - **A trava de "app parado" do `restaurar.sh` pergunta ao próprio app**
       (`/api/saude`): contar conexões ao banco não serve, porque o app fecha
       as ociosas em segundos (achado no laboratório: a trava deixava passar
-      com o app ligado).
-    - **Provisório, até Matthew confirmar** (as recomendações do
-      `planejador`, seguidas para não travar o código): os dois alarmes vão
-      para Matthew e para a pessoa da Nortetel, que encaminha e roda o
-      `docker compose logs backup`; a cópia da senha e do sal fica no cofre
-      de senhas da Nortetel e no gerenciador de senhas de Matthew; a
-      proteção contra apagar os backups pela VPS (chave sem permissão de
-      apagar, Object Lock) fica para depois das férias, como **risco
-    aceito**; restaurar a produção, só Matthew, ou alguém com ele ao
-      telefone.
+      com o app ligado). **Trocada em 03/12 (B38):** subindo, o app ainda
+      não responde e a trava deixava passar; agora ela pergunta se o nome
+      `app` resolve no DNS interno, que só some com o contêiner parado.
+    - **Confirmado por Matthew (03/12):** os dois alarmes vão para Matthew
+      e para uma pessoa da Nortetel que o supervisor vai indicar (ela
+      encaminha e roda o `docker compose logs backup`); a proteção contra
+      apagar os backups pela VPS (chave sem permissão de apagar, Object
+      Lock) fica para depois das férias, como **risco aceito**; restaurar a
+      produção, só Matthew, ou alguém com ele ao telefone.
+    - **A senha e o sal (Matthew, 03/12):** a Nortetel **não tem cofre de
+      senhas**; a primeira cópia fica no gerenciador de senhas de Matthew, e
+      a segunda, impressa num **envelope lacrado** guardado com o
+      supervisor.
+    - **O destino (Matthew, 03/12; o supervisor pediu um gratuito):** o
+      **Always Free da Oracle Cloud** (20 GiB de Object Storage,
+      S3-compatível), com a região de origem em **São Paulo** (escolhida no
+      cadastro, não muda depois), que deixa os dados no Brasil; conta em
+      nome da Nortetel (o cadastro pede cartão para verificação).
+    - **O ADMIN (Matthew, 03/12):** o primeiro ADMIN, pelo `criar-admin`, é
+      Matthew; ele convida como ADMIN a pessoa que o supervisor indicar, que
+      cuida dos usuários nas férias dele.
     - **Conhecido e não resolvido:** o `restaurar.sh` restaura só o banco;
       os anexos entram com a C5. O tar completo dos anexos todo dia cresce
       com as fotos: rever quando passar de ~1 GB (a troca é um envio
