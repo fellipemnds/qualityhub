@@ -25,8 +25,7 @@ PASTA="${1:-}"
 log "testando $PASTA"
 
 W=$(mktemp -d)
-chown postgres "$W"
-trap 'gosu postgres pg_ctl -D "$W/pg" -m immediate stop > /dev/null 2>&1; rm -rf "$W"' EXIT
+trap 'pg_ctl -D "$W/pg" -m immediate stop > /dev/null 2>&1; rm -rf "$W"' EXIT
 
 r copy "${DESTINO}${PASTA}" "$W/b" || resultado "FALHOU: não baixou $PASTA"
 [ -f "$W/b/manifesto.txt" ] || resultado "FALHOU: $PASTA está incompleta (sem o manifesto.txt)"
@@ -37,8 +36,8 @@ if [ -f "$W/b/anexos.tar" ]; then
 fi
 
 # Um Postgres só para o teste, sem rede (só pelo socket na pasta temporária)
-gosu postgres initdb -D "$W/pg" -U postgres -A trust --no-locale > /dev/null || resultado "FALHOU: initdb"
-gosu postgres pg_ctl -D "$W/pg" -o "-c listen_addresses='' -k $W" -w start > /dev/null ||
+initdb -D "$W/pg" -U postgres -A trust --no-locale > /dev/null || resultado "FALHOU: initdb"
+pg_ctl -D "$W/pg" -o "-c listen_addresses='' -k $W" -w start > /dev/null ||
     resultado "FALHOU: o Postgres temporário não subiu"
 TEMP="-h $W -U postgres"
 # shellcheck disable=SC2086
