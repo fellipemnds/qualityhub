@@ -107,12 +107,18 @@ abaixo são **exceções de prazo**, de Matthew, e valem para esta entrega.
       apagar os backups pela VPS (chave sem permissão de apagar, Object
       Lock) fica para depois das férias, como **risco aceito**; restaurar a
       produção, só Matthew, ou alguém com ele ao telefone.
-    - **Em aberto (03/12):** a segunda cópia da senha e do sal. A Nortetel
-      **não tem cofre de senhas**; a primeira cópia fica no gerenciador de
-      senhas de Matthew. E o **destino precisa ser gratuito** (pedido do
-      supervisor): a recomendação é o Always Free da Oracle Cloud (20 GiB
-      de Object Storage, S3-compatível), com a região de origem em São
-      Paulo, que deixa os dados no Brasil; conta em nome da Nortetel.
+    - **A senha e o sal (Matthew, 03/12):** a Nortetel **não tem cofre de
+      senhas**; a primeira cópia fica no gerenciador de senhas de Matthew, e
+      a segunda, impressa num **envelope lacrado** guardado com o
+      supervisor.
+    - **O destino (Matthew, 03/12; o supervisor pediu um gratuito):** o
+      **Always Free da Oracle Cloud** (20 GiB de Object Storage,
+      S3-compatível), com a região de origem em **São Paulo** (escolhida no
+      cadastro, não muda depois), que deixa os dados no Brasil; conta em
+      nome da Nortetel (o cadastro pede cartão para verificação).
+    - **O ADMIN (Matthew, 03/12):** o primeiro ADMIN, pelo `criar-admin`, é
+      Matthew; ele convida como ADMIN a pessoa que o supervisor indicar, que
+      cuida dos usuários nas férias dele.
     - **Conhecido e não resolvido:** o `restaurar.sh` restaura só o banco;
       os anexos entram com a C5. O tar completo dos anexos todo dia cresce
       com as fotos: rever quando passar de ~1 GB (a troca é um envio
