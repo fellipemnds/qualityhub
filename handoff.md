@@ -404,6 +404,14 @@ com a coleção "Tema" (19 cores, 4 modos) e as páginas "Marca", "Fonte" e
 
 **Chegando em casa:** `git pull`; o `npm run preparar` e o `npm ci --prefix web` (os locks mudaram desde a última foto de casa; sem migration nova desde a foto de casa; a única chave nova do `.env.example` é a `PROXY_CONFIAVEL`, só de produção). O banco de casa não tem as NCs de teste: para ver o front, `npm run dev` e `npm run dev --prefix web` (http://localhost:5173), e criar as NCs pela tela.
 
+**Atualizar o PC de casa para ficar igual ao do trabalho** (a foto de casa é de 2026-10-27; o trabalho foi atualizado na manhã de 03/12), antes do `npm run preparar`:
+
+1. **Node 24.23.0 e npm 12.2.3** (casa: 24.22.1 e 12.0.2): `nvm install 24`, `nvm alias default 24`, `npm install -g npm@12.2.3`; abrir um terminal novo e conferir `node -v`.
+2. **Docker Desktop** 29.10.1 com o Compose 5.8.1 (casa: 29.9.2 e 5.6.1): pelo próprio Docker Desktop, em Atualizações.
+3. **gh** 2.106.0 (casa: 2.103.2): `sudo apt update && sudo apt install gh` (o repositório oficial `cli.github.com` já está cadastrado em casa).
+4. **Claude Code** 2.1.335 (casa: 2.1.311): `claude update`; e os plugins: `claude plugin marketplace update` e `claude plugin update <nome>` para cada um (o `/retomar` lista os que faltam).
+5. Depois: `git pull`, `npm run preparar` (traz o **Biome 2.6.10**, que formata os `.md`), `npm ci --prefix web`, e a foto nova de casa (`npm run ambiente -- casa`).
+
 **O plano de quinta a domingo: `docs/plano-entrega-nortetel.md`.** Decidido por Matthew na noite de 02/12 (também no changelog): o compromisso de segunda é o **nível A com os anexos**, sem tirar nada de antemão; se atrasar, cai nesta ordem: (1) a A3 completa, (2) Executar, Verificar e Fechar das pendências, (3) as pendências restantes. Deploy final **fixo às 18h de domingo**; congelamento a partir das 15h; Q22 fora; banco zerado no domingo; guias em PDF. Em aberto: o nome do ADMIN da Nortetel. A sessão parou depois do plano; **a quinta começa pela T01**.
 
 **Quinta, 03/12 (o dia 2 da entrega):**
