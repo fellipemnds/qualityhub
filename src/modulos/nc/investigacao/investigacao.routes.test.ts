@@ -345,3 +345,269 @@ describe("POST /investigacoes/:id/retirar", () => {
         });
     });
 });
+
+// As hipóteses (L1): parte da investigação, sem ciclo de vida próprio. Criar, editar e apagar seguem a edição da
+// investigação: só o colaborador, só com ela editável; e cada mudança toca o registro dela (B19, B24) e entra na
+// auditoria dela
+const HIPOTESE = {
+    descricao: "Vedação de material incompatível com o fluido hidráulico.",
+    numeroIshikawa: 2,
+    classificacao: "CAUSA_DIRETA" as const,
+};
+
+async function hipoteseNaInvestigacao(estado: EstadoRegistro) {
+    const cenario = await levarInvestigacaoAte(estado);
+    // Direto no banco: a rota só cria com a investigação editável, e o teste precisa dela também nos outros estados
+    const hipotese = await prisma.hipotese.create({ data: { ...HIPOTESE, investigacaoId: cenario.investigacao.id } });
+    return { ...cenario, hipotese };
+}
+
+const edicoesDaInvestigacao = (investigacaoId: string) =>
+    prisma.auditoria.findMany({ where: { entidadeId: investigacaoId, acao: "EDITAR" } });
+
+describe("POST /investigacoes/:id/hipoteses", () => {
+    it.each<EstadoRegistro>(["RASCUNHO", "ABERTO"])(
+        "o colaborador cria com a investigação em %s, e a investigação registra a edição",
+        async (estado) => {
+            // Prepara
+            const { editor, investigacao } = await levarInvestigacaoAte(estado);
+            const antes = await prisma.registro.findUniqueOrThrow({ where: { id: investigacao.id } });
+
+            // Chama
+            const resposta = await chamar(
+                editor,
+                "POST",
+                `/api/investigacoes/${investigacao.id}/hipoteses`,
+                201,
+                HIPOTESE,
+            );
+
+            // Confere
+            expect(resposta).toEqual({ id: expect.any(String), investigacaoId: investigacao.id, ...HIPOTESE });
+            const depois = await prisma.registro.findUniqueOrThrow({ where: { id: investigacao.id } });
+            expect(depois.atualizadoEm.getTime()).toBeGreaterThan(antes.atualizadoEm.getTime());
+            expect(await edicoesDaInvestigacao(investigacao.id)).toEqual([
+                expect.objectContaining({ entidade: "INVESTIGACAO", antes: null, depois: resposta }),
+            ]);
+        },
+    );
+
+    it("aceita a hipótese em branco: o rascunho se completa depois", async () => {
+        // Prepara
+        const { editor, investigacao } = await levarInvestigacaoAte("ABERTO");
+
+        // Chama
+        const resposta = await chamar(editor, "POST", `/api/investigacoes/${investigacao.id}/hipoteses`, 201, {});
+
+        // Confere
+        expect(resposta).toMatchObject({ descricao: null, numeroIshikawa: null, classificacao: null });
+    });
+
+    it.each<EstadoRegistro>(["EM_APROVACAO", "FECHADO", "CANCELADO"])(
+        "recusa com a investigação em %s, e nada nasce",
+        async (estado) => {
+            // Prepara
+            const { editor, investigacao } = await levarInvestigacaoAte(estado);
+
+            // Chama
+            const resposta = await chamar(
+                editor,
+                "POST",
+                `/api/investigacoes/${investigacao.id}/hipoteses`,
+                409,
+                HIPOTESE,
+            );
+
+            // Confere
+            expect(resposta).toEqual({ mensagem: 'O item precisa estar no status "Rascunho" ou "Aberto".' });
+            expect(await prisma.hipotese.count({ where: { investigacaoId: investigacao.id } })).toBe(0);
+        },
+    );
+
+    it("recusa quem não é colaborador da investigação", async () => {
+        // Prepara: o gerente pode editar, mas não está na investigação
+        const { gerente, investigacao } = await levarInvestigacaoAte("ABERTO");
+
+        // Chama
+        await chamar(gerente, "POST", `/api/investigacoes/${investigacao.id}/hipoteses`, 403, HIPOTESE);
+
+        // Confere
+        expect(await prisma.hipotese.count({ where: { investigacaoId: investigacao.id } })).toBe(0);
+    });
+
+    it("responde 404 quando a investigação não existe", async () => {
+        // Prepara
+        const editor = await loginComo("editor");
+
+        // Chama
+        const resposta = await chamar(editor, "POST", `/api/investigacoes/${ID_INEXISTENTE}/hipoteses`, 404, HIPOTESE);
+
+        // Confere
+        expect(resposta).toEqual({ mensagem: "Item não encontrado." });
+    });
+
+    it("recusa classificação fora da lista e campo desconhecido", async () => {
+        // Prepara
+        const { editor, investigacao } = await levarInvestigacaoAte("ABERTO");
+        const url = `/api/investigacoes/${investigacao.id}/hipoteses`;
+
+        // Chama e confere
+        await chamar(editor, "POST", url, 400, { classificacao: "TALVEZ" });
+        await chamar(editor, "POST", url, 400, { ...HIPOTESE, causa: "digitada errado" });
+        expect(await prisma.hipotese.count({ where: { investigacaoId: investigacao.id } })).toBe(0);
+    });
+
+    // A hipótese é lida pelo envio (RN-24): criada no meio dele, ela entraria numa investigação já em aprovação
+    it("criar uma hipótese no meio do envio: ela espera o envio e é recusada (B19)", async () => {
+        // Prepara
+        const { editor, investigacao } = await investigacaoAberta();
+        const pausa = pausarNoMeio(cicloVidaService, "submeter", () =>
+            statusDe(editor, "POST", `/api/investigacoes/${investigacao.id}/hipoteses`, HIPOTESE),
+        );
+
+        // Chama
+        await chamar(editor, "POST", `/api/investigacoes/${investigacao.id}/submeter`, 200);
+
+        // Confere
+        expect(await pausa.outra()).toBe(409);
+        expect(await prisma.hipotese.count({ where: { investigacaoId: investigacao.id } })).toBe(0);
+    });
+});
+
+describe("PATCH /hipoteses/:id", () => {
+    it("o colaborador edita, e a auditoria da investigação guarda o antes e o depois", async () => {
+        // Prepara
+        const { editor, investigacao, hipotese } = await hipoteseNaInvestigacao("ABERTO");
+
+        // Chama
+        const resposta = await chamar(editor, "PATCH", `/api/hipoteses/${hipotese.id}`, 200, {
+            classificacao: "SEM_RELACAO",
+            numeroIshikawa: null,
+        });
+
+        // Confere: só o que veio no corpo muda
+        expect(resposta).toEqual({ ...hipotese, classificacao: "SEM_RELACAO", numeroIshikawa: null });
+        expect(await edicoesDaInvestigacao(investigacao.id)).toEqual([
+            expect.objectContaining({ entidade: "INVESTIGACAO", antes: hipotese, depois: resposta }),
+        ]);
+    });
+
+    it.each<EstadoRegistro>(["EM_APROVACAO", "FECHADO", "CANCELADO"])(
+        "recusa com a investigação em %s, e nada muda",
+        async (estado) => {
+            // Prepara
+            const { editor, hipotese } = await hipoteseNaInvestigacao(estado);
+
+            // Chama
+            await chamar(editor, "PATCH", `/api/hipoteses/${hipotese.id}`, 409, { descricao: "Outra coisa." });
+
+            // Confere
+            expect(await prisma.hipotese.findUnique({ where: { id: hipotese.id } })).toEqual(hipotese);
+        },
+    );
+
+    it("recusa quem não é colaborador da investigação", async () => {
+        // Prepara
+        const { gerente, hipotese } = await hipoteseNaInvestigacao("ABERTO");
+
+        // Chama
+        await chamar(gerente, "PATCH", `/api/hipoteses/${hipotese.id}`, 403, { descricao: "Outra coisa." });
+
+        // Confere
+        expect(await prisma.hipotese.findUnique({ where: { id: hipotese.id } })).toEqual(hipotese);
+    });
+
+    it("responde 404 quando a hipótese não existe", async () => {
+        // Prepara
+        const editor = await loginComo("editor");
+
+        // Chama
+        const resposta = await chamar(editor, "PATCH", `/api/hipoteses/${ID_INEXISTENTE}`, 404, {});
+
+        // Confere
+        expect(resposta).toEqual({ mensagem: "Hipótese não encontrada." });
+    });
+});
+
+describe("DELETE /hipoteses/:id", () => {
+    it("o colaborador apaga, e a auditoria da investigação guarda o que saiu", async () => {
+        // Prepara
+        const { editor, investigacao, hipotese } = await hipoteseNaInvestigacao("ABERTO");
+
+        // Chama
+        await chamar(editor, "DELETE", `/api/hipoteses/${hipotese.id}`, 204);
+
+        // Confere
+        expect(await prisma.hipotese.findUnique({ where: { id: hipotese.id } })).toBeNull();
+        expect(await edicoesDaInvestigacao(investigacao.id)).toEqual([
+            expect.objectContaining({ entidade: "INVESTIGACAO", antes: hipotese, depois: null }),
+        ]);
+    });
+
+    it("recusa com a investigação em aprovação, e a hipótese fica", async () => {
+        // Prepara
+        const { editor, hipotese } = await hipoteseNaInvestigacao("EM_APROVACAO");
+
+        // Chama
+        await chamar(editor, "DELETE", `/api/hipoteses/${hipotese.id}`, 409);
+
+        // Confere
+        expect(await prisma.hipotese.findUnique({ where: { id: hipotese.id } })).toEqual(hipotese);
+    });
+
+    it("recusa quem não é colaborador da investigação", async () => {
+        // Prepara
+        const { gerente, hipotese } = await hipoteseNaInvestigacao("ABERTO");
+
+        // Chama e confere
+        await chamar(gerente, "DELETE", `/api/hipoteses/${hipotese.id}`, 403);
+        expect(await prisma.hipotese.findUnique({ where: { id: hipotese.id } })).toEqual(hipotese);
+    });
+
+    it("responde 404 quando a hipótese não existe", async () => {
+        // Prepara
+        const editor = await loginComo("editor");
+
+        // Chama e confere
+        await chamar(editor, "DELETE", `/api/hipoteses/${ID_INEXISTENTE}`, 404);
+    });
+});
+
+describe("GET /investigacoes/:id, com hipóteses e ações", () => {
+    it("traz as hipóteses, na ordem em que foram criadas", async () => {
+        // Prepara
+        const { editor, investigacao } = await levarInvestigacaoAte("ABERTO");
+        const url = `/api/investigacoes/${investigacao.id}/hipoteses`;
+        const primeira = await chamar(editor, "POST", url, 201, HIPOTESE);
+        const segunda = await chamar(editor, "POST", url, 201, { descricao: "Pressão acima da especificada." });
+
+        // Chama
+        const resposta = await chamar(editor, "GET", `/api/investigacoes/${investigacao.id}`, 200);
+
+        // Confere
+        expect(resposta.hipoteses).toEqual([primeira, segunda]);
+        expect(resposta.acoesCorretivas).toEqual([]);
+    });
+
+    it("traz as ações ligadas, com o plano aprovado ou não", async () => {
+        // Prepara
+        const { editor, acao, investigacao } = await levarAcaoCorretivaAte("PLANO_APROVADO");
+        const daAcao = await chamar(editor, "GET", `/api/acoes-corretivas/${acao.id}`, 200);
+
+        // Chama
+        const resposta = await chamar(editor, "GET", `/api/investigacoes/${investigacao.id}`, 200);
+
+        // Confere
+        expect(resposta.hipoteses).toEqual([]);
+        expect(resposta.acoesCorretivas).toEqual([
+            {
+                id: acao.id,
+                codigo: daAcao.codigo,
+                estado: "ABERTO",
+                descricao: daAcao.descricao,
+                prazo: daAcao.prazo,
+                planoAprovado: true,
+            },
+        ]);
+    });
+});

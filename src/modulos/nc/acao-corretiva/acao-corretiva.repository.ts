@@ -27,7 +27,11 @@ export const acaoCorretivaRepository = {
 
     // As ações que nasceram da investigação (RN-49), com o registro: base das guardas da investigação
     async listarPorInvestigacao(cliente: ClientePrisma, investigacaoId: string) {
-        return cliente.acaoCorretiva.findMany({ where: { investigacaoId }, include: { registro: true } });
+        return cliente.acaoCorretiva.findMany({
+            where: { investigacaoId },
+            include: { registro: true },
+            orderBy: { id: "asc" },
+        });
     },
 
     async listar(
