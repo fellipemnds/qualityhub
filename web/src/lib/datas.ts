@@ -7,3 +7,8 @@ export function diaNaTela(dia: string | null | undefined): string {
     const [ano, mes, diaDoMes] = dia.split("-");
     return `${diaDoMes}/${mes}/${ano}`;
 }
+
+// Hoje no fuso de São Paulo, como "AAAA-MM-DD": o dia que a API compara (B11). O en-CA escreve a data nessa ordem
+export function hojeEmSaoPaulo(agora = new Date()): string {
+    return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(agora);
+}

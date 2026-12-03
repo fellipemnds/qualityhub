@@ -2,11 +2,12 @@ import { type FormEvent, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { useCriarUsuario } from "@/api/gerado";
 import { CaixaDoConvite } from "@/components/caixa-do-convite";
+import { CampoSetor } from "@/components/campo-setor";
 import { ListaDoQueFalta } from "@/components/lista-do-que-falta";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { CampoSetor, InterruptoresDePapel, type Papel, useRecarregarUsuarios, VoltarParaALista } from "./comum";
+import { InterruptoresDePapel, type Papel, useRecarregarUsuarios, VoltarParaALista } from "./comum";
 
 // T-11 Novo usuário, no painel (ui-ux.md §7.13, item 4): nome, e-mail, setor e papéis; criada a pessoa, o convite
 export function NovoUsuario() {

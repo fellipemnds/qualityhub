@@ -10,6 +10,7 @@ import { seguirTemaDoAparelho } from "@/lib/tema";
 import { DefinirSenha } from "@/paginas/definir-senha";
 import { Eu } from "@/paginas/eu";
 import { Login } from "@/paginas/login";
+import { NovaNC } from "@/paginas/ncs/nova-nc";
 import { PaginaNCs } from "@/paginas/ncs/pagina-ncs";
 import { Raiz } from "@/paginas/raiz";
 import { NenhumSetorEscolhido, PaginaSetores } from "@/paginas/setores/pagina-setores";
@@ -38,6 +39,14 @@ const rotas = createBrowserRouter([
                 element: (
                     <ExigirTela tela="NCS">
                         <PaginaNCs />
+                    </ExigirTela>
+                ),
+            },
+            {
+                path: "/ncs/nova",
+                element: (
+                    <ExigirTela tela="NCS">
+                        <NovaNC />
                     </ExigirTela>
                 ),
             },
