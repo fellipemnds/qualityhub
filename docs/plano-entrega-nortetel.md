@@ -1,0 +1,236 @@
+# Plano da entrega à Nortetel, de quinta 03/12 a domingo 06/12
+
+> Montado na noite de 02/12 pelo `planejador`, pelo método da skill `planning-and-task-breakdown`
+> (grafo de dependências, fatias verticais, tarefas S/M, checkpoints, riscos primeiro). **Decisões de
+> Matthew (02/12, noite): "sim" para as 8 perguntas do §8, com uma troca: os anexos entram no nível A.**
+> **Nada sai de antemão** (Matthew, 02/12): o nível A fica com os anexos, a A3 completa e as pendências
+> inteiras (~40 h contra ~32 h de capacidade), com uma **ordem de sacrifício** decidida agora e o **deploy
+> final fixo às 18h de domingo** (sem estender a noite). Os anexos entram na sexta ou no sábado (têm
+> migration, e migration só até sábado). Fontes: `docs/plano-implementacao.md` §5 e §6, `docs/esquema-backend.md`
+> §6.7 e §6.8, `docs/changelog-arquitetura.md` ("Entrega à Nortetel em 07/12"), `handoff.md` e o código
+> da branch `entrega/2026-12-02-quarta`.
+
+## Resumo
+
+1. **O C0 a C8 inteiro não cabe**: ~90 tarefas e ~105 h de trabalho de agente, contra ~32 h em 4 dias (3,3×).
+2. **O nível A cabe, sem folga**: 26 tarefas, ~34,5 h (8% acima). O ciclo 10.2 de ponta a ponta e a
+   administração, **sem nenhuma migration**; no sábado à noite o ciclo completo já está em produção.
+3. **O nível B** só entra se as telas saírem mais rápido que a estimativa.
+4. **O e-mail de quinta ao supervisor** leva o corte (pergunta 1).
+
+## 1. O que muda
+
+- A entrega deixa de ser "C0 a C8 + D1" e passa a ser o **nível A**; os níveis B e C vão para a lista de
+  "conhecido e não resolvido", com a planilha cobrindo.
+- **Nenhuma migration até segunda no nível A.** As do nível B (M3 dos anexos, M6 das hipóteses) só até o
+  deploy de sábado.
+- Cada dia fecha uma fatia vertical: quinta, o ADMIN cadastra a equipe; sexta, registrar e ver uma NC;
+  sábado, tratar a NC até o fechamento (em produção à noite); domingo, a A3 completa, as pendências e a adoção.
+
+## 2. O tamanho, fase por fase
+
+Premissas (±30%): S ≈ 45 min, M ≈ 1 h 30 de agente, com testes, `/verificar`, cliente do Orval e commit.
+Capacidade ≈ 8 h/dia, ~32 h em 4 dias.
+
+| Fase                     | Tarefas | Backend  | Tela     | Total      | O backend                                                                                                                                                                |
+| ------------------------ | ------- | -------- | -------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| C0 restante              | 8       | 0,75 h   | 6,75 h   | 7,5 h      | Só a QH-3; o resto é tela (casca, estados, mapa de estados, tela inicial por papel, QH-7, QH-10, Prism, assinatura)                                                      |
+| C1 NCs                   | 12      | 6,75 h   | 8,25 h   | 15 h       | `calcularEtapa` (não existe); `GET /nc/:id` com etapa e filhos; filtros e busca do `GET /nc`; `GET /registros/:id/atribuicoes` (não existe); colaboradores no `POST /nc` |
+| C2 Filhos                | 18      | 9,75 h   | 10,5 h   | 20,25 h    | Rotas das hipóteses (L1); M6 e Q26; Q22 (não feita, `atribuicao.service.ts:146-225`); Q23 (`catalogo.ts:14`); checklist de submissão por tipo                            |
+| C3 Pendências            | 6       | 3 h      | 3,75 h   | 6,75 h     | `GET /pendencias` (não existe)                                                                                                                                           |
+| C4 Feed                  | 10      | 6,75 h   | 6,75 h   | 13,5 h     | M4, comentários, menções, feed, `GET /registros/busca`; Tiptap                                                                                                           |
+| C5 Anexos                | 11      | 9 h      | 3,75 h   | 12,75 h    | M3, multipart (dependência nova), validação pelo conteúdo, volume no Compose, `restaurar.sh`; M7                                                                         |
+| C6 Administração         | 7       | 3 h      | 4,5 h    | 7,5 h      | Opcional; **as telas funcionam com o backend de hoje**                                                                                                                   |
+| C7 Relatórios            | 8       | 6 h      | 3,75 h   | 9,75 h     | 4 rotas (nenhuma existe)                                                                                                                                                 |
+| C8 Revisão final         | 3       | —        | 3,75 h   | 3,75 h     | —                                                                                                                                                                        |
+| D (deploy, guias, lista) | 7       | —        | —        | 8,25 h     | —                                                                                                                                                                        |
+| **Total**                | **90**  | **45 h** | **52 h** | **~105 h** | contra ~32 h                                                                                                                                                             |
+
+## 3. O corte em três níveis (decisão de Matthew)
+
+### Nível A: o compromisso de segunda
+
+| Entra                                                                              | Como, no mínimo                                                                                      |
+| ---------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| Login, definir senha, sair, sair de todos                                          | Pronto (QH-9) mais o menu da pessoa                                                                  |
+| Casca (doca, barra do celular, Eu)                                                 | Simples, sem busca nem atalhos; tema do aparelho                                                     |
+| Administração (T-09 a T-12)                                                        | Sobre o backend de hoje; a recusa da RN-43 lida do 409                                               |
+| NC: lista, nova, detalhe com checklist, ações e atribuições                        | Visões Todas e Minhas, filtro de estado, etapa calculada; colaboradores em duas chamadas             |
+| Classificação, Contenção, Ação Corretiva, Verificação                              | Uma página genérica de item e um formulário por tipo                                                 |
+| Investigação A3                                                                    | Uma página com seções, hipóteses (L1) e contramedidas; empilhada no celular; só leitura no aprovador |
+| Aprovar e reprovar com motivo, retirar, cancelar, reabrir                          | Os diálogos de motivo e de efeito                                                                    |
+| Minhas pendências                                                                  | `GET /pendencias` com 7 tipos (sem o "Mencionado"); T-03 como lista agrupada, com o contador         |
+| Deploy, backup, restauração, guia de operação, guias mínimos, lista de "conhecido" | —                                                                                                    |
+
+### Nível B: só se sobrar tempo, nesta ordem (com migration, só até sábado)
+
+| #   | Item                                                                           | Tamanho                         | Sem ele, a equipe faz…                                                  |
+| --- | ------------------------------------------------------------------------------ | ------------------------------- | ----------------------------------------------------------------------- |
+| B1  | Anexos sem a M7 (M3, envio com nova tentativa, câmera, volume, `restaurar.sh`) | ~5,5 h; migration e dependência | A foto vai pelo canal de hoje, com o código da NC; a evidência em texto |
+| B2  | Q23: o colaborador define o aprovador                                          | S                               | A analista define pela Triagem                                          |
+| B3  | M6 e Q26 (o "como verificar", ao menos uma causa direta)                       | 2S, migration                   | A analista confere ao aprovar                                           |
+| B4  | Filtros da T-04 (busca, setor, sem aprovador, vencido)                         | M + S                           | Visões Todas e Minhas e o Ctrl F                                        |
+| B5  | Relatórios mínimos (abertas e atrasados, em tabela)                            | 2M + S                          | A lista e a planilha                                                    |
+| B6  | Lista do que falta **antes** do clique, nos filhos                             | M + S                           | A lista aparece **depois** do clique                                    |
+| B7  | Histórico da NC, só leitura, da `Auditoria`                                    | M + S                           | Consulta só pelo suporte                                                |
+
+### Nível C: a lista de "conhecido e não resolvido" (a planilha cobre)
+
+| Item                                                                                                  | No lugar                                               |
+| ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| C4 inteira (feed, comentários, menções, Ctrl K, Tiptap)                                               | A conversa no canal de hoje, citando o código da NC    |
+| Q22 (colaborador e aprovador excludentes, Classificação sem portão, Verificação só com o colaborador) | O backend segue a regra antiga; escrito para o auditor |
+| M7 (apelido e foto)                                                                                   | O avatar com as iniciais                               |
+| T-08 completa (régua, gráficos, comparação, PDF)                                                      | A planilha                                             |
+| C8 (teclado completo, atalhos, a janela "?")                                                          | O teclado básico do shadcn                             |
+| A Investigação no celular, uma etapa por tela                                                         | A mesma página, empilhada                              |
+| Agrupar por etapa, contagens de setores, "Em andamento com ela", validade do convite                  | Lista simples; convite de 72 h                         |
+| Prism, brilho, "O mais urgente", esqueletos com forma, faixa de resumo                                | Um "Carregando…" padrão                                |
+| QH-3, QH-7, Redocly, homologação, PWA, "reduzir movimento", "Andon" nos documentos, limpeza de órfãos | —                                                      |
+
+## 4. O grafo de dependências
+
+```
+API pronta (A1–A7) ──────────────────────────────┐
+T01 caminho de produção ──> Deploy 1 (qui)       │
+T02 casca ─> T03 peças comuns ─> T04/T05/T06 admin
+T07 calcularEtapa ─> T08 GET /nc/:id e /nc ─┐
+T09 GET atribuições ────────────────────────┼─> [npm run openapi + npm run cliente --prefix web]
+T10 hipóteses (L1) ─────────────────────────┤
+T14/T15 GET /pendencias ────────────────────┘
+        ├─> T11 T-04 ─> T12 T-05 ─> T13 T-06 ações ─> T16 atribuições ─> T17 T-06 itens
+        │                                   └─> T18 página do item (CL, CT, IV básica) ─> T19 AC e VE ─> Deploy 2 (sáb)
+        ├─> T20 A3 seções ─> T21 hipóteses e contramedidas (precisa de T10 e T19)
+        └─> T22 T-03 (precisa de T14 e T15)
+T23 teste de ponta a ponta ─> T24 guia e lista ─> T25 guias D1a ─> T26 deploy final
+```
+
+**Regra do contrato:** cada dia começa pelo backend; toda mudança de rota regera o `web/openapi.json` e o
+`web/src/api/gerado.ts` no mesmo commit (o CI compila o `web/`).
+
+## 5. O plano, dia a dia
+
+**Verificação.** [back]: `npx vitest run <teste>`; `npm run lint && npm run typecheck && npm run build`;
+`npm run test:cobertura`; `npm run openapi && npm run cliente --prefix web && npm run build --prefix web`;
+o `diff-cover` pela `/verificar`. [front]: `npm test --prefix web`, `npm run build --prefix web`,
+`npm run lint`, e a conferência no navegador a 375 px e a 1280 px com os usuários de teste.
+
+### Quinta 03/12 (`entrega/2026-12-03-quinta`): "o ADMIN cadastra a equipe"
+
+Antes: Matthew manda o e-mail (com o corte) e faz o merge do PR #16.
+
+- **T01 · O caminho de produção e o passo a passo do deploy 1** (M, risco primeiro). Provar
+  `node dist/criar-admin.js` na imagem (o `npm run criar-admin` usa o `tsx`, que não está na imagem final);
+  o `SETUP.md` §14 "Operação em produção" em ordem (build no PC, os `.env`, o front, `up -d --build`, o
+  primeiro ADMIN, o canário, o backup, a restauração, o alarme, o monitor externo, o teste a frio e **como
+  voltar atrás**); o plano B com `DOMINIO=localhost` no PC. Matthew revisa o passo a passo inteiro.
+- **T02 · A casca** (M, QH-8): doca e barra do celular sem busca; menu da pessoa com Sair e Sair de todos;
+  rota por papel; `/` leva à tela inicial do `GET /auth/eu` (com a troca enquanto a tela não existe); T-13 Eu
+  mínima. `destinosDoPapel` com teste. Matthew revisa a guarda de rota.
+- **T03 · Peças comuns** (M): `EstadoDaTela`; `ListaDoQueFalta` (o 400 e o 409 em português); o mapa de
+  rótulos dos enums e o `rotuloDoItem`, com teste.
+- **T04 · Usuários: lista, novo e o link do convite** (M), com teste da montagem do link.
+- **T05 · O painel da pessoa (T-10)** (S): editar, papéis, convite, inativar e reativar; a RN-43 como lista.
+- **T06 · Setores (T-12)** (S).
+- **Checkpoint (~18h):** merge; Matthew revisa no navegador; **deploy 1** pelo T01. O ADMIN da Nortetel cria
+  os **setores**; as pessoas só a partir de domingo à noite (o convite vale 72 h). Sem VPS: o ensaio no PC.
+- **T07 · `calcularEtapa`** (M, se couber; senão abre a sexta): as 10 regras e os 3 indicadores do
+  `fluxo-app.md` §4, função pura com teste de tabela. Matthew revisa a tabela.
+
+### Sexta 04/12 (`entrega/2026-12-04-sexta`): "registrar e ver uma NC"
+
+- **T08 · `GET /nc/:id` e `GET /nc` com etapa, indicadores e o resumo dos filhos** (M), só acrescentando.
+- **T09 · `GET /registros/:id/atribuicoes`** (S).
+- **T10 · Hipóteses (L1): criar, editar, apagar, e o detalhe da investigação com hipóteses e ações** (M),
+  com a trava do B19 e a auditoria.
+- **T11 · T-04 Lista de NCs** (M).
+- **T12 · T-05 Nova NC** (M); colaboradores em duas chamadas; confirmação ao sair sem salvar.
+- **T13 · T-06: cabeçalho, dados e ações** (M), com a função pura `acoesDisponiveis` (testada, reaproveitada
+  pela T18) e o `DialogoMotivo`. Matthew revisa a `acoesDisponiveis`.
+- **Checkpoint:** merge (sem deploy); criar, publicar, reprovar e cancelar uma NC no navegador; Matthew
+  decide os itens do B que ainda valem.
+
+### Sábado 05/12 (`entrega/2026-12-05-sabado`): "tratar a NC até o fechamento"
+
+- **T14 · `GET /pendencias`: Aprovar, Corrigir, Continuar rascunho, Triagem** (M). Matthew revisa as regras
+  contra o `esquema-backend.md` §4.4.
+- **T15 · `GET /pendencias`: Executar, Verificar, Submeter para fechamento e o prazo** (M).
+- **T16 · Painel de atribuições** (M).
+- **T17 · T-06: checklist de fechamento e itens da NC** (S).
+- **T18 · A página do item (T-07): Classificação, Contenção e Investigação básica** (M); uma tabela de
+  configuração por tipo; o ciclo fecha já no sábado.
+- **T19 · Ação Corretiva e Verificação** (M), com o `DialogoEfeito`. **Nunca se corta.**
+- **Checkpoint (noite, PC de casa):** merge; `backup.sh agora`; **deploy 2**; Matthew roda as jornadas J1 a
+  J8 no celular, em produção, até "Concluída"; decide zerar o banco no domingo (pergunta 4).
+
+### Domingo 06/12 (`entrega/2026-12-06-domingo`): "A3, pendências e adoção"
+
+Congelamento: nenhuma migration; a partir das 15h, só consertos; deploy final às 18h.
+
+- **T20 · A3: as seções** (M): Ishikawa como 6 listas numeradas, 5 porquês, índice ✓ ◐ ○ (função pura).
+- **T21 · A3: hipóteses e contramedidas** (M).
+- **T22 · T-03 Minhas pendências e o contador** (M), com a formatação do prazo testada.
+- **T23 · Teste de ponta a ponta e consertos** (M; **nunca se corta**): `docs/teste-manual.md` (QH-10).
+- **T24 · Guia de operação e a lista "conhecido e não resolvido"** (S).
+- **T25 · Guias de uso por jornada (D1a)** (M; se faltar tempo, só o do ADMIN e o de registrar a NC).
+- **T26 · Deploy final** (S; **nunca se corta**): backup, deploy, zerar o banco se decidido, restauração,
+  teste a frio, o ADMIN cria as pessoas.
+
+### Regra de corte diária
+
+**Ordem de sacrifício** (Matthew, 02/12; vale acima das regras abaixo): (1) a A3 completa; (2) a T15; (3) a
+T14 e a T22. Os anexos (B1, agora no A) entram na sexta ou no sábado, antes do deploy 2.
+
+- **Quinta:** a T07 passa para a sexta.
+- **Sexta:** a T10 passa para domingo; o cancelar e o reabrir da T13 esperam.
+- **Sábado:** a T15 passa para domingo. A T19 nunca sai.
+- **Domingo**, nesta ordem: a T25 só com dois guias; a T22 sem contador; a T21 sem edição na tabela.
+  A T23 e a T26 não se cortam.
+
+## 6. Simplificações que mantêm a régua
+
+Nenhuma tira teste, cobertura ou check (`CONSTRAINTS.md` §6). O corte é no escopo.
+
+1. Uma página de item para os cinco filhos, com uma tabela de configuração e a `acoesDisponiveis`.
+2. Só 4 mudanças de backend no nível A (T07 e T08, T09, T10, T14 e T15); o resto já serve.
+3. A lista do que falta depois do clique (o 400 e o 409 já trazem os itens).
+4. Colaboradores da Nova NC em duas chamadas.
+5. Os filhos da T-06 vêm de uma rota só (T08).
+6. A3 numa página, sem migration (o `conteudo` já é livre). Risco aceito: a forma do A3 validada só no front.
+7. Investigação básica no sábado, A3 completa no domingo.
+8. Enfeite adiável: Prism, brilho, "O mais urgente", esqueletos com forma, atalhos, gráficos, seletor de tema,
+   Ishikawa em grade, linha do tempo dos porquês, assistente do celular.
+9. Texto simples com @ no lugar do Tiptap **não resolve**: até o comentário simples pede a M4 e uma rota de
+   feed. A C4 sai inteira.
+10. Testes do front só em funções puras, sem dependência nova.
+
+## 7. Riscos
+
+| Risco                                                 | Impacto           | Cobertura                                                                                                    |
+| ----------------------------------------------------- | ----------------- | ------------------------------------------------------------------------------------------------------------ |
+| VPS, DNS ou repositório privado não prontos na quinta | Alto              | Ensaio no PC (T01); deploy na VPS na sexta ou no sábado; sem deploy até domingo 18h, segunda é só a planilha |
+| Dockerfiles reais nunca rodados fora da nuvem         | Alto              | T01 primeiro; `docker compose build` no PC antes                                                             |
+| Capacidade: o nível A está 8% acima                   | Alto              | Regra de corte diária; ciclo em produção no sábado                                                           |
+| Migration com dado real depois de segunda             | Alto              | O A não tem migration; o B só até sábado; congelamento no domingo                                            |
+| Dados de teste no banco de produção                   | Médio             | Pergunta 4                                                                                                   |
+| Convite de 72 h vencendo no fim de semana             | Médio             | Setores na sexta, pessoas a partir de domingo à noite                                                        |
+| CI lento e `diff-cover` a 100%                        | Médio             | Backend no começo do dia; merge à noite                                                                      |
+| `osv-scanner` barrando dependência nova               | Médio             | O A não tem dependência nova                                                                                 |
+| Q22 fora: a analista aprova a própria classificação   | Médio (auditoria) | Escrito na lista para o auditor                                                                              |
+| Tela confusa sem o teste G3                           | Médio             | Risco aceito; planilha em paralelo; T23 no celular                                                           |
+| Front que Matthew não escreveu                        | Médio             | Ele revisa a `calcularEtapa`, a `acoesDisponiveis` e as pendências; passeio guiado na volta                  |
+
+## 8. Perguntas para Matthew
+
+1. **O compromisso de segunda é o nível A** **Sim (Matthew, 02/12).**, e o e-mail de quinta diz isso? Recomendado: sim.
+2. **Anexos (B1) no B ou trocados para o A?** **Decidido: no A, sem tirar nada de antemão** (Matthew, 02/12).
+   Com eles, o nível A tem ~40 h contra ~32 h: se um dia atrasar, cai nesta **ordem de sacrifício**, sem
+   discussão na hora: (1) a A3 completa (T10, T20, T21; a investigação fica a básica da T18, com o texto
+   livre); (2) a parte de Executar, Verificar e Fechar das pendências (T15); (3) as pendências restantes (T14,
+   T22). O deploy final continua às 18h de domingo, fixo.
+3. **Q22 fora da entrega** **Sim (Matthew, 02/12).**, escrita na lista? Recomendado: sim.
+4. **Testar em produção no sábado **Sim (Matthew, 02/12).** e zerar o banco no domingo**, antes das pessoas reais? Recomendado: sim.
+5. **Congelamento no domingo** **Sim (Matthew, 02/12).** (sem migration; só consertos a partir das 15h; deploy às 18h)?
+6. **Formato dos guias (D1a):** **Sim (Matthew, 02/12).** Markdown curto por jornada, com capturas, exportado em PDF? Recomendado: sim.
+7. **A Investigação no celular como página empilhada** **Sim (Matthew, 02/12).**, revendo a decisão (i) só para a entrega? Recomendado: sim.
+8. **Quem é o ADMIN da Nortetel**, e ele começa pelos setores na sexta e pelas pessoas no domingo à noite? **Sim, setores na sexta e pessoas no domingo à noite (Matthew, 02/12); o nome da pessoa vem com a VPS.**

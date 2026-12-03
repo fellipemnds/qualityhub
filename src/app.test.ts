@@ -1,17 +1,32 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { app } from "./app.js";
 import { prisma } from "./compartilhado/prisma/cliente.js";
 import { chamar, type Metodo, ncPublicada } from "./testes/cenarios.js";
 import { loginComo } from "./testes/fabricas.js";
 
 describe("GET /api/saude", () => {
-    it("responde que o servidor está de pé, sem login", async () => {
+    it("responde que o servidor e o banco estão de pé, sem login", async () => {
         // Chama
         const resposta = await app.inject({ method: "GET", url: "/api/saude" });
 
         // Confere
         expect(resposta.statusCode).toBe(200);
         expect(resposta.json()).toEqual({ status: "ok" });
+    });
+
+    it("responde 503 quando o banco não responde, sem contar o motivo (D1: o Docker reinicia o app)", async () => {
+        // Prepara: a próxima consulta ao banco falha, como com o Postgres fora do ar
+        const consulta = vi.spyOn(prisma, "$queryRaw").mockRejectedValueOnce(new Error("conexão recusada"));
+        // Restaura mesmo se o teste falhar: senão a falha sobra e cai na limpeza do banco do próximo teste
+        onTestFinished(() => consulta.mockRestore());
+
+        // Chama
+        const resposta = await app.inject({ method: "GET", url: "/api/saude" });
+
+        // Confere: a rota perguntou ao banco, e o detalhe do erro não vaza para fora
+        expect(consulta).toHaveBeenCalledOnce();
+        expect(resposta.statusCode).toBe(503);
+        expect(resposta.json()).toEqual({ status: "indisponivel" });
     });
 
     it("o GET / não existe mais: em produção, o / é do frontend (TRD §7.1)", async () => {
@@ -97,7 +112,7 @@ describe("Corpo da requisição (B20, B21)", () => {
 // O contrato com o frontend (TRD §7.2, ADR-37): o OpenAPI sai dos schemas das rotas, e o Orval gera o cliente a partir dele
 describe("Documentação da API (OpenAPI)", () => {
     type Resposta = { description: string; content?: unknown };
-    type Operacao = { responses?: Record<string, Resposta> };
+    type Operacao = { responses?: Record<string, Resposta>; operationId?: string };
     const documento = async () => {
         await app.ready();
         return app.swagger() as { openapi: string; paths: Record<string, Record<string, Operacao>> };
@@ -110,6 +125,24 @@ describe("Documentação da API (OpenAPI)", () => {
         // Confere
         expect(doc.openapi).toMatch(/^3\./);
         expect(Object.keys(doc.paths)).toEqual(expect.arrayContaining(["/api/nc/{id}", "/api/auth/eu"]));
+    });
+
+    it("toda rota da API tem um operationId único: é o nome da função no cliente do Orval (QH-4)", async () => {
+        // Chama
+        const doc = await documento();
+
+        // Confere: sem ele, o Orval inventa o nome pelo caminho; repetido, duas funções do cliente colidem
+        const operacoes = Object.entries(doc.paths)
+            .filter(([caminho]) => caminho.startsWith("/api/"))
+            .flatMap(([caminho, metodos]) =>
+                Object.entries(metodos).map(([metodo, operacao]) => ({
+                    rota: `${metodo.toUpperCase()} ${caminho}`,
+                    id: operacao.operationId,
+                })),
+            );
+        expect(operacoes.filter(({ id }) => !id).map(({ rota }) => rota)).toEqual([]);
+        const ids = operacoes.map(({ id }) => id);
+        expect(ids.filter((id, i) => ids.indexOf(id) !== i)).toEqual([]);
     });
 
     it("toda rota da API declara a resposta de sucesso: sem ela, o cliente gerado não sabe o que volta", async () => {

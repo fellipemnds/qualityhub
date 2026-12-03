@@ -23,6 +23,7 @@ export async function acaoCorretivaRoutes(app: FastifyInstance) {
         url: "/nc/:naoConformidadeId/acoes-corretivas",
         onRequest: [autenticar],
         schema: {
+            operationId: "criarRascunhoAcaoCorretiva",
             params: z.object({ naoConformidadeId: z.uuid() }),
             body: acaoCorretivaCriacaoSchema,
             response: { 201: acaoCorretivaRespostaSchema, "4xx": erroSchema },
@@ -35,6 +36,7 @@ export async function acaoCorretivaRoutes(app: FastifyInstance) {
         url: "/acoes-corretivas/:id",
         onRequest: [autenticar],
         schema: {
+            operationId: "atualizarAcaoCorretiva",
             params: z.object({ id: z.uuid() }),
             body: acaoCorretivaRascunhoSchema,
             response: { 200: acaoCorretivaRespostaSchema, "4xx": erroSchema },
@@ -46,7 +48,11 @@ export async function acaoCorretivaRoutes(app: FastifyInstance) {
         method: "DELETE",
         url: "/acoes-corretivas/:id",
         onRequest: [autenticar],
-        schema: { params: z.object({ id: z.uuid() }), response: { 204: z.null(), "4xx": erroSchema } },
+        schema: {
+            operationId: "excluirRascunhoAcaoCorretiva",
+            params: z.object({ id: z.uuid() }),
+            response: { 204: z.null(), "4xx": erroSchema },
+        },
         handler: acaoCorretivaController.excluirRascunhoAcaoCorretiva,
     });
 
@@ -55,6 +61,7 @@ export async function acaoCorretivaRoutes(app: FastifyInstance) {
         url: "/acoes-corretivas/:id/publicar",
         onRequest: [autenticar],
         schema: {
+            operationId: "publicarAcaoCorretiva",
             params: z.object({ id: z.uuid() }),
             response: { 200: acaoCorretivaRespostaSchema, "4xx": erroSchema },
         },
@@ -66,6 +73,7 @@ export async function acaoCorretivaRoutes(app: FastifyInstance) {
         url: "/acoes-corretivas/:id/submeter",
         onRequest: [autenticar],
         schema: {
+            operationId: "submeterAcaoCorretiva",
             params: z.object({ id: z.uuid() }),
             response: { 200: acaoCorretivaRespostaSchema, "4xx": erroSchema },
         },
@@ -77,6 +85,7 @@ export async function acaoCorretivaRoutes(app: FastifyInstance) {
         url: "/acoes-corretivas/:id/retirar",
         onRequest: [autenticar],
         schema: {
+            operationId: "retirarAcaoCorretiva",
             params: z.object({ id: z.uuid() }),
             response: { 200: acaoCorretivaRespostaSchema, "4xx": erroSchema },
         },
@@ -88,6 +97,7 @@ export async function acaoCorretivaRoutes(app: FastifyInstance) {
         url: "/acoes-corretivas/:id/decidir",
         onRequest: [autenticar],
         schema: {
+            operationId: "decidirAcaoCorretiva",
             params: z.object({ id: z.uuid() }),
             body: decisaoSchema,
             response: { 200: acaoCorretivaRespostaSchema, "4xx": erroSchema },
@@ -100,6 +110,7 @@ export async function acaoCorretivaRoutes(app: FastifyInstance) {
         url: "/acoes-corretivas/:id/finalizar-execucao",
         onRequest: [autenticar],
         schema: {
+            operationId: "finalizarExecucaoAcaoCorretiva",
             params: z.object({ id: z.uuid() }),
             body: finalizarExecucaoSchema,
             response: { 200: finalizarExecucaoRespostaSchema, "4xx": erroSchema },
@@ -112,6 +123,7 @@ export async function acaoCorretivaRoutes(app: FastifyInstance) {
         url: "/acoes-corretivas/:id/cancelar",
         onRequest: [autenticar],
         schema: {
+            operationId: "cancelarAcaoCorretiva",
             params: z.object({ id: z.uuid() }),
             body: motivoSchema,
             response: { 200: acaoCorretivaRespostaSchema, "4xx": erroSchema },
@@ -124,6 +136,7 @@ export async function acaoCorretivaRoutes(app: FastifyInstance) {
         url: "/acoes-corretivas/:id",
         onRequest: [autenticar],
         schema: {
+            operationId: "buscarPorIdAcaoCorretiva",
             params: z.object({ id: z.uuid() }),
             response: { 200: acaoCorretivaDetalheRespostaSchema, "4xx": erroSchema },
         },
@@ -135,6 +148,7 @@ export async function acaoCorretivaRoutes(app: FastifyInstance) {
         url: "/acoes-corretivas",
         onRequest: [autenticar],
         schema: {
+            operationId: "listarAcoesCorretivas",
             querystring: acaoCorretivaFiltrosListagemSchema,
             response: { 200: paginaSchema(acaoCorretivaRespostaSchema), "4xx": erroSchema },
         },

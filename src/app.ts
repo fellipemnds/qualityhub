@@ -12,9 +12,12 @@ import {
     type ZodTypeProvider,
 } from "fastify-type-provider-zod";
 import { ZodError, z } from "zod";
+import { exigirAmbienteDeProducao } from "./compartilhado/ambiente/exigir-ambiente.js";
 import { atribuicaoRoutes } from "./compartilhado/atribuicao/atribuicao.routes.js";
 import { AppError, MuitasTentativasError } from "./compartilhado/errors/errors.js";
+import { prisma } from "./compartilhado/prisma/cliente.js";
 import { interfaceDaDocumentacao } from "./interface-documentacao.js";
+import { exigirMesmaOrigemNaEscrita } from "./middlewares/fetch-metadata.js";
 import { authRoutes } from "./modulos/auth/auth.routes.js";
 import { COOKIE_SESSAO } from "./modulos/auth/cookie-sessao.js";
 import { acaoCorretivaRoutes } from "./modulos/nc/acao-corretiva/acao-corretiva.routes.js";
@@ -26,10 +29,19 @@ import { verificacaoRoutes } from "./modulos/nc/verificacao/verificacao.routes.j
 import { setorRoutes } from "./modulos/setor/setor.routes.js";
 import { usuarioRoutes } from "./modulos/usuario/usuario.routes.js";
 
+// Antes de tudo: em produção, sem as variáveis obrigatórias o servidor não sobe (TRD §10.4)
+exigirAmbienteDeProducao(process.env);
+
 const app = Fastify({
     // Nos testes, só "warn" para cima: some o log de cada requisição, mas o erro de um 500 continua aparecendo
     logger: { level: process.env.NODE_ENV === "test" ? "warn" : "info" },
     routerOptions: { ignoreTrailingSlash: true },
+    // Em produção, toda requisição chega pelo Caddy (D1, TRD §10.1): sem isto, o request.ip seria sempre o dele, e o
+    // limite do login (IP + e-mail) viraria só por e-mail, com qualquer um bloqueando o login de outro (S2). Confia só
+    // no endereço do Caddy (a rede fixa do Compose de produção): de quem mais vier, o X-Forwarded-For não vale, porque
+    // pode ser forjado. O Fastify 5 recusa a confiança por número de saltos pelo mesmo motivo. Sem a variável
+    // (desenvolvimento), não confia em ninguém e vale o endereço da conexão, como antes
+    trustProxy: process.env.PROXY_CONFIAVEL ?? false,
 });
 
 app.setValidatorCompiler(validatorCompiler);
@@ -37,6 +49,8 @@ app.setSerializerCompiler(serializerCompiler);
 
 // A API só aceita corpo JSON: um formulário de outro site manda text/plain sem o preflight do navegador (TRD §4.2, B20)
 app.removeContentTypeParser("text/plain");
+// E a escrita só vale da própria origem, pelo Sec-Fetch-Site do navegador: barra o subdomínio irmão (D1, S5)
+app.addHook("onRequest", exigirMesmaOrigemNaEscrita);
 
 const jwtSecret = process.env.JWT_SECRET;
 
@@ -64,14 +78,31 @@ app.register(fastifySwagger, {
     transform: jsonSchemaTransform,
 });
 app.register(interfaceDaDocumentacao, { ligada: process.env.NODE_ENV === "development" });
-// Toda rota da API sob /api (TRD §7.1): o nginx entrega o frontend em "/" e repassa "/api" ao backend
+// Toda rota da API sob /api (TRD §7.1): o Caddy entrega o frontend em "/" e repassa "/api" ao backend
 app.register(
     async (api) => {
-        // Para saber se o servidor está de pé, sem login. Testar o banco também fica para a D1, quando houver quem pergunte
+        // Para saber se o servidor e o banco estão de pé, sem login (D1: o Docker e o Caddy perguntam aqui).
+        // Sem o banco, 503: o app sozinho não serve para nada. O motivo vai para o log, nunca para a resposta
         api.withTypeProvider<ZodTypeProvider>().get(
             "/saude",
-            { schema: { response: { 200: z.object({ status: z.literal("ok") }) } } },
-            async () => ({ status: "ok" as const }),
+            {
+                schema: {
+                    operationId: "verSaude",
+                    response: {
+                        200: z.object({ status: z.literal("ok") }),
+                        503: z.object({ status: z.literal("indisponivel") }),
+                    },
+                },
+            },
+            async (request, reply) => {
+                try {
+                    await prisma.$queryRaw`SELECT 1`;
+                    return { status: "ok" as const };
+                } catch (erro) {
+                    request.log.error({ err: erro }, "Saúde: o banco não respondeu");
+                    return reply.code(503).send({ status: "indisponivel" as const });
+                }
+            },
         );
         api.register(authRoutes);
         api.register(usuarioRoutes);

@@ -1,4 +1,5 @@
 ---
+
 name: verificar
 description: A verificação local do projeto, num lugar só — prepara o shell, escolhe o nível pelo CONSTRAINTS.md §4 (lint e typecheck, os testes do que mudou, ou a suíte completa com cobertura) e, antes do push, o diff-cover. Use antes de pedir um commit, antes do push, quando outra skill (/item, /abrir-pr, /encerrar) mandar, ou quando Matthew chamar /verificar.
 ---
@@ -25,11 +26,11 @@ nunca (`CONSTRAINTS.md` §6).
 `git status -s` e `git diff --name-only` (e `origin/main...HEAD` antes do push). Pelo
 `CONSTRAINTS.md` §4, escolha o nível:
 
-| O que mudou | Nível |
-|---|---|
-| Só documentação ou só formatação | **A**: lint e typecheck |
-| Parte de um item, fora do compartilhado | **B**: A + `npx --no-install vitest run <os testes do que mudou>` |
-| Último commit do item, mudança no compartilhado (a lista do §4), ou antes do push | **C**: A + `npm run test:cobertura` |
+| O que mudou                                                                       | Nível                                                             |
+| --------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| Só documentação ou só formatação                                                  | **A**: lint e typecheck                                           |
+| Parte de um item, fora do compartilhado                                           | **B**: A + `npx --no-install vitest run <os testes do que mudou>` |
+| Último commit do item, mudança no compartilhado (a lista do §4), ou antes do push | **C**: A + `npm run test:cobertura`                               |
 
 Na dúvida, o nível de cima.
 
@@ -39,12 +40,12 @@ Na dúvida, o nível de cima.
   formatação no código novo: `npx --no-install biome check --write <arquivo>` e rode de novo.
   Formatação de código que já existia vai num commit **separado**.
 - **Suíte** (nível B ou C), com o **Docker Desktop aberto** (`docker info`):
-  - antes, lembre Matthew de fechar o Apple Music na web (o player deixa a suíte lenta);
-  - em background, com a saída **inteira** num arquivo da pasta temporária da sessão, e o código
-    de saída no fim (`...; echo EXIT=$?`). Filtrar a saída antes de guardar já escondeu uma
-    rodada com 0% de cobertura e nenhum teste rodado;
-  - enquanto ela roda, **não edite `src/`**: um arquivo de teste importado depois pegaria o
-    código alterado no meio da rodada.
+    - antes, lembre Matthew de fechar o Apple Music na web (o player deixa a suíte lenta);
+    - em background, com a saída **inteira** num arquivo da pasta temporária da sessão, e o código
+      de saída no fim (`...; echo EXIT=$?`). Filtrar a saída antes de guardar já escondeu uma
+      rodada com 0% de cobertura e nenhum teste rodado;
+    - enquanto ela roda, **não edite `src/`**: um arquivo de teste importado depois pegaria o
+      código alterado no meio da rodada.
 - **Prova de quebra** (quando o item pede: teste novo que passou de primeira, trava nova):
   **copie** o arquivo antes de quebrar e restaure pela cópia. O `git checkout` volta ao último
   commit e apaga o que ainda não foi commitado.

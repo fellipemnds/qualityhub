@@ -18,6 +18,7 @@ export async function setorRoutes(app: FastifyInstance) {
         url: "/setores",
         onRequest: [autenticar],
         schema: {
+            operationId: "listarSetores",
             querystring: setorFiltrosListagemSchema,
             response: { 200: z.array(setorRespostaSchema), "4xx": erroSchema },
         },
@@ -29,6 +30,7 @@ export async function setorRoutes(app: FastifyInstance) {
         url: "/setores",
         onRequest: [autenticar],
         schema: {
+            operationId: "criarSetor",
             body: criarSetorSchema,
             response: { 201: setorRespostaSchema, "4xx": erroSchema },
         },
@@ -40,6 +42,7 @@ export async function setorRoutes(app: FastifyInstance) {
         url: "/setores/:id",
         onRequest: [autenticar],
         schema: {
+            operationId: "renomearSetor",
             params: setorIdSchema,
             body: editarSetorSchema,
             response: { 200: setorRespostaSchema, "4xx": erroSchema },
@@ -52,6 +55,7 @@ export async function setorRoutes(app: FastifyInstance) {
         url: "/setores/:id/desativar",
         onRequest: [autenticar],
         schema: {
+            operationId: "desativarSetor",
             params: setorIdSchema,
             response: { 200: setorRespostaSchema, "4xx": erroSchema },
         },
@@ -63,6 +67,7 @@ export async function setorRoutes(app: FastifyInstance) {
         url: "/setores/:id/reativar",
         onRequest: [autenticar],
         schema: {
+            operationId: "reativarSetor",
             params: setorIdSchema,
             response: { 200: setorRespostaSchema, "4xx": erroSchema },
         },

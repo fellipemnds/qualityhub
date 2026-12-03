@@ -63,21 +63,21 @@ sistema. Você ainda não sabe todos os detalhes: guarde o que já escreveu para
 
 Entregue o cartão só com o título e a descrição:
 
-| Campo | Valor |
-|---|---|
-| Título | Vazamento de ar na linha 5 |
+| Campo     | Valor                                                                                                        |
+| --------- | ------------------------------------------------------------------------------------------------------------ |
+| Título    | Vazamento de ar na linha 5                                                                                   |
 | Descrição | Vazamento de ar comprimido na conexão da pistola de pintura da linha 5, ouvido na inspeção do turno da tarde |
 
 **1b.** "Você descobriu o resto. Termine o registro e deixe a NC valendo, para a qualidade ver."
 
 Entregue o resto do cartão:
 
-| Campo | Valor |
-|---|---|
-| Detectada em | hoje |
-| Origem | Operação |
-| Setor | Produção |
-| Processo afetado | Pintura |
+| Campo             | Valor            |
+| ----------------- | ---------------- |
+| Detectada em      | hoje             |
+| Origem            | Operação         |
+| Setor             | Produção         |
+| Processo afetado  | Pintura          |
 | Requisito violado | IT-051, item 2.1 |
 
 **Completou** quando a NC-2026-0046 abre, depois de um rascunho salvo na 1a. **Observe:** acha o
@@ -115,16 +115,16 @@ extras, observe também **se ele acha o item certo pela lista** (os filhos não 
 como o código e o começo do texto). Se dois colegas hesitarem entre itens parecidos, o título
 opcional entra na C2 (`ui-ux.md` §10.3).
 
-| | Tarefa (leia assim) | Quem | Completou quando |
-|---|---|---|---|
-| E1 · J2 | "A NC do vazamento de ar que a Fulana registrou chegou para a qualidade. Defina quem aprova as coisas dela e classifique como Maior, porque parou a pintura." | Beltrana | A classificação da NC-2026-0046 fecha com o "Concluir classificação", sem aprovação (PRD Q22), e a etapa vira "Em investigação". Só depois da tarefa 1 |
-| E2 · J3 | "Ontem você segregou o que sobrou do lote 118 de parafusos e corrigiu a identificação. Registre isso e mande para a qualidade." | Fulana | A CT-2026-0020 fica Em aprovação |
-| E3 · J5 | "Hoje você trocou o fornecedor da junta da linha 3, como combinado. Registre e encerre a ação, para a qualidade conferir daqui a 30 dias." | Fulana | A AC-2026-0003 fecha, e a verificação nasce para a Beltrana |
-| E4 · J7 | "Você conferiu as 50 tampas do painel na embalagem: nenhuma arranhada. Registre o resultado." | Beltrana | A VE-2026-0001 fecha como eficaz. **Observe:** lê o aviso do que acontece antes de concluir? |
-| E5 · J4 | "Na investigação dos parafusos sem certificado, registre a sua suspeita: a conferência do recebimento não pede o certificado. Você vai testar olhando o checklist." | Fulana | A IV-2026-0008 tem a hipótese, com o como verificar |
-| E6 · J11 | "A Joana Prado, da Montagem, começa amanhã. Dê acesso a ela para registrar NCs." | Tiago | O link do convite aparece. **Observe:** entende que precisa mandar o link? |
-| E7 · J12 | "Quantas ações estão atrasadas, e qual é a pior?" | Rui | Ele responde pelo relatório "Ações e verificações atrasadas" (no celular, Eu → Relatórios) |
-| E8 · computador | Repita uma das tarefas num computador (ou no celular deitado, se a tela tiver mais de 1024 px). | qualquer | A mesma tarefa, no outro desenho |
+|                 | Tarefa (leia assim)                                                                                                                                                 | Quem     | Completou quando                                                                                                                                       |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| E1 · J2         | "A NC do vazamento de ar que a Fulana registrou chegou para a qualidade. Defina quem aprova as coisas dela e classifique como Maior, porque parou a pintura."       | Beltrana | A classificação da NC-2026-0046 fecha com o "Concluir classificação", sem aprovação (PRD Q22), e a etapa vira "Em investigação". Só depois da tarefa 1 |
+| E2 · J3         | "Ontem você segregou o que sobrou do lote 118 de parafusos e corrigiu a identificação. Registre isso e mande para a qualidade."                                     | Fulana   | A CT-2026-0020 fica Em aprovação                                                                                                                       |
+| E3 · J5         | "Hoje você trocou o fornecedor da junta da linha 3, como combinado. Registre e encerre a ação, para a qualidade conferir daqui a 30 dias."                          | Fulana   | A AC-2026-0003 fecha, e a verificação nasce para a Beltrana                                                                                            |
+| E4 · J7         | "Você conferiu as 50 tampas do painel na embalagem: nenhuma arranhada. Registre o resultado."                                                                       | Beltrana | A VE-2026-0001 fecha como eficaz. **Observe:** lê o aviso do que acontece antes de concluir?                                                           |
+| E5 · J4         | "Na investigação dos parafusos sem certificado, registre a sua suspeita: a conferência do recebimento não pede o certificado. Você vai testar olhando o checklist." | Fulana   | A IV-2026-0008 tem a hipótese, com o como verificar                                                                                                    |
+| E6 · J11        | "A Joana Prado, da Montagem, começa amanhã. Dê acesso a ela para registrar NCs."                                                                                    | Tiago    | O link do convite aparece. **Observe:** entende que precisa mandar o link?                                                                             |
+| E7 · J12        | "Quantas ações estão atrasadas, e qual é a pior?"                                                                                                                   | Rui      | Ele responde pelo relatório "Ações e verificações atrasadas" (no celular, Eu → Relatórios)                                                             |
+| E8 · computador | Repita uma das tarefas num computador (ou no celular deitado, se a tela tiver mais de 1024 px).                                                                     | qualquer | A mesma tarefa, no outro desenho                                                                                                                       |
 
 ## 4. No fim (depois das tarefas)
 
@@ -138,12 +138,12 @@ Primeiro, explique o que ele quiser saber. Depois, quatro perguntas, nesta ordem
 
 ## 5. A folha de anotação (uma por colega)
 
-| | Tarefa 1 (NC com rascunho) | Tarefa 2 (aprovar) | Tarefa 3 (comentar com menção) | Extras (quais) |
-|---|---|---|---|---|
-| Completou? (sozinho · com dica · não) | | | | |
-| Tempo (mais ou menos) | | | | |
-| Onde hesitou ou errou | | | | |
-| O que ele disse | | | | |
+|                                       | Tarefa 1 (NC com rascunho) | Tarefa 2 (aprovar) | Tarefa 3 (comentar com menção) | Extras (quais) |
+| ------------------------------------- | -------------------------- | ------------------ | ------------------------------ | -------------- |
+| Completou? (sozinho · com dica · não) |                            |                    |                                |                |
+| Tempo (mais ou menos)                 |                            |                    |                                |                |
+| Onde hesitou ou errou                 |                            |                    |                                |                |
+| O que ele disse                       |                            |                    |                                |                |
 
 Colega (só o primeiro nome ou uma letra; o nome não vai para o repositório): ____ · Função: ____
 · Modo do celular: claro / escuro · A luz (pergunta 3): ____ · Nota (pergunta 4): ____

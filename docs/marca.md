@@ -2,7 +2,7 @@
 
 > O brand brief da plataforma: uma página, para toda decisão visual
 > voltar a ela. Saiu da sessão 1 da fase B1 (2026-10-13), com a estrutura
-> do livro *Designing Brand Identity* (Alina Wheeler; brand brief,
+> do livro _Designing Brand Identity_ (Alina Wheeler; brand brief,
 > p. 146–147). Os valores exatos (cores, fonte, logotipo) foram definidos
 > até 2026-10-20 e terminam no `DESIGN.md` da B3. Figma: https://www.figma.com/design/I84yUUH486vPHJ65Xtg08K (conta pessoal, time "Andon" desde 2026-10-23, antes "Designing", desde 2026-10-20; o antigo, do time Work, era o `t0wty21KOea7v0juDLcxGG`)
 >
@@ -42,14 +42,14 @@ os outros dois são consequência e contexto.
 existir: dá para ver, tocar e fazer funcionar. Junta as duas famílias de
 sinônimos da palavra:
 
-| Palavra | Origem | Família | O paralelo |
-|---|---|---|---|
-| Tangível | *tangere*, tocar | tocar | dá para pôr a mão |
-| Concreto | *concrescere*, crescer junto | tocar | endurece porque várias partes cresceram juntas: do um para todos |
-| Evidente | *videre*, ver | ver | todos veem |
-| Patente | *patere*, estar aberto | ver | aberto a todos, nada escondido |
-| **Palpável** | *palpare*, tocar de leve | as duas | o que se toca e, por isso, fica claro |
-| **Manifesto** | *manus*, mão (provável; não é consenso) | as duas | "tão óbvio que parece pego com a mão": a história inteira numa palavra |
+| Palavra       | Origem                                  | Família | O paralelo                                                             |
+| ------------- | --------------------------------------- | ------- | ---------------------------------------------------------------------- |
+| Tangível      | _tangere_, tocar                        | tocar   | dá para pôr a mão                                                      |
+| Concreto      | _concrescere_, crescer junto            | tocar   | endurece porque várias partes cresceram juntas: do um para todos       |
+| Evidente      | _videre_, ver                           | ver     | todos veem                                                             |
+| Patente       | _patere_, estar aberto                  | ver     | aberto a todos, nada escondido                                         |
+| **Palpável**  | _palpare_, tocar de leve                | as duas | o que se toca e, por isso, fica claro                                  |
+| **Manifesto** | _manus_, mão (provável; não é consenso) | as duas | "tão óbvio que parece pego com a mão": a história inteira numa palavra |
 
 **Para a forma:** o palpável vem da **massa** (forma cheia, grossa, poucas
 peças, muita tinta, legível em 16 px), não de efeito: nada de 3D falso,
@@ -160,11 +160,11 @@ metáfora do dia foi encaixada no produto, não vivida, e cada passo dela
 Uma plataforma, um login, **duas faces divididas por pessoa** (não por
 módulo: o módulo de NC tem as duas).
 
-| | **Dawn** — o colaborador | **Dusk** — a gestão |
-|---|---|---|
-| O momento | Onde o dia começa | A visão do dia que passou |
+|           | **Dawn** — o colaborador                                          | **Dusk** — a gestão                             |
+| --------- | ----------------------------------------------------------------- | ----------------------------------------------- |
+| O momento | Onde o dia começa                                                 | A visão do dia que passou                       |
 | O que faz | Pendências, abrir uma NC ou uma solicitação, fazer um treinamento | Aprovar, relatórios, indicadores, administração |
-| A luz | **Etérea e azulada**: a hora azul antes do sol | **Quente**: o dourado do pôr do sol |
+| A luz     | **Etérea e azulada**: a hora azul antes do sol                    | **Quente**: o dourado do pôr do sol             |
 
 As duas faces têm a mesma estrutura, os mesmos componentes e **modo claro
 e escuro**. A pessoa sabe em que face está sem sentir que trocou de
@@ -174,13 +174,13 @@ sistema.
 
 Cada palavra exclui alguma coisa; é isso que a torna útil para decidir.
 
-| Traço | O que é | O que descarta | Como aparece |
-|---|---|---|---|
-| **Calma** | Nada grita, nem o que está atrasado | Vermelho e alerta em tudo | O atraso aparece com texto e ícone, num tom firme, não como alarme |
-| **Precisa** | Cada coisa no lugar | O visual "solto" | Alinhamento, espaçamento constante, números e datas exatos |
-| **Confiável** | O que está na tela é verdade, com rastro | Mostrar o que não é real | O estado na tela é sempre o do banco; quem fez o quê, quando |
-| **Humana** | Quem está ali são pessoas, não números | O "sistema corporativo" frio | Avatares, nomes, textos em linguagem de gente |
-| **Palpável** | O que era invisível passa a existir: dá para ver, tocar e fazer funcionar | O etéreo, o efeito sem substância, o enfeite | Formas cheias e firmes; cada NC com estado, dono e prazo à vista; nada que só uma pessoa saiba |
+| Traço         | O que é                                                                   | O que descarta                               | Como aparece                                                                                   |
+| ------------- | ------------------------------------------------------------------------- | -------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| **Calma**     | Nada grita, nem o que está atrasado                                       | Vermelho e alerta em tudo                    | O atraso aparece com texto e ícone, num tom firme, não como alarme                             |
+| **Precisa**   | Cada coisa no lugar                                                       | O visual "solto"                             | Alinhamento, espaçamento constante, números e datas exatos                                     |
+| **Confiável** | O que está na tela é verdade, com rastro                                  | Mostrar o que não é real                     | O estado na tela é sempre o do banco; quem fez o quê, quando                                   |
+| **Humana**    | Quem está ali são pessoas, não números                                    | O "sistema corporativo" frio                 | Avatares, nomes, textos em linguagem de gente                                                  |
+| **Palpável**  | O que era invisível passa a existir: dá para ver, tocar e fazer funcionar | O etéreo, o efeito sem substância, o enfeite | Formas cheias e firmes; cada NC com estado, dono e prazo à vista; nada que só uma pessoa saiba |
 
 A **Palpável** entrou no lugar da **Luminosa** em 2026-10-14: a Luminosa
 descartava "o pesado", e a direção nova pede peso. A clareza que ela
@@ -219,10 +219,10 @@ petróleo; o índigo ficava entre o azul de **Aberta** e o violeta de **Em
 aprovação**, e um link azul-violeta ao lado de um ícone de estado
 azul-violeta confunde.
 
-| Uso | Claro | Escuro | Contraste (fundo / card) |
-|---|---|---|---|
-| Link, foco (`--ring`), seleção, botão principal | `#121214` | `#ECECEF` | 17,5 / 18,7 · 16,9 / 15,7 |
-| Fundo da seleção (menu, lista) | o texto a 7% sobre o card | o mesmo | — |
+| Uso                                             | Claro                     | Escuro    | Contraste (fundo / card)  |
+| ----------------------------------------------- | ------------------------- | --------- | ------------------------- |
+| Link, foco (`--ring`), seleção, botão principal | `#121214`                 | `#ECECEF` | 17,5 / 18,7 · 16,9 / 15,7 |
+| Fundo da seleção (menu, lista)                  | o texto a 7% sobre o card | o mesmo   | —                         |
 
 - **A exceção: o que não se desfaz** (2026-10-27, Matthew, pensando
   em UX). O botão **final** de um diálogo cuja ação não tem volta
@@ -247,30 +247,30 @@ branco no escuro (`ui-ux.md` §3.1). Referências: Linear (a profundidade
 sutil, a cor em doses pequenas), um app de finanças em modo escuro (a luz
 azul no topo), Q2 Planning e Flowio (a luz ambiente no claro).
 
-| Token | Claro | Escuro |
-|---|---|---|
-| `--background` · fundo | `#F7F7F8` | `#09090B` |
-| `--card` | `#FFFFFF` | `#121214` (antes `#131316`) |
-| `--sidebar` · lateral | `#FBFBFC` | `#0E0E11` |
-| `--border` | `#E6E6EA` | `#25252A` |
-| `--foreground` · texto | `#121214` | `#ECECEF` |
-| `--muted-foreground` · texto de apoio | `#68686D` (antes `#62626B`) | `#A1A1AA` (antes `#9C9CA5`) |
-| `--primary` / `--primary-foreground` · botão principal | `#121214` / `#FFFFFF` | `#ECECEF` / `#09090B` |
+| Token                                                  | Claro                       | Escuro                      |
+| ------------------------------------------------------ | --------------------------- | --------------------------- |
+| `--background` · fundo                                 | `#F7F7F8`                   | `#09090B`                   |
+| `--card`                                               | `#FFFFFF`                   | `#121214` (antes `#131316`) |
+| `--sidebar` · lateral                                  | `#FBFBFC`                   | `#0E0E11`                   |
+| `--border`                                             | `#E6E6EA`                   | `#25252A`                   |
+| `--foreground` · texto                                 | `#121214`                   | `#ECECEF`                   |
+| `--muted-foreground` · texto de apoio                  | `#68686D` (antes `#62626B`) | `#A1A1AA` (antes `#9C9CA5`) |
+| `--primary` / `--primary-foreground` · botão principal | `#121214` / `#FFFFFF`       | `#ECECEF` / `#09090B`       |
 
-| A face | Dawn claro | Dawn escuro | Dusk claro | Dusk escuro |
-|---|---|---|---|---|
-| `--destaque` (link, foco) | `#2F5BD3` | `#93B2FF` | `#B0501A` | `#FFAE78` |
-| `--brilho` (seleção) | `#7FA6FF` | `#3F72FF` | `#FF9B5E` | `#FF7F3A` |
-| `--luz-1` / `-2` / `-3` | `#8EB4FF` `#C9B8FF` `#9FE3F0` | `#2F63FF` `#6A4DFF` `#1FB5D6` | `#FFB27A` `#FF8F8F` `#FFD98A` | `#FF7A2F` `#E8456B` `#FFB547` |
+| A face                    | Dawn claro                    | Dawn escuro                   | Dusk claro                    | Dusk escuro                   |
+| ------------------------- | ----------------------------- | ----------------------------- | ----------------------------- | ----------------------------- |
+| `--destaque` (link, foco) | `#2F5BD3`                     | `#93B2FF`                     | `#B0501A`                     | `#FFAE78`                     |
+| `--brilho` (seleção)      | `#7FA6FF`                     | `#3F72FF`                     | `#FF9B5E`                     | `#FF7F3A`                     |
+| `--luz-1` / `-2` / `-3`   | `#8EB4FF` `#C9B8FF` `#9FE3F0` | `#2F63FF` `#6A4DFF` `#1FB5D6` | `#FFB27A` `#FF8F8F` `#FFD98A` | `#FF7A2F` `#E8456B` `#FFB547` |
 
-| Estado (ícone) | Claro | Escuro |
-|---|---|---|
-| Rascunho | `#68686D` (antes `#6B6B75`) | `#A1A1AA` |
-| Aberta | `#2E6FE0` | `#6AA6FF` |
-| Em aprovação | `#7C4FE0` | `#AE92FF` |
-| Fechada | `#16883F` | `#4CD486` |
-| Vence em breve | `#975700` | `#F5B83D` |
-| Vencida | `#D12E2E` | `#FF7B73` |
+| Estado (ícone) | Claro                       | Escuro    |
+| -------------- | --------------------------- | --------- |
+| Rascunho       | `#68686D` (antes `#6B6B75`) | `#A1A1AA` |
+| Aberta         | `#2E6FE0`                   | `#6AA6FF` |
+| Em aprovação   | `#7C4FE0`                   | `#AE92FF` |
+| Fechada        | `#16883F`                   | `#4CD486` |
+| Vence em breve | `#975700`                   | `#F5B83D` |
+| Vencida        | `#D12E2E`                   | `#FF7B73` |
 
 Em 2026-10-28 (B3, item 1), os cinzas viraram uma escala de 12
 primitivos (`ui-ux.md` §3.1.1), e seis tons se juntaram ao vizinho
@@ -278,7 +278,7 @@ quase igual (os "antes" nas tabelas acima), com o contraste conferido de
 novo. Contraste conferido em 2026-10-13: texto ≥ 4,5:1 e ícone ≥ 3:1 nas quatro
 combinações (a página `docs/identidade/paleta.html`, que mostrava a conferência,
 saiu em 2026-10-16: o visual da marca fica só no Figma). No Figma
-(arquivo "Andon — Identidade", time "Andon" desde 2026-10-23, "Designing" desde 2026-10-20; antes no time Work, e antes "Dusk & Dawn — Identidade"), as cores eram *Variables*
+(arquivo "Andon — Identidade", time "Andon" desde 2026-10-23, "Designing" desde 2026-10-20; antes no time Work, e antes "Dusk & Dawn — Identidade"), as cores eram _Variables_
 na coleção "Tema", com os modos Dawn · Claro, Dawn · Escuro, Dusk · Claro e
 Dusk · Escuro, e o nome do CSS em cada uma. **Desde 2026-10-21** (a B3
 adiantada), as que valem estão na coleção **Cor** (modos Claro e Escuro,
@@ -299,10 +299,10 @@ páginas Marca, Fonte e Símbolo foram juntadas na página "Arquivo · B1".
 ## Fonte (sessão 3)
 
 **Figtree** (licença OFL), uma só para tudo, servida pelo nosso servidor.
-É a que mais veste *humana* e *luminosa*, e as formas redondas conversam
+É a que mais veste _humana_ e _luminosa_, e as formas redondas conversam
 com o "sol" da marca. **Confirmada em 2026-10-20** (sem o símbolo, ao lado
 da Grafite), contra a Geist e a Schibsted Grotesk: sem cor na interface,
-é a fonte que carrega o traço *humana*; a Palpável fica no peso do
+é a fonte que carrega o traço _humana_; a Palpável fica no peso do
 logotipo. A Geist saiu pelo motivo da Inter (é a da Vercel e de meio mundo
 de ferramenta de desenvolvedor); a Schibsted puxava para o editorial. Comparada no Figma (página "Fonte") com a Instrument
 Sans, a Atkinson Hyperlegible Next e a Inter, com texto real do sistema.

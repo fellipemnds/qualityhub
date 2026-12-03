@@ -18,6 +18,7 @@ export async function atribuicaoRoutes(app: FastifyInstance) {
         url: "/registros/:id/aprovador",
         onRequest: [autenticar],
         schema: {
+            operationId: "definirAprovador",
             params: z.object({ id: z.uuid() }),
             body: definirAprovadorSchema,
             response: { 200: atribuicaoRespostaSchema, "4xx": erroSchema },
@@ -30,6 +31,7 @@ export async function atribuicaoRoutes(app: FastifyInstance) {
         url: "/registros/:id/colaboradores",
         onRequest: [autenticar],
         schema: {
+            operationId: "adicionarColaboradores",
             params: z.object({ id: z.uuid() }),
             body: colaboradoresSchema,
             response: { 200: colaboradoresAdicionadosRespostaSchema, "4xx": erroSchema },
@@ -42,6 +44,7 @@ export async function atribuicaoRoutes(app: FastifyInstance) {
         url: "/registros/:id/colaboradores",
         onRequest: [autenticar],
         schema: {
+            operationId: "removerColaboradores",
             params: z.object({ id: z.uuid() }),
             body: colaboradoresSchema,
             response: { 200: colaboradoresRemovidosRespostaSchema, "4xx": erroSchema },

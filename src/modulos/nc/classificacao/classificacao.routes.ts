@@ -19,6 +19,7 @@ export async function classificacaoRoutes(app: FastifyInstance) {
         url: "/nc/:naoConformidadeId/classificacoes",
         onRequest: [autenticar],
         schema: {
+            operationId: "criarRascunhoClassificacao",
             params: z.object({ naoConformidadeId: z.uuid() }),
             body: classificacaoRascunhoSchema,
             response: { 201: classificacaoRespostaSchema, "4xx": erroSchema },
@@ -31,6 +32,7 @@ export async function classificacaoRoutes(app: FastifyInstance) {
         url: "/classificacoes/:id",
         onRequest: [autenticar],
         schema: {
+            operationId: "atualizarClassificacao",
             params: z.object({ id: z.uuid() }),
             body: classificacaoRascunhoSchema,
             response: { 200: classificacaoRespostaSchema, "4xx": erroSchema },
@@ -43,6 +45,7 @@ export async function classificacaoRoutes(app: FastifyInstance) {
         url: "/classificacoes/:id",
         onRequest: [autenticar],
         schema: {
+            operationId: "excluirRascunhoClassificacao",
             params: z.object({ id: z.uuid() }),
             response: { 204: z.null(), "4xx": erroSchema },
         },
@@ -54,6 +57,7 @@ export async function classificacaoRoutes(app: FastifyInstance) {
         url: "/classificacoes/:id/publicar",
         onRequest: [autenticar],
         schema: {
+            operationId: "publicarClassificacao",
             params: z.object({ id: z.uuid() }),
             response: { 200: classificacaoRespostaSchema, "4xx": erroSchema },
         },
@@ -65,6 +69,7 @@ export async function classificacaoRoutes(app: FastifyInstance) {
         url: "/classificacoes/:id/submeter",
         onRequest: [autenticar],
         schema: {
+            operationId: "submeterClassificacao",
             params: z.object({ id: z.uuid() }),
             response: { 200: classificacaoRespostaSchema, "4xx": erroSchema },
         },
@@ -76,6 +81,7 @@ export async function classificacaoRoutes(app: FastifyInstance) {
         url: "/classificacoes/:id/retirar",
         onRequest: [autenticar],
         schema: {
+            operationId: "retirarClassificacao",
             params: z.object({ id: z.uuid() }),
             response: { 200: classificacaoRespostaSchema, "4xx": erroSchema },
         },
@@ -87,6 +93,7 @@ export async function classificacaoRoutes(app: FastifyInstance) {
         url: "/classificacoes/:id/decidir",
         onRequest: [autenticar],
         schema: {
+            operationId: "decidirClassificacao",
             params: z.object({ id: z.uuid() }),
             body: decisaoSchema,
             response: { 200: classificacaoRespostaSchema, "4xx": erroSchema },
@@ -99,6 +106,7 @@ export async function classificacaoRoutes(app: FastifyInstance) {
         url: "/classificacoes/:id",
         onRequest: [autenticar],
         schema: {
+            operationId: "buscarPorIdClassificacao",
             params: z.object({ id: z.uuid() }),
             response: { 200: classificacaoDetalheRespostaSchema, "4xx": erroSchema },
         },
@@ -110,6 +118,7 @@ export async function classificacaoRoutes(app: FastifyInstance) {
         url: "/classificacoes",
         onRequest: [autenticar],
         schema: {
+            operationId: "listarClassificacoes",
             querystring: classificacaoFiltrosListagemSchema,
             response: { 200: paginaSchema(classificacaoRespostaSchema), "4xx": erroSchema },
         },

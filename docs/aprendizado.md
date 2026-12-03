@@ -52,10 +52,12 @@
 - **Docker e volumes.** Container é descartável; o volume é o que preserva os dados. `docker compose down` preserva, `down -v` apaga.
 - **Gerenciamento de versão do Node com nvm**, e por que `apt install nodejs` seria pior.
 - **O método de verificar dependências antes de instalar** — talvez o hábito mais valioso que você criou:
-  ```bash
-  npm view <pacote> dist-tags
-  ```
-  Foi assim que você descobriu que o Prisma publica um _release candidate_ na tag `latest`. Sem isso, teria começado o projeto em RC.
+
+    ```bash
+    npm view <pacote> dist-tags
+    ```
+
+    Foi assim que você descobriu que o Prisma publica um _release candidate_ na tag `latest`. Sem isso, teria começado o projeto em RC.
 - **Ler a documentação com desconfiança.** Quando ela não estava clara sobre o `declare module`, o problema era ela, não você.
 
 ### Para aprofundar
@@ -137,12 +139,12 @@
 - **HTTP na prática:** métodos, caminhos, query strings, corpo, e a distinção 4xx (culpa do cliente) vs 5xx (culpa do servidor).
 - **Arquitetura em camadas:**
 
-  | Camada     | Responsabilidade                | Não faz           |
-  | ---------- | ------------------------------- | ----------------- |
-  | Rotas      | declara os endpoints            | nada além disso   |
-  | Controller | traduz HTTP ↔ chamada de função | regra de negócio  |
-  | Service    | o processo, as regras           | não conhece HTTP  |
-  | Repository | fala com o banco                | não conhece regra |
+    | Camada     | Responsabilidade                | Não faz           |
+    | ---------- | ------------------------------- | ----------------- |
+    | Rotas      | declara os endpoints            | nada além disso   |
+    | Controller | traduz HTTP ↔ chamada de função | regra de negócio  |
+    | Service    | o processo, as regras           | não conhece HTTP  |
+    | Repository | fala com o banco                | não conhece regra |
 
 - **O teste que separa as camadas:** é sobre status HTTP → controller; é sobre uma tabela → repository; é sobre o processo → service.
 - **Por que o service não pode conhecer HTTP.** Se ele recebesse `request`, não poderia ser chamado de um script, de um job, ou de um teste.

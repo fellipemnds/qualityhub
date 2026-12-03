@@ -235,14 +235,13 @@ Os enums de negócio vivem em `compartilhado/entidades/`, não são importados d
 ```ts
 // compartilhado/entidades/estados.ts
 export const EstadoRegistro = {
-  RASCUNHO: "RASCUNHO",
-  ABERTO: "ABERTO",
-  EM_APROVACAO: "EM_APROVACAO",
-  FECHADO: "FECHADO",
-  CANCELADO: "CANCELADO",
+    RASCUNHO: "RASCUNHO",
+    ABERTO: "ABERTO",
+    EM_APROVACAO: "EM_APROVACAO",
+    FECHADO: "FECHADO",
+    CANCELADO: "CANCELADO",
 } as const;
-export type EstadoRegistro =
-  (typeof EstadoRegistro)[keyof typeof EstadoRegistro];
+export type EstadoRegistro = (typeof EstadoRegistro)[keyof typeof EstadoRegistro];
 ```
 
 **Por quê:** é o mesmo princípio da decisão que você já tinha tomado (_"o service não conhece HTTP"_). Aqui: _"o service não conhece Prisma"_. Trocar de ORM ou renomear um enum no banco não deve quebrar regra de negócio.
@@ -297,12 +296,12 @@ Cada tipo declara **quantas aprovações precisa e para quê**. Isso é uma tabe
 ```ts
 // compartilhado/registro/portoes.ts
 export const portoesPorTipo: Record<TipoRegistro, PortaoAprovacao[]> = {
-  NAO_CONFORMIDADE: ["FECHAMENTO"],
-  CLASSIFICACAO: ["UNICA"],
-  CONTENCAO: ["UNICA"],
-  INVESTIGACAO: ["UNICA"],
-  ACAO_CORRETIVA: ["PLANO", "EXECUCAO"], // ← duas
-  VERIFICACAO: [], // ← nenhuma
+    NAO_CONFORMIDADE: ["FECHAMENTO"],
+    CLASSIFICACAO: ["UNICA"],
+    CONTENCAO: ["UNICA"],
+    INVESTIGACAO: ["UNICA"],
+    ACAO_CORRETIVA: ["PLANO", "EXECUCAO"], // ← duas
+    VERIFICACAO: [], // ← nenhuma
 };
 ```
 
@@ -560,24 +559,21 @@ Foi a divergência entre arquitetura documentada e código real que causou o ret
 
 ```ts
 type ClientePrisma = PrismaClient | Prisma.TransactionClient;
-export function criarContencao(
-  cliente: ClientePrisma,
-  dados: DadosContencao,
-): Promise<Contencao>;
+export function criarContencao(cliente: ClientePrisma, dados: DadosContencao): Promise<Contencao>;
 ```
 
 ```ts
 async function publicarContencao(input: PublicarInput) {
-  return prisma.$transaction(async (tx) => {
-    const registro = await registroRepository.buscar(tx, input.id);
-    // guardas + validação
-    const codigo = await sequenciaService.proximoCodigo(tx, "CT", anoAtual);
-    await registroRepository.publicar(tx, input.id, codigo);
-    await auditoriaRepository.registrar(tx, {
-      /* ... */
+    return prisma.$transaction(async (tx) => {
+        const registro = await registroRepository.buscar(tx, input.id);
+        // guardas + validação
+        const codigo = await sequenciaService.proximoCodigo(tx, "CT", anoAtual);
+        await registroRepository.publicar(tx, input.id, codigo);
+        await auditoriaRepository.registrar(tx, {
+            /* ... */
+        });
+        return registro;
     });
-    return registro;
-  });
 }
 ```
 
@@ -869,16 +865,16 @@ model NaoConformidade {
 
 ```ts
 ncBaseSchema = {
-  titulo: z.string().min(5).max(200),
-  descricao: z.string().min(20),
-  origem: z.enum(OrigemNC),
-  detectadoEm: z.coerce.date().max(new Date()), // não se detecta no futuro
-  processoAfetado: z.string().optional(),
+    titulo: z.string().min(5).max(200),
+    descricao: z.string().min(20),
+    origem: z.enum(OrigemNC),
+    detectadoEm: z.coerce.date().max(new Date()), // não se detecta no futuro
+    processoAfetado: z.string().optional(),
 };
 ncRascunhoSchema = ncBaseSchema.partial();
 ncPublicacaoSchema = ncBaseSchema;
 ncFechamentoSchema = ncBaseSchema.extend({
-  riscosRevisados: z.string().min(1),
+    riscosRevisados: z.string().min(1),
 });
 ```
 

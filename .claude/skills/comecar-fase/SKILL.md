@@ -1,4 +1,5 @@
 ---
+
 name: comecar-fase
 description: Rotina de começo de fase — lê a seção da fase no plano com Matthew, aponta as skills que vão ajudar, classifica cada entrega (de quem é, o que tem de novo, o que pede interview-me, doubt-driven ou spec antes do código) e abre o PR em rascunho. Use depois do /fechar-fase, quando Matthew for começar uma fase, ou chamar /comecar-fase.
 ---
@@ -40,10 +41,10 @@ Uma tabela, uma linha por entrega do plano, na ordem dele:
 - **Quem:** 🧑 (Matthew escreve, passo a passo, regra no `CLAUDE.md`) ou 🤖, como está no plano.
 - **Novo para Matthew:** o conceito que a entrega ensina, ou "já aprendido" (e onde).
 - **Antes do código**, quando couber:
-  - regra vaga ou decisão de produto em aberto → `interview-me`;
-  - mais de um caminho técnico → `idea-refine`;
-  - alto risco (sessão, migration, concorrência, permissão) → `doubt-driven-development`;
-  - funcionalidade nova grande (bloco C) → `/agent-skills:spec` e depois `/agent-skills:plan`.
+    - regra vaga ou decisão de produto em aberto → `interview-me`;
+    - mais de um caminho técnico → `idea-refine`;
+    - alto risco (sessão, migration, concorrência, permissão) → `doubt-driven-development`;
+    - funcionalidade nova grande (bloco C) → `/agent-skills:spec` e depois `/agent-skills:plan`.
 
 Essas skills rodam com o ok de Matthew, uma por vez, quando a entrega chegar; antes, só se a
 dúvida travar o plano da fase inteira.

@@ -8,11 +8,13 @@
     "test:cobertura": "vitest run --coverage",
     "dev": "NODE_ENV=development tsx watch src/server.ts",
     "typecheck": "tsc --noEmit",
+    "build": "tsc -p tsconfig.build.json",
     "lint": "biome check .",
     "lint:fix": "biome check --write .",
     "preparar": "npm ci && prisma generate && prisma migrate deploy",
     "ambiente": "bash scripts/ambiente.sh",
-    "criar-admin": "tsx src/criar-admin.ts"
+    "criar-admin": "tsx src/criar-admin.ts",
+    "openapi": "tsx scripts/gerar-openapi.ts"
   },
   "repository": {
     "type": "git",
@@ -27,14 +29,12 @@
   },
   "homepage": "https://github.com/fellipemnds/qualityhub#readme",
   "devDependencies": {
-    "@biomejs/biome": "2.5.14",
+    "@biomejs/biome": "2.6.10",
     "@fastify/swagger-ui": "^6.1.1",
     "@testcontainers/postgresql": "^12.1.0",
     "@types/bcrypt": "^6.0.0",
     "@types/node": "^26.4.1",
     "@vitest/coverage-v8": "^5.0.3",
-    "dotenv": "^17.4.2",
-    "prisma": "^7.10.0",
     "tsx": "^4.23.13",
     "typescript": "^7.0.2",
     "vitest": "^5.0.3"
@@ -60,6 +60,7 @@
     "fastify": "^5.12.1",
     "fastify-type-provider-zod": "^7.0.0",
     "pg": "^8.23.0",
+    "prisma": "^7.10.1",
     "zod": "^4.6.7"
   },
   "overrides": {

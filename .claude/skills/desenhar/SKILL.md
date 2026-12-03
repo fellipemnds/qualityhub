@@ -1,4 +1,5 @@
 ---
+
 name: desenhar
 description: O fluxo de uma decisão de desenho, de uma tela ou de um componente — entende o que a tela faz, busca telas reais no Mobbin, junta as regras das skills de front, monta duas variantes no Figma com os componentes e as variáveis do arquivo, avalia cada uma (UX e factibilidade, com a escada do componente) e registra a decisão de Matthew. Use quando uma tela ou um componente pedir uma decisão de desenho, quando Matthew pedir variantes ou referências, disser "vamos desenhar X", ou chamar /desenhar.
 ---
@@ -71,16 +72,16 @@ modo de crítica) e pela `design-taste-frontend`.
    O que não existe vira **escopo novo**, com a fase que o traria.
 2. **O componente existe?** A escada, parando no primeiro degrau que resolve, conferida na
    documentação (`source-driven-development`), não de memória:
-   1. o shadcn tem;
-   2. dá para compor com o que o shadcn tem;
-   3. um registro da comunidade do shadcn tem;
-   4. um pacote de fora, pelos critérios: **peso** no que a tela baixa, **manutenção** (último
-      lançamento, mantenedores, issues com resposta), **acessibilidade** (teclado e leitor de
-      tela), **encaixe** (aceita os tokens e o Tailwind, sem estilo próprio; React 19) e
-      **licença e segurança** (MIT ou Apache; sem alerta no `osv-scanner`);
-   5. escrevemos o nosso.
+    1. o shadcn tem;
+    2. dá para compor com o que o shadcn tem;
+    3. um registro da comunidade do shadcn tem;
+    4. um pacote de fora, pelos critérios: **peso** no que a tela baixa, **manutenção** (último
+       lançamento, mantenedores, issues com resposta), **acessibilidade** (teclado e leitor de
+       tela), **encaixe** (aceita os tokens e o Tailwind, sem estilo próprio; React 19) e
+       **licença e segurança** (MIT ou Apache; sem alerta no `osv-scanner`);
+    5. escrevemos o nosso.
 
-   Degrau 4 ou 5 escolhido vai para o changelog quando o código entrar (TRD, princípio 2).
+    Degrau 4 ou 5 escolhido vai para o changelog quando o código entrar (TRD, princípio 2).
 3. **Os tokens dão?** Token novo segue a governança (`ui-ux.md` §2.2).
 
 Dúvida que a ficha não resolve (como algo rola, anima ou responde ao toque): um protótipo

@@ -135,6 +135,51 @@ describe("POST /auth/login", () => {
         expect((await tentar("outra@teste.com")).statusCode).toBe(401);
     });
 
+    it("atrás do Caddy, o limite usa o IP de quem acessa, e não o do Caddy (D1, S2)", async () => {
+        // Prepara: toda requisição chega do mesmo endereço (o Caddy), que diz no X-Forwarded-For quem acessou. Quem
+        // tenta adivinhar a senha põe um IP falso na frente a cada vez; o Caddy acrescenta o de verdade no fim
+        const peloCaddy = (encaminhadoPara: string) =>
+            app.inject({
+                method: "POST",
+                url: "/api/auth/login",
+                remoteAddress: "172.18.0.2",
+                headers: { "x-forwarded-for": encaminhadoPara },
+                payload: { email: "alvo@teste.com", senha: "SenhaErrada123!" },
+            });
+        for (let i = 0; i < 5; i++) {
+            expect((await peloCaddy(`10.0.0.${i}, 200.10.10.10`)).statusCode).toBe(401);
+        }
+
+        // Chama
+        const sextaDoAtacante = await peloCaddy("10.0.0.99, 200.10.10.10");
+        const doColegaDeVerdade = await peloCaddy("200.20.20.20");
+
+        // Confere: o IP falso da frente não renova as tentativas, e quem está em outro IP continua entrando
+        expect(sextaDoAtacante.statusCode).toBe(429);
+        expect(doColegaDeVerdade.statusCode).toBe(401);
+    });
+
+    it("de quem não é o Caddy, o X-Forwarded-For não vale: trocar o cabeçalho não renova as tentativas", async () => {
+        // Prepara: o atacante fala direto com o app e inventa um IP novo no cabeçalho a cada tentativa
+        const direto = (inventado: string) =>
+            app.inject({
+                method: "POST",
+                url: "/api/auth/login",
+                remoteAddress: "200.30.30.30",
+                headers: { "x-forwarded-for": inventado },
+                payload: { email: "outro-alvo@teste.com", senha: "SenhaErrada123!" },
+            });
+        for (let i = 0; i < 5; i++) {
+            expect((await direto(`198.51.100.${i}`)).statusCode).toBe(401);
+        }
+
+        // Chama
+        const sexta = await direto("198.51.100.99");
+
+        // Confere: contou pelo endereço da conexão, não pelo que ele inventou
+        expect(sexta.statusCode).toBe(429);
+    });
+
     it("responde 401 e mensagem quando senha está errada", async () => {
         // Prepara
         const {

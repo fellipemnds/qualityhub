@@ -16,19 +16,19 @@ próprio, com aprovação de Matthew (`CONSTRAINTS.md` §6).
 
 ## Documentos (planejamento concluído em 2026-09-24)
 
-| Documento | Responde |
-|---|---|
-| `docs/prd.md` | O quê e por quê: escopo do MVP, regras de negócio RN-xx, permissões, decisões com a analista |
-| `docs/fluxo-app.md` | Telas, navegação, etapa calculada da NC, jornadas, ações por estado, "Minhas pendências" |
-| `docs/ui-ux.md` | Fundações visuais, componentes (shadcn/ui), wireframes em texto, textos da tela |
-| `DESIGN.md` | O sistema de design como contrato (fim da B3): as regras de toda tela, os tokens, a tabela componente do Figma → arquivo React e o histórico. **Ler antes de montar uma tela** |
-| `docs/marca.md` | A marca Andon: ideia, nome, paleta (o **Grafite**, sem cor de destaque), fonte (Figtree), logotipo provisório e a assinatura da empresa |
-| `docs/trd.md` | Stack, sessão, API, anexos, testes, infraestrutura, hospedagem, ADR-33 a ADR-38 |
-| `docs/esquema-backend.md` | Modelo de dados, mudanças M1–M5, valores calculados, contrato da API, correções B1–B37 |
-| `docs/plano-implementacao.md` | **Ordem de execução**: fases A0–A7 (fundação do backend), B (design), C0–C8 (frontend em fatias), D (produção) |
-| `docs/fluxo-de-trabalho.md` | Quem faz o quê com qual modelo e esforço (os degraus, do automático ao Opus), a delegação, o protocolo do limite de 5 horas, a passagem para o Antigravity e o que falta construir (v1, 2026-10-30) |
-| `docs/changelog-arquitetura.md` | Registro de toda decisão de arquitetura e divergência do documento original. **Leia antes de propor mudança estrutural** |
-| `docs/arquitetura.md` | Documento de design **original** (histórico). Onde diverge dos documentos acima, eles valem |
+| Documento                       | Responde                                                                                                                                                                                            |
+| ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `docs/prd.md`                   | O quê e por quê: escopo do MVP, regras de negócio RN-xx, permissões, decisões com a analista                                                                                                        |
+| `docs/fluxo-app.md`             | Telas, navegação, etapa calculada da NC, jornadas, ações por estado, "Minhas pendências"                                                                                                            |
+| `docs/ui-ux.md`                 | Fundações visuais, componentes (shadcn/ui), wireframes em texto, textos da tela                                                                                                                     |
+| `DESIGN.md`                     | O sistema de design como contrato (fim da B3): as regras de toda tela, os tokens, a tabela componente do Figma → arquivo React e o histórico. **Ler antes de montar uma tela**                      |
+| `docs/marca.md`                 | A marca Andon: ideia, nome, paleta (o **Grafite**, sem cor de destaque), fonte (Figtree), logotipo provisório e a assinatura da empresa                                                             |
+| `docs/trd.md`                   | Stack, sessão, API, anexos, testes, infraestrutura, hospedagem, ADR-33 a ADR-38                                                                                                                     |
+| `docs/esquema-backend.md`       | Modelo de dados, mudanças M1–M5, valores calculados, contrato da API, correções B1–B37                                                                                                              |
+| `docs/plano-implementacao.md`   | **Ordem de execução**: fases A0–A7 (fundação do backend), B (design), C0–C8 (frontend em fatias), D (produção)                                                                                      |
+| `docs/fluxo-de-trabalho.md`     | Quem faz o quê com qual modelo e esforço (os degraus, do automático ao Opus), a delegação, o protocolo do limite de 5 horas, a passagem para o Antigravity e o que falta construir (v1, 2026-10-30) |
+| `docs/changelog-arquitetura.md` | Registro de toda decisão de arquitetura e divergência do documento original. **Leia antes de propor mudança estrutural**                                                                            |
+| `docs/arquitetura.md`           | Documento de design **original** (histórico). Onde diverge dos documentos acima, eles valem                                                                                                         |
 
 ## ⚠️ Início de toda sessão: ler `handoff.md`
 
@@ -111,6 +111,7 @@ colar a solução inteira, salvo se ele pedir. Motivo: com muitos commits
 seguidos feitos por Claude, ele deixou de reconhecer o código.
 
 A partir do plano de implementação:
+
 - **Uma branch e um Pull Request por fase**; CI verde para entrar na `main`.
   Começo: `/comecar-fase` (o PR nasce em rascunho). Cada item: `/item`
   (verifica pela `/verificar`). Fim: `/abrir-pr` (revisões da fase e
@@ -165,7 +166,9 @@ deploy` — deixa a máquina em dia depois de um `git pull`) · `npm run
 criar-admin` (o primeiro `ADMIN`, ou a recuperação dele: pergunta no
 terminal e mostra o link de convite; a `URL_DO_SISTEMA` do `.env` vai no
 link). O Biome
-(2.5.14, versão exata) usa 4 espaços e 120 colunas; JSON com 2 espaços.
+(2.6.10, versão exata) usa 4 espaços e 120 colunas; JSON com 2 espaços.
+Desde a 2.6 (2026-12-03), ele também formata Markdown e YAML: as tabelas
+saem alinhadas pela coluna mais larga, e o itálico é `_assim_`.
 Matthew usa a extensão do Biome no VS Code (Prettier desinstalado).
 `npm run lint` precisa passar antes de todo commit de código.
 
@@ -212,10 +215,10 @@ Matthew usa a extensão do Biome no VS Code (Prettier desinstalado).
   lados da corrida travam a mesma: `registroRepository.travar` (o pai ou
   o item), `usuarioRepository.travar` (quem muda a pessoa) ×
   `travarParaEscolha` (quem a escolhe), `setorRepository.travar` ×
-  `travarParaEscolha`, e o `travarSaidaDeAdmin` (*advisory lock*: cada
+  `travarParaEscolha`, e o `travarSaidaDeAdmin` (_advisory lock_: cada
   lado mexe numa pessoa diferente). Sempre `FOR NO KEY UPDATE`, nunca
   `FOR UPDATE` (ele segura a chave estrangeira da auditoria, e dois
-  ADMINs agindo um no outro davam *deadlock*). Teste de corrida pelo
+  ADMINs agindo um no outro davam _deadlock_). Teste de corrida pelo
   `pausarNoMeio` (pausa entre conferir e gravar), não pelo `Promise.all`.
 - **Permissões em três camadas**: papel (`temPapel`) → estado do registro
   → atribuição (`Atribuicao`, com `funcao: COLABORADOR | APROVADOR`).
@@ -231,8 +234,8 @@ Matthew usa a extensão do Biome no VS Code (Prettier desinstalado).
   que o item existe.
 - **Enums sempre desacoplados do Prisma**: todo enum usado em Zod/services
   tem uma versão própria em `compartilhado/entidades/` (padrão `as const`
-  - tipo derivado), nunca importa direto do client do Prisma fora dos
-    repositories.
+    - tipo derivado), nunca importa direto do client do Prisma fora dos
+      repositories.
 - **Todo módulo de entidade segue**: `<entidade>.schema.ts` (base/
   rascunho/publicação/fechamento, conforme necessário) →
   `<entidade>.repository.ts` → `<entidade>.service.ts` →

@@ -1,0 +1,5 @@
+# O agendamento do backup (supercronic, no horário de Brasília: TZ do Dockerfile)
+# Todo dia às 3h: o backup
+0 3 * * * backup.sh
+# Toda segunda às 4h: o teste de restauração do último backup
+0 4 * * 1 testar-restauracao.sh

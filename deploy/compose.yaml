@@ -1,0 +1,107 @@
+# O QualityHub em produção (D1, TRD §10.1). Rodar de dentro desta pasta (deploy/): docker compose up -d --build
+# As variáveis vêm do deploy/.env (fora do Git; o modelo é o .env.example ao lado). O guia de operação está no SETUP.md
+
+# O nome fixo: os volumes (os dados) não dependem do nome da pasta
+name: qualityhub
+
+services:
+    # A porta de entrada: HTTPS automático (tira e renova o certificado sozinho), entrega o front em / e repassa /api
+    caddy:
+        image: caddy:2.11
+        restart: unless-stopped
+        ports:
+            - "80:80" # o Let's Encrypt valida por aqui, e o Caddy redireciona para o HTTPS
+            - "443:443"
+        environment:
+            DOMINIO: ${DOMINIO:?defina o DOMINIO no deploy/.env}
+            EMAIL_AVISOS: ${EMAIL_AVISOS:?defina o EMAIL_AVISOS no deploy/.env}
+        volumes:
+            - ./Caddyfile:/etc/caddy/Caddyfile:ro
+            - ./front:/srv:ro # o front compilado (npm run build do front, C0)
+            - caddy_data:/data # a conta e o certificado: perder isto é pedir um novo
+            - caddy_config:/config
+        networks:
+            interna:
+                ipv4_address: 172.30.0.10 # fixo: é o PROXY_CONFIAVEL do app
+        depends_on:
+            app:
+                condition: service_healthy
+        logging: &logs
+            driver: json-file
+            options:
+                max-size: "10m"
+                max-file: "5"
+
+    app:
+        build:
+            context: ..
+            target: final
+        restart: unless-stopped
+        # Um init na frente do Node: sem ele, o pedido de parada não chega e o Docker o mata à força depois de 10 s
+        init: true
+        environment:
+            HOST: 0.0.0.0
+            # Só o Caddy pode dizer quem acessou (o X-Forwarded-For); sem isto, o servidor não sobe em produção (S2)
+            PROXY_CONFIAVEL: 172.30.0.10
+            DATABASE_URL: postgresql://qualityhub:${POSTGRES_PASSWORD:?defina o POSTGRES_PASSWORD no deploy/.env}@postgres:5432/qualityhub?schema=public
+            JWT_SECRET: ${JWT_SECRET:?defina o JWT_SECRET no deploy/.env}
+            URL_DO_SISTEMA: https://${DOMINIO}
+        networks:
+            - interna
+        depends_on:
+            postgres:
+                condition: service_healthy
+        logging: *logs
+
+    postgres:
+        image: postgres:17-alpine
+        restart: unless-stopped
+        environment:
+            POSTGRES_USER: qualityhub
+            POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+            POSTGRES_DB: qualityhub
+        # Nenhuma porta publicada: só o app, na rede interna, fala com o banco
+        volumes:
+            - postgres_data:/var/lib/postgresql/data
+        healthcheck:
+            test: ["CMD-SHELL", "pg_isready -U qualityhub -d qualityhub"]
+            interval: 10s
+            timeout: 5s
+            retries: 5
+        networks:
+            - interna
+        logging: *logs
+
+    # O backup: todo dia às 3h, cifrado e para fora da VPS; o teste de restauração toda segunda (deploy/backup/)
+    backup:
+        build: ./backup
+        restart: unless-stopped
+        init: true
+        # O destino, a senha da cifragem e os avisos: só no deploy/.env.backup (fora do Git). Sem ele, nada sobe: é de
+        # propósito, para não entrar em produção sem backup
+        env_file: .env.backup
+        environment:
+            PGHOST: postgres
+            PGUSER: qualityhub
+            PGDATABASE: qualityhub
+            PGPASSWORD: ${POSTGRES_PASSWORD}
+        volumes:
+            - anexos:/anexos:ro # os anexos do app (entram na C5); só leitura
+        networks:
+            - interna
+        depends_on:
+            postgres:
+                condition: service_healthy
+        logging: *logs
+
+networks:
+    interna:
+        ipam:
+            config:
+                - subnet: 172.30.0.0/24
+
+volumes:
+    postgres_data:
+    anexos:
+    caddy_data:
+    caddy_config:

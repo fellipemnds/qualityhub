@@ -20,6 +20,7 @@ export async function investigacaoRoutes(app: FastifyInstance) {
         url: "/nc/:naoConformidadeId/investigacoes",
         onRequest: [autenticar],
         schema: {
+            operationId: "criarRascunhoInvestigacao",
             params: z.object({ naoConformidadeId: z.uuid() }),
             body: investigacaoRascunhoSchema,
             response: { 201: investigacaoRespostaSchema, "4xx": erroSchema },
@@ -32,6 +33,7 @@ export async function investigacaoRoutes(app: FastifyInstance) {
         url: "/investigacoes/:id",
         onRequest: [autenticar],
         schema: {
+            operationId: "atualizarInvestigacao",
             params: z.object({ id: z.uuid() }),
             body: investigacaoRascunhoSchema,
             response: { 200: investigacaoRespostaSchema, "4xx": erroSchema },
@@ -44,6 +46,7 @@ export async function investigacaoRoutes(app: FastifyInstance) {
         url: "/investigacoes/:id",
         onRequest: [autenticar],
         schema: {
+            operationId: "excluirRascunhoInvestigacao",
             params: z.object({ id: z.uuid() }),
             response: { 204: z.null(), "4xx": erroSchema },
         },
@@ -55,6 +58,7 @@ export async function investigacaoRoutes(app: FastifyInstance) {
         url: "/investigacoes/:id/publicar",
         onRequest: [autenticar],
         schema: {
+            operationId: "publicarInvestigacao",
             params: z.object({ id: z.uuid() }),
             response: { 200: investigacaoRespostaSchema, "4xx": erroSchema },
         },
@@ -66,6 +70,7 @@ export async function investigacaoRoutes(app: FastifyInstance) {
         url: "/investigacoes/:id/submeter",
         onRequest: [autenticar],
         schema: {
+            operationId: "submeterInvestigacao",
             params: z.object({ id: z.uuid() }),
             response: { 200: investigacaoRespostaSchema, "4xx": erroSchema },
         },
@@ -77,6 +82,7 @@ export async function investigacaoRoutes(app: FastifyInstance) {
         url: "/investigacoes/:id/retirar",
         onRequest: [autenticar],
         schema: {
+            operationId: "retirarInvestigacao",
             params: z.object({ id: z.uuid() }),
             response: { 200: investigacaoRespostaSchema, "4xx": erroSchema },
         },
@@ -88,6 +94,7 @@ export async function investigacaoRoutes(app: FastifyInstance) {
         url: "/investigacoes/:id/decidir",
         onRequest: [autenticar],
         schema: {
+            operationId: "decidirInvestigacao",
             params: z.object({ id: z.uuid() }),
             body: decisaoSchema,
             response: { 200: investigacaoRespostaSchema, "4xx": erroSchema },
@@ -100,6 +107,7 @@ export async function investigacaoRoutes(app: FastifyInstance) {
         url: "/investigacoes/:id/cancelar",
         onRequest: [autenticar],
         schema: {
+            operationId: "cancelarInvestigacao",
             params: z.object({ id: z.uuid() }),
             body: motivoSchema,
             response: { 200: investigacaoRespostaSchema, "4xx": erroSchema },
@@ -112,6 +120,7 @@ export async function investigacaoRoutes(app: FastifyInstance) {
         url: "/investigacoes/:id",
         onRequest: [autenticar],
         schema: {
+            operationId: "buscarPorIdInvestigacao",
             params: z.object({ id: z.uuid() }),
             response: { 200: investigacaoDetalheRespostaSchema, "4xx": erroSchema },
         },
@@ -123,6 +132,7 @@ export async function investigacaoRoutes(app: FastifyInstance) {
         url: "/investigacoes",
         onRequest: [autenticar],
         schema: {
+            operationId: "listarInvestigacoes",
             querystring: investigacaoFiltrosListagemSchema,
             response: { 200: paginaSchema(investigacaoRespostaSchema), "4xx": erroSchema },
         },

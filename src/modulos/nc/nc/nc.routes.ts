@@ -21,6 +21,7 @@ export async function ncRoutes(app: FastifyInstance) {
         url: "/nc",
         onRequest: [autenticar],
         schema: {
+            operationId: "criarRascunhoNC",
             body: ncRascunhoSchema,
             response: { 201: ncRespostaSchema, "4xx": erroSchema },
         },
@@ -32,6 +33,7 @@ export async function ncRoutes(app: FastifyInstance) {
         url: "/nc/:id",
         onRequest: [autenticar],
         schema: {
+            operationId: "atualizarNC",
             params: z.object({ id: z.uuid() }),
             body: ncRascunhoSchema,
             response: { 200: ncRespostaSchema, "4xx": erroSchema },
@@ -44,6 +46,7 @@ export async function ncRoutes(app: FastifyInstance) {
         url: "/nc/:id",
         onRequest: [autenticar],
         schema: {
+            operationId: "excluirRascunhoNC",
             params: z.object({ id: z.uuid() }),
             response: { 204: z.null(), "4xx": erroSchema },
         },
@@ -55,6 +58,7 @@ export async function ncRoutes(app: FastifyInstance) {
         url: "/nc/:id/publicar",
         onRequest: [autenticar],
         schema: {
+            operationId: "publicarNC",
             params: z.object({ id: z.uuid() }),
             response: { 200: ncRespostaSchema, "4xx": erroSchema },
         },
@@ -66,6 +70,7 @@ export async function ncRoutes(app: FastifyInstance) {
         url: "/nc/:id/submeter",
         onRequest: [autenticar],
         schema: {
+            operationId: "submeterNC",
             params: z.object({ id: z.uuid() }),
             response: { 200: ncRespostaSchema, "4xx": erroSchema },
         },
@@ -77,6 +82,7 @@ export async function ncRoutes(app: FastifyInstance) {
         url: "/nc/:id/retirar",
         onRequest: [autenticar],
         schema: {
+            operationId: "retirarNC",
             params: z.object({ id: z.uuid() }),
             response: { 200: ncRespostaSchema, "4xx": erroSchema },
         },
@@ -88,6 +94,7 @@ export async function ncRoutes(app: FastifyInstance) {
         url: "/nc/:id/checklist-fechamento",
         onRequest: [autenticar],
         schema: {
+            operationId: "checklistFechamentoNC",
             params: z.object({ id: z.uuid() }),
             response: { 200: checklistFechamentoRespostaSchema, "4xx": erroSchema },
         },
@@ -99,6 +106,7 @@ export async function ncRoutes(app: FastifyInstance) {
         url: "/nc/:id/decidir",
         onRequest: [autenticar],
         schema: {
+            operationId: "decidirNC",
             params: z.object({ id: z.uuid() }),
             body: decisaoSchema,
             response: { 200: ncRespostaSchema, "4xx": erroSchema },
@@ -111,6 +119,7 @@ export async function ncRoutes(app: FastifyInstance) {
         url: "/nc/:id/reabrir",
         onRequest: [autenticar],
         schema: {
+            operationId: "reabrirNC",
             params: z.object({ id: z.uuid() }),
             body: motivoSchema,
             response: { 200: ncRespostaSchema, "4xx": erroSchema },
@@ -123,6 +132,7 @@ export async function ncRoutes(app: FastifyInstance) {
         url: "/nc/:id/cancelar",
         onRequest: [autenticar],
         schema: {
+            operationId: "cancelarNC",
             params: z.object({ id: z.uuid() }),
             body: motivoSchema,
             response: { 200: ncRespostaSchema, "4xx": erroSchema },
@@ -135,6 +145,7 @@ export async function ncRoutes(app: FastifyInstance) {
         url: "/nc/:id",
         onRequest: [autenticar],
         schema: {
+            operationId: "buscarPorIdNC",
             params: z.object({ id: z.uuid() }),
             response: { 200: ncDetalheRespostaSchema, "4xx": erroSchema },
         },
@@ -146,6 +157,7 @@ export async function ncRoutes(app: FastifyInstance) {
         url: "/nc",
         onRequest: [autenticar],
         schema: {
+            operationId: "listarNC",
             querystring: ncFiltrosListagemSchema,
             response: { 200: paginaSchema(ncRespostaSchema), "4xx": erroSchema },
         },
