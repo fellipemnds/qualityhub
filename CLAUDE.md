@@ -166,7 +166,9 @@ deploy` — deixa a máquina em dia depois de um `git pull`) · `npm run
 criar-admin` (o primeiro `ADMIN`, ou a recuperação dele: pergunta no
 terminal e mostra o link de convite; a `URL_DO_SISTEMA` do `.env` vai no
 link). O Biome
-(2.5.14, versão exata) usa 4 espaços e 120 colunas; JSON com 2 espaços.
+(2.6.10, versão exata) usa 4 espaços e 120 colunas; JSON com 2 espaços.
+Desde a 2.6 (2026-12-03), ele também formata Markdown e YAML: as tabelas
+saem alinhadas pela coluna mais larga, e o itálico é `_assim_`.
 Matthew usa a extensão do Biome no VS Code (Prettier desinstalado).
 `npm run lint` precisa passar antes de todo commit de código.
 
