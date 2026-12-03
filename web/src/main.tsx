@@ -8,9 +8,9 @@ import { ExigirTela } from "@/components/exigir-tela";
 import { Casca } from "@/components/shell/casca";
 import { seguirTemaDoAparelho } from "@/lib/tema";
 import { DefinirSenha } from "@/paginas/definir-senha";
-import { EmBreve } from "@/paginas/em-breve";
 import { Eu } from "@/paginas/eu";
 import { Login } from "@/paginas/login";
+import { PaginaNCs } from "@/paginas/ncs/pagina-ncs";
 import { Raiz } from "@/paginas/raiz";
 import { NenhumSetorEscolhido, PaginaSetores } from "@/paginas/setores/pagina-setores";
 import { NovoSetor, Setor } from "@/paginas/setores/setor";
@@ -37,7 +37,7 @@ const rotas = createBrowserRouter([
                 path: "/ncs",
                 element: (
                     <ExigirTela tela="NCS">
-                        <EmBreve titulo="Não Conformidades" />
+                        <PaginaNCs />
                     </ExigirTela>
                 ),
             },

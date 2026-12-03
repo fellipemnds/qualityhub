@@ -8,6 +8,18 @@ export const ROTULO = {
         FECHADO: "Fechada",
         CANCELADO: "Cancelada",
     },
+    // A etapa calculada da NC (fluxo-app.md §4)
+    etapa: {
+        RASCUNHO: "Rascunho",
+        AGUARDANDO_APROVACAO_FECHAMENTO: "Aguardando aprovação do fechamento",
+        AGUARDANDO_CLASSIFICACAO: "Aguardando classificação",
+        EM_INVESTIGACAO: "Em investigação",
+        AGUARDANDO_CONTENCAO: "Aguardando contenção",
+        PRONTA_PARA_FECHAMENTO: "Pronta para fechamento",
+        FECHADA_ACAO_EM_EXECUCAO: "Fechada · ação em execução",
+        FECHADA_EM_VERIFICACAO: "Fechada · em verificação",
+        CONCLUIDA: "Concluída",
+    },
     tipo: {
         NAO_CONFORMIDADE: "Não Conformidade",
         CLASSIFICACAO: "Classificação",
