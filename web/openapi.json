@@ -2676,6 +2676,40 @@
                                 "type": "null"
                               }
                             ]
+                          },
+                          "etapa": {
+                            "type": "string",
+                            "enum": [
+                              "RASCUNHO",
+                              "AGUARDANDO_APROVACAO_FECHAMENTO",
+                              "AGUARDANDO_CLASSIFICACAO",
+                              "EM_INVESTIGACAO",
+                              "AGUARDANDO_CONTENCAO",
+                              "PRONTA_PARA_FECHAMENTO",
+                              "FECHADA_ACAO_EM_EXECUCAO",
+                              "FECHADA_EM_VERIFICACAO",
+                              "CONCLUIDA"
+                            ]
+                          },
+                          "indicadores": {
+                            "type": "object",
+                            "properties": {
+                              "contencaoEmAndamento": {
+                                "type": "boolean"
+                              },
+                              "prazoVencido": {
+                                "type": "boolean"
+                              },
+                              "reaberta": {
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "contencaoEmAndamento",
+                              "prazoVencido",
+                              "reaberta"
+                            ],
+                            "additionalProperties": false
                           }
                         },
                         "required": [
@@ -2695,7 +2729,9 @@
                           "mudancasSGQ",
                           "setorId",
                           "origem",
-                          "detectadoEm"
+                          "detectadoEm",
+                          "etapa",
+                          "indicadores"
                         ],
                         "additionalProperties": false
                       }
@@ -3228,6 +3264,336 @@
                         "string",
                         "null"
                       ]
+                    },
+                    "etapa": {
+                      "type": "string",
+                      "enum": [
+                        "RASCUNHO",
+                        "AGUARDANDO_APROVACAO_FECHAMENTO",
+                        "AGUARDANDO_CLASSIFICACAO",
+                        "EM_INVESTIGACAO",
+                        "AGUARDANDO_CONTENCAO",
+                        "PRONTA_PARA_FECHAMENTO",
+                        "FECHADA_ACAO_EM_EXECUCAO",
+                        "FECHADA_EM_VERIFICACAO",
+                        "CONCLUIDA"
+                      ]
+                    },
+                    "indicadores": {
+                      "type": "object",
+                      "properties": {
+                        "contencaoEmAndamento": {
+                          "type": "boolean"
+                        },
+                        "prazoVencido": {
+                          "type": "boolean"
+                        },
+                        "reaberta": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "contencaoEmAndamento",
+                        "prazoVencido",
+                        "reaberta"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "filhos": {
+                      "type": "object",
+                      "properties": {
+                        "classificacoes": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              "codigo": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "estado": {
+                                "type": "string",
+                                "enum": [
+                                  "RASCUNHO",
+                                  "ABERTO",
+                                  "EM_APROVACAO",
+                                  "FECHADO",
+                                  "CANCELADO"
+                                ]
+                              },
+                              "criadoEm": {
+                                "type": "string",
+                                "format": "date-time"
+                              },
+                              "valor": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "MAIOR",
+                                      "MENOR"
+                                    ]
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "codigo",
+                              "estado",
+                              "criadoEm",
+                              "valor"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "contencoes": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              "codigo": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "estado": {
+                                "type": "string",
+                                "enum": [
+                                  "RASCUNHO",
+                                  "ABERTO",
+                                  "EM_APROVACAO",
+                                  "FECHADO",
+                                  "CANCELADO"
+                                ]
+                              },
+                              "criadoEm": {
+                                "type": "string",
+                                "format": "date-time"
+                              },
+                              "descricao": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "codigo",
+                              "estado",
+                              "criadoEm",
+                              "descricao"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "investigacoes": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              "codigo": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "estado": {
+                                "type": "string",
+                                "enum": [
+                                  "RASCUNHO",
+                                  "ABERTO",
+                                  "EM_APROVACAO",
+                                  "FECHADO",
+                                  "CANCELADO"
+                                ]
+                              },
+                              "criadoEm": {
+                                "type": "string",
+                                "format": "date-time"
+                              },
+                              "realProblema": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "codigo",
+                              "estado",
+                              "criadoEm",
+                              "realProblema"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "acoesCorretivas": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              "codigo": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "estado": {
+                                "type": "string",
+                                "enum": [
+                                  "RASCUNHO",
+                                  "ABERTO",
+                                  "EM_APROVACAO",
+                                  "FECHADO",
+                                  "CANCELADO"
+                                ]
+                              },
+                              "criadoEm": {
+                                "type": "string",
+                                "format": "date-time"
+                              },
+                              "descricao": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "prazo": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "format": "date"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "investigacaoId": {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              "planoAprovado": {
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "codigo",
+                              "estado",
+                              "criadoEm",
+                              "descricao",
+                              "prazo",
+                              "investigacaoId",
+                              "planoAprovado"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "verificacoes": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              "codigo": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "estado": {
+                                "type": "string",
+                                "enum": [
+                                  "RASCUNHO",
+                                  "ABERTO",
+                                  "EM_APROVACAO",
+                                  "FECHADO",
+                                  "CANCELADO"
+                                ]
+                              },
+                              "criadoEm": {
+                                "type": "string",
+                                "format": "date-time"
+                              },
+                              "prazo": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "format": "date"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "acaoCorretivaId": {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              "codigoDaAcao": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "codigo",
+                              "estado",
+                              "criadoEm",
+                              "prazo",
+                              "acaoCorretivaId",
+                              "codigoDaAcao"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "classificacoes",
+                        "contencoes",
+                        "investigacoes",
+                        "acoesCorretivas",
+                        "verificacoes"
+                      ],
+                      "additionalProperties": false
                     }
                   },
                   "required": [
@@ -3248,7 +3614,10 @@
                     "setorId",
                     "origem",
                     "detectadoEm",
-                    "ultimoMotivoReprovacao"
+                    "ultimoMotivoReprovacao",
+                    "etapa",
+                    "indicadores",
+                    "filhos"
                   ],
                   "additionalProperties": false
                 }
