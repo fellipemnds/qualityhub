@@ -500,9 +500,13 @@ vice-versa), a rotina de limpeza (§10.4) resolve.
 
 - **Logs:** Pino (padrão do Fastify), em JSON, no `stdout`; rotação pelo
   Docker. Nunca registrar senha, token ou cookie.
-- **Saúde:** `GET /api/saude` confere banco e armazenamento — usado pelo
-  Docker para reiniciar o `app` se ele travar, e por um **monitor
-  externo gratuito** que avisa Matthew por e-mail se o sistema cair
+- **Saúde:** `GET /api/saude` confere o banco (D1; o armazenamento entra
+  com os anexos, C5) e responde 503 sem ele. O healthcheck do Docker a usa
+  para marcar o `app` como `unhealthy` no `docker compose ps` e para o
+  `depends_on`, mas **o Docker não reinicia um contêiner `unhealthy`**
+  (medido em 2026-12-02: banco parado, `restarts=0`; corrigido aqui, o
+  texto antigo dizia o contrário). Quem avisa que o sistema caiu é o
+  **monitor externo gratuito**, por e-mail: obrigatório, e não um extra
   (sem TI, ninguém mais vai perceber).
 - **Limpeza de anexos órfãos:** rotina semanal que compara armazenamento
   e tabela e remove o que sobrou de um lado só (com log do que removeu).

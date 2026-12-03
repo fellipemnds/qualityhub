@@ -55,6 +55,32 @@ abaixo são **exceções de prazo**, de Matthew, e valem para esta entrega.
   em 90 dias, e uma renovação mal configurada derrubaria o sistema em
   março, nas mãos de quem não é de TI. O desenho não muda: ele é o único
   com porta aberta, entrega o front em `/` e repassa `/api` ao app.
+- **O Compose de produção** (revisado pelo `planejador` antes do código,
+  que montou a imagem e um Compose de teste; decisões de Matthew em
+  2026-12-02):
+  - **As migrations rodam na subida do app** (`prisma migrate deploy` e
+    depois o servidor), como o TRD §10.1 já dizia, e não num serviço
+    `migrar` à parte: três serviços e um log só para quem opera, e sem a
+    armadilha do `restart: unless-stopped` reiniciando sem fim um serviço
+    que termina. Para isso, o `prisma` (CLI) foi para `dependencies`.
+  - **Os arquivos de produção ficam em `deploy/`** (`compose.yaml`,
+    `Caddyfile` e o `.env` dela, fora do Git), com `name: qualityhub`: um
+    `docker compose up` digitado na raiz, sem `-f`, subiria o Compose de
+    desenvolvimento (senha `qualityhub_dev`).
+  - **O e-mail de aviso do Let's Encrypt é o de Matthew** (a opção
+    `email` do Caddy, pela `deploy/.env`). O Caddy renova sozinho; o
+    e-mail só chega se a renovação falhar, e Matthew aceitou recebê-lo
+    nas férias.
+  - **Só o registro A no DNS, sem AAAA**: quem chega por IPv6 passa pelo
+    repassador do Docker e aparece com o endereço dele, e o limite do
+    login voltaria a juntar todo mundo.
+  - **A `PROXY_CONFIAVEL` é o IP fixo do Caddy na rede do Compose**, posto
+    no próprio `compose.yaml` (não é segredo); em produção, sem ela, o
+    servidor não sobe. O Caddy descarta o `X-Forwarded-For` que vem de quem
+    acessa (documentação do `reverse_proxy`, provado no teste do
+    `planejador`), então só o endereço real chega ao app.
+  - **`init: true` no app**: sem ele, o Node não recebe o pedido de parada
+    e o `docker compose stop` levava 10 s e o matava à força.
 - **Deploy no fim de semana pelo PC de casa**, se a VPS sair a tempo; o
   primeiro deploy é do PC do trabalho, quinta à noite ou sexta.
 
