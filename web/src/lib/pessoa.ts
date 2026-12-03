@@ -1,4 +1,5 @@
 import type { BuscarEu200PapeisItem } from "@/api/gerado";
+import { ROTULO } from "@/lib/rotulos";
 
 // O avatar gerado pelo nome (docs/marca.md): as iniciais do primeiro e do último nome
 export function iniciais(nome: string): string {
@@ -8,16 +9,8 @@ export function iniciais(nome: string): string {
     return (primeira + ultima).toUpperCase();
 }
 
-// Os nomes dos papéis na tela, na ordem da hierarquia do PRD (o mapa de rótulos de todos os enums vem na T03)
-const ROTULO_DO_PAPEL: Record<BuscarEu200PapeisItem, string> = {
-    VISUALIZADOR: "Visualizador",
-    EDITOR: "Editor",
-    APROVADOR: "Aprovador",
-    GERENTE: "Gerente",
-    ADMIN: "Admin",
-};
-
+// Os papéis na ordem da hierarquia do PRD, com os nomes do mapa único (lib/rotulos.ts)
 export function rotuloDosPapeis(papeis: BuscarEu200PapeisItem[]): string {
-    const ordenados = (Object.keys(ROTULO_DO_PAPEL) as BuscarEu200PapeisItem[]).filter((p) => papeis.includes(p));
-    return ordenados.length > 0 ? ordenados.map((p) => ROTULO_DO_PAPEL[p]).join(" · ") : "Sem papel";
+    const ordenados = (Object.keys(ROTULO.papel) as BuscarEu200PapeisItem[]).filter((p) => papeis.includes(p));
+    return ordenados.length > 0 ? ordenados.map((p) => ROTULO.papel[p]).join(" · ") : "Sem papel";
 }

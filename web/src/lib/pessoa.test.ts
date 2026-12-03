@@ -21,7 +21,7 @@ describe("iniciais", () => {
 
 describe("rotuloDosPapeis", () => {
     it("na ordem da hierarquia, com os nomes da tela", () => {
-        expect(rotuloDosPapeis(["ADMIN", "EDITOR", "GERENTE"])).toBe("Editor · Gerente · Admin");
+        expect(rotuloDosPapeis(["ADMIN", "EDITOR", "GERENTE"])).toBe("Editor · Gerente · Administrador");
     });
 
     it("sem papel", () => {
