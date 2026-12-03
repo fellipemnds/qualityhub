@@ -39,7 +39,7 @@ export const ncRepository = {
     },
 
     async buscarComFilhos(tx: ClientePrisma, id: string) {
-        return tx.naoConformidade.findUnique({ where: { id }, include: INCLUIR_FILHOS });
+        return tx.naoConformidade.findUniqueOrThrow({ where: { id }, include: INCLUIR_FILHOS });
     },
 
     async atualizar(tx: ClientePrisma, id: string, dados: NCRascunhoInput) {

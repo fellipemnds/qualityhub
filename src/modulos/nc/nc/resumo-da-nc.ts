@@ -1,7 +1,7 @@
 import { calcularEtapa } from "./calcular-etapa.js";
 import type { ncRepository } from "./nc.repository.js";
 
-export type NCComFilhos = NonNullable<Awaited<ReturnType<typeof ncRepository.buscarComFilhos>>>;
+export type NCComFilhos = Awaited<ReturnType<typeof ncRepository.buscarComFilhos>>;
 
 type ComRegistro = {
     registro: { id: string; codigo: string | null; estado: NCComFilhos["registro"]["estado"]; criadoEm: Date };

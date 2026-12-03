@@ -227,10 +227,8 @@ export const ncService = {
             throw new SemPermissaoError("Você não tem permissões suficientes para visualizar.");
         }
 
+        // O registro já foi conferido acima (404 se não existe): a linha da NC existe com ele (chave compartilhada)
         const ncComFilhos = await ncRepository.buscarComFilhos(prisma, registroId);
-        if (ncComFilhos === null) {
-            throw new NaoEncontradoError("Item não encontrado.");
-        }
         const { registro: _registro, classificacoes, contencoes, investigacoes, acoesCorretivas, ...nc } = ncComFilhos;
 
         const ultimoMotivoReprovacao = await aprovacaoRepository.ultimoMotivoReprovacao(prisma, registroId);
