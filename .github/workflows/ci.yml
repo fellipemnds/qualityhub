@@ -24,6 +24,7 @@ jobs:
             - run: npm run build
             # O front (web/): as dependências, o typecheck e o build (o lint é o Biome da raiz, acima)
             - run: npm ci --prefix web
+            - run: npm test --prefix web
             - run: npm run build --prefix web
             # O Testcontainers baixa o Postgres e o ryuk do Docker Hub. Sem login, o limite de downloads é por endereço, e
             # as máquinas do GitHub dividem endereços: a suíte caía sem rodar nenhum teste (2026-10-09). O token é só de
