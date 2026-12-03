@@ -123,7 +123,7 @@ Antes: Matthew manda o e-mail (com o corte) e faz o merge do PR #16.
   `node dist/criar-admin.js` na imagem (o `npm run criar-admin` usa o `tsx`, que não está na imagem final);
   o `SETUP.md` §14 "Operação em produção" em ordem (build no PC, os `.env`, o front, `up -d --build`, o
   primeiro ADMIN, o canário, o backup, a restauração, o alarme, o monitor externo, o teste a frio e **como
-  voltar atrás**); o plano B com `DOMINIO=localhost` no PC. Matthew revisa o passo a passo inteiro.
+  voltar atrás**); o plano B com `DOMINIO=localhost` no PC. Matthew revisa o passo a passo inteiro. **Feito** (2026-12-03, no PC do trabalho): o ensaio inteiro com os Dockerfiles reais (as duas imagens, a subida com as 19 migrations, o `node dist/criar-admin.js` na imagem, o canário, o backup, o teste de restauração, a restauração da produção e a falha provocada do backup); o `SETUP.md` §14; o front compilado num contêiner do Node (a VPS não precisa de Node). Achados: o **B38** (a trava do `restaurar.sh` deixava passar com o app subindo; corrigido), o nome de projeto `qualityhub` igual ao do banco de desenvolvimento (no PC, `-p qualityhub-ensaio`) e a pasta `deploy/front` que não pode ser apagada. **Falta:** Matthew revisar o §14; o que só a VPS prova (DNS, certificado, destino da Oracle, avisos, teste a frio).
 - **T02 · A casca** (M, QH-8): doca e barra do celular sem busca; menu da pessoa com Sair e Sair de todos;
   rota por papel; `/` leva à tela inicial do `GET /auth/eu` (com a troca enquanto a tela não existe); T-13 Eu
   mínima. `destinosDoPapel` com teste. Matthew revisa a guarda de rota.

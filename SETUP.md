@@ -721,3 +721,166 @@ Com o ambiente pronto, vale tudo do §4 do `CONSTRAINTS.md` e da `/verificar`, i
 
 - O **github.dev** (no GitHub, abrir o repositório e apertar `.`, ou trocar `github.com` por `github.dev` no endereço) abre o VS Code no navegador, também no iPad: dá para **ler o código, ver o diff do PR e editar** com commit direto, mas **não tem terminal**: nada roda (nem lint, nem testes). Bom para revisar o que o Claude fez na nuvem.
 - Rodar código no navegador seria o **GitHub Codespaces**, que é outro produto (um computador da nuvem do GitHub, com cota mensal), e não está configurado no projeto.
+
+## 14. Operação em produção (a VPS da Nortetel)
+
+O passo a passo do deploy, na ordem. **Todo comando roda dentro da pasta `deploy/`, na VPS**, salvo quando o passo diz
+outra coisa. Provado no ensaio do PC em 2026-12-03 (T01 da entrega): as duas imagens, a subida, o primeiro ADMIN, o
+canário, o backup, o teste de restauração e a restauração da produção. O que **só a VPS prova** está marcado com 🌐.
+
+### 14.1 Uma vez, antes de tudo
+
+1. **A VPS:** Ubuntu 24.04, acesso por SSH **com chave** (sem senha). Firewall só com 22, 80 e 443:
+
+    ```bash
+    sudo ufw allow OpenSSH && sudo ufw allow 80/tcp && sudo ufw allow 443/tcp && sudo ufw enable
+    ```
+
+2. **O Docker Engine e o plugin do Compose**, pelo guia oficial do Docker para Ubuntu (o pacote `docker-ce` e o
+   `docker-compose-plugin`), e o usuário no grupo `docker`. Node **não** precisa: o front compila num contêiner.
+3. 🌐 **O DNS:** um registro **A** do subdomínio apontando para o IP da VPS, **sem AAAA** (changelog, "Entrega à
+   Nortetel"). Conferir antes de subir: `getent hosts <o subdomínio>` mostra o IP da VPS.
+4. **O código:** `git clone` do repositório na pasta de casa. Com o repositório privado, uma _deploy key_ só de
+   leitura (GitHub → Settings → Deploy keys).
+5. 🌐 **O destino do backup** (Oracle Cloud Always Free, região de origem **São Paulo**, escolhida no cadastro; changelog,
+   "O backup"): um _bucket_ privado e uma _Customer Secret Key_ (a chave S3) do usuário do backup. O endpoint do
+   `.env.backup` é `https://<namespace>.compat.objectstorage.sa-saopaulo-1.oraclecloud.com`, e o `REMOTE` é
+   `destino:<nome do bucket>/qualityhub`.
+6. 🌐 **Os avisos**, todos gratuitos e por e-mail, para Matthew e para a pessoa indicada pelo supervisor:
+    - no healthchecks.io, dois _checks_: o backup diário (prazo de 1 dia, tolerância de 2 h) e o teste semanal (prazo
+      de 7 dias). As duas URLs vão no `.env.backup`;
+    - um monitor do site (UptimeRobot ou parecido) chamando `https://<o subdomínio>/api/saude` a cada 5 minutos. Sem
+      ele, ninguém fica sabendo que o sistema caiu: o Docker não reinicia um app `unhealthy` (TRD §10.4).
+
+### 14.2 Os dois `.env`
+
+```bash
+cp .env.example .env && chmod 600 .env
+cp .env.backup.example .env.backup && chmod 600 .env.backup
+```
+
+- No `.env`: o `DOMINIO` (sem `https://`), o `EMAIL_AVISOS` e as duas senhas, cada uma com `openssl rand -hex 32`.
+- No `.env.backup`: o destino (o bloco S3) e a senha e o sal da cifragem, também com `openssl rand -hex 32`, **ofuscados**
+  (o comando está no próprio arquivo). **Antes de ofuscar**, guarde os dois em texto: no gerenciador de senhas de
+  Matthew e impressos no envelope lacrado com o supervisor. Sem eles, nenhum backup abre.
+
+### 14.3 A primeira subida
+
+1. O front, compilado num contêiner do Node (vai para `deploy/front`). Rodar **na raiz do repositório**:
+
+    ```bash
+    docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD":/app -w /app/web node:24.23.0-bookworm-slim sh -c "npm ci && npm run build"
+    ```
+
+    ⚠️ **Nunca apague a pasta `deploy/front`** (o build só esvazia o conteúdo). Apagada, o Caddy fica preso à pasta
+    velha e responde 404; o conserto é recriar o contêiner dele (`docker compose rm -s caddy` e `docker compose up -d`).
+
+2. As imagens e a subida (as migrations rodam sozinhas, na subida do app):
+
+    ```bash
+    docker compose build
+    docker compose up -d
+    ```
+
+3. Conferir: os quatro serviços de pé, o app `healthy`, a API e o front:
+
+    ```bash
+    docker compose ps
+    curl -s https://<o subdomínio>/api/saude
+    ```
+
+    Esperado: `{"status":"ok"}`. 🌐 O certificado sai sozinho no primeiro acesso (o Caddy pede ao Let's Encrypt pela
+    porta 80); se não sair, `docker compose logs caddy` diz o porquê (quase sempre o DNS ou a porta fechada).
+
+### 14.4 O primeiro ADMIN
+
+O `npm run criar-admin` do PC usa o `tsx`, que não está na imagem. Na VPS:
+
+```bash
+docker compose exec app node dist/criar-admin.js
+```
+
+Ele pergunta o nome, o e-mail e o setor, pede a confirmação e mostra o link para definir a senha (vale 72 h, uma vez
+só). O primeiro ADMIN é Matthew; pelo sistema, ele convida como ADMIN a pessoa que o supervisor indicar.
+
+### 14.5 O backup, antes de ter dado de verdade
+
+```bash
+docker compose exec backup criar-canario.sh
+docker compose exec backup backup.sh agora
+docker compose exec backup testar-restauracao.sh
+```
+
+Os três terminam em `OK`. Depois, o backup roda sozinho às 3h, e o teste de restauração toda segunda.
+
+🌐 **O alarme provocado** (prova que o aviso chega): um backup diário com o destino errado, só neste comando:
+
+```bash
+docker compose exec -e RCLONE_CONFIG_DESTINO_ENDPOINT=https://invalido.example backup backup.sh
+```
+
+Ele falha, e em minutos chega o e-mail do healthchecks.io. Depois, um `docker compose exec backup backup.sh` normal
+deixa o _check_ verde de novo.
+
+### 14.6 🌐 O teste a frio
+
+De **outro aparelho, fora da rede da Nortetel** (o celular no 4G): abrir o endereço, conferir o cadeado (certificado
+válido), entrar com o ADMIN e sair. É o que a equipe vai ver na segunda.
+
+### 14.7 Atualizar (um deploy novo)
+
+```bash
+docker compose exec backup backup.sh agora
+git pull
+```
+
+Depois, o front (o comando do §14.3, passo 1, na raiz) e:
+
+```bash
+docker compose up -d --build
+docker compose ps
+```
+
+O backup **antes** do `git pull` é o caminho de volta, se a versão nova tiver migration (§14.8).
+
+### 14.8 Voltar atrás
+
+- **A versão nova não trouxe migration:** voltar o código e subir de novo.
+
+    ```bash
+    git log --oneline -5
+    git checkout <o commit anterior>
+    docker compose up -d --build
+    ```
+
+- **Trouxe migration** (as migrations não se desfazem): voltar o código **e** o banco, pelo backup feito antes do
+  deploy. **Só Matthew, ou alguém com ele ao telefone.**
+
+    ```bash
+    docker compose stop app
+    docker compose run --rm backup restaurar.sh manual/<a pasta de antes do deploy> --substituir-producao
+    git checkout <o commit anterior>
+    docker compose up -d --build
+    ```
+
+    O `restaurar.sh` recusa com o app ligado **ou subindo** (B38), pede que se digite `RESTAURAR` e faz um backup de
+    segurança antes de substituir. Para só conferir um backup, sem tocar na produção:
+    `docker compose run --rm backup restaurar.sh` (restaura num banco novo, ao lado).
+
+### 14.9 O dia a dia
+
+- **Os logs:** `docker compose logs app --tail 100` (ou `backup`, `caddy`).
+- **Reiniciar tudo:** `docker compose restart`. Os dados ficam nos volumes; o `docker compose down` também os guarda,
+  mas **`down -v` apaga o banco**: nunca.
+
+### 14.10 Plano B: o ensaio no PC
+
+Sem VPS, o mesmo caminho roda no PC com `DOMINIO=localhost` (o Caddy usa um certificado próprio, e o navegador avisa;
+o `curl` precisa do `-k`). Duas diferenças:
+
+- **O nome do projeto:** o banco de desenvolvimento já usa o projeto `qualityhub` no Docker, o mesmo nome fixo do
+  `compose.yaml`. No PC, todo comando leva `-p qualityhub-ensaio` (`docker compose -p qualityhub-ensaio up -d`), senão
+  os dois se misturam.
+- **O destino do backup:** sem um destino de verdade, o `.env.backup` do ensaio usa `RCLONE_CONFIG_DESTINO_TYPE=local`,
+  que guarda **dentro** do contêiner do backup. Por isso, no ensaio, a restauração roda pelo `exec` (o contêiner que
+  existe), e não pelo `run --rm` (um contêiner novo, que não enxerga aquela pasta).
