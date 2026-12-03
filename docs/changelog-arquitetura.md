@@ -100,7 +100,9 @@ abaixo são **exceções de prazo**, de Matthew, e valem para esta entrega.
     - **A trava de "app parado" do `restaurar.sh` pergunta ao próprio app**
       (`/api/saude`): contar conexões ao banco não serve, porque o app fecha
       as ociosas em segundos (achado no laboratório: a trava deixava passar
-      com o app ligado).
+      com o app ligado). **Trocada em 03/12 (B38):** subindo, o app ainda
+      não responde e a trava deixava passar; agora ela pergunta se o nome
+      `app` resolve no DNS interno, que só some com o contêiner parado.
     - **Confirmado por Matthew (03/12):** os dois alarmes vão para Matthew
       e para uma pessoa da Nortetel que o supervisor vai indicar (ela
       encaminha e roda o `docker compose logs backup`); a proteção contra
