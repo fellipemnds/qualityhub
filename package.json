@@ -29,7 +29,7 @@
   },
   "homepage": "https://github.com/fellipemnds/qualityhub#readme",
   "devDependencies": {
-    "@biomejs/biome": "2.5.14",
+    "@biomejs/biome": "2.6.10",
     "@fastify/swagger-ui": "^6.1.1",
     "@testcontainers/postgresql": "^12.1.0",
     "@types/bcrypt": "^6.0.0",
