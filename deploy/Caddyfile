@@ -1,0 +1,21 @@
+# O Caddy da produção (D1, TRD §10.1). O DOMINIO e o EMAIL_AVISOS vêm do deploy/.env, pelo compose.yaml
+{
+	# Para onde o Let's Encrypt avisa se a renovação do certificado falhar (o Caddy renova sozinho)
+	email {$EMAIL_AVISOS}
+}
+
+{$DOMINIO} {
+	encode zstd gzip
+
+	# A API: repassada ao app. O Caddy troca o X-Forwarded-For que vem de quem acessa pelo endereço real
+	handle /api/* {
+		reverse_proxy app:3333
+	}
+
+	# O front: arquivo que existe, ou o index.html (as rotas do React são do navegador)
+	handle {
+		root * /srv
+		try_files {path} /index.html
+		file_server
+	}
+}

@@ -40,3 +40,6 @@ coverage/
 .ua/intermediate/
 .ua/tmp/
 .ua/.trash-*/
+
+# O front compilado que o Caddy da produção entrega (deploy/compose.yaml)
+deploy/front/
