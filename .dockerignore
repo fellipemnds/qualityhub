@@ -1,0 +1,23 @@
+# O que não entra na imagem (D1). Os segredos primeiro: um .env do PC nunca vai para dentro dela
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+
+# Gerado na própria imagem, ou só do PC
+node_modules
+dist
+src/generated
+coverage
+
+# Não é código do servidor
+.git
+.github
+.claude
+.ua
+docs
+deploy
+testes
+*.md
