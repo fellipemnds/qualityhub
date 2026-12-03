@@ -57,6 +57,29 @@ const VALIDACAO_DA_ROTA = {
 };
 
 describe("explicarErro", () => {
+    it("número positivo: um id não escolhido é obrigatório; outro número, maior que o mínimo", () => {
+        const corpo = {
+            mensagem: "Dados inválidos",
+            error: [
+                {
+                    keyword: "too_small",
+                    instancePath: "/setorId",
+                    message: "Too small: expected number to be >0",
+                    params: { origin: "number", minimum: 0, inclusive: false },
+                },
+                {
+                    keyword: "too_small",
+                    instancePath: "/diasParaVerificar",
+                    message: "Too small: expected number to be >0",
+                    params: { origin: "number", minimum: 0, inclusive: false },
+                },
+            ],
+        };
+        const { itens } = explicarErro(400, corpo);
+        expect(itens[0]).toBe("Setor: é obrigatório.");
+        expect(itens[1]).toMatch(/precisa ser maior que 0\.$/);
+    });
+
     it("o 400 da rota: cada campo com o nome da tela e a regra em português", () => {
         expect(explicarErro(400, VALIDACAO_DA_ROTA)).toEqual({
             titulo: "Confira os campos:",
@@ -108,6 +131,27 @@ describe("explicarErro", () => {
             titulo: "Ainda falta o que está na lista para submeter esta Não Conformidade para fechamento.",
             itens: ["Fechar a classificação", "Definir o aprovador"],
         });
+    });
+
+    it("o 409 da RN-43 (os itens da pessoa) e da RN-44 (as pessoas do setor)", () => {
+        expect(
+            explicarErro(409, {
+                mensagem: "Esta pessoa ainda é aprovadora dos itens da lista: reatribua o aprovador deles antes.",
+                error: [
+                    { id: "a", codigo: "NC-2026-0042", tipo: "NAO_CONFORMIDADE", estado: "ABERTO" },
+                    { id: "b", codigo: null, tipo: "CONTENCAO", estado: "RASCUNHO" },
+                ],
+            }).itens,
+        ).toEqual(["NC-2026-0042 · Não Conformidade", "Rascunho · Contenção"]);
+        expect(
+            explicarErro(409, {
+                mensagem: "Ainda há pessoas ativas neste setor: mude o setor delas antes de desativar.",
+                error: [
+                    { id: "c", nome: "Ana Souza" },
+                    { id: "d", nome: "Beto Lima" },
+                ],
+            }).itens,
+        ).toEqual(["Ana Souza", "Beto Lima"]);
     });
 
     it("o 409 sem lista (o item mudou no meio, B19): só a mensagem", () => {

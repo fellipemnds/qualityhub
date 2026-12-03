@@ -1,3 +1,5 @@
+import { ROTULO } from "@/lib/rotulos";
+
 // O erro da API (TRD §7.1: { mensagem, error? }) na língua da tela. O 400 da validação vem do Zod, em inglês e com o
 // nome técnico do campo; o 409 das guardas já vem em português, com a lista do que falta. Uma função só, para toda
 // tela dizer o mesmo do mesmo jeito (a ListaDoQueFalta mostra o resultado)
@@ -51,6 +53,7 @@ type Problema = {
     mensagem: string;
     origem?: string;
     minimo?: number;
+    exclusivo?: boolean;
     maximo?: number;
     formato?: string;
 };
@@ -71,6 +74,7 @@ function lerProblema(bruto: Record<string, unknown>): Problema {
         mensagem: texto(bruto.message) ?? "",
         origem: texto(extra.origin),
         minimo: numero(extra.minimum),
+        exclusivo: extra.inclusive === false,
         maximo: numero(extra.maximum),
         formato: texto(extra.format),
     };
@@ -85,7 +89,14 @@ function regra(p: Problema): string {
             if (p.origem === "string") {
                 return !p.minimo || p.minimo <= 1 ? "é obrigatório" : `precisa ter pelo menos ${p.minimo} caracteres`;
             }
-            return p.minimo === undefined ? "valor pequeno demais" : `precisa ser pelo menos ${p.minimo}`;
+            if (p.minimo === undefined) {
+                return "valor pequeno demais";
+            }
+            // Um id que precisa ser positivo e veio 0: a lista (o setor, por exemplo) ficou sem escolha
+            if (p.exclusivo && p.minimo === 0 && p.campo.endsWith("Id")) {
+                return "é obrigatório";
+            }
+            return p.exclusivo ? `precisa ser maior que ${p.minimo}` : `precisa ser pelo menos ${p.minimo}`;
         case "too_big":
             if (p.origem === "string") {
                 return `pode ter no máximo ${p.maximo} caracteres`;
@@ -114,6 +125,20 @@ function itemDoProblema(p: Problema): string {
     return campo ? `${campo}: ${frase}.` : `${frase.charAt(0).toUpperCase()}${frase.slice(1)}.`;
 }
 
+// Um item da lista do 409, nos três formatos que a API manda: o do checklist das guardas (a mensagem já escrita para a
+// tela), um item (RN-43: o código e o tipo) e uma pessoa (RN-44: o nome)
+function itemDoConflito(d: Record<string, unknown>): string | undefined {
+    const mensagem = texto(d.mensagem);
+    if (mensagem) {
+        return mensagem;
+    }
+    const tipo = texto(d.tipo);
+    if (tipo && tipo in ROTULO.tipo) {
+        return `${texto(d.codigo) ?? "Rascunho"} · ${ROTULO.tipo[tipo as keyof typeof ROTULO.tipo]}`;
+    }
+    return texto(d.nome);
+}
+
 export function explicarErro(status: number, corpo: unknown): ErroExplicado {
     const mensagem = ehObjeto(corpo) ? texto(corpo.mensagem) : undefined;
     const detalhes = ehObjeto(corpo) && Array.isArray(corpo.error) ? corpo.error.filter(ehObjeto) : [];
@@ -122,8 +147,7 @@ export function explicarErro(status: number, corpo: unknown): ErroExplicado {
         return { titulo: "Confira os campos:", itens: detalhes.map((d) => itemDoProblema(lerProblema(d))) };
     }
     if (status === 409) {
-        // A lista das guardas (o checklist: cada item com a mensagem já escrita para a tela)
-        const itens = detalhes.map((d) => texto(d.mensagem)).filter((m): m is string => Boolean(m));
+        const itens = detalhes.map(itemDoConflito).filter((m): m is string => Boolean(m));
         return { titulo: mensagem ?? "Não deu para fazer isso agora.", itens };
     }
     if (STATUS[status]) {

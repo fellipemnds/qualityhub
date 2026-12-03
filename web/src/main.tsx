@@ -12,6 +12,9 @@ import { EmBreve } from "@/paginas/em-breve";
 import { Eu } from "@/paginas/eu";
 import { Login } from "@/paginas/login";
 import { Raiz } from "@/paginas/raiz";
+import { NovoUsuario } from "@/paginas/usuarios/novo-usuario";
+import { NenhumaPessoaEscolhida, PaginaUsuarios } from "@/paginas/usuarios/pagina-usuarios";
+import { Pessoa } from "@/paginas/usuarios/pessoa";
 
 seguirTemaDoAparelho();
 
@@ -40,9 +43,14 @@ const rotas = createBrowserRouter([
                 path: "/usuarios",
                 element: (
                     <ExigirTela tela="USUARIOS">
-                        <EmBreve titulo="Usuários" />
+                        <PaginaUsuarios />
                     </ExigirTela>
                 ),
+                children: [
+                    { index: true, element: <NenhumaPessoaEscolhida /> },
+                    { path: "novo", element: <NovoUsuario /> },
+                    { path: ":id", element: <Pessoa /> },
+                ],
             },
             {
                 path: "/setores",

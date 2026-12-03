@@ -91,7 +91,7 @@ export function TelaDaConsulta<R extends Resposta>({
     linkDoNaoEncontrado,
     children,
 }: {
-    consulta: UseQueryResult<R>;
+    consulta: UseQueryResult<R, unknown>;
     esqueleto?: ReactNode;
     linkDoNaoEncontrado?: ReactNode;
     children: (resposta: Extract<R, { status: 200 }>) => ReactNode;

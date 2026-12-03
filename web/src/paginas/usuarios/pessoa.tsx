@@ -1,0 +1,263 @@
+import { type FormEvent, useState } from "react";
+import { Link, useParams } from "react-router";
+import {
+    type BuscarUsuario200,
+    useBuscarUsuario,
+    useConcederPapel,
+    useEditarUsuario,
+    useGerarConviteUsuario,
+    useInativarUsuario,
+    useReativarUsuario,
+    useRevogarPapel,
+} from "@/api/gerado";
+import { CaixaDoConvite } from "@/components/caixa-do-convite";
+import { Esqueleto, TelaDaConsulta } from "@/components/estado-da-tela";
+import { ListaDoQueFalta } from "@/components/lista-do-que-falta";
+import { AvatarDaPessoa } from "@/components/shell/avatar-da-pessoa";
+import {
+    AlertDialog,
+    AlertDialogAction,
+    AlertDialogCancel,
+    AlertDialogContent,
+    AlertDialogDescription,
+    AlertDialogFooter,
+    AlertDialogHeader,
+    AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { ROTULO } from "@/lib/rotulos";
+import { CampoSetor, InterruptoresDePapel, type Papel, useRecarregarUsuarios, VoltarParaALista } from "./comum";
+
+type Erro = { status: number; corpo: unknown };
+type Confirmacao = { titulo: string; texto: string; botao: string; fazer: () => Promise<void> };
+
+// T-10 Pessoa, no painel (ui-ux.md §7.13): os dados, os papéis, o convite e a situação
+export function Pessoa() {
+    const { id = "" } = useParams();
+    const pessoa = useBuscarUsuario(id);
+    return (
+        <>
+            <VoltarParaALista />
+            <TelaDaConsulta
+                consulta={pessoa}
+                esqueleto={<Esqueleto className="h-96" />}
+                linkDoNaoEncontrado={
+                    <Button variant="outline" asChild>
+                        <Link to="/usuarios">Voltar para Usuários</Link>
+                    </Button>
+                }
+            >
+                {/* A key zera o painel ao trocar de pessoa */}
+                {({ data }) => <PainelDaPessoa key={data.id} pessoa={data} />}
+            </TelaDaConsulta>
+        </>
+    );
+}
+
+function PainelDaPessoa({ pessoa }: { pessoa: BuscarUsuario200 }) {
+    const recarregar = useRecarregarUsuarios();
+    const editar = useEditarUsuario();
+    const conceder = useConcederPapel();
+    const revogar = useRevogarPapel();
+    const gerarConvite = useGerarConviteUsuario();
+    const inativar = useInativarUsuario();
+    const reativar = useReativarUsuario();
+
+    const [nome, setNome] = useState(pessoa.nome);
+    const [setorId, setSetorId] = useState<number>(pessoa.setor.id);
+    const [erro, setErro] = useState<Erro | null>(null);
+    const [salvo, setSalvo] = useState(false);
+    const [convite, setConvite] = useState<{ token: string; expiraEm: string } | null>(null);
+    const [confirmacao, setConfirmacao] = useState<Confirmacao | null>(null);
+
+    const inativa = pessoa.desativadoEm !== null;
+    const ocupado =
+        editar.isPending ||
+        conceder.isPending ||
+        revogar.isPending ||
+        gerarConvite.isPending ||
+        inativar.isPending ||
+        reativar.isPending;
+    const mudouOsDados = nome.trim() !== pessoa.nome || setorId !== pessoa.setor.id;
+
+    // Toda ação segue o mesmo caminho: limpa o aviso, chama a API e, se ela recusar, mostra a lista do que falta
+    async function executar(
+        chamada: () => Promise<{ status: number; data: unknown }>,
+        depois?: (resposta: { status: number; data: unknown }) => void,
+    ) {
+        setErro(null);
+        setSalvo(false);
+        try {
+            const resposta = await chamada();
+            if (resposta.status >= 200 && resposta.status < 300) {
+                depois?.(resposta);
+                await recarregar();
+                return;
+            }
+            setErro({ status: resposta.status, corpo: resposta.data });
+        } catch {
+            setErro({ status: 0, corpo: null });
+        }
+    }
+
+    function salvar(evento: FormEvent) {
+        evento.preventDefault();
+        const dados: { nome?: string; setorId?: number } = {};
+        if (nome.trim() !== pessoa.nome) dados.nome = nome.trim();
+        if (setorId !== pessoa.setor.id) dados.setorId = setorId;
+        void executar(
+            () => editar.mutateAsync({ id: pessoa.id, data: dados }),
+            () => setSalvo(true),
+        );
+    }
+
+    function mudarPapel(papel: Papel, ligado: boolean) {
+        if (ligado) {
+            void executar(() => conceder.mutateAsync({ id: pessoa.id, data: { papel } }));
+            return;
+        }
+        // Desligar pede confirmação (ui-ux.md §7.13): a pessoa perde o acesso na próxima tela que abrir
+        setConfirmacao({
+            titulo: `Tirar o papel ${ROTULO.papel[papel]}?`,
+            texto: `${pessoa.nome} perde o que esse papel permite já na próxima tela que abrir.`,
+            botao: "Tirar o papel",
+            fazer: () => executar(() => revogar.mutateAsync({ id: pessoa.id, papel })),
+        });
+    }
+
+    async function novoConvite() {
+        setConvite(null);
+        await executar(
+            () => gerarConvite.mutateAsync({ id: pessoa.id }),
+            (resposta) => {
+                const { tokenConvite, expiraEm } = resposta.data as { tokenConvite: string; expiraEm: string };
+                setConvite({ token: tokenConvite, expiraEm });
+            },
+        );
+    }
+
+    function pedirInativar() {
+        setConfirmacao({
+            titulo: `Inativar ${pessoa.nome}?`,
+            texto: "A pessoa sai do sistema na hora e não entra mais. O histórico dela fica. Dá para reativar depois.",
+            botao: "Inativar",
+            fazer: () => executar(() => inativar.mutateAsync({ id: pessoa.id })),
+        });
+    }
+
+    return (
+        <div className="flex flex-col gap-8">
+            <header className="flex items-center gap-4">
+                <AvatarDaPessoa nome={pessoa.nome} className="size-14 text-lg" />
+                <div className="min-w-0">
+                    <h2 className="truncate text-2xl font-semibold">{pessoa.nome}</h2>
+                    <p className="truncate text-muted-foreground">
+                        {pessoa.email}
+                        {inativa && " · Inativa"}
+                    </p>
+                </div>
+            </header>
+
+            {erro && <ListaDoQueFalta status={erro.status} corpo={erro.corpo} />}
+            {convite && <CaixaDoConvite nome={pessoa.nome} token={convite.token} expiraEm={convite.expiraEm} />}
+
+            <form onSubmit={salvar} className="flex flex-col gap-5" noValidate>
+                <h3 className="text-lg font-semibold">Dados</h3>
+                <div className="flex flex-col gap-2">
+                    <Label htmlFor="nome">Nome</Label>
+                    <Input
+                        id="nome"
+                        value={nome}
+                        onChange={(e) => {
+                            setNome(e.target.value);
+                            setSalvo(false);
+                        }}
+                    />
+                </div>
+                <CampoSetor
+                    valor={setorId}
+                    atual={pessoa.setor}
+                    aoMudar={(novo) => {
+                        setSetorId(novo);
+                        setSalvo(false);
+                    }}
+                />
+                <div className="flex items-center gap-3">
+                    <Button type="submit" disabled={!mudouOsDados || ocupado}>
+                        Salvar
+                    </Button>
+                    {salvo && (
+                        <span role="status" className="text-sm text-muted-foreground">
+                            Salvo.
+                        </span>
+                    )}
+                </div>
+            </form>
+
+            <section className="flex flex-col gap-3" aria-labelledby="titulo-papeis">
+                <h3 id="titulo-papeis" className="text-lg font-semibold">
+                    Papéis
+                </h3>
+                <InterruptoresDePapel ligados={pessoa.papeis} aoMudar={mudarPapel} desabilitado={ocupado} />
+            </section>
+
+            <section className="flex flex-col gap-3" aria-labelledby="titulo-acesso">
+                <h3 id="titulo-acesso" className="text-lg font-semibold">
+                    Acesso
+                </h3>
+                {inativa ? (
+                    <div className="flex flex-col items-start gap-2">
+                        <p className="text-sm text-muted-foreground">
+                            Inativa desde {new Date(pessoa.desativadoEm ?? "").toLocaleDateString("pt-BR")}.
+                        </p>
+                        <Button
+                            variant="outline"
+                            disabled={ocupado}
+                            onClick={() => void executar(() => reativar.mutateAsync({ id: pessoa.id }))}
+                        >
+                            Reativar
+                        </Button>
+                    </div>
+                ) : (
+                    <div className="flex flex-col items-start gap-2">
+                        <p className="text-sm text-muted-foreground">
+                            Esqueceu a senha ou não usou o convite? Gere um novo: o anterior deixa de valer.
+                        </p>
+                        <div className="flex flex-wrap gap-2">
+                            <Button variant="outline" disabled={ocupado} onClick={() => void novoConvite()}>
+                                Gerar novo convite
+                            </Button>
+                            <Button variant="destructive" disabled={ocupado} onClick={pedirInativar}>
+                                Inativar
+                            </Button>
+                        </div>
+                    </div>
+                )}
+            </section>
+
+            <AlertDialog open={confirmacao !== null} onOpenChange={(aberto) => !aberto && setConfirmacao(null)}>
+                <AlertDialogContent>
+                    <AlertDialogHeader>
+                        <AlertDialogTitle>{confirmacao?.titulo}</AlertDialogTitle>
+                        <AlertDialogDescription>{confirmacao?.texto}</AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                        <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                        <AlertDialogAction
+                            variant="destructive"
+                            onClick={() => {
+                                const fazer = confirmacao?.fazer;
+                                setConfirmacao(null);
+                                void fazer?.();
+                            }}
+                        >
+                            {confirmacao?.botao}
+                        </AlertDialogAction>
+                    </AlertDialogFooter>
+                </AlertDialogContent>
+            </AlertDialog>
+        </div>
+    );
+}
