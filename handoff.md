@@ -396,6 +396,8 @@ com a coleção "Tema" (19 cores, 4 modos) e as páginas "Marca", "Fonte" e
 
 ## 6. Próximo passo
 
+**O plano de quinta a domingo, com o corte em três níveis e as 8 perguntas: `docs/plano-entrega-nortetel.md` (montado na noite de 02/12; aguarda as decisões de Matthew).**
+
 **Quinta, 03/12 (o dia 2 da entrega):**
 1. **Matthew, de manhã:** o e-mail ao supervisor com os riscos, pedindo a VPS, o subdomínio (só registro **A**, sem AAAA), a autorização dos dados, o **destino do backup** (recomendado: Backblaze B2 ou um S3 no Brasil; fora do Brasil é transferência internacional pela LGPD) e quem paga, quem cuida do DNS até quinta e o acesso SSH; e deixar o repositório **privado** (ou na Nortetel) antes do deploy. Confirmar ou trocar as 4 decisões **provisórias** do backup (changelog).
 2. **Merge do PR #16** (CI verde) e uma branch nova, `entrega/2026-12-03-quinta`, da `main`.
