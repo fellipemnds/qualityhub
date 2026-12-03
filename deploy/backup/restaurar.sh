@@ -43,10 +43,12 @@ if [ "$SUBSTITUIR" = 0 ]; then
     exit 0
 fi
 
-# Substituir a produção: o app parado, a confirmação digitada e um backup de segurança antes. "Parado" se pergunta ao
-# próprio app: contar conexões ao banco não serve, porque o app fecha as conexões ociosas depois de alguns segundos
-if wget -q -T 3 -O /dev/null http://app:3333/api/saude 2> /dev/null; then
-    parar "o app ainda está ligado. Antes: docker compose stop app"
+# Substituir a produção: o app parado, a confirmação digitada e um backup de segurança antes. "Parado" é o contêiner
+# fora da rede: o nome app só some do DNS interno com o contêiner parado. Perguntar ao /api/saude não basta (nos
+# primeiros segundos, rodando as migrations, o app ainda não responde, e a trava deixava passar: ensaio de 03/12), e
+# contar conexões ao banco também não, porque o app fecha as ociosas depois de alguns segundos
+if getent hosts app > /dev/null 2>&1; then
+    parar "o app ainda está ligado (ou subindo). Antes: docker compose stop app"
 fi
 OUTROS=$(psql -h "$PGHOST" -U "$PGUSER" -d postgres -Atc \
     "select count(*) from pg_stat_activity where datname = '$PGDATABASE' and pid <> pg_backend_pid()") ||
