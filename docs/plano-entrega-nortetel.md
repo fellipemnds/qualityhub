@@ -148,7 +148,11 @@ Antes: Matthew manda o e-mail (com o corte) e faz o merge do PR #16.
   e entra na auditoria dela como `EDITAR`. O `GET /investigacoes/:id` traz `hipoteses` e `acoesCorretivas` (com o
   `planoAprovado`). O `comoVerificar` (M6) continua para a T21. 22 testes; 578 na suíte, cobertura 98,04%,
   diff-cover 100%.
-- **T11 · T-04 Lista de NCs** (M).
+- **T11 · T-04 Lista de NCs** (M). **Feito** (2026-12-03, `6690740`): a tabela no computador e o cartão no celular,
+  com as visões Todas e Minhas, o `EstadoBadge`, a `EtapaNC` com os indicadores e o "Carregar mais" (25 por vez); a
+  Nova NC só para `EDITOR` e `GERENTE`. Conferida no navegador (1280 e 375 px). Fora, para o nível B (B4): a busca,
+  os filtros, a Vencidas, o Com quem e as contagens. A lista sai na ordem da criação (a mais antiga primeiro), a ordem
+  do cursor da API.
 - **T12 · T-05 Nova NC** (M); colaboradores em duas chamadas; confirmação ao sair sem salvar.
 - **T13 · T-06: cabeçalho, dados e ações** (M), com a função pura `acoesDisponiveis` (testada, reaproveitada
   pela T18) e o `DialogoMotivo`. Matthew revisa a `acoesDisponiveis`.
