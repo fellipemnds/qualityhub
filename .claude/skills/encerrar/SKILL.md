@@ -1,4 +1,5 @@
 ---
+
 name: encerrar
 description: Rotina de fim de sessão — verificações, foto do ambiente, handoff e commit proposto; quando Matthew vai trocar de computador (trabalho ↔ casa), também o que o outro PC vai precisar. Use quando ele disser "vou encerrar", "fim do dia", "vou parar por hoje", "vou trocar de computador", ou chamar /encerrar.
 ---

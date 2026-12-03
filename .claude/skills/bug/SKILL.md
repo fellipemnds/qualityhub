@@ -1,4 +1,5 @@
 ---
+
 name: bug
 description: Registra um bug novo ou fecha um bug corrigido nos documentos do projeto (esquema-backend §7, plano, CLAUDE.md), sem esquecer nenhum lugar. Use quando um bug for achado (revisão, auditoria, teste), quando o conserto de um bug estiver pronto, ou quando Matthew chamar /bug.
 ---
@@ -13,16 +14,16 @@ Commit e push sem pedir (`CLAUDE.md`).
 ## Registrar
 
 1. **`docs/esquema-backend.md` §7:** linha nova com o próximo número livre (`Bxx`). Colunas:
-   - **Problema:** o efeito em negrito, depois o mecanismo e de onde veio (revisão,
-     auditoria, teste, com a data);
-   - **Onde:** arquivos ou funções;
-   - **Correção:** o que fazer, o teste que vai falhar primeiro e a **fase**.
+    - **Problema:** o efeito em negrito, depois o mecanismo e de onde veio (revisão,
+      auditoria, teste, com a data);
+    - **Onde:** arquivos ou funções;
+    - **Correção:** o que fazer, o teste que vai falhar primeiro e a **fase**.
 2. **`esquema-backend.md`, histórico:** a próxima versão,
    `| <AAAA-MM-DD> | v<x.yy> — Bxx registrado (<resumo>) |`.
 3. **`docs/plano-implementacao.md`:**
-   - na tabela da fase, a entrega (e a ordem, se ela importa);
-   - na **rastreabilidade (§8)**, o `Bxx` na linha da fase;
-   - no histórico, a linha da versão do plano.
+    - na tabela da fase, a entrega (e a ordem, se ela importa);
+    - na **rastreabilidade (§8)**, o `Bxx` na linha da fase;
+    - no histórico, a linha da versão do plano.
 4. **`CLAUDE.md`:** o intervalo `B1–Bxx` (na tabela de documentos e em "Bugs conhecidos") e,
    em "Bugs conhecidos", o bug entre os abertos, com a fase.
 

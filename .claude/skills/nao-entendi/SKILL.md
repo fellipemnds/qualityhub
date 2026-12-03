@@ -1,4 +1,5 @@
 ---
+
 name: nao-entendi
 description: A última explicação não chegou — explicar de novo, do zero e mais simples. Só quando Matthew chamar /nao-entendi.
 disable-model-invocation: true

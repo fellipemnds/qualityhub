@@ -1,4 +1,5 @@
 ---
+
 id: QH-7
 titulo: As variáveis do CSS vêm do DESIGN.md
 estado: a fazer

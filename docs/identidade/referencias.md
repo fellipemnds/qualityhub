@@ -14,7 +14,7 @@ vieram por captura; autores não identificados.
 
 1. **Taskpilot** (ferramenta de trabalho com IA). Matthew: "as cores e o
    detalhe gráfico", que lembra a tela de abertura do Claude Code. É
-   **pixel art com pontilhamento** (*dithering*; no terminal, arte ASCII),
+   **pixel art com pontilhamento** (_dithering_; no terminal, arte ASCII),
    em amarelo, menta, rosa e vinho, e o nome "·taskpilot" em minúsculas.
    **O que tirar:** o quadro do andon na fábrica costuma ser um painel de
    LED de pontos; um desenho feito de pontos de luz conta a história da
@@ -111,7 +111,7 @@ logo e foi atrás de **regras** primeiro.
    macios, aberta por um corte diagonal por onde a luz passa; sem letra, uma
    cor, legível em 16 px.
 3. **Miniaturas:** a estrela voltou pela terceira vez (Karave, Frame 7 e,
-   agora, o álbum *Sunglasses*, da Tinashe, com a ideia de popstar): uma
+   agora, o álbum _Sunglasses_, da Tinashe, com a ideia de popstar): uma
    barra inclinada com uma estrela escapando dela. Daí saíram, com o Claude,
    a **estrela na trave** (o contorno no vazio, as faixas que engrossam como
    as costelas da lanterna, o A na segunda olhada; página **"Símbolo"** do
@@ -147,7 +147,7 @@ Imagens na página "Logo" do Figma, ao lado dos Frames 7 e 8 de Matthew.
    arredondar"). **O que evitar:** a estrela curva (a assinatura dele, e o
    ícone de IA), o quadrado em quadrantes e as duas cores divididas.
 2. **Um R em forma de coração**, de vidro, com gradiente rosa e laranja e
-   *outer glow*. **O que tirar:** só as bordas redondas. O gradiente e o
+   _outer glow_. **O que tirar:** só as bordas redondas. O gradiente e o
    brilho estão no "o que evitar" do `docs/marca.md`.
 3. **Oito símbolos em fichas coloridas:** círculos e quadrados cortados por
    **listras retas**, com o vazio virando desenho. **O que tirar:** a forma

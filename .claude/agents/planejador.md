@@ -1,4 +1,5 @@
 ---
+
 name: planejador
 description: Planeja antes do código — a spec da fase, o plano do item de risco, o idea-refine e o doubt-driven-development. Use antes de qualquer código num item de risco; Matthew aprova o plano. Em sessão, permissão, migration e concorrência, chame com effort xhigh. Não escreve código.
 tools: Read, Grep, Glob, Bash, WebFetch, WebSearch, Skill

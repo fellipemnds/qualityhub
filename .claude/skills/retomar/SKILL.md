@@ -1,4 +1,5 @@
 ---
+
 name: retomar
 description: Rotina de chegada no computador (trabalho ou casa) — lê o handoff, confere branch, ambiente e plugins do Claude Code, compara com o outro PC e diz de onde retomar. Use quando Matthew disser "continuar de onde parei", no início da sessão, ou chamar /retomar.
 ---
@@ -45,31 +46,31 @@ do `CLAUDE.md` (carregado sozinho) e do código, lido quando o item começar.
 4. **Plugins do Claude Code:** compare os habilitados (no `~/.claude/settings.json` e no
    `.claude/settings.json` do projeto) com os instalados nesta máquina:
 
-   ```bash
-   python3 - <<'EOF'
-   import json, os
-   raiz = os.getcwd()
-   def ler(caminho):
-       try:
-           return json.load(open(os.path.expanduser(caminho)))
-       except Exception:
-           return {}
-   habilitados = {**ler("~/.claude/settings.json").get("enabledPlugins", {}),
-                  **ler(".claude/settings.json").get("enabledPlugins", {})}
-   esperados = {nome for nome, ligado in habilitados.items() if ligado}
-   instalados = ler("~/.claude/plugins/installed_plugins.json").get("plugins", {})
-   aqui = {nome for nome, lista in instalados.items()
-           if any(i.get("scope") == "user" or i.get("projectPath") == raiz for i in lista)}
-   print("habilitados:", ", ".join(sorted(esperados)) or "nenhum")
-   print("faltando nesta máquina:", ", ".join(sorted(esperados - aqui)) or "nenhum")
-   EOF
-   ```
+    ```bash
+    python3 - <<'EOF'
+    import json, os
+    raiz = os.getcwd()
+    def ler(caminho):
+        try:
+            return json.load(open(os.path.expanduser(caminho)))
+        except Exception:
+            return {}
+    habilitados = {**ler("~/.claude/settings.json").get("enabledPlugins", {}),
+                   **ler(".claude/settings.json").get("enabledPlugins", {})}
+    esperados = {nome for nome, ligado in habilitados.items() if ligado}
+    instalados = ler("~/.claude/plugins/installed_plugins.json").get("plugins", {})
+    aqui = {nome for nome, lista in instalados.items()
+            if any(i.get("scope") == "user" or i.get("projectPath") == raiz for i in lista)}
+    print("habilitados:", ", ".join(sorted(esperados)) or "nenhum")
+    print("faltando nesta máquina:", ", ".join(sorted(esperados - aqui)) or "nenhum")
+    EOF
+    ```
 
-   Faltando algum (por exemplo, `agent-skills@addy-agent-skills`): alerte com o nome exato e
-   diga como instalar, pelo menu de plugins do Claude Code ou, no terminal,
-   `claude plugin install <nome>`. Se a marketplace também não estiver cadastrada nesta máquina
-   (`~/.claude/plugins/known_marketplaces.json`), ela vem antes.
-   Sem nenhum `settings.json` com `enabledPlugins`, diga que não há referência para comparar.
+    Faltando algum (por exemplo, `agent-skills@addy-agent-skills`): alerte com o nome exato e
+    diga como instalar, pelo menu de plugins do Claude Code ou, no terminal,
+    `claude plugin install <nome>`. Se a marketplace também não estiver cadastrada nesta máquina
+    (`~/.claude/plugins/known_marketplaces.json`), ela vem antes.
+    Sem nenhum `settings.json` com `enabledPlugins`, diga que não há referência para comparar.
 
 ## 4. O que contar a Matthew (poucas linhas)
 

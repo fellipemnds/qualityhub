@@ -23,13 +23,13 @@ três lugares, nesta ordem:
 
 ## 2. Os degraus
 
-| Degrau | Modelo e esforço | Faz | Nunca |
-|---|---|---|---|
-| **0. Automático** | nenhum | O que se confere sozinho: `npm run verificar`, o pre-commit, os bloqueios, o aviso de início de sessão (§9) | — |
-| **Buscador** | Haiku 5.5, `low` | Inventários, "onde isso é usado", "existe ou não existe", o log do CI, conferir se os dois PCs estão no mesmo commit | Escrever código, revisar, decidir, explicar para Matthew |
-| **Implementador** | Sonnet 5.5, `medium` | Repetição de um padrão que Matthew já escreveu e validou, componentes a partir do mockup, testes a partir da spec, documentos | Item 🧑; item de alto risco |
-| **Planejador** | Opus 5.5, `high`; `xhigh` em sessão, permissão, migration e concorrência | Spec da fase, plano do item de risco, `idea-refine`, `doubt-driven-development` | — |
-| **Revisor** | Opus 5.5, `high`, **em contexto limpo** | A revisão de cada item e da fase, com as lentes do `agent-skills` (`code-review-and-quality`; `security-and-hardening` em sessão, permissão ou entrada de usuário; `test-engineer` nos testes) | Revisar o que ele mesmo escreveu |
+| Degrau            | Modelo e esforço                                                         | Faz                                                                                                                                                                                            | Nunca                                                    |
+| ----------------- | ------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| **0. Automático** | nenhum                                                                   | O que se confere sozinho: `npm run verificar`, o pre-commit, os bloqueios, o aviso de início de sessão (§9)                                                                                    | —                                                        |
+| **Buscador**      | Haiku 5.5, `low`                                                         | Inventários, "onde isso é usado", "existe ou não existe", o log do CI, conferir se os dois PCs estão no mesmo commit                                                                           | Escrever código, revisar, decidir, explicar para Matthew |
+| **Implementador** | Sonnet 5.5, `medium`                                                     | Repetição de um padrão que Matthew já escreveu e validou, componentes a partir do mockup, testes a partir da spec, documentos                                                                  | Item 🧑; item de alto risco                              |
+| **Planejador**    | Opus 5.5, `high`; `xhigh` em sessão, permissão, migration e concorrência | Spec da fase, plano do item de risco, `idea-refine`, `doubt-driven-development`                                                                                                                | —                                                        |
+| **Revisor**       | Opus 5.5, `high`, **em contexto limpo**                                  | A revisão de cada item e da fase, com as lentes do `agent-skills` (`code-review-and-quality`; `security-and-hardening` em sessão, permissão ou entrada de usuário; `test-engineer` nos testes) | Revisar o que ele mesmo escreveu                         |
 
 - **O Haiku só no que se confere por um número ou uma citação** (o código de
   saída, o hash, `arquivo:linha`), e Claude confere esse número antes de
@@ -87,11 +87,11 @@ memória da conversa.
 
 ## 6. O protocolo do limite
 
-| Janela de 5 horas | O que acontece |
-|---|---|
-| **70%** | Claude avisa, com o horário em que renova |
-| **90%** | Claude termina o passo, atualiza o handoff, commit e push. Nada fica só na conversa |
-| **Acabou** | O Antigravity (§7), ou o que Matthew adianta sozinho: um item 🧑, o roteiro de um teste, o estudo |
+| Janela de 5 horas | O que acontece                                                                                    |
+| ----------------- | ------------------------------------------------------------------------------------------------- |
+| **70%**           | Claude avisa, com o horário em que renova                                                         |
+| **90%**           | Claude termina o passo, atualiza o handoff, commit e push. Nada fica só na conversa               |
+| **Acabou**        | O Antigravity (§7), ou o que Matthew adianta sozinho: um item 🧑, o roteiro de um teste, o estudo |
 
 - **De onde vem o número:** no terminal, a barra de status (ela recebe
   `rate_limits.five_hour.used_percentage`); no app, Claude consulta o uso nas
@@ -176,17 +176,17 @@ pode estar certa e a tela, quebrada.
 Na ordem. 🧑 é de Matthew, passo a passo (configuração também é dele, regra
 do `CLAUDE.md`); 🤖 é do Claude.
 
-| # | O quê | Quem | Novo para Matthew |
-|---|---|---|---|
-| 1 | O handoff enxuto e o `docs/historico/`, com as skills apontando para lá | 🤖 implementador | — |
-| 2 | `npm run verificar` | 🧑 | script de shell com código de saída |
-| 3 | O pre-commit versionado e o `core.hooksPath` no `preparar` | 🧑 | hook do Git |
-| 4 | Os bloqueios no `.claude/settings.json` | 🧑 (repete o do `agy`) | permissões do Claude Code |
-| 5 | ~~Os agentes `buscador`, `implementador`, `planejador` e `revisor` em `.claude/agents/`~~ (feito em 2026-10-30, `4cf1ca8`: Matthew pediu que Claude escrevesse e explicasse; o cabeçalho conferido na documentação; o buscador sem o `CLAUDE.md`, `omitClaudeMd`; só aparecem numa sessão nova) | 🧑 (dita); conferir o cabeçalho na documentação antes | agentes e frontmatter |
-| 6 | As skills (`/item`, `/comecar-fase`, `/retomar`, `/encerrar`, `/abrir-pr`) e o `AGENTS.md` seguindo este documento | 🤖 implementador | — |
-| 7 | O `CLAUDE.md` abaixo de 200 linhas e o `.claude/rules/` | 🤖 implementador; o revisor confere que nenhuma regra se perdeu | — |
-| 8 | O hook `SessionStart` e a barra de status | 🧑 | hooks do Claude Code |
-| 9 | O `/usage` depois de uma semana de uso, para ajustar | Matthew e Claude | — |
+| #   | O quê                                                                                                                                                                                                                                                                                           | Quem                                                            | Novo para Matthew                   |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- | ----------------------------------- |
+| 1   | O handoff enxuto e o `docs/historico/`, com as skills apontando para lá                                                                                                                                                                                                                         | 🤖 implementador                                                | —                                   |
+| 2   | `npm run verificar`                                                                                                                                                                                                                                                                             | 🧑                                                              | script de shell com código de saída |
+| 3   | O pre-commit versionado e o `core.hooksPath` no `preparar`                                                                                                                                                                                                                                      | 🧑                                                              | hook do Git                         |
+| 4   | Os bloqueios no `.claude/settings.json`                                                                                                                                                                                                                                                         | 🧑 (repete o do `agy`)                                          | permissões do Claude Code           |
+| 5   | ~~Os agentes `buscador`, `implementador`, `planejador` e `revisor` em `.claude/agents/`~~ (feito em 2026-10-30, `4cf1ca8`: Matthew pediu que Claude escrevesse e explicasse; o cabeçalho conferido na documentação; o buscador sem o `CLAUDE.md`, `omitClaudeMd`; só aparecem numa sessão nova) | 🧑 (dita); conferir o cabeçalho na documentação antes           | agentes e frontmatter               |
+| 6   | As skills (`/item`, `/comecar-fase`, `/retomar`, `/encerrar`, `/abrir-pr`) e o `AGENTS.md` seguindo este documento                                                                                                                                                                              | 🤖 implementador                                                | —                                   |
+| 7   | O `CLAUDE.md` abaixo de 200 linhas e o `.claude/rules/`                                                                                                                                                                                                                                         | 🤖 implementador; o revisor confere que nenhuma regra se perdeu | —                                   |
+| 8   | O hook `SessionStart` e a barra de status                                                                                                                                                                                                                                                       | 🧑                                                              | hooks do Claude Code                |
+| 9   | O `/usage` depois de uma semana de uso, para ajustar                                                                                                                                                                                                                                            | Matthew e Claude                                                | —                                   |
 
 ## 12. Custo
 
@@ -196,8 +196,8 @@ curtas. **Nunca** a revisão.
 
 ## Histórico
 
-| Data | Mudança |
-|---|---|
-| 2026-10-21 | v0 — proposta: os quatro papéis, o ciclo do item e da fase, e os portões que faltam (Playwright, `axe`, rollback, congelamento) |
+| Data       | Mudança                                                                                                                                                                                                                                                                                                                                                                                     |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-10-21 | v0 — proposta: os quatro papéis, o ciclo do item e da fase, e os portões que faltam (Playwright, `axe`, rollback, congelamento)                                                                                                                                                                                                                                                             |
 | 2026-10-30 | v1 — aprovada: o degrau 0 (automáticos), o Haiku só no que se confere, o revisor sempre Opus, o modelo da sessão por tipo de fase escolhido ao abrir, a delegação de 2026-10-28, o protocolo do limite (70% e 90%), a passagem para o Antigravity numa branch `agy/`, o contexto enxuto e o que falta construir. Desenhada com Matthew, revisada por um agente adversário em contexto limpo |
-| 2026-10-30 | v1.1 — o item 5 do §11 feito: os quatro agentes em `.claude/agents/` |
+| 2026-10-30 | v1.1 — o item 5 do §11 feito: os quatro agentes em `.claude/agents/`                                                                                                                                                                                                                                                                                                                        |

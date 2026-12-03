@@ -32,61 +32,61 @@
 Premissas (±30%): S ≈ 45 min, M ≈ 1 h 30 de agente, com testes, `/verificar`, cliente do Orval e commit.
 Capacidade ≈ 8 h/dia, ~32 h em 4 dias.
 
-| Fase | Tarefas | Backend | Tela | Total | O backend |
-|---|---|---|---|---|---|
-| C0 restante | 8 | 0,75 h | 6,75 h | 7,5 h | Só a QH-3; o resto é tela (casca, estados, mapa de estados, tela inicial por papel, QH-7, QH-10, Prism, assinatura) |
-| C1 NCs | 12 | 6,75 h | 8,25 h | 15 h | `calcularEtapa` (não existe); `GET /nc/:id` com etapa e filhos; filtros e busca do `GET /nc`; `GET /registros/:id/atribuicoes` (não existe); colaboradores no `POST /nc` |
-| C2 Filhos | 18 | 9,75 h | 10,5 h | 20,25 h | Rotas das hipóteses (L1); M6 e Q26; Q22 (não feita, `atribuicao.service.ts:146-225`); Q23 (`catalogo.ts:14`); checklist de submissão por tipo |
-| C3 Pendências | 6 | 3 h | 3,75 h | 6,75 h | `GET /pendencias` (não existe) |
-| C4 Feed | 10 | 6,75 h | 6,75 h | 13,5 h | M4, comentários, menções, feed, `GET /registros/busca`; Tiptap |
-| C5 Anexos | 11 | 9 h | 3,75 h | 12,75 h | M3, multipart (dependência nova), validação pelo conteúdo, volume no Compose, `restaurar.sh`; M7 |
-| C6 Administração | 7 | 3 h | 4,5 h | 7,5 h | Opcional; **as telas funcionam com o backend de hoje** |
-| C7 Relatórios | 8 | 6 h | 3,75 h | 9,75 h | 4 rotas (nenhuma existe) |
-| C8 Revisão final | 3 | — | 3,75 h | 3,75 h | — |
-| D (deploy, guias, lista) | 7 | — | — | 8,25 h | — |
-| **Total** | **90** | **45 h** | **52 h** | **~105 h** | contra ~32 h |
+| Fase                     | Tarefas | Backend  | Tela     | Total      | O backend                                                                                                                                                                |
+| ------------------------ | ------- | -------- | -------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| C0 restante              | 8       | 0,75 h   | 6,75 h   | 7,5 h      | Só a QH-3; o resto é tela (casca, estados, mapa de estados, tela inicial por papel, QH-7, QH-10, Prism, assinatura)                                                      |
+| C1 NCs                   | 12      | 6,75 h   | 8,25 h   | 15 h       | `calcularEtapa` (não existe); `GET /nc/:id` com etapa e filhos; filtros e busca do `GET /nc`; `GET /registros/:id/atribuicoes` (não existe); colaboradores no `POST /nc` |
+| C2 Filhos                | 18      | 9,75 h   | 10,5 h   | 20,25 h    | Rotas das hipóteses (L1); M6 e Q26; Q22 (não feita, `atribuicao.service.ts:146-225`); Q23 (`catalogo.ts:14`); checklist de submissão por tipo                            |
+| C3 Pendências            | 6       | 3 h      | 3,75 h   | 6,75 h     | `GET /pendencias` (não existe)                                                                                                                                           |
+| C4 Feed                  | 10      | 6,75 h   | 6,75 h   | 13,5 h     | M4, comentários, menções, feed, `GET /registros/busca`; Tiptap                                                                                                           |
+| C5 Anexos                | 11      | 9 h      | 3,75 h   | 12,75 h    | M3, multipart (dependência nova), validação pelo conteúdo, volume no Compose, `restaurar.sh`; M7                                                                         |
+| C6 Administração         | 7       | 3 h      | 4,5 h    | 7,5 h      | Opcional; **as telas funcionam com o backend de hoje**                                                                                                                   |
+| C7 Relatórios            | 8       | 6 h      | 3,75 h   | 9,75 h     | 4 rotas (nenhuma existe)                                                                                                                                                 |
+| C8 Revisão final         | 3       | —        | 3,75 h   | 3,75 h     | —                                                                                                                                                                        |
+| D (deploy, guias, lista) | 7       | —        | —        | 8,25 h     | —                                                                                                                                                                        |
+| **Total**                | **90**  | **45 h** | **52 h** | **~105 h** | contra ~32 h                                                                                                                                                             |
 
 ## 3. O corte em três níveis (decisão de Matthew)
 
 ### Nível A: o compromisso de segunda
 
-| Entra | Como, no mínimo |
-|---|---|
-| Login, definir senha, sair, sair de todos | Pronto (QH-9) mais o menu da pessoa |
-| Casca (doca, barra do celular, Eu) | Simples, sem busca nem atalhos; tema do aparelho |
-| Administração (T-09 a T-12) | Sobre o backend de hoje; a recusa da RN-43 lida do 409 |
-| NC: lista, nova, detalhe com checklist, ações e atribuições | Visões Todas e Minhas, filtro de estado, etapa calculada; colaboradores em duas chamadas |
-| Classificação, Contenção, Ação Corretiva, Verificação | Uma página genérica de item e um formulário por tipo |
-| Investigação A3 | Uma página com seções, hipóteses (L1) e contramedidas; empilhada no celular; só leitura no aprovador |
-| Aprovar e reprovar com motivo, retirar, cancelar, reabrir | Os diálogos de motivo e de efeito |
-| Minhas pendências | `GET /pendencias` com 7 tipos (sem o "Mencionado"); T-03 como lista agrupada, com o contador |
-| Deploy, backup, restauração, guia de operação, guias mínimos, lista de "conhecido" | — |
+| Entra                                                                              | Como, no mínimo                                                                                      |
+| ---------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| Login, definir senha, sair, sair de todos                                          | Pronto (QH-9) mais o menu da pessoa                                                                  |
+| Casca (doca, barra do celular, Eu)                                                 | Simples, sem busca nem atalhos; tema do aparelho                                                     |
+| Administração (T-09 a T-12)                                                        | Sobre o backend de hoje; a recusa da RN-43 lida do 409                                               |
+| NC: lista, nova, detalhe com checklist, ações e atribuições                        | Visões Todas e Minhas, filtro de estado, etapa calculada; colaboradores em duas chamadas             |
+| Classificação, Contenção, Ação Corretiva, Verificação                              | Uma página genérica de item e um formulário por tipo                                                 |
+| Investigação A3                                                                    | Uma página com seções, hipóteses (L1) e contramedidas; empilhada no celular; só leitura no aprovador |
+| Aprovar e reprovar com motivo, retirar, cancelar, reabrir                          | Os diálogos de motivo e de efeito                                                                    |
+| Minhas pendências                                                                  | `GET /pendencias` com 7 tipos (sem o "Mencionado"); T-03 como lista agrupada, com o contador         |
+| Deploy, backup, restauração, guia de operação, guias mínimos, lista de "conhecido" | —                                                                                                    |
 
 ### Nível B: só se sobrar tempo, nesta ordem (com migration, só até sábado)
 
-| # | Item | Tamanho | Sem ele, a equipe faz… |
-|---|---|---|---|
-| B1 | Anexos sem a M7 (M3, envio com nova tentativa, câmera, volume, `restaurar.sh`) | ~5,5 h; migration e dependência | A foto vai pelo canal de hoje, com o código da NC; a evidência em texto |
-| B2 | Q23: o colaborador define o aprovador | S | A analista define pela Triagem |
-| B3 | M6 e Q26 (o "como verificar", ao menos uma causa direta) | 2S, migration | A analista confere ao aprovar |
-| B4 | Filtros da T-04 (busca, setor, sem aprovador, vencido) | M + S | Visões Todas e Minhas e o Ctrl F |
-| B5 | Relatórios mínimos (abertas e atrasados, em tabela) | 2M + S | A lista e a planilha |
-| B6 | Lista do que falta **antes** do clique, nos filhos | M + S | A lista aparece **depois** do clique |
-| B7 | Histórico da NC, só leitura, da `Auditoria` | M + S | Consulta só pelo suporte |
+| #   | Item                                                                           | Tamanho                         | Sem ele, a equipe faz…                                                  |
+| --- | ------------------------------------------------------------------------------ | ------------------------------- | ----------------------------------------------------------------------- |
+| B1  | Anexos sem a M7 (M3, envio com nova tentativa, câmera, volume, `restaurar.sh`) | ~5,5 h; migration e dependência | A foto vai pelo canal de hoje, com o código da NC; a evidência em texto |
+| B2  | Q23: o colaborador define o aprovador                                          | S                               | A analista define pela Triagem                                          |
+| B3  | M6 e Q26 (o "como verificar", ao menos uma causa direta)                       | 2S, migration                   | A analista confere ao aprovar                                           |
+| B4  | Filtros da T-04 (busca, setor, sem aprovador, vencido)                         | M + S                           | Visões Todas e Minhas e o Ctrl F                                        |
+| B5  | Relatórios mínimos (abertas e atrasados, em tabela)                            | 2M + S                          | A lista e a planilha                                                    |
+| B6  | Lista do que falta **antes** do clique, nos filhos                             | M + S                           | A lista aparece **depois** do clique                                    |
+| B7  | Histórico da NC, só leitura, da `Auditoria`                                    | M + S                           | Consulta só pelo suporte                                                |
 
 ### Nível C: a lista de "conhecido e não resolvido" (a planilha cobre)
 
-| Item | No lugar |
-|---|---|
-| C4 inteira (feed, comentários, menções, Ctrl K, Tiptap) | A conversa no canal de hoje, citando o código da NC |
+| Item                                                                                                  | No lugar                                               |
+| ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| C4 inteira (feed, comentários, menções, Ctrl K, Tiptap)                                               | A conversa no canal de hoje, citando o código da NC    |
 | Q22 (colaborador e aprovador excludentes, Classificação sem portão, Verificação só com o colaborador) | O backend segue a regra antiga; escrito para o auditor |
-| M7 (apelido e foto) | O avatar com as iniciais |
-| T-08 completa (régua, gráficos, comparação, PDF) | A planilha |
-| C8 (teclado completo, atalhos, a janela "?") | O teclado básico do shadcn |
-| A Investigação no celular, uma etapa por tela | A mesma página, empilhada |
-| Agrupar por etapa, contagens de setores, "Em andamento com ela", validade do convite | Lista simples; convite de 72 h |
-| Prism, brilho, "O mais urgente", esqueletos com forma, faixa de resumo | Um "Carregando…" padrão |
-| QH-3, QH-7, Redocly, homologação, PWA, "reduzir movimento", "Andon" nos documentos, limpeza de órfãos | — |
+| M7 (apelido e foto)                                                                                   | O avatar com as iniciais                               |
+| T-08 completa (régua, gráficos, comparação, PDF)                                                      | A planilha                                             |
+| C8 (teclado completo, atalhos, a janela "?")                                                          | O teclado básico do shadcn                             |
+| A Investigação no celular, uma etapa por tela                                                         | A mesma página, empilhada                              |
+| Agrupar por etapa, contagens de setores, "Em andamento com ela", validade do convite                  | Lista simples; convite de 72 h                         |
+| Prism, brilho, "O mais urgente", esqueletos com forma, faixa de resumo                                | Um "Carregando…" padrão                                |
+| QH-3, QH-7, Redocly, homologação, PWA, "reduzir movimento", "Andon" nos documentos, limpeza de órfãos | —                                                      |
 
 ## 4. O grafo de dependências
 
@@ -206,19 +206,19 @@ Nenhuma tira teste, cobertura ou check (`CONSTRAINTS.md` §6). O corte é no esc
 
 ## 7. Riscos
 
-| Risco | Impacto | Cobertura |
-|---|---|---|
-| VPS, DNS ou repositório privado não prontos na quinta | Alto | Ensaio no PC (T01); deploy na VPS na sexta ou no sábado; sem deploy até domingo 18h, segunda é só a planilha |
-| Dockerfiles reais nunca rodados fora da nuvem | Alto | T01 primeiro; `docker compose build` no PC antes |
-| Capacidade: o nível A está 8% acima | Alto | Regra de corte diária; ciclo em produção no sábado |
-| Migration com dado real depois de segunda | Alto | O A não tem migration; o B só até sábado; congelamento no domingo |
-| Dados de teste no banco de produção | Médio | Pergunta 4 |
-| Convite de 72 h vencendo no fim de semana | Médio | Setores na sexta, pessoas a partir de domingo à noite |
-| CI lento e `diff-cover` a 100% | Médio | Backend no começo do dia; merge à noite |
-| `osv-scanner` barrando dependência nova | Médio | O A não tem dependência nova |
-| Q22 fora: a analista aprova a própria classificação | Médio (auditoria) | Escrito na lista para o auditor |
-| Tela confusa sem o teste G3 | Médio | Risco aceito; planilha em paralelo; T23 no celular |
-| Front que Matthew não escreveu | Médio | Ele revisa a `calcularEtapa`, a `acoesDisponiveis` e as pendências; passeio guiado na volta |
+| Risco                                                 | Impacto           | Cobertura                                                                                                    |
+| ----------------------------------------------------- | ----------------- | ------------------------------------------------------------------------------------------------------------ |
+| VPS, DNS ou repositório privado não prontos na quinta | Alto              | Ensaio no PC (T01); deploy na VPS na sexta ou no sábado; sem deploy até domingo 18h, segunda é só a planilha |
+| Dockerfiles reais nunca rodados fora da nuvem         | Alto              | T01 primeiro; `docker compose build` no PC antes                                                             |
+| Capacidade: o nível A está 8% acima                   | Alto              | Regra de corte diária; ciclo em produção no sábado                                                           |
+| Migration com dado real depois de segunda             | Alto              | O A não tem migration; o B só até sábado; congelamento no domingo                                            |
+| Dados de teste no banco de produção                   | Médio             | Pergunta 4                                                                                                   |
+| Convite de 72 h vencendo no fim de semana             | Médio             | Setores na sexta, pessoas a partir de domingo à noite                                                        |
+| CI lento e `diff-cover` a 100%                        | Médio             | Backend no começo do dia; merge à noite                                                                      |
+| `osv-scanner` barrando dependência nova               | Médio             | O A não tem dependência nova                                                                                 |
+| Q22 fora: a analista aprova a própria classificação   | Médio (auditoria) | Escrito na lista para o auditor                                                                              |
+| Tela confusa sem o teste G3                           | Médio             | Risco aceito; planilha em paralelo; T23 no celular                                                           |
+| Front que Matthew não escreveu                        | Médio             | Ele revisa a `calcularEtapa`, a `acoesDisponiveis` e as pendências; passeio guiado na volta                  |
 
 ## 8. Perguntas para Matthew
 

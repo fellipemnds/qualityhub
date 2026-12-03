@@ -1,4 +1,5 @@
 ---
+
 name: item
 description: O ciclo de um item da fase, do planejamento ao commit — escolhe o próximo item pelo plano e pelo handoff, diz de quem é e o que tem de novo, chama as skills do agent-skills que o item pedir (interview-me, idea-refine, doubt-driven, source-driven, TDD, incremental), revisa o diff do item (code-simplification e code-review-and-quality), verifica pela /verificar e registra nos documentos. Use quando Matthew disser "próximo item", "vamos para o próximo passo", pedir para começar uma entrega do plano, ou chamar /item.
 ---
@@ -14,10 +15,10 @@ envelheceria. Commit e push sem pedir, depois da `/verificar` (`CLAUDE.md`, "Com
 - O próximo pela ordem: o "Próximo passo" do `handoff.md` e a tabela da fase no
   `docs/plano-implementacao.md` (o que não está **Feito**). Matthew pode escolher outro.
 - Diga, em poucas linhas (regra do `CLAUDE.md`):
-  - **de quem é**: 🧑 (Matthew escreve, no passo a passo do `CLAUDE.md`) ou 🤖;
-  - **o que tem de novo** para Matthew, ou "já aprendido" (e onde: o `handoff.md` §2 lista o
-    que ele aprendeu na fase);
-  - **que arquivos** o item toca, depois de ler o código (não pelo nome).
+    - **de quem é**: 🧑 (Matthew escreve, no passo a passo do `CLAUDE.md`) ou 🤖;
+    - **o que tem de novo** para Matthew, ou "já aprendido" (e onde: o `handoff.md` §2 lista o
+      que ele aprendeu na fase);
+    - **que arquivos** o item toca, depois de ler o código (não pelo nome).
 - Item 🧑: **espere o "pode"** antes de seguir. Item 🤖: avise e siga. Matthew pode pegar um
   item 🤖 de volta.
 
@@ -25,13 +26,13 @@ envelheceria. Commit e push sem pedir, depois da `/verificar` (`CLAUDE.md`, "Com
 
 Uma por vez, com o ok de Matthew:
 
-| Situação | Skill |
-|---|---|
-| Regra vaga, decisão de produto em aberto | `agent-skills:interview-me` |
-| Mais de um caminho técnico, decisão de arquitetura | `agent-skills:idea-refine` |
-| Alto risco: sessão, permissão, migration, concorrência | `agent-skills:doubt-driven-development` |
-| Biblioteca nova ou dúvida de API (Fastify, Prisma, Zod) | `agent-skills:source-driven-development` |
-| Funcionalidade nova grande (bloco C) | `/agent-skills:spec`, depois `/agent-skills:plan` |
+| Situação                                                | Skill                                             |
+| ------------------------------------------------------- | ------------------------------------------------- |
+| Regra vaga, decisão de produto em aberto                | `agent-skills:interview-me`                       |
+| Mais de um caminho técnico, decisão de arquitetura      | `agent-skills:idea-refine`                        |
+| Alto risco: sessão, permissão, migration, concorrência  | `agent-skills:doubt-driven-development`           |
+| Biblioteca nova ou dúvida de API (Fastify, Prisma, Zod) | `agent-skills:source-driven-development`          |
+| Funcionalidade nova grande (bloco C)                    | `/agent-skills:spec`, depois `/agent-skills:plan` |
 
 As skills do bloco atual estão na linha da fase da tabela §2 do `docs/colinha-agent-skills.md`.
 
@@ -77,13 +78,13 @@ ela mudou.
 ## 6. Registrar e commitar
 
 1. **Documentos** (só o que mudou):
-   - plano: a entrega com **Feito** (`<AAAA-MM-DD>`) e o resumo do que entrou; linha no
-     histórico se o plano mudou;
-   - changelog: a decisão e o porquê (`agent-skills:documentation-and-adrs` se for uma decisão
-     com alternativas descartadas);
-   - `CLAUDE.md`: se o item mudou uma regra que a seção de arquitetura ou de entidades
-     descreve;
-   - `handoff.md`: o "Próximo passo", o número da suíte (§2) e o que Matthew aprendeu.
+    - plano: a entrega com **Feito** (`<AAAA-MM-DD>`) e o resumo do que entrou; linha no
+      histórico se o plano mudou;
+    - changelog: a decisão e o porquê (`agent-skills:documentation-and-adrs` se for uma decisão
+      com alternativas descartadas);
+    - `CLAUDE.md`: se o item mudou uma regra que a seção de arquitetura ou de entidades
+      descreve;
+    - `handoff.md`: o "Próximo passo", o número da suíte (§2) e o que Matthew aprendeu.
 2. **Commits:** código e documentação em commits separados (`feat:`/`fix:`/`refactor:` e
    `docs:`), formatação automática à parte. Depois do commit e do push, mostre os arquivos e as
    mensagens, com o resumo da `/verificar`.

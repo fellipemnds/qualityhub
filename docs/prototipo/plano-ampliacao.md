@@ -16,20 +16,20 @@ verdade (o teste não vê layout) e a revisão em contexto limpo (o `revisor`). 
 
 ## 1. O que entra
 
-| | O quê | De onde vem o desenho |
-|---|---|---|
-| Login | A T-01 com o e-mail e a senha já preenchidos e, embaixo, **os perfis**: tocar num cartão entra como aquela pessoa. A aba Eu ganha **Trocar de perfil**, que volta ao login **sem apagar o que foi feito** (a Fulana registra, a Beltrana classifica e aprova, no mesmo aparelho) | `ui-ux.md` §7.7 |
-| J1 | Registrar a NC (já existe) | §7.6 |
-| J2 | Triagem (definir o aprovador) e Classificação (Maior/Menor, justificativa, publicar, submeter, aprovar) | §7.9 |
-| J3 | Contenção: publicar, preencher a execução e a disposição, submeter, aprovar | §7.10 |
-| J4 | Investigação A3: as etapas, as hipóteses, a causa direta e a raiz, submeter com a lista do que falta | §7.5 |
-| J5 | Ação corretiva: o plano, submeter o plano, a execução, o Finalizar (a Verificação nasce sozinha) | §7.4 |
-| J6 | Enviar a NC para fechamento: riscos, mudanças no SGQ e o checklist de verdade | §7.3 |
-| J7 | Verificação: eficaz, parcialmente eficaz (nova ação) ou não eficaz (reabre a investigação e a NC) | §7.11 |
-| J8 | Aprovar ou reprovar, agora em qualquer item, não só na NC-0038 | §8.2 |
-| J9 | Reabrir uma NC fechada (com motivo) | `fluxo-app.md` J9 |
-| J10 | Comentar com menção (já existe), agora com quem está logado | §7.3 |
-| Computador | Acima de 1024 px: a doca embaixo, a T-04 em tabela, a T-06 e a T-07 do computador, as folhas viram janelas | §6.1, §7.2 a §7.5 |
+|            | O quê                                                                                                                                                                                                                                                                            | De onde vem o desenho |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------- |
+| Login      | A T-01 com o e-mail e a senha já preenchidos e, embaixo, **os perfis**: tocar num cartão entra como aquela pessoa. A aba Eu ganha **Trocar de perfil**, que volta ao login **sem apagar o que foi feito** (a Fulana registra, a Beltrana classifica e aprova, no mesmo aparelho) | `ui-ux.md` §7.7       |
+| J1         | Registrar a NC (já existe)                                                                                                                                                                                                                                                       | §7.6                  |
+| J2         | Triagem (definir o aprovador) e Classificação (Maior/Menor, justificativa, publicar, submeter, aprovar)                                                                                                                                                                          | §7.9                  |
+| J3         | Contenção: publicar, preencher a execução e a disposição, submeter, aprovar                                                                                                                                                                                                      | §7.10                 |
+| J4         | Investigação A3: as etapas, as hipóteses, a causa direta e a raiz, submeter com a lista do que falta                                                                                                                                                                             | §7.5                  |
+| J5         | Ação corretiva: o plano, submeter o plano, a execução, o Finalizar (a Verificação nasce sozinha)                                                                                                                                                                                 | §7.4                  |
+| J6         | Enviar a NC para fechamento: riscos, mudanças no SGQ e o checklist de verdade                                                                                                                                                                                                    | §7.3                  |
+| J7         | Verificação: eficaz, parcialmente eficaz (nova ação) ou não eficaz (reabre a investigação e a NC)                                                                                                                                                                                | §7.11                 |
+| J8         | Aprovar ou reprovar, agora em qualquer item, não só na NC-0038                                                                                                                                                                                                                   | §8.2                  |
+| J9         | Reabrir uma NC fechada (com motivo)                                                                                                                                                                                                                                              | `fluxo-app.md` J9     |
+| J10        | Comentar com menção (já existe), agora com quem está logado                                                                                                                                                                                                                      | §7.3                  |
+| Computador | Acima de 1024 px: a doca embaixo, a T-04 em tabela, a T-06 e a T-07 do computador, as folhas viram janelas                                                                                                                                                                       | §6.1, §7.2 a §7.5     |
 
 **As regras** seguem as do backend, numa versão pequena dentro do protótipo: o estado de cada item
 (Rascunho, Aberta, Em aprovação, Fechada, Cancelada), quem pode o quê (o papel e a atribuição,
@@ -38,12 +38,12 @@ de cada perfil montadas a partir dos itens (`fluxo-app.md` §5), não mais escri
 
 ## 2. Os perfis (proposta)
 
-| Pessoa | Papel | Para testar |
-|---|---|---|
-| Fulana Souza | `EDITOR`, Produção | Registrar, conter, investigar, executar a ação, enviar para fechamento |
+| Pessoa        | Papel                  | Para testar                                                             |
+| ------------- | ---------------------- | ----------------------------------------------------------------------- |
+| Fulana Souza  | `EDITOR`, Produção     | Registrar, conter, investigar, executar a ação, enviar para fechamento  |
 | Beltrana Lima | `APROVADOR`, Qualidade | Triagem, classificar, aprovar e reprovar, verificar a eficácia, reabrir |
-| Rui Santos | `GERENTE`, Qualidade | Tudo o que a Beltrana faz, e ver tudo |
-| Vera Dias | `VISUALIZADOR` | Só ler: os botões que ela não pode usar não aparecem |
+| Rui Santos    | `GERENTE`, Qualidade   | Tudo o que a Beltrana faz, e ver tudo                                   |
+| Vera Dias     | `VISUALIZADOR`         | Só ler: os botões que ela não pode usar não aparecem                    |
 
 Hoje a Fulana é responsável **e** aprovadora; separar os papéis deixa o teste mais claro (quem
 aprova é outra pessoa, como na fábrica).

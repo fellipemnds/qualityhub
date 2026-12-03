@@ -1,4 +1,5 @@
 ---
+
 name: fechar-fase
 description: Rotina depois do merge de um Pull Request — volta para a main atualizada, apaga a branch local, registra a fase concluída nos documentos e abre a branch da próxima fase. Use quando Matthew disser que fez o merge, pedir para fechar a fase, ou chamar /fechar-fase.
 ---

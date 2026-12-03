@@ -1,4 +1,5 @@
 ---
+
 id: QH-8
 titulo: A doca do computador e a barra do celular
 estado: a fazer

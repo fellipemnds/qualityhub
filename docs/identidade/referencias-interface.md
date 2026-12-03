@@ -117,7 +117,7 @@ escuro.
 
 Autor não identificado; veio por captura. Matthew: a listagem "sai da
 tabela tradicional e vai para uma visualização em cartão que mostra o que
-é relevante em um *first glance*", e parece pensada para o celular.
+é relevante em um _first glance_", e parece pensada para o celular.
 
 **O que é:** uma plataforma de treinamento em segurança. Menu lateral com
 seletor de empresa no topo e submenus com uma linha guia; a tela dos
@@ -216,11 +216,11 @@ de NCs" do Mobbin (privada, da conta de Matthew); as imagens ficam lá, fora
 do repositório.
 
 - **Qatalog** (computador, https://mobbin.com/screens/7c52b06d-ef8a-463f-825c-64dcc5551e7b):
-  *"Gosto da forma como o Qatalog mostra os itens na tabela, as pílulas em
-  cada coluna."* Cada coluna mostra o valor como uma pílula (o estado, a
+  _"Gosto da forma como o Qatalog mostra os itens na tabela, as pílulas em
+  cada coluna."_ Cada coluna mostra o valor como uma pílula (o estado, a
   pessoa, a data), e a tabela fica legível sem virar planilha.
 - **Jira Cloud** (celular, https://mobbin.com/screens/6401a4bf-26d0-476e-8d8c-dbda23746e81):
-  *"Mostra os itens de maneira muito competente e organizada."* A busca,
+  _"Mostra os itens de maneira muito competente e organizada."_ A busca,
   as pílulas de filtro roláveis e a linha rica (o título, o código e o
   estado), agrupada por dia.
 
@@ -252,8 +252,8 @@ Matthew); as imagens ficam lá, fora do repositório.
 
 - **Linear** (https://mobbin.com/screens/b60dd0ce-6c97-4719-82a3-eb49756360da)
   e **GitHub** (https://mobbin.com/screens/1e8aefa5-a220-4bc2-b8fc-d01e48fb486b):
-  *"Eu gostei da do Linear e da do GitHub. Inclusive elas se parecem um
-  pouco."* As duas empilham tudo numa página só, sem abas: o título e as
+  _"Eu gostei da do Linear e da do GitHub. Inclusive elas se parecem um
+  pouco."_ As duas empilham tudo numa página só, sem abas: o título e as
   propriedades em pílulas em cima (o estado, as pessoas), o conteúdo e a
   atividade em linha do tempo embaixo, e o comentar num botão ou numa barra
   flutuante. O GitHub também mostra o "Mais" aberto (Fechar, Excluir), uma
@@ -273,11 +273,11 @@ etapa pode ficar pela metade).
 - **A entrada (o índice):** **Cleo AI** (https://mobbin.com/screens/c80a9ae9-9e0f-40d9-827d-578b33a0fb1f),
   **Chime** (https://mobbin.com/screens/5964d1f6-e082-4612-a968-568b09e2cc8a)
   e **Shopify** (https://mobbin.com/screens/32ac5921-43be-435c-88cc-9e29bd8eb23e):
-  *"Acho fáceis de entender a etapa do processo."* As etapas numeradas com
+  _"Acho fáceis de entender a etapa do processo."_ As etapas numeradas com
   o estado de cada uma (feita, atual, a fazer), o progresso em segmentos
   (Chime) e a lista compacta que cabe numa tela (Shopify).
 - **A etapa:** **Public** (https://mobbin.com/screens/f350f14f-30f4-4391-9326-2633d5c38c1e):
-  *"Parece bem simplista."* Só a barra segmentada no topo, a seta de
+  _"Parece bem simplista."_ Só a barra segmentada no topo, a seta de
   voltar e o conteúdo limpo.
 
 ## 2026-10-26 · Asana, Deel e Notion (Minhas pendências, decisão (j))
@@ -299,8 +299,8 @@ ficam lá, fora do repositório.
 - **Visto no fluxo, não escolhido:** o "Minhas tarefas" do **Airwallex**
   (https://mobbin.com/flows/b50c8a2b-97ab-45e4-ace2-105ebd53a2c0), em que
   cada tipo sem pendência mostra "Em dia" com um ✓ em vez de sumir.
-- **O que ficou** (a C2, proposta de Matthew): *"Gostei desse cartão urgente
-  da A e gostei dessa lista da B"*, e o resumo virou **gavetinhas**. O
+- **O que ficou** (a C2, proposta de Matthew): _"Gostei desse cartão urgente
+  da A e gostei dessa lista da B"_, e o resumo virou **gavetinhas**. O
   "em dia" do Airwallex entrou como a linha do fim das gavetas.
 
 ## 2026-10-26 · Mercury, Higgsfield e Linear (os Relatórios, decisão (k))
@@ -308,7 +308,7 @@ ficam lá, fora do repositório.
 Escolhidas por Matthew na decisão (k) da B2, a T-08 Relatórios (o painel
 da gestão e a tela inicial do `GERENTE`), na segunda rodada de busca:
 a primeira (Plain, Asana, Airtable, Dovetail, ClickUp, Revolut, TikTok)
-foi recusada, *"achei todos feios"*. Matthew: *"só gostei da estética"*.
+foi recusada, _"achei todos feios"_. Matthew: _"só gostei da estética"_.
 As quatro estão na coleção "Andon · T-08 Relatórios" do Mobbin (privada,
 da conta de Matthew); as imagens ficam lá, fora do repositório. O que o
 Claude tira da estética de cada uma (a base continua o **Investment**, de
@@ -335,13 +335,13 @@ Claude tira da estética de cada uma (a base continua o **Investment**, de
 
 Duas buscas no Mobbin (Mintlify, Plain, Bloom, Sprig, Exa, Toggl,
 Gumloop; Pipedrive, Melio, Supabase, Whop, Airwallex, OpenPhone) e Matthew:
-*"não gostei muito delas… quer tentar criar algo e eu avalio?"*. A A
+_"não gostei muito delas… quer tentar criar algo e eu avalio?"_. A A
 (lista + painel) foi desenhada pelo Claude no estilo já firmado na T-03 e
 na T-08, sem referência de fora. Nenhuma entrou na coleção.
 
 ## 2026-10-27 · Miro e Grok (os Setores, decisão (m))
 
-Matthew: *"a tabela do Miro com as abas e a página de detalhe do Grok"*.
+Matthew: _"a tabela do Miro com as abas e a página de detalhe do Grok"_.
 
 - **Miro · Teams** (https://mobbin.com/screens/0224bd31-3aa6-47be-a319-e743bd4142bf):
   a tabela com as abas **Active / Deleted** (os nossos ativos e
@@ -353,8 +353,8 @@ Matthew: *"a tabela do Miro com as abas e a página de detalhe do Grok"*.
 
 ## 2026-10-27 · Mintlify, ClickUp e o próprio Mobbin (a busca, decisão (n))
 
-Matthew: *"Mintlify e ClickUp, e inclusive a pesquisa do próprio Mobbin
-é boa"*.
+Matthew: _"Mintlify e ClickUp, e inclusive a pesquisa do próprio Mobbin
+é boa"_.
 
 - **Mintlify · a busca do ⌘K** (https://mobbin.com/screens/7c7ad31f-9dfe-4be7-83d7-6002fe31d4d0):
   a janela enxuta, o "Esc" no campo, os grupos com o título pequeno, uma
@@ -414,7 +414,7 @@ do repositório).
   cartão selecionado com a borda mais clara do lado da luz. Matthew: "quando eu
   imaginava o app, eu imaginava uma vibe tipo assim, tá vendo esse azul em cima?
   Tipo isso, mas mais sutil". Deu a luz na porta (a T-03) e a borda que pega a luz.
-- **O mesmo app, a barra do *52W range*:** o trilho, o trecho preenchido com
+- **O mesmo app, a barra do _52W range_:** o trilho, o trecho preenchido com
   listras diagonais, a marca com a dica do preço e as pontas (o low e o high)
   embaixo; acima do gráfico, os atalhos 1D · 5D · 1M · YTD em pílulas. Matthew:
   "usa ela como exemplo". Deu a régua da T-08, com os atalhos embaixo da barra.

@@ -2,7 +2,7 @@
 
 > **O que é este documento:** como o QualityHub **parece** e **se comporta
 > ao toque** — fundações visuais, componentes, layout das telas, padrões
-> de interação, acessibilidade e textos. *Quais* telas existem e o que
+> de interação, acessibilidade e textos. _Quais_ telas existem e o que
 > fazem está em `docs/fluxo-app.md`; as regras de negócio, em
 > `docs/prd.md`.
 >
@@ -17,12 +17,12 @@
 
 Com Matthew, em 2026-09-24:
 
-| Decisão | Escolha | Observação |
-|---|---|---|
-| Biblioteca de componentes | **shadcn/ui** (Radix + Tailwind) | **Diverge do `arquitetura.md`** (ADR-28 recomendava Mantine). Os componentes são copiados para dentro do projeto e viram código nosso |
-| Identidade visual | **Própria da plataforma Andon** (nome **provisório** desde 2026-10-20, `docs/marca.md`), com a **assinatura** da empresa (revisto em 2026-10-13; antes, "decidir depois"; o nome Andon é de 2026-10-15 e substitui "Dusk & Dawn" no texto ao lado, onde as **faces Dawn e Dusk estão suspensas** desde 2026-10-14, `docs/marca.md`) | A identidade oficial da empresa não combina com o app, e Matthew tem liberdade para decidir. **Andon** é o nome da **plataforma**, que vai ganhar módulos além das NCs (o roteiro no `README.md`); cada módulo mantém um nome que diz o que faz ("Andon · Qualidade"). O código continua `qualityhub`: o nome só aparece na tela. A plataforma tem **uma cara só**, com um login: as faces Dawn (colaborador) e Dusk (gestão) da direção de 2026-10-13 estão **suspensas** (`docs/marca.md`, "Suspenso"). O que muda por pessoa é o menu e a tela inicial, pelos papéis (`fluxo-app.md` §2.1 e §3). A autoria de Matthew fica numa tela **"Sobre"** ("Criado por Matthew", com o aviso de copyright), não na marca. A empresa aparece só como assinatura, com o logo dela **monocromático** (cinza ou a cor do texto, nunca as cores originais): no login, no menu da pessoa (que abre da doca do computador e na tela Eu do celular), no rodapé do e-mail de convite e no cabeçalho dos relatórios exportados. O ícone da aba, o topo das telas e os botões são do Andon. Os tokens continuam por **função** (`--perigo`, `--primary`...); a B1 definiu os valores (`docs/marca.md`: o **Grafite**, sem cor de destaque; as faces não entram no tema), e o `DESIGN.md` da B3 registra tudo |
-| Processo de design | **Documento → Figma → protótipo HTML** | Wireframes e mockups no Figma; protótipo HTML clicável quando o design fechar, para o teste do gate G3 |
-| Tema | **Claro e escuro**, seguindo o aparelho, com a escolha **Sistema · Claro · Escuro** na tela Eu (Conta) (revisto em 2026-10-13; antes, "só claro no MVP"; as duas faces saíram com o Dusk & Dawn; a escolha é de 2026-11-03, B4) | Decidido na entrevista da B1 (`docs/marca.md`). As cores já são tokens, então o escuro não refaz telas; o custo fica na B3, com o contraste conferido nos dois modos. **A escolha** (Matthew, 2026-11-03, vendo o protótipo mudar com o modo do celular): o padrão é Sistema; a escolha fica **neste aparelho** (no navegador), sem campo no banco nem rota: quem troca de aparelho escolhe de novo, e o tema certo aparece já antes do login, sem piscar |
+| Decisão                   | Escolha                                                                                                                                                                                                                                                                                                                             | Observação                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Biblioteca de componentes | **shadcn/ui** (Radix + Tailwind)                                                                                                                                                                                                                                                                                                    | **Diverge do `arquitetura.md`** (ADR-28 recomendava Mantine). Os componentes são copiados para dentro do projeto e viram código nosso                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| Identidade visual         | **Própria da plataforma Andon** (nome **provisório** desde 2026-10-20, `docs/marca.md`), com a **assinatura** da empresa (revisto em 2026-10-13; antes, "decidir depois"; o nome Andon é de 2026-10-15 e substitui "Dusk & Dawn" no texto ao lado, onde as **faces Dawn e Dusk estão suspensas** desde 2026-10-14, `docs/marca.md`) | A identidade oficial da empresa não combina com o app, e Matthew tem liberdade para decidir. **Andon** é o nome da **plataforma**, que vai ganhar módulos além das NCs (o roteiro no `README.md`); cada módulo mantém um nome que diz o que faz ("Andon · Qualidade"). O código continua `qualityhub`: o nome só aparece na tela. A plataforma tem **uma cara só**, com um login: as faces Dawn (colaborador) e Dusk (gestão) da direção de 2026-10-13 estão **suspensas** (`docs/marca.md`, "Suspenso"). O que muda por pessoa é o menu e a tela inicial, pelos papéis (`fluxo-app.md` §2.1 e §3). A autoria de Matthew fica numa tela **"Sobre"** ("Criado por Matthew", com o aviso de copyright), não na marca. A empresa aparece só como assinatura, com o logo dela **monocromático** (cinza ou a cor do texto, nunca as cores originais): no login, no menu da pessoa (que abre da doca do computador e na tela Eu do celular), no rodapé do e-mail de convite e no cabeçalho dos relatórios exportados. O ícone da aba, o topo das telas e os botões são do Andon. Os tokens continuam por **função** (`--perigo`, `--primary`...); a B1 definiu os valores (`docs/marca.md`: o **Grafite**, sem cor de destaque; as faces não entram no tema), e o `DESIGN.md` da B3 registra tudo |
+| Processo de design        | **Documento → Figma → protótipo HTML**                                                                                                                                                                                                                                                                                              | Wireframes e mockups no Figma; protótipo HTML clicável quando o design fechar, para o teste do gate G3                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| Tema                      | **Claro e escuro**, seguindo o aparelho, com a escolha **Sistema · Claro · Escuro** na tela Eu (Conta) (revisto em 2026-10-13; antes, "só claro no MVP"; as duas faces saíram com o Dusk & Dawn; a escolha é de 2026-11-03, B4)                                                                                                     | Decidido na entrevista da B1 (`docs/marca.md`). As cores já são tokens, então o escuro não refaz telas; o custo fica na B3, com o contraste conferido nos dois modos. **A escolha** (Matthew, 2026-11-03, vendo o protótipo mudar com o modo do celular): o padrão é Sistema; a escolha fica **neste aparelho** (no navegador), sem campo no banco nem rota: quem troca de aparelho escolhe de novo, e o tema certo aparece já antes do login, sem piscar                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 
 ### 1.1 O que a escolha do shadcn/ui traz junto
 
@@ -30,16 +30,16 @@ O shadcn/ui cobre a base (botão, campo, diálogo, menu, tabela simples,
 calendário, popover...). O QualityHub precisa de algumas peças que ele
 **não** traz prontas:
 
-| Necessidade | Complemento | Por quê |
-|---|---|---|
-| Estilo | **Tailwind CSS** | Obrigatório no shadcn/ui |
-| Formulários | **React Hook Form + Zod** | É o que o componente `Form` do shadcn/ui já usa; reaproveita a lógica dos schemas do backend |
-| Tabelas com ordenação e filtro | **TanStack Table** | É o que o `Data Table` do shadcn/ui usa |
-| Datas | **react-day-picker** + **date-fns** | É o que o `Calendar` do shadcn/ui usa; date-fns formata em pt-BR |
-| Avisos rápidos ("Salvo") | **Sonner** | É o toast oficial do shadcn/ui |
-| Editor de comentário com `@` e `#` | **Tiptap** + extensão *Mention* | Menções com sugestão são difíceis de fazer bem à mão |
-| Anexos (arrastar e soltar) | **react-dropzone** | Valida tipo e tamanho antes de enviar |
-| Ícones | **Lucide** | Padrão do shadcn/ui |
+| Necessidade                        | Complemento                         | Por quê                                                                                      |
+| ---------------------------------- | ----------------------------------- | -------------------------------------------------------------------------------------------- |
+| Estilo                             | **Tailwind CSS**                    | Obrigatório no shadcn/ui                                                                     |
+| Formulários                        | **React Hook Form + Zod**           | É o que o componente `Form` do shadcn/ui já usa; reaproveita a lógica dos schemas do backend |
+| Tabelas com ordenação e filtro     | **TanStack Table**                  | É o que o `Data Table` do shadcn/ui usa                                                      |
+| Datas                              | **react-day-picker** + **date-fns** | É o que o `Calendar` do shadcn/ui usa; date-fns formata em pt-BR                             |
+| Avisos rápidos ("Salvo")           | **Sonner**                          | É o toast oficial do shadcn/ui                                                               |
+| Editor de comentário com `@` e `#` | **Tiptap** + extensão _Mention_     | Menções com sugestão são difíceis de fazer bem à mão                                         |
+| Anexos (arrastar e soltar)         | **react-dropzone**                  | Valida tipo e tamanho antes de enviar                                                        |
+| Ícones                             | **Lucide**                          | Padrão do shadcn/ui                                                                          |
 
 Versões e configuração ficam para o TRD. **Regra:** não adicionar
 biblioteca além destas sem registrar o motivo no changelog, porque cada
@@ -54,29 +54,29 @@ governança) decide entre compor, buscar um pacote ou escrever o nosso.
 Os gates vêm do `arquitetura.md` §11. Cada um tem um critério de saída e
 um lugar onde acontece:
 
-| Gate | Onde | Critério de saída |
-|---|---|---|
-| **G0 — Jornadas** | `fluxo-app.md` §5 | ✅ **Feito.** Todo RF aparece em alguma jornada |
-| **G1 — Wireframes** | Este documento (§7) → **Figma** | Toda tela do mapa (`fluxo-app.md` §2) tem wireframe; toda ação da §7 do fluxo é alcançável |
-| **G2 — Fundações visuais** | Este documento (§3–§5) → **Figma** (Variables + componentes) | O badge cobre os 5 estados; contraste ≥ 4,5:1; nada comunicado só por cor |
-| **G3 — Protótipo navegável** | **Protótipo HTML** | 3 colegas completam sem ajuda: registrar NC com rascunho, aprovar item, comentar com menção |
-| **G4 — Handoff** | Figma, por tela | Cada tela tem os estados vazio, carregando, erro e sem permissão (`fluxo-app.md` §8) |
-| **G5 — Revisão pós-código** | Frontend pronto | Jornadas do G3 funcionam só com teclado; foco visível; rótulos presentes |
+| Gate                         | Onde                                                         | Critério de saída                                                                           |
+| ---------------------------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------- |
+| **G0 — Jornadas**            | `fluxo-app.md` §5                                            | ✅ **Feito.** Todo RF aparece em alguma jornada                                             |
+| **G1 — Wireframes**          | Este documento (§7) → **Figma**                              | Toda tela do mapa (`fluxo-app.md` §2) tem wireframe; toda ação da §7 do fluxo é alcançável  |
+| **G2 — Fundações visuais**   | Este documento (§3–§5) → **Figma** (Variables + componentes) | O badge cobre os 5 estados; contraste ≥ 4,5:1; nada comunicado só por cor                   |
+| **G3 — Protótipo navegável** | **Protótipo HTML**                                           | 3 colegas completam sem ajuda: registrar NC com rascunho, aprovar item, comentar com menção |
+| **G4 — Handoff**             | Figma, por tela                                              | Cada tela tem os estados vazio, carregando, erro e sem permissão (`fluxo-app.md` §8)        |
+| **G5 — Revisão pós-código**  | Frontend pronto                                              | Jornadas do G3 funcionam só com teclado; foco visível; rótulos presentes                    |
 
 ### 2.1 Estrutura do arquivo no Figma
 
 As páginas de componentes seguem o Atomic Design (§2.2; revisto em
 2026-10-23, antes uma página só, "Componentes"):
 
-| Página | Conteúdo |
-|---|---|
-| **Fundações** | Variables de cor (primitivos e semânticos, §2.2), tipografia, espaçamento e raio, com os mesmos nomes dos tokens da §3 |
-| **Átomos** | As peças que não se dividem: botão, campo, estado/etapa/prazo, ícone, avatar |
-| **Moléculas** | Átomos juntos com uma função (a linha de pendência, o campo com rótulo e erro) |
-| **Organismos** | As partes inteiras de uma tela (a doca, a barra do celular, o feed, a seção de filhos) |
-| **Wireframes** | Cinza, sem cor, um frame por tela (desktop e, quando indicado, celular) |
-| **Mockups** | As mesmas telas com os componentes e as fundações aplicados, e os estados do G4 |
-| **Decisões (histórico)** | Uma seção por decisão de desenho, com as variantes comparadas e o "Antes" (skill `/desenhar`) |
+| Página                   | Conteúdo                                                                                                               |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
+| **Fundações**            | Variables de cor (primitivos e semânticos, §2.2), tipografia, espaçamento e raio, com os mesmos nomes dos tokens da §3 |
+| **Átomos**               | As peças que não se dividem: botão, campo, estado/etapa/prazo, ícone, avatar                                           |
+| **Moléculas**            | Átomos juntos com uma função (a linha de pendência, o campo com rótulo e erro)                                         |
+| **Organismos**           | As partes inteiras de uma tela (a doca, a barra do celular, o feed, a seção de filhos)                                 |
+| **Wireframes**           | Cinza, sem cor, um frame por tela (desktop e, quando indicado, celular)                                                |
+| **Mockups**              | As mesmas telas com os componentes e as fundações aplicados, e os estados do G4                                        |
+| **Decisões (histórico)** | Uma seção por decisão de desenho, com as variantes comparadas e o "Antes" (skill `/desenhar`)                          |
 
 **A arrumação das páginas Átomos, Moléculas e Organismos** (2026-10-28,
 pedido de Matthew: "deixa tudo padronizado"): em cima, o inventário da
@@ -125,41 +125,41 @@ A ordem é puxada pelas telas, sobre uma base de tokens.
    **no componente**, nunca uma cópia solta na tela. A ordem também cobre a
    B4 a tempo: a Nova NC, a aprovação e o comentário vêm cedo.
 3. **A governança**, cinco regras:
-   1. **Onde está a verdade:** no Figma, durante o Bloco B. O `DESIGN.md`
-      (fim da B3) é o contrato escrito que os agentes leem na fase C. A
-      partir da C0, o CSS nasce do `DESIGN.md`, e uma mudança de token
-      mexe nos três no mesmo commit.
-   2. **Quem decide:** Matthew decide, Claude propõe. Semântico novo só
-      com uma função nova (um estado novo, por exemplo), nunca por "um tom
-      diferente"; primitivo novo só quando nenhum dos que existem passa o
-      contraste; token de componente, com o motivo escrito.
-   3. **Quando um componente entra:** quando uma tela precisa e nada do
-      que existe serve. A mesma função é **variante** (variante = enum,
-      §2.1), não componente novo. No código, a escada da `/desenhar`, que
-      para no primeiro degrau que resolve: o shadcn tem → compor com o que
-      ele tem → um registro da comunidade do shadcn → um pacote de fora
-      (pesado pelo peso, manutenção, acessibilidade, encaixe nos tokens e
-      licença) → escrever o nosso. Degrau 4 ou 5 vai para o changelog
-      (§1.1).
-   4. **Quando um componente está pronto:** toda cor e medida ligada a
-      uma variável, sem valor solto (Claude confere pelo conector, com o
-      script `docs/identidade/figma/valor-solto.js`, que lista o que
-      está sem variável; o `acabar.js`, ao lado, faz o primeiro conserto
-      do que vem solto do wireframe, e o `esqueleto.js` monta o Carregando
-      de cada tela a partir de uma cópia dela, §5.2); os estados que fizerem
-      sentido (padrão, hover, foco, desabilitado, erro); claro e escuro,
-      com o contraste conferido; a descrição de uso no Figma; o nome no
-      padrão (§2.1). Da retrospectiva da B3 (item 5, 2026-10-28,
-      aprovadas por Matthew): **a variante feita por cópia é conferida
+    1. **Onde está a verdade:** no Figma, durante o Bloco B. O `DESIGN.md`
+       (fim da B3) é o contrato escrito que os agentes leem na fase C. A
+       partir da C0, o CSS nasce do `DESIGN.md`, e uma mudança de token
+       mexe nos três no mesmo commit.
+    2. **Quem decide:** Matthew decide, Claude propõe. Semântico novo só
+       com uma função nova (um estado novo, por exemplo), nunca por "um tom
+       diferente"; primitivo novo só quando nenhum dos que existem passa o
+       contraste; token de componente, com o motivo escrito.
+    3. **Quando um componente entra:** quando uma tela precisa e nada do
+       que existe serve. A mesma função é **variante** (variante = enum,
+       §2.1), não componente novo. No código, a escada da `/desenhar`, que
+       para no primeiro degrau que resolve: o shadcn tem → compor com o que
+       ele tem → um registro da comunidade do shadcn → um pacote de fora
+       (pesado pelo peso, manutenção, acessibilidade, encaixe nos tokens e
+       licença) → escrever o nosso. Degrau 4 ou 5 vai para o changelog
+       (§1.1).
+    4. **Quando um componente está pronto:** toda cor e medida ligada a
+       uma variável, sem valor solto (Claude confere pelo conector, com o
+       script `docs/identidade/figma/valor-solto.js`, que lista o que
+       está sem variável; o `acabar.js`, ao lado, faz o primeiro conserto
+       do que vem solto do wireframe, e o `esqueleto.js` monta o Carregando
+       de cada tela a partir de uma cópia dela, §5.2); os estados que fizerem
+       sentido (padrão, hover, foco, desabilitado, erro); claro e escuro,
+       com o contraste conferido; a descrição de uso no Figma; o nome no
+       padrão (§2.1). Da retrospectiva da B3 (item 5, 2026-10-28,
+       aprovadas por Matthew): **a variante feita por cópia é conferida
       numa cópia de teste** (o Figma perde as ligações das camadas com
-      as propriedades); **o miolo estica com quem usa** (nada de largura
-      fixa por dentro); e **toda mudança termina numa foto nos dois
+       as propriedades); **o miolo estica com quem usa** (nada de largura
+       fixa por dentro); e **toda mudança termina numa foto nos dois
       modos**.
-   5. **Registro e saída:** toda mudança numa tabela de histórico do
-      `DESIGN.md` (data, o quê, por quê), sem número de versão (um
-      produto e um time: o histórico e o Git bastam). O componente que sai
-      não é apagado: vai para o histórico marcado "não usar" e sai de vez
-      quando nenhuma tela o usar.
+    5. **Registro e saída:** toda mudança numa tabela de histórico do
+       `DESIGN.md` (data, o quê, por quê), sem número de versão (um
+       produto e um time: o histórico e o Git bastam). O componente que sai
+       não é apagado: vai para o histórico marcado "não usar" e sai de vez
+       quando nenhuma tela o usar.
 4. **A ponte com o código** (na C0). Os primitivos ficam no tema do
    Tailwind, e os semânticos, nas variáveis do shadcn (claro e escuro),
    cada um apontando para um primitivo; o formato exato é conferido na
@@ -194,26 +194,26 @@ iguais aos das coleções **Primitivos** e **Cor** do Figma.
 
 **Base** (mapeiam direto nas variáveis do shadcn/ui):
 
-| Token | Uso | Provisório |
-|---|---|---|
-| `--background` | Fundo da página | branco |
-| `--foreground` | Texto principal | `slate-900` |
-| `--muted` / `--muted-foreground` | Fundos secundários / texto de apoio | `slate-100` / `slate-600` |
-| `--border` | Bordas e divisórias | `slate-200` |
-| `--primary` | **Destaque**: ação principal de cada tela | o **grafite** da marca, `#121214` / `#ECECEF` (definido em 2026-10-20: sem cor de destaque, `docs/marca.md`) |
-| `--destructive` | O botão final do diálogo do que não se desfaz: excluir, descartar, cancelar, concluir como não eficaz (a exceção do `docs/marca.md`; reprovar e reabrir são reversíveis e usam o `--primary`) | `red-600` |
-| `--ring` | Contorno de foco do teclado | o grafite, como o `--primary` (2026-10-20); o link é sublinhado |
+| Token                            | Uso                                                                                                                                                                                           | Provisório                                                                                                   |
+| -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `--background`                   | Fundo da página                                                                                                                                                                               | branco                                                                                                       |
+| `--foreground`                   | Texto principal                                                                                                                                                                               | `slate-900`                                                                                                  |
+| `--muted` / `--muted-foreground` | Fundos secundários / texto de apoio                                                                                                                                                           | `slate-100` / `slate-600`                                                                                    |
+| `--border`                       | Bordas e divisórias                                                                                                                                                                           | `slate-200`                                                                                                  |
+| `--primary`                      | **Destaque**: ação principal de cada tela                                                                                                                                                     | o **grafite** da marca, `#121214` / `#ECECEF` (definido em 2026-10-20: sem cor de destaque, `docs/marca.md`) |
+| `--destructive`                  | O botão final do diálogo do que não se desfaz: excluir, descartar, cancelar, concluir como não eficaz (a exceção do `docs/marca.md`; reprovar e reabrir são reversíveis e usam o `--primary`) | `red-600`                                                                                                    |
+| `--ring`                         | Contorno de foco do teclado                                                                                                                                                                   | o grafite, como o `--primary` (2026-10-20); o link é sublinhado                                              |
 
 **Semânticas** (nossas, adicionadas ao tema):
 
-| Token | Uso | Fundo / texto provisórios |
-|---|---|---|
-| `--sucesso` | Aprovado, eficaz, fechado | `green-50` / `green-700` |
-| `--alerta` | Prazo vencendo, parcialmente eficaz | `amber-50` / `amber-800` |
-| `--perigo` | Prazo vencido, não eficaz, reprovado | `red-50` / `red-700` |
-| `--info` | Aberto, em andamento | `blue-50` / `blue-700` |
-| `--aprovacao` | Aguardando decisão | `violet-50` / `violet-700` |
-| `--neutro` | Rascunho, cancelado | `slate-100` / `slate-700` |
+| Token         | Uso                                  | Fundo / texto provisórios  |
+| ------------- | ------------------------------------ | -------------------------- |
+| `--sucesso`   | Aprovado, eficaz, fechado            | `green-50` / `green-700`   |
+| `--alerta`    | Prazo vencendo, parcialmente eficaz  | `amber-50` / `amber-800`   |
+| `--perigo`    | Prazo vencido, não eficaz, reprovado | `red-50` / `red-700`       |
+| `--info`      | Aberto, em andamento                 | `blue-50` / `blue-700`     |
+| `--aprovacao` | Aguardando decisão                   | `violet-50` / `violet-700` |
+| `--neutro`    | Rascunho, cancelado                  | `slate-100` / `slate-700`  |
 
 Por que o destaque provisório é **quase preto e não uma cor**: em uma
 ferramenta de trabalho, o que deve chamar atenção é o **estado** das
@@ -227,20 +227,20 @@ dos seletores: só os semânticos apontam para eles). Os 18 cinzas que os
 semânticos usavam viraram uma escala de 12 degraus: os tons quase iguais
 se juntaram (decisão de Matthew), com o contraste conferido abaixo.
 
-| Primitivo | Hex | Claro: quem aponta | Escuro: quem aponta |
-|---|---|---|---|
-| `grafite/0` | `#FFFFFF` | `fundo/card`, `acao/primaria-texto` | — |
-| `grafite/25` | `#FBFBFC` | `fundo/lateral` | — |
-| `grafite/50` | `#F7F7F8` | `fundo/pagina` | — |
-| `grafite/100` | `#ECECEF` | `fundo/selecao` (antes `#EEEEEF`) | `texto/principal`, `acao/primaria`, `foco/anel`, `marca/toque` |
-| `grafite/150` | `#E6E6EA` | `borda/padrao` | — |
-| `grafite/400` | `#A1A1AA` | — | `texto/apoio` (antes `#9C9CA5`), `estado/rascunho` |
-| `grafite/500` | `#8A8A8F` | `borda/controle` | — |
-| `grafite/600` | `#68686D` | `texto/apoio` (antes `#62626B`), `estado/rascunho` (antes `#6B6B75`) | `borda/controle` |
-| `grafite/800` | `#25252A` | — | `borda/padrao`, `fundo/selecao` (antes `#222225`) |
-| `grafite/900` | `#121214` | `texto/principal`, `acao/primaria`, `foco/anel`, `marca/toque` | `fundo/card` (antes `#131316`) |
-| `grafite/925` | `#0E0E11` | — | `fundo/lateral` |
-| `grafite/950` | `#09090B` | — | `fundo/pagina`, `acao/primaria-texto` |
+| Primitivo     | Hex       | Claro: quem aponta                                                   | Escuro: quem aponta                                            |
+| ------------- | --------- | -------------------------------------------------------------------- | -------------------------------------------------------------- |
+| `grafite/0`   | `#FFFFFF` | `fundo/card`, `acao/primaria-texto`                                  | —                                                              |
+| `grafite/25`  | `#FBFBFC` | `fundo/lateral`                                                      | —                                                              |
+| `grafite/50`  | `#F7F7F8` | `fundo/pagina`                                                       | —                                                              |
+| `grafite/100` | `#ECECEF` | `fundo/selecao` (antes `#EEEEEF`)                                    | `texto/principal`, `acao/primaria`, `foco/anel`, `marca/toque` |
+| `grafite/150` | `#E6E6EA` | `borda/padrao`                                                       | —                                                              |
+| `grafite/400` | `#A1A1AA` | —                                                                    | `texto/apoio` (antes `#9C9CA5`), `estado/rascunho`             |
+| `grafite/500` | `#8A8A8F` | `borda/controle`                                                     | —                                                              |
+| `grafite/600` | `#68686D` | `texto/apoio` (antes `#62626B`), `estado/rascunho` (antes `#6B6B75`) | `borda/controle`                                               |
+| `grafite/800` | `#25252A` | —                                                                    | `borda/padrao`, `fundo/selecao` (antes `#222225`)              |
+| `grafite/900` | `#121214` | `texto/principal`, `acao/primaria`, `foco/anel`, `marca/toque`       | `fundo/card` (antes `#131316`)                                 |
+| `grafite/925` | `#0E0E11` | —                                                                    | `fundo/lateral`                                                |
+| `grafite/950` | `#09090B` | —                                                                    | `fundo/pagina`, `acao/primaria-texto`                          |
 
 As cores, uma por estado e modo, com os valores do `docs/marca.md`:
 `azul/600` `#2E6FE0` e `azul/400` `#6AA6FF` (aberta), `violeta/600`
@@ -269,21 +269,21 @@ a capa da NC ficou plana (§7.3). Antes, em 2026-10-29, já tinham saído o
 3:1), o pior caso entre os quatro fundos (página, card, lateral e
 seleção):
 
-| Par | Claro | Escuro | Mínimo |
-|---|---|---|---|
-| `texto/principal` | 15,87 (seleção) | 12,94 (seleção) | 4,5 ✅ |
-| `texto/apoio` | 4,70 (seleção) | 5,95 (seleção) | 4,5 ✅ |
-| `acao/primaria-texto` sobre `acao/primaria` | 18,71 | 16,87 | 4,5 ✅ |
-| Texto do botão sobre `acao/destrutiva` | 5,07 (branco) | 7,89 (`grafite/950`) | 4,5 ✅ |
-| `foco/anel` | 15,87 | 12,94 | 3 ✅ |
-| `estado/rascunho` | 4,70 | 5,95 | 3 ✅ |
-| `estado/aberta` | 3,99 | 6,18 | 3 ✅ |
-| `estado/em-aprovacao` | 4,40 | 6,07 | 3 ✅ |
-| `estado/fechada` | 3,85 | 8,04 | 3 ✅ |
-| `estado/vence-em-breve` | 4,84 | 8,58 | 3 ✅ |
-| `estado/vencida` | 4,30 | 6,05 | 3 ✅ |
-| `borda/controle` (página, card, lateral) | 3,21 | 3,38 | 3 ✅ |
-| `borda/controle` sobre `fundo/selecao` | 2,91 | 2,75 | 3 ⚠️ |
+| Par                                         | Claro           | Escuro               | Mínimo |
+| ------------------------------------------- | --------------- | -------------------- | ------ |
+| `texto/principal`                           | 15,87 (seleção) | 12,94 (seleção)      | 4,5 ✅ |
+| `texto/apoio`                               | 4,70 (seleção)  | 5,95 (seleção)       | 4,5 ✅ |
+| `acao/primaria-texto` sobre `acao/primaria` | 18,71           | 16,87                | 4,5 ✅ |
+| Texto do botão sobre `acao/destrutiva`      | 5,07 (branco)   | 7,89 (`grafite/950`) | 4,5 ✅ |
+| `foco/anel`                                 | 15,87           | 12,94                | 3 ✅   |
+| `estado/rascunho`                           | 4,70            | 5,95                 | 3 ✅   |
+| `estado/aberta`                             | 3,99            | 6,18                 | 3 ✅   |
+| `estado/em-aprovacao`                       | 4,40            | 6,07                 | 3 ✅   |
+| `estado/fechada`                            | 3,85            | 8,04                 | 3 ✅   |
+| `estado/vence-em-breve`                     | 4,84            | 8,58                 | 3 ✅   |
+| `estado/vencida`                            | 4,30            | 6,05                 | 3 ✅   |
+| `borda/controle` (página, card, lateral)    | 3,21            | 3,38                 | 3 ✅   |
+| `borda/controle` sobre `fundo/selecao`      | 2,91            | 2,75                 | 3 ⚠️   |
 
 As cores dos estados são de **ícone** (≥ 3:1): o rótulo ao lado vai em
 `texto/principal`, e nada é dito só por cor (G2). No claro, como texto,
@@ -294,7 +294,7 @@ para o G2: só vale se uma tela puser um campo numa linha selecionada.
 
 **Sobre a luz da T-03** (decisão (u)): a saudação e o cartão "O mais
 urgente" passam sobre o brilho, mais fraco que a luz da antiga capa de
-vidro (60% em modo *screen* no escuro, 32% no claro) e fora do centro do
+vidro (60% em modo _screen_ no escuro, 32% no claro) e fora do centro do
 Prism. **A conferir na C3**, no navegador e no pior ponto do brilho: o
 `texto/apoio` da saudação e do cartão translúcido (≥ 4,5:1). Se não
 passar, a saída é baixar o brilho, nunca clarear o texto. O botão
@@ -306,7 +306,7 @@ da (s), "sobre o vidro, texto só em `texto/principal`", saiu com o vidro.)
 
 - **Fonte:** **Figtree** (decidida na B1, 2026-10-13; `docs/marca.md`).
   Servida pelo **nosso próprio servidor**, porque o sistema roda
-  *on-premise* e pode não ter acesso a serviços externos de fonte.
+  _on-premise_ e pode não ter acesso a serviços externos de fonte.
   Números tabulares por `font-variant-numeric: tabular-nums` (a Figtree
   tem o recurso `tnum`, mas os dígitos não são tabulares por padrão):
   obrigatório em tabelas, códigos, datas e indicadores.
@@ -329,11 +329,11 @@ da (s), "sobre o vidro, texto só em `texto/principal`", saiu com o vidro.)
 
 ### 3.4 Breakpoints
 
-| Nome | Largura | Layout |
-|---|---|---|
-| Celular | < 768 px | Uma coluna; navegação inferior; tabelas viram cartões |
-| Tablet | 768–1023 px | Uma coluna, menu recolhível |
-| Computador | ≥ 1024 px | Doca flutuante embaixo + a tela inteira para o conteúdo (§6.1); detalhe da NC com coluna lateral |
+| Nome       | Largura     | Layout                                                                                           |
+| ---------- | ----------- | ------------------------------------------------------------------------------------------------ |
+| Celular    | < 768 px    | Uma coluna; navegação inferior; tabelas viram cartões                                            |
+| Tablet     | 768–1023 px | Uma coluna, menu recolhível                                                                      |
+| Computador | ≥ 1024 px   | Doca flutuante embaixo + a tela inteira para o conteúdo (§6.1); detalhe da NC com coluna lateral |
 
 ---
 
@@ -353,13 +353,13 @@ Ação...), então os rótulos são sempre no feminino.
 
 ### 4.1 Estado (`EstadoRegistro`)
 
-| Enum | Rótulo | Tom | Ícone (Lucide) |
-|---|---|---|---|
-| `RASCUNHO` | Rascunho | `--neutro` | `pencil` |
-| `ABERTO` | Aberta | `--info` | `circle-dot` |
-| `EM_APROVACAO` | Em aprovação | `--aprovacao` | `hourglass` |
-| `FECHADO` | Fechada | `--sucesso` | `circle-check` |
-| `CANCELADO` | Cancelada | `--neutro`, texto riscado | `circle-slash` |
+| Enum           | Rótulo       | Tom                       | Ícone (Lucide) |
+| -------------- | ------------ | ------------------------- | -------------- |
+| `RASCUNHO`     | Rascunho     | `--neutro`                | `pencil`       |
+| `ABERTO`       | Aberta       | `--info`                  | `circle-dot`   |
+| `EM_APROVACAO` | Em aprovação | `--aprovacao`             | `hourglass`    |
+| `FECHADO`      | Fechada      | `--sucesso`               | `circle-check` |
+| `CANCELADO`    | Cancelada    | `--neutro`, texto riscado | `circle-slash` |
 
 ### 4.2 Etapa da NC (`fluxo-app.md` §4)
 
@@ -367,35 +367,35 @@ A etapa aparece **ao lado** do estado, em texto simples com ícone, não
 como um segundo badge colorido (dois badges coloridos lado a lado
 confundem):
 
-| Etapa | Ícone |
-|---|---|
-| Rascunho | — (o badge de estado já diz) |
-| Aguardando aprovação do fechamento | `hourglass` |
-| Aguardando classificação | `tag` |
-| Em investigação | `search` |
-| Aguardando contenção | `shield` |
-| Pronta para fechamento | `flag` |
-| Fechada · ação em execução | `wrench` |
-| Fechada · em verificação | `scan-search` |
-| Concluída | `badge-check` |
+| Etapa                              | Ícone                        |
+| ---------------------------------- | ---------------------------- |
+| Rascunho                           | — (o badge de estado já diz) |
+| Aguardando aprovação do fechamento | `hourglass`                  |
+| Aguardando classificação           | `tag`                        |
+| Em investigação                    | `search`                     |
+| Aguardando contenção               | `shield`                     |
+| Pronta para fechamento             | `flag`                       |
+| Fechada · ação em execução         | `wrench`                     |
+| Fechada · em verificação           | `scan-search`                |
+| Concluída                          | `badge-check`                |
 
 Na NC **cancelada**, a etapa é a de onde ela parou, com o ícone dela (`fluxo-app.md` §4, regra 2; Matthew, 2026-11-03): o badge Cancelada diz o estado, e a etapa diz até onde a NC chegou.
 
-**Indicadores paralelos** são etiquetas pequenas: *Contenção em
-andamento* (`--info`), *Prazo vencido* (`--perigo`), *Reaberta*
+**Indicadores paralelos** são etiquetas pequenas: _Contenção em
+andamento_ (`--info`), _Prazo vencido_ (`--perigo`), _Reaberta_
 (`--alerta`).
 
 ### 4.3 Outros valores
 
-| Enum | Valores → rótulo e tom |
-|---|---|
-| `ResultadoVerificacao` | `EFICAZ` → Eficaz (`--sucesso`) · `PARCIALMENTE_EFICAZ` → Parcialmente eficaz (`--alerta`) · `NAO_EFICAZ` → Não eficaz (`--perigo`) |
-| `ClassificacaoNC` | `MAIOR` → Maior (`--perigo`) · `MENOR` → Menor (`--alerta`) |
-| `Disposicao` | `ACEITO` → Aceito · `CORRIGIDO` → Corrigido · `ANULADO` → Anulado · `EM_ANALISE` → Em análise (todos `--neutro`: é informação, não alerta) |
-| `ClassificacaoHipotese` | `CAUSA_DIRETA` → Causa direta · `FATOR_CONTRIBUINTE` → Fator contribuinte · `SEM_RELACAO` → Sem relação |
-| `OrigemNC` | `AUDITORIA_INTERNA` → Auditoria interna · `AUDITORIA_EXTERNA` → Auditoria externa · `OPERACAO` → Operação · `RECLAMACAO_CLIENTE` → Reclamação de cliente |
-| `Papel` | Visualizador · Editor · Aprovador · Gerente · Administrador |
-| Prazo | Vencido → "Vencido há N dias" (`--perigo`) · até 7 dias → "Vence em N dias" (`--alerta`) · resto → a data, sem destaque |
+| Enum                    | Valores → rótulo e tom                                                                                                                                   |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ResultadoVerificacao`  | `EFICAZ` → Eficaz (`--sucesso`) · `PARCIALMENTE_EFICAZ` → Parcialmente eficaz (`--alerta`) · `NAO_EFICAZ` → Não eficaz (`--perigo`)                      |
+| `ClassificacaoNC`       | `MAIOR` → Maior (`--perigo`) · `MENOR` → Menor (`--alerta`)                                                                                              |
+| `Disposicao`            | `ACEITO` → Aceito · `CORRIGIDO` → Corrigido · `ANULADO` → Anulado · `EM_ANALISE` → Em análise (todos `--neutro`: é informação, não alerta)               |
+| `ClassificacaoHipotese` | `CAUSA_DIRETA` → Causa direta · `FATOR_CONTRIBUINTE` → Fator contribuinte · `SEM_RELACAO` → Sem relação                                                  |
+| `OrigemNC`              | `AUDITORIA_INTERNA` → Auditoria interna · `AUDITORIA_EXTERNA` → Auditoria externa · `OPERACAO` → Operação · `RECLAMACAO_CLIENTE` → Reclamação de cliente |
+| `Papel`                 | Visualizador · Editor · Aprovador · Gerente · Administrador                                                                                              |
+| Prazo                   | Vencido → "Vencido há N dias" (`--perigo`) · até 7 dias → "Vence em N dias" (`--alerta`) · resto → a data, sem destaque                                  |
 
 ---
 
@@ -406,44 +406,43 @@ em `components/` (os do shadcn/ui, em `components/ui/`).
 
 ### 5.1 Do domínio
 
-| Componente | Base | O que faz |
-|---|---|---|
-| `EstadoBadge` | Badge | Estado de qualquer item (§4.1) |
-| `EtapaNC` | — | Etapa + indicadores paralelos (§4.2) |
-| `Prazo` | Badge | Data com o destaque de vencido/vencendo |
-| `CabecalhoItem` | Breadcrumb | Caminho de volta para a NC + código + título + estado |
-| `BarraDeAcoes` | Button, DropdownMenu | Ações do estado atual (`fluxo-app.md` §7). Ação principal em destaque; secundárias ao lado; destrutivas (cancelar, excluir) num menu "Mais" |
-| `BotaoBloqueado` | Button + Popover | Botão desabilitado que, ao passar o mouse ou tocar, mostra **a lista do que falta** (princípio 3 do fluxo). Precisa funcionar no toque e no teclado, não só no mouse |
-| `ChecklistFechamento` | — | Requisitos da RN-21 com ✅/❌ e link para resolver |
-| `SecaoFilhos` | Card, Table | Uma seção por tipo de filho na página da NC |
-| `PainelAtribuicoes` | Avatar, Command, Popover | Colaboradores e aprovador; busca de pessoas para adicionar |
-| `DialogoMotivo` | Dialog, Textarea | Confirmação que exige motivo (reprovar, cancelar, reabrir) |
-| `DialogoEfeito` | AlertDialog | Confirmação que explica um efeito automático (concluir verificação, finalizar execução) |
-| `Feed` | ScrollArea | Linha do tempo com eventos e comentários |
-| `EditorComentario` | Tiptap | Texto com sugestão de `@pessoa` e `#item` |
-| `AreaDeArrastar` | react-dropzone | A área de arrastar anexos, só no computador: ícone, a frase da tela e o apoio com o que o sistema aceita (JPEG, PNG, WebP ou PDF, até 10 MB; TRD §8). No Figma, `Anexos/Área de arrastar`. No celular, o "+ Anexar" abre a câmera ou os arquivos (B2, 2026-10-26) |
-| `CampoData` | Input, Button | O campo de data com atalhos ao lado: Hoje e Ontem quando a data é passada (executada, verificada), Em 15 dias e Em 30 dias quando é futura (o prazo); o campo abre o calendário (B2, 2026-10-26) |
-| `EtapasA3` | — | A Investigação no celular: a entrada com o índice das 10 etapas (o estado de cada uma e o que falta nas que estão pela metade) e uma etapa por tela, com a barra de segmentos e o ponto na etapa atual (§7.5, decisão (i)) |
-| `Anexos` | react-dropzone | Lista de arquivos + área de envio, com tipo e tamanho validados antes de enviar |
-| `IndiceA3` | — | Índice lateral da Investigação, com o preenchimento de cada etapa |
-| `ItemPendencia` | Card | Uma linha de "Minhas pendências" |
-| `ItensDaNC` | Collapsible, ToggleGroup, DropdownMenu | Os itens filhos no Detalhe da NC: agrupados por tipo ou não, em lista ou cartões, ordenados por estado ou criação, com o medidor em segmentos (§7.3) |
-| `PainelAtividade` | Sheet (sem véu, empurrando a página) | O feed inteiro da NC à direita (com os eventos dos filhos, PRD Q25), com Tudo · Comentários · Histórico; ao abrir, a coluna lateral vira a faixa de resumo (§7.3). Aberto pelo atalho de um filho, vem filtrado por ele |
-| `AtalhoAtividade` | Button | O atalho da Atividade num filho: o ícone, "Atividade deste item" e quantos eventos há no feed da NC; abre o `PainelAtividade` filtrado pelo item. No Figma, `Atalho/Atividade deste item` (B3, item 14) |
-| `Medidor` | — | O progresso em segmentos: um por item, os feitos preenchidos; contínuo acima de 10 (os itens, o checklist) |
-| `FiltrosNC` | Select, Popover, Calendar | Filtros da lista de NCs, refletidos na URL (dá pra compartilhar um link filtrado) |
+| Componente            | Base                                   | O que faz                                                                                                                                                                                                                                                         |
+| --------------------- | -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `EstadoBadge`         | Badge                                  | Estado de qualquer item (§4.1)                                                                                                                                                                                                                                    |
+| `EtapaNC`             | —                                      | Etapa + indicadores paralelos (§4.2)                                                                                                                                                                                                                              |
+| `Prazo`               | Badge                                  | Data com o destaque de vencido/vencendo                                                                                                                                                                                                                           |
+| `CabecalhoItem`       | Breadcrumb                             | Caminho de volta para a NC + código + título + estado                                                                                                                                                                                                             |
+| `BarraDeAcoes`        | Button, DropdownMenu                   | Ações do estado atual (`fluxo-app.md` §7). Ação principal em destaque; secundárias ao lado; destrutivas (cancelar, excluir) num menu "Mais"                                                                                                                       |
+| `BotaoBloqueado`      | Button + Popover                       | Botão desabilitado que, ao passar o mouse ou tocar, mostra **a lista do que falta** (princípio 3 do fluxo). Precisa funcionar no toque e no teclado, não só no mouse                                                                                              |
+| `ChecklistFechamento` | —                                      | Requisitos da RN-21 com ✅/❌ e link para resolver                                                                                                                                                                                                                |
+| `SecaoFilhos`         | Card, Table                            | Uma seção por tipo de filho na página da NC                                                                                                                                                                                                                       |
+| `PainelAtribuicoes`   | Avatar, Command, Popover               | Colaboradores e aprovador; busca de pessoas para adicionar                                                                                                                                                                                                        |
+| `DialogoMotivo`       | Dialog, Textarea                       | Confirmação que exige motivo (reprovar, cancelar, reabrir)                                                                                                                                                                                                        |
+| `DialogoEfeito`       | AlertDialog                            | Confirmação que explica um efeito automático (concluir verificação, finalizar execução)                                                                                                                                                                           |
+| `Feed`                | ScrollArea                             | Linha do tempo com eventos e comentários                                                                                                                                                                                                                          |
+| `EditorComentario`    | Tiptap                                 | Texto com sugestão de `@pessoa` e `#item`                                                                                                                                                                                                                         |
+| `AreaDeArrastar`      | react-dropzone                         | A área de arrastar anexos, só no computador: ícone, a frase da tela e o apoio com o que o sistema aceita (JPEG, PNG, WebP ou PDF, até 10 MB; TRD §8). No Figma, `Anexos/Área de arrastar`. No celular, o "+ Anexar" abre a câmera ou os arquivos (B2, 2026-10-26) |
+| `CampoData`           | Input, Button                          | O campo de data com atalhos ao lado: Hoje e Ontem quando a data é passada (executada, verificada), Em 15 dias e Em 30 dias quando é futura (o prazo); o campo abre o calendário (B2, 2026-10-26)                                                                  |
+| `EtapasA3`            | —                                      | A Investigação no celular: a entrada com o índice das 10 etapas (o estado de cada uma e o que falta nas que estão pela metade) e uma etapa por tela, com a barra de segmentos e o ponto na etapa atual (§7.5, decisão (i))                                        |
+| `Anexos`              | react-dropzone                         | Lista de arquivos + área de envio, com tipo e tamanho validados antes de enviar                                                                                                                                                                                   |
+| `IndiceA3`            | —                                      | Índice lateral da Investigação, com o preenchimento de cada etapa                                                                                                                                                                                                 |
+| `ItemPendencia`       | Card                                   | Uma linha de "Minhas pendências"                                                                                                                                                                                                                                  |
+| `ItensDaNC`           | Collapsible, ToggleGroup, DropdownMenu | Os itens filhos no Detalhe da NC: agrupados por tipo ou não, em lista ou cartões, ordenados por estado ou criação, com o medidor em segmentos (§7.3)                                                                                                              |
+| `PainelAtividade`     | Sheet (sem véu, empurrando a página)   | O feed inteiro da NC à direita (com os eventos dos filhos, PRD Q25), com Tudo · Comentários · Histórico; ao abrir, a coluna lateral vira a faixa de resumo (§7.3). Aberto pelo atalho de um filho, vem filtrado por ele                                           |
+| `AtalhoAtividade`     | Button                                 | O atalho da Atividade num filho: o ícone, "Atividade deste item" e quantos eventos há no feed da NC; abre o `PainelAtividade` filtrado pelo item. No Figma, `Atalho/Atividade deste item` (B3, item 14)                                                           |
+| `Medidor`             | —                                      | O progresso em segmentos: um por item, os feitos preenchidos; contínuo acima de 10 (os itens, o checklist)                                                                                                                                                        |
+| `FiltrosNC`           | Select, Popover, Calendar              | Filtros da lista de NCs, refletidos na URL (dá pra compartilhar um link filtrado)                                                                                                                                                                                 |
 
 ### 5.2 De estado de tela (`fluxo-app.md` §8)
 
-| Componente | Base | Uso |
-|---|---|---|
-| `EstadoVazio` | — | Ícone + frase + ação que resolve |
-| `Esqueleto` | Skeleton | Forma da tela enquanto carrega, em `fundo/selecao`, com a pulsação suave do shadcn (parada com o "reduzir movimento"). O ASCII do ASCII Reveal foi testado e ficou de fora (decisão (t), 2026-10-29) |
-| `ErroComRetry` | Alert | Mensagem + "Tentar de novo" |
-| `SemPermissao` / `NaoEncontrado` | — | Página inteira com link de volta |
+| Componente                       | Base     | Uso                                                                                                                                                                                                  |
+| -------------------------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `EstadoVazio`                    | —        | Ícone + frase + ação que resolve                                                                                                                                                                     |
+| `Esqueleto`                      | Skeleton | Forma da tela enquanto carrega, em `fundo/selecao`, com a pulsação suave do shadcn (parada com o "reduzir movimento"). O ASCII do ASCII Reveal foi testado e ficou de fora (decisão (t), 2026-10-29) |
+| `ErroComRetry`                   | Alert    | Mensagem + "Tentar de novo"                                                                                                                                                                          |
+| `SemPermissao` / `NaoEncontrado` | —        | Página inteira com link de volta                                                                                                                                                                     |
 
 ---
-
 
 ### 5.3 O inventário do Figma (B2, item 15)
 
@@ -454,11 +453,11 @@ Os estados: **Componente** (já é componente), **Virar componente** (se
 repete em cópias soltas), **Duas versões** (a mesma coisa com cara
 diferente: fica uma) e **Novo** (nasceu no item 14).
 
-| Camada | Componente | Virar componente | Duas versões ou mais | Novo |
-|---|---|---|---|---|
-| Átomos | **Todos prontos na B3** (itens 3 e 4, 2026-10-28): Botão, Campo, Estado (com a Situação), Etapa, Prazo, Ícone, Avatar, Tag, Contador, Indicador, Interruptor, Tecla, Pílula, Aba e Controle segmentado. As colunas ao lado são o retrato da B2 | Ícone (341), Avatar (285), Tag (101), Indicador (63), Contador (62), Interruptor (52) | Estado × Situação; Pílula (filtro × tipo); Aba (sublinhada × do item × controle segmentado) | Tecla |
-| Moléculas | Feed (dia, evento, comentário), Anexos | Linha de pessoa (235), Opção (60), Campo de data (32), Cartão de NC do celular (25) | Linha de pendência (o componente sem uso × as linhas da T-03) | Linha de resultado, Item de menu |
-| Organismos | Doca, Barra do celular, Menu da pessoa, Abas do item | Bloco do título (37), Barra de ações fixa (36), Gaveta (7), Folha (5) | Recusa (T-09 × T-12); o Diálogo já ficou numa versão só (§8.2) | Menu "Mais", a busca |
+| Camada     | Componente                                                                                                                                                                                                                                     | Virar componente                                                                      | Duas versões ou mais                                                                        | Novo                             |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- | -------------------------------- |
+| Átomos     | **Todos prontos na B3** (itens 3 e 4, 2026-10-28): Botão, Campo, Estado (com a Situação), Etapa, Prazo, Ícone, Avatar, Tag, Contador, Indicador, Interruptor, Tecla, Pílula, Aba e Controle segmentado. As colunas ao lado são o retrato da B2 | Ícone (341), Avatar (285), Tag (101), Indicador (63), Contador (62), Interruptor (52) | Estado × Situação; Pílula (filtro × tipo); Aba (sublinhada × do item × controle segmentado) | Tecla                            |
+| Moléculas  | Feed (dia, evento, comentário), Anexos                                                                                                                                                                                                         | Linha de pessoa (235), Opção (60), Campo de data (32), Cartão de NC do celular (25)   | Linha de pendência (o componente sem uso × as linhas da T-03)                               | Linha de resultado, Item de menu |
+| Organismos | Doca, Barra do celular, Menu da pessoa, Abas do item                                                                                                                                                                                           | Bloco do título (37), Barra de ações fixa (36), Gaveta (7), Folha (5)                 | Recusa (T-09 × T-12); o Diálogo já ficou numa versão só (§8.2)                              | Menu "Mais", a busca             |
 
 O "Item/Estado (antigo, não usar)" (sem uso) sai na B3. A lista e a
 ordem do que construir estão no plano (B3, itens 3, 4 e 6 a 13).
@@ -532,7 +531,6 @@ da NC, a descrição dos filhos), só nos itens publicados (RN-11).
 - **O vazio:** "Nada com “<busca>”. Procure pelo código (NC-2026-0042)
   ou por outra palavra."
 
-
 As alternativas (o trilho estreito à esquerda, colado ou flutuante, e o
 trilho com uma barra fina no topo) estão na mesma seção do Figma, como
 registro; o componente do trilho ficou lá, como "não escolhido".
@@ -597,14 +595,14 @@ lateral saiu.
 **Os atalhos de teclado** (conjunto curto, pedido de Matthew, 2026-10-26;
 só no computador). Além do Tab, Enter e Esc da acessibilidade (§9):
 
-| Tecla | O que faz |
-|---|---|
-| **Ctrl K** | Abre a busca (decisão (e)) |
-| **?** | Abre a janela com a lista de atalhos |
-| **J** / **K** | Desce / sobe a linha selecionada numa lista (as gavetas da T-03, a T-04) |
-| **Enter** | Abre a linha selecionada |
-| **Esc** | Fecha a janela, a folha ou o painel aberto |
-| **G** e depois **P** / **N** | Vai para as Pendências / para as NCs |
+| Tecla                        | O que faz                                                                |
+| ---------------------------- | ------------------------------------------------------------------------ |
+| **Ctrl K**                   | Abre a busca (decisão (e))                                               |
+| **?**                        | Abre a janela com a lista de atalhos                                     |
+| **J** / **K**                | Desce / sobe a linha selecionada numa lista (as gavetas da T-03, a T-04) |
+| **Enter**                    | Abre a linha selecionada                                                 |
+| **Esc**                      | Fecha a janela, a folha ou o painel aberto                               |
+| **G** e depois **P** / **N** | Vai para as Pendências / para as NCs                                     |
 
 1. **Nenhum atalho age dentro de um campo de texto** (lá, as teclas
    escrevem).
@@ -677,8 +675,8 @@ diante, as que completam o mapa (`fluxo-app.md` §2), escritas na B2.
 
 A tela de chegada: é a primeira que abre para quem tem `EDITOR` ou
 `APROVADOR` (`fluxo-app.md` §3), no computador e no celular, e por isso
-precisa ser **convidativa**. Responde duas perguntas: *o que eu faço
-primeiro* (o cartão) e *como está o meu dia* (as gavetas). Decisão (j) da
+precisa ser **convidativa**. Responde duas perguntas: _o que eu faço
+primeiro_ (o cartão) e _como está o meu dia_ (as gavetas). Decisão (j) da
 B2 (2026-10-26), a C2: o cartão da A (Asana) com o resumo da B (Deel),
 virado gavetinhas a pedido de Matthew.
 
@@ -686,7 +684,7 @@ virado gavetinhas a pedido de Matthew.
 com luz, porque é a porta, logo depois do Prism do login. No canto
 superior esquerdo, o **Brilho iridescente**, parado: manchas suaves na
 ordem de um holograma (rosa, âmbar, verde, ciano, azul e violeta), que
-somem antes do meio da tela; no escuro, somando como luz (modo *screen*,
+somem antes do meio da tela; no escuro, somando como luz (modo _screen_,
 60%), no claro, pastel (32%); no computador, a mesma peça maior. Por que o
 canto esquerdo: a luz tem uma direção, é onde a leitura começa, e o
 direito é das ações. O cartão **"O mais urgente"**, sob o brilho, fica
@@ -901,22 +899,22 @@ incident.io e o Jira, no `docs/identidade/referencias-interface.md`).
 3. **Os Itens da NC num cartão só**, na ordem do processo
    (Classificação → Contenção → Investigação → Ação Corretiva →
    Verificação):
-   - no cabeçalho, a contagem e o **medidor em segmentos** (um por item,
-     os fechados preenchidos; acima de 10 itens, contínuo);
-   - **Agrupar por tipo** (um botão de ícone, apertado quando ligado;
-     ligado por padrão): os grupos **abrem e fecham**, com a contagem; o
-     grupo todo fechado começa recolhido; o "+ Nova" fica no grupo, e o
-     tipo que não pode ter um novo diz o porquê (RN-49). Desligado, a
-     lista plana com o tipo como coluna;
-   - **Ordenar** por estado (os abertos e vencidos primeiro) ou por
-     criação;
-   - **Lista ou Cartões**: na lista, as colunas alinhadas (o item com o
-     ID em cinza, o estado, o responsável com o nome, o prazo); nos
-     cartões, o ID pequeno e o estado com o avatar em cima, o título
-     embaixo e o prazo quando existe. A escolha fica no navegador;
-   - **o nome do responsável fica na lista** (o "de quem é" é das colunas
-     mais lidas, e as iniciais sozinhas são ambíguas); só o avatar nos
-     cartões, onde o espaço é pouco.
+    - no cabeçalho, a contagem e o **medidor em segmentos** (um por item,
+      os fechados preenchidos; acima de 10 itens, contínuo);
+    - **Agrupar por tipo** (um botão de ícone, apertado quando ligado;
+      ligado por padrão): os grupos **abrem e fecham**, com a contagem; o
+      grupo todo fechado começa recolhido; o "+ Nova" fica no grupo, e o
+      tipo que não pode ter um novo diz o porquê (RN-49). Desligado, a
+      lista plana com o tipo como coluna;
+    - **Ordenar** por estado (os abertos e vencidos primeiro) ou por
+      criação;
+    - **Lista ou Cartões**: na lista, as colunas alinhadas (o item com o
+      ID em cinza, o estado, o responsável com o nome, o prazo); nos
+      cartões, o ID pequeno e o estado com o avatar em cima, o título
+      embaixo e o prazo quando existe. A escolha fica no navegador;
+    - **o nome do responsável fica na lista** (o "de quem é" é das colunas
+      mais lidas, e as iniciais sozinhas são ambíguas); só o avatar nos
+      cartões, onde o espaço é pouco.
 4. **O Envio para fechamento** (riscos revisados, mudanças no SGQ) vem
    **depois** dos Itens: é o último passo.
 5. **A coluna lateral:** o botão **Atividade** em cima (cinza, com o que é
@@ -977,36 +975,36 @@ título no topo e a página em quatro abas.
    (#1C1C1F); no escuro, um degrau **acima** da página e dos cartões
    (#1D1D21), porque a página já é quase preta. Dentro dele, de cima para
    baixo:
-   - o **estado** na caixinha e, à direita, a **fila dos envolvidos**
-     (o `Avatar` de 24 px lado a lado, a 4 px, sem sobrepor: sobreposto, ele
-     escondia a primeira letra do vizinho; gerados pelo nome, `docs/marca.md`; o toque abre as
-     atribuições em Detalhes; para o leitor de tela, "4 envolvidos:
-     Beltrana (aprovadora), Fulana, Ciclano, Deltrano");
-   - o **título grande e inteiro** (até 200 caracteres, `nc.schema.ts`),
-     sem corte;
-   - a **etapa** e, ao lado, os **indicadores** que valerem
-     (`fluxo-app.md` §4); com os três, a linha pode quebrar.
+    - o **estado** na caixinha e, à direita, a **fila dos envolvidos**
+      (o `Avatar` de 24 px lado a lado, a 4 px, sem sobrepor: sobreposto, ele
+      escondia a primeira letra do vizinho; gerados pelo nome, `docs/marca.md`; o toque abre as
+      atribuições em Detalhes; para o leitor de tela, "4 envolvidos:
+      Beltrana (aprovadora), Fulana, Ciclano, Deltrano");
+    - o **título grande e inteiro** (até 200 caracteres, `nc.schema.ts`),
+      sem corte;
+    - a **etapa** e, ao lado, os **indicadores** que valerem
+      (`fluxo-app.md` §4); com os três, a linha pode quebrar.
 3. **Ao rolar para baixo**, o bloco encolhe e o título vai para a barra
    em 1 linha; **ao voltar ao topo**, ele reaparece inteiro (o "título
    grande" do iOS). Sem gesto novo: puxar além do topo já é o "puxar para
    atualizar". Com movimento reduzido, a troca acontece sem animação.
 4. **As abas** (abre no Resumo; a pendência de menção abre no Feed):
-   - **Resumo:** a descrição em até 3 linhas, com "Ler mais"; o checklist
-     de fechamento; a atividade recente (3 eventos, com "Ver tudo").
-   - **Detalhes:** a descrição inteira; os dados; o envio para fechamento
-     (riscos revisados e mudanças no SGQ, campos de texto); as
-     atribuições, uma pessoa por linha, com o avatar e a função como
-     tag (Aprovadora, Responsável); a classificação vigente como tag nos
-     dados; os anexos.
-   - **Itens (N):** o medidor e o "+ Novo item"; os grupos por tipo, que
-     abrem e fecham, com a contagem e o "+ Nova"; os itens em cartões com
-     fundo (o ID pequeno, o estado e o avatar em cima, o título, o prazo),
-     sem divisórias, porque os cartões já separam.
-   - **Feed:** completo, a mesma linha do tempo do computador (item 7,
-     acima); o campo de comentário toma o lugar da barra de ações.
-   - As **abas** são iguais na largura, a ativa em negrito com o traço
-     grosso e a contagem dos itens numa pílula (o Deel; o componente
-     `Shell/Abas do item`).
+    - **Resumo:** a descrição em até 3 linhas, com "Ler mais"; o checklist
+      de fechamento; a atividade recente (3 eventos, com "Ver tudo").
+    - **Detalhes:** a descrição inteira; os dados; o envio para fechamento
+      (riscos revisados e mudanças no SGQ, campos de texto); as
+      atribuições, uma pessoa por linha, com o avatar e a função como
+      tag (Aprovadora, Responsável); a classificação vigente como tag nos
+      dados; os anexos.
+    - **Itens (N):** o medidor e o "+ Novo item"; os grupos por tipo, que
+      abrem e fecham, com a contagem e o "+ Nova"; os itens em cartões com
+      fundo (o ID pequeno, o estado e o avatar em cima, o título, o prazo),
+      sem divisórias, porque os cartões já separam.
+    - **Feed:** completo, a mesma linha do tempo do computador (item 7,
+      acima); o campo de comentário toma o lugar da barra de ações.
+    - As **abas** são iguais na largura, a ativa em negrito com o traço
+      grosso e a contagem dos itens numa pílula (o Deel; o componente
+      `Shell/Abas do item`).
 5. **A barra de ações** (`fluxo-app.md` §7) fica fixa no rodapé no
    Resumo, em Detalhes e em Itens.
 
@@ -1161,6 +1159,7 @@ pede (quem preenche tem os campos, o "⋯", o "+ Causa" e o "+ Hipótese").
    fechada.
 
 **As duas visões** (decisão (c) da B2, 2026-10-22), as duas no Figma:
+
 - **Quem preenche** (`ABERTO`, o desenho acima): o progresso no topo do
   índice ("5 de 10 etapas completas", com uma barra), as seções como
   campos editáveis, o "+ Hipótese", e o Enviar para aprovação bloqueado
@@ -1173,6 +1172,7 @@ pede (quem preenche tem os campos, o "⋯", o "+ Causa" e o "+ Hipótese").
   investigação aberta (RN-49).
 
 **Três regras das seções** (Matthew, 2026-10-22, valem nas duas visões):
+
 1. **O Ishikawa é numerado.** Cada causa ganha um número, e é por ele que
    a hipótese se liga ao diagrama (o `numeroIshikawa` da hipótese é um
    número, não a categoria); a coluna da hipótese mostra "4 · Meio
@@ -1326,7 +1326,7 @@ shader) fica na seção da decisão.
 **Antes, a (o)** (2026-10-28), **suspensa no mesmo dia** (Matthew): as telas
 de acesso ficam sem fundo (o organismo e a faixa escondidos no Figma, não apagados; no celular, o conteúdo começa a 80 px
 do topo, `espaco/10` além do padding da tela), e a **iridescência** (o tecido de holograma que ele trouxe do Threads,
-como o *Iridescent Foil* do dqnamo's kitchen) foi analisada na (r), junto com a (p), que a (s) substituiu. O que a (o) decidiu:
+como o _Iridescent Foil_ do dqnamo's kitchen) foi analisada na (r), junto com a (p), que a (s) substituiu. O que a (o) decidiu:
 no computador, atrás do cartão, o **Estuary** do asciify (correntes de
 letras em meio-tom que o cursor acende): Halftone, Hover Fluid, 0,4×,
 célula de 9 px, opacidade de 20%, em grafite (`texto/principal`), o
@@ -1552,7 +1552,7 @@ Expedição   9 · 24%  │  ┄┄┄┄┄┄┄┄  ┄┄ Menor      │    
 ```
 
 1. **A régua do período** manda em tudo embaixo (decisão (u), 2026-10-30,
-   pela barra da referência de Matthew, o *52W range* de um app de
+   pela barra da referência de Matthew, o _52W range_ de um app de
    mercado): o **trilho** são os últimos 24 meses (out/24 a out/26), o
    **período escolhido fica hachurado** (o hachurado quer dizer "o
    recorte", como na eficácia), e uma **marca com a dica** (nov/25) diz
@@ -1720,6 +1720,7 @@ auditoria com centenas de registros sem significado — justamente a
 evidência que o auditor vai ler.
 
 Para não perder trabalho:
+
 - Sair da tela com alterações não salvas pede confirmação.
 - O texto digitado fica guardado **no navegador** enquanto não é salvo,
   e é oferecido de volta se a página fechar por acidente (não vai para
@@ -1727,14 +1728,14 @@ Para não perder trabalho:
 
 ### 8.2 Confirmações
 
-| Ação | Confirmação |
-|---|---|
-| Salvar, publicar, submeter, aprovar, retirar da aprovação | **Nenhuma** — são reversíveis ou esperadas; confirmar tudo treina a pessoa a clicar "OK" sem ler |
-| Reprovar, cancelar, reabrir | `DialogoMotivo` — motivo obrigatório |
-| Excluir rascunho | Confirmação simples ("Excluir o rascunho? Não dá pra desfazer.") |
-| Finalizar execução | `DialogoEfeito` — pede os dias até a verificação e explica que a ação fecha e a verificação é criada |
-| Concluir verificação | `DialogoEfeito` — explica o efeito do resultado escolhido (`fluxo-app.md` J7) |
-| Inativar usuário, revogar papel, desativar setor | Confirmação simples |
+| Ação                                                      | Confirmação                                                                                          |
+| --------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| Salvar, publicar, submeter, aprovar, retirar da aprovação | **Nenhuma** — são reversíveis ou esperadas; confirmar tudo treina a pessoa a clicar "OK" sem ler     |
+| Reprovar, cancelar, reabrir                               | `DialogoMotivo` — motivo obrigatório                                                                 |
+| Excluir rascunho                                          | Confirmação simples ("Excluir o rascunho? Não dá pra desfazer.")                                     |
+| Finalizar execução                                        | `DialogoEfeito` — pede os dias até a verificação e explica que a ação fecha e a verificação é criada |
+| Concluir verificação                                      | `DialogoEfeito` — explica o efeito do resultado escolhido (`fluxo-app.md` J7)                        |
+| Inativar usuário, revogar papel, desativar setor          | Confirmação simples                                                                                  |
 
 **O menu "Mais"** (B2, item 14): guarda as ações do estado que não são o
 caminho principal: Cancelar, Retirar da aprovação, Reabrir e Excluir
@@ -1792,13 +1793,13 @@ corrigir. O seu motivo aparece no topo do item até o próximo envio"
 
 ### 8.4 Formatos
 
-| Tipo | Formato |
-|---|---|
-| Data | `dd/mm/aaaa` |
-| Data e hora | `dd/mm/aaaa HH:mm` (24 h) |
+| Tipo                    | Formato                                                      |
+| ----------------------- | ------------------------------------------------------------ |
+| Data                    | `dd/mm/aaaa`                                                 |
+| Data e hora             | `dd/mm/aaaa HH:mm` (24 h)                                    |
 | Datas relativas no feed | "há 5 min", "ontem 14:02"; a data completa ao passar o mouse |
-| Fuso | `America/Sao_Paulo` |
-| Números | Separador de milhar `.` e decimal `,` |
+| Fuso                    | `America/Sao_Paulo`                                          |
+| Números                 | Separador de milhar `.` e decimal `,`                        |
 
 ---
 
@@ -1848,18 +1849,18 @@ Critérios do G2 e do G5, aplicados a **toda** tela:
 
 ### 10.2 Glossário (termo do sistema → termo na tela)
 
-| Backend | Na tela | Observação |
-|---|---|---|
-| Registro | Item | "Registro" é um detalhe técnico |
-| Publicar | **Publicar** | Vira oficial e ganha código |
-| Submeter | **Enviar para aprovação** (U1) | Mais claro para quem não conhece o jargão |
-| Submeter NC | **Enviar para fechamento** (U1) | |
-| Decidir (APROVADO/REPROVADO) | **Aprovar** / **Reprovar** | |
-| Concluir (Verificação) | **Concluir verificação** | |
-| Finalizar execução | **Finalizar execução** | |
-| Colaborador | **Responsável** (U1) | "Colaborador" também é como se chama funcionário no Brasil — ambíguo |
-| Aprovador | **Aprovador** | |
-| Não Conformidade | **NC** em listas e títulos, "Não Conformidade" por extenso na primeira vez de cada tela | |
+| Backend                      | Na tela                                                                                 | Observação                                                           |
+| ---------------------------- | --------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| Registro                     | Item                                                                                    | "Registro" é um detalhe técnico                                      |
+| Publicar                     | **Publicar**                                                                            | Vira oficial e ganha código                                          |
+| Submeter                     | **Enviar para aprovação** (U1)                                                          | Mais claro para quem não conhece o jargão                            |
+| Submeter NC                  | **Enviar para fechamento** (U1)                                                         |                                                                      |
+| Decidir (APROVADO/REPROVADO) | **Aprovar** / **Reprovar**                                                              |                                                                      |
+| Concluir (Verificação)       | **Concluir verificação**                                                                |                                                                      |
+| Finalizar execução           | **Finalizar execução**                                                                  |                                                                      |
+| Colaborador                  | **Responsável** (U1)                                                                    | "Colaborador" também é como se chama funcionário no Brasil — ambíguo |
+| Aprovador                    | **Aprovador**                                                                           |                                                                      |
+| Não Conformidade             | **NC** em listas e títulos, "Não Conformidade" por extenso na primeira vez de cada tela |                                                                      |
 
 ### 10.3 Como um item aparece numa lista ou num cabeçalho
 
@@ -1868,14 +1869,14 @@ Regra (Matthew, 2026-10-21): **o código + o começo do texto principal do
 tipo**, cortado com "…", e a NC no caminho de volta. Sem código (ainda em
 rascunho), "Rascunho" no lugar dele.
 
-| Tipo | Ao lado do código | Exemplo |
-|---|---|---|
-| NC | O título | `NC-2026-0042 · Vazamento na linha 3` |
-| Classificação | O valor | `CL-2026-0011 · Maior` |
-| Contenção | O começo da descrição | `CT-2026-0019 · Isolar o lote 42…` |
-| Investigação | O começo do real problema | `IV-2026-0007 · A junta resseca antes…` |
+| Tipo           | Ao lado do código              | Exemplo                                        |
+| -------------- | ------------------------------ | ---------------------------------------------- |
+| NC             | O título                       | `NC-2026-0042 · Vazamento na linha 3`          |
+| Classificação  | O valor                        | `CL-2026-0011 · Maior`                         |
+| Contenção      | O começo da descrição          | `CT-2026-0019 · Isolar o lote 42…`             |
+| Investigação   | O começo do real problema      | `IV-2026-0007 · A junta resseca antes…`        |
 | Ação Corretiva | O começo da descrição do plano | `AC-2026-0003 · Trocar o fornecedor da junta…` |
-| Verificação | A ação de origem | `VE-2026-0002 · da AC-2026-0003` |
+| Verificação    | A ação de origem               | `VE-2026-0002 · da AC-2026-0003`               |
 
 O rótulo vale nas listas, no feed, nas pendências e no caminho de volta.
 **No bloco do título do próprio filho, não**: lá o título é o tipo, e o
@@ -1901,13 +1902,13 @@ internacionalização (só pt-BR).
 
 Com Matthew, em 2026-09-24 (além das da §1).
 
-| # | Pergunta | Decisão |
-|---|---|---|
-| **U1** | Textos dos botões e das atribuições | **"Enviar para aprovação"** e **"Responsável"** na tela; código e banco mantêm os nomes atuais → §10.2 |
-| **U2** | Navegação no celular | **Barra flutuante** com Pendências, NCs e Eu, e a lupa (a busca) ao lado; a Nova NC no topo da T-04; a tela Eu no lugar do menu (revista em 2026-10-22, B2, e na decisão (n), 2026-10-27) → §6.1 |
-| **U3** | Fonte | **Figtree** (B1, 2026-10-13); sempre servida pelo nosso servidor; `tabular-nums` nos números → §3.2 |
-| **U4** | Salvar | **Botão explícito** + cópia local no navegador → §8.1 |
-| **U5** | Quem monta o Figma | **Claude cria os wireframes** (a partir da §7) no Figma de Matthew; **Matthew faz os mockups** |
+| #      | Pergunta                            | Decisão                                                                                                                                                                                          |
+| ------ | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **U1** | Textos dos botões e das atribuições | **"Enviar para aprovação"** e **"Responsável"** na tela; código e banco mantêm os nomes atuais → §10.2                                                                                           |
+| **U2** | Navegação no celular                | **Barra flutuante** com Pendências, NCs e Eu, e a lupa (a busca) ao lado; a Nova NC no topo da T-04; a tela Eu no lugar do menu (revista em 2026-10-22, B2, e na decisão (n), 2026-10-27) → §6.1 |
+| **U3** | Fonte                               | **Figtree** (B1, 2026-10-13); sempre servida pelo nosso servidor; `tabular-nums` nos números → §3.2                                                                                              |
+| **U4** | Salvar                              | **Botão explícito** + cópia local no navegador → §8.1                                                                                                                                            |
+| **U5** | Quem monta o Figma                  | **Claude cria os wireframes** (a partir da §7) no Figma de Matthew; **Matthew faz os mockups**                                                                                                   |
 
 **Identidade visual:** definida na B1 (2026-10-20, `docs/marca.md`): o
 Grafite, a Figtree, o logotipo provisório e a assinatura da empresa. A B3
@@ -1918,65 +1919,65 @@ tokens.
 
 ## Histórico
 
-| Data | Mudança |
-|---|---|
-| 2026-09-24 | v1 — decisões iniciais e U1–U5 |
-| 2026-09-24 | v1.1 — revisão cruzada: wireframes com os termos do glossário (U1), prefixos reais dos códigos, aprovador no checklist, triagem inclui filhos |
-| 2026-10-01 | v1.2 — etapa "Em plano de ação" removida; checklist da NC sem os planos, que passam para a investigação (PRD Q17) |
-| 2026-10-21 | v1.3 — B2: os wireframes em texto que faltavam (§7.7 a §7.16): Login, Definir senha, Classificação, Contenção, Verificação, Relatórios e as quatro de administração |
-| 2026-10-21 | v1.4 — coerência com a B1: o §1 sem as faces Dawn e Dusk como se valessem (estão suspensas), e o tema escuro sai da §11 (é do MVP desde 2026-10-13) |
-| 2026-10-21 | v1.5 — o reativar setor no T-12 (a rota existe desde a A6; o wireframe dizia que não) e a decisão do T-02 sem o nome da pessoa |
-| 2026-10-21 | v1.6 — como um item aparece (§10.3): os filhos não têm título, então o código + o começo do texto principal; os wireframes §7.1, §7.3, §7.4, §7.5, §7.9, §7.10 e §7.14 seguem a regra; o "Sair de todos os aparelhos" no menu da pessoa (§6.1) |
-| 2026-10-21 | v1.7 — B2: a proposta da barra inferior de três destinos e do avatar (muda a U2, a confirmar), o computador sem barra de topo e os grupos do menu em letra normal (§6.1) |
-| 2026-10-22 | v1.8 — B2, decisão (a): a U2 revista (a barra flutuante Pendências · NCs · Eu, o ＋ ao lado, só nas telas raiz; a tela Eu com a Gestão; o ＋ cria a coisa principal da tela) e o plano para outros módulos (§6.1) |
-| 2026-10-22 | v1.9 — B2, decisão (b): o Detalhe da NC no celular (§7.3) em quatro abas (Resumo · Detalhes · Itens · Feed), com o bloco do título no estilo do Fresha (o estado e a pilha dos envolvidos em cima, a etapa embaixo, o título inteiro que encolhe ao rolar) e o token `fundo/destaque` para a B3 |
-| 2026-10-22 | v1.10 — B2, decisão (c): a Investigação nas duas visões (§7.5), quem preenche e o aprovador; o aprovador sem "+ Nova ação corretiva" (RN-49) |
-| 2026-10-22 | v1.11 — a Investigação (§7.5): o Ishikawa numerado com o símbolo da classificação, os 5 porquês em cadeia e o check de efetividade como resumo das contramedidas |
-| 2026-10-22 | v1.12 — Relatórios e administração no celular (depois do §7.16) e o diálogo do efeito como folha |
-| 2026-10-22 | v1.13 — B2, decisão (e): a navegação do computador vira uma doca flutuante embaixo, no centro, com a busca (Ctrl K) e a pessoa no fim; 96 px livres embaixo do conteúdo; sem menu lateral nem barra de topo (§6.1) |
-| 2026-10-22 | v1.14 — B2, decisão (d): a borda dos campos (§9), a borda inteira em `borda/controle` e o anel de foco |
-| 2026-10-23 | v1.15 — O método do Design System (§2.2): o Atomic Design para organizar, os tokens em duas camadas (primitivos e semânticos), a base comum e as telas na ordem das fatias C, as cinco regras de governança e a ponte com o código; as páginas do Figma por camada (§2.1); a escada do componente (§1.1) |
-| 2026-10-23 | v1.16 — O token `marca/toque` reservado (§2.2, item 1), para a cor de uma empresa cliente, se o Andon virar SaaS |
-| 2026-10-23 | v1.17 — Os gestos da casa (§6.2): o bloco do título com hierarquia (escuro só na NC; claro nos filhos, com a NC em cima), a frase de estado, o número protagonista, o formulário com ritmo e, na B3, movimento e voz |
-| 2026-10-23 | v1.18 — Decisão (f) da B2: a T-04 (§7.2) com a tabela plana e as pílulas, as visões separadas dos filtros, o filtro ativo com o valor, a folha no celular, o agrupar por etapa opcional no computador, a busca visível que some ao rolar; o total e as contagens que a API ainda não dá |
-| 2026-10-23 | v1.19 — Decisão (g) da B2: a T-06 do computador refeita (§7.3: o bloco escuro, a classificação nos Dados, os Itens da NC agrupados ou não, em lista ou cartões, o medidor em segmentos, o Envio depois dos Itens, a Atividade num painel que empurra a página e recolhe a lateral numa faixa, o feed em linha do tempo com o Responder); no celular, as abas do Deel, os Itens em grupos e cartões, as atribuições com tags; a T-05 em grupos com a ajuda fixa (§7.6); os componentes `ItensDaNC`, `PainelAtividade` e `Medidor` (§5.1) |
-| 2026-10-26 | v1.20 — Decisão (h) da B2: a T-07 no celular empilhada, sem abas (§7.4, o padrão dos cinco filhos); no bloco do filho, o tipo como título e o estado embaixo dele (§6.2, gesto 1); o feed só na NC, com os eventos dos filhos e o atalho "Atividade deste item" (§7.3, §7.4, §5.1; PRD Q25); a Classificação refeita como fica depois da C2 (§7.9: a Q22, sem portão, "Concluir classificação"; o cartão Sobre a NC antes do formulário) |
+| Data       | Mudança                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-09-24 | v1 — decisões iniciais e U1–U5                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| 2026-09-24 | v1.1 — revisão cruzada: wireframes com os termos do glossário (U1), prefixos reais dos códigos, aprovador no checklist, triagem inclui filhos                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| 2026-10-01 | v1.2 — etapa "Em plano de ação" removida; checklist da NC sem os planos, que passam para a investigação (PRD Q17)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| 2026-10-21 | v1.3 — B2: os wireframes em texto que faltavam (§7.7 a §7.16): Login, Definir senha, Classificação, Contenção, Verificação, Relatórios e as quatro de administração                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| 2026-10-21 | v1.4 — coerência com a B1: o §1 sem as faces Dawn e Dusk como se valessem (estão suspensas), e o tema escuro sai da §11 (é do MVP desde 2026-10-13)                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| 2026-10-21 | v1.5 — o reativar setor no T-12 (a rota existe desde a A6; o wireframe dizia que não) e a decisão do T-02 sem o nome da pessoa                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| 2026-10-21 | v1.6 — como um item aparece (§10.3): os filhos não têm título, então o código + o começo do texto principal; os wireframes §7.1, §7.3, §7.4, §7.5, §7.9, §7.10 e §7.14 seguem a regra; o "Sair de todos os aparelhos" no menu da pessoa (§6.1)                                                                                                                                                                                                                                                                                                                                                                        |
+| 2026-10-21 | v1.7 — B2: a proposta da barra inferior de três destinos e do avatar (muda a U2, a confirmar), o computador sem barra de topo e os grupos do menu em letra normal (§6.1)                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| 2026-10-22 | v1.8 — B2, decisão (a): a U2 revista (a barra flutuante Pendências · NCs · Eu, o ＋ ao lado, só nas telas raiz; a tela Eu com a Gestão; o ＋ cria a coisa principal da tela) e o plano para outros módulos (§6.1)                                                                                                                                                                                                                                                                                                                                                                                                     |
+| 2026-10-22 | v1.9 — B2, decisão (b): o Detalhe da NC no celular (§7.3) em quatro abas (Resumo · Detalhes · Itens · Feed), com o bloco do título no estilo do Fresha (o estado e a pilha dos envolvidos em cima, a etapa embaixo, o título inteiro que encolhe ao rolar) e o token `fundo/destaque` para a B3                                                                                                                                                                                                                                                                                                                       |
+| 2026-10-22 | v1.10 — B2, decisão (c): a Investigação nas duas visões (§7.5), quem preenche e o aprovador; o aprovador sem "+ Nova ação corretiva" (RN-49)                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| 2026-10-22 | v1.11 — a Investigação (§7.5): o Ishikawa numerado com o símbolo da classificação, os 5 porquês em cadeia e o check de efetividade como resumo das contramedidas                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| 2026-10-22 | v1.12 — Relatórios e administração no celular (depois do §7.16) e o diálogo do efeito como folha                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| 2026-10-22 | v1.13 — B2, decisão (e): a navegação do computador vira uma doca flutuante embaixo, no centro, com a busca (Ctrl K) e a pessoa no fim; 96 px livres embaixo do conteúdo; sem menu lateral nem barra de topo (§6.1)                                                                                                                                                                                                                                                                                                                                                                                                    |
+| 2026-10-22 | v1.14 — B2, decisão (d): a borda dos campos (§9), a borda inteira em `borda/controle` e o anel de foco                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| 2026-10-23 | v1.15 — O método do Design System (§2.2): o Atomic Design para organizar, os tokens em duas camadas (primitivos e semânticos), a base comum e as telas na ordem das fatias C, as cinco regras de governança e a ponte com o código; as páginas do Figma por camada (§2.1); a escada do componente (§1.1)                                                                                                                                                                                                                                                                                                              |
+| 2026-10-23 | v1.16 — O token `marca/toque` reservado (§2.2, item 1), para a cor de uma empresa cliente, se o Andon virar SaaS                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| 2026-10-23 | v1.17 — Os gestos da casa (§6.2): o bloco do título com hierarquia (escuro só na NC; claro nos filhos, com a NC em cima), a frase de estado, o número protagonista, o formulário com ritmo e, na B3, movimento e voz                                                                                                                                                                                                                                                                                                                                                                                                  |
+| 2026-10-23 | v1.18 — Decisão (f) da B2: a T-04 (§7.2) com a tabela plana e as pílulas, as visões separadas dos filtros, o filtro ativo com o valor, a folha no celular, o agrupar por etapa opcional no computador, a busca visível que some ao rolar; o total e as contagens que a API ainda não dá                                                                                                                                                                                                                                                                                                                               |
+| 2026-10-23 | v1.19 — Decisão (g) da B2: a T-06 do computador refeita (§7.3: o bloco escuro, a classificação nos Dados, os Itens da NC agrupados ou não, em lista ou cartões, o medidor em segmentos, o Envio depois dos Itens, a Atividade num painel que empurra a página e recolhe a lateral numa faixa, o feed em linha do tempo com o Responder); no celular, as abas do Deel, os Itens em grupos e cartões, as atribuições com tags; a T-05 em grupos com a ajuda fixa (§7.6); os componentes `ItensDaNC`, `PainelAtividade` e `Medidor` (§5.1)                                                                               |
+| 2026-10-26 | v1.20 — Decisão (h) da B2: a T-07 no celular empilhada, sem abas (§7.4, o padrão dos cinco filhos); no bloco do filho, o tipo como título e o estado embaixo dele (§6.2, gesto 1); o feed só na NC, com os eventos dos filhos e o atalho "Atividade deste item" (§7.3, §7.4, §5.1; PRD Q25); a Classificação refeita como fica depois da C2 (§7.9: a Q22, sem portão, "Concluir classificação"; o cartão Sobre a NC antes do formulário)                                                                                                                                                                              |
 | 2026-10-26 | v1.21 — B2, item 12 e decisão (i): a T-07 dos cinco tipos revista (§7.4 a Ação Corretiva empilhada, com o plano em grade, o plano em edição, o diálogo do Finalizar e a faixa abaixo de 1440; §7.10 a Contenção com o Sobre a NC, a data com atalhos, a disposição em cartões e o rascunho; §7.11 a Verificação com o Sobre a ação, depois da C2); a Investigação no celular, uma etapa por tela, e a leitura do aprovador (§7.5); o Como verificar das hipóteses e a causa direta vinda da hipótese (§7.5); a linha de indicadores (§6.2, gesto 1); os componentes `AreaDeArrastar`, `CampoData` e `EtapasA3` (§5.1) |
-| 2026-10-26 | v1.22 — §7.5: a Investigação do computador com o desenho do celular (a faixa da T-06 e os três estados abertos, as seções em cartões, o Ishikawa em três colunas, a mesma tabela das hipóteses nas duas visões, a origem da causa direta, os porquês em linha do tempo, contramedidas e check em cartões com o andamento) |
-| 2026-10-26 | v1.23 — §7.4: o atalho Atividade deste item abre o feed da NC sem sair do filho (no celular, uma folha), filtrado pelo item, com o × que mostra o feed inteiro; §7.5: o check em linhas curtas com o ⌄ |
-| 2026-10-26 | v1.24 — §7.1: a T-03 Minhas pendências como tela de chegada (decisão (j) da B2, a C2): a saudação, o cartão do mais urgente, as gavetinhas do "Para você hoje" com o "em dia", Suas NCs no computador, o vazio em dois casos e os ícones do lucide; no celular, sem a barra de cima |
-| 2026-10-26 | v1.25 — §6.1: os atalhos de teclado, um conjunto curto (Ctrl K, ?, J/K, Enter, Esc, G+P/N), que não age em campo de texto e pode ser desligado (WCAG 2.1.4); §11: fora do MVP fica só o que passa disso |
-| 2026-10-26 | v1.26 — §7.12: a T-08 Relatórios (decisão (k) da B2, a C): a régua do período, o "o que mudou", as colunas sem caixa e os gráficos sem cor; §9: a dica do ícone sozinho, no mouse e no foco |
-| 2026-10-26 | v1.27 — §7.13 a §7.15: a T-09, a T-10 e a T-11 numa tela só (lista + painel), a recusa da RN-43 como lista do que fazer e os pedidos de apelido; §6.1: a T-13 com a foto e o apelido, e o Minha conta no computador (decisão (l) da B2) |
-| 2026-10-26 | v1.28 — §7.2: a T-04 revista para o estilo das telas novas (o estado na caixinha cinza com o ponto colorido, um ícone por etapa, as pílulas, o ⚠ do prazo, a coluna Com quem e o cartão do celular em três linhas) |
-| 2026-10-27 | v1.29 — §7.16: a T-12 Setores pela decisão (m) da B2: a lista + painel da T-09, com as pessoas do setor, a zona de perigo e a recusa da RN-44 como lista do que fazer |
-| 2026-10-27 | v1.30 — §8.2: o retirar da aprovação sem confirmação, o menu "Mais" (menu no computador, folha no celular) e o texto do `DialogoMotivo`; o diálogo numa versão só, com as quatro regras (B2, item 14) |
-| 2026-10-27 | v1.31 — §3 e §8.2: o vermelho só no botão final do que não se desfaz (a exceção do `marca.md`; o reprovar sai) e a quinta regra do diálogo, o foco |
-| 2026-10-27 | v1.32 — §7.4: o filho reprovado (o último motivo no topo, L7) e o filho fechado, só leitura (B2, item 14) |
-| 2026-10-27 | v1.33 — §6.1: a janela dos atalhos (o ?) desenhada, com o interruptor dos atalhos de uma tecla; o menu da pessoa com o Minha conta e o Atalhos de teclado (B2, item 14) |
-| 2026-10-27 | v1.34 — §6.1: a busca (decisão (n) da B2: no computador, a janela de duas colunas antes de digitar e a lista com as pílulas depois; no celular, a tela cheia) e a navegação do celular revista: a lupa no lugar do ＋, a Nova NC no topo da T-04 |
-| 2026-10-27 | v1.35 — §5.3: o inventário do Figma (B2, item 15), nas páginas Átomos, Moléculas e Organismos |
-| 2026-10-27 | v1.36 — revisão da fase B2: o menu da pessoa com o Minha conta e o Atalhos de teclado (§6.1), e os dois trechos que ainda falavam do ＋ da barra (§6.1, com outros módulos; §7.2, a busca da T-04) |
-| 2026-10-28 | v1.37 — §3.1.1: os primitivos (a escala do Grafite em 12 degraus e as cores dos estados), os semânticos como alias e a tabela de contraste (B3, item 1) |
-| 2026-10-28 | v1.38 — §2.2, regra 4: o caminho do script de valor solto (B3, item 2) |
-| 2026-10-28 | v1.39 — §5.3: o Botão (Tipo × Estado, com o Destrutivo) e os quatro Campos (Estado: Padrão, Foco, Erro, Desabilitado) prontos (B3, item 3) |
-| 2026-10-28 | v1.40 — §5.3: os átomos todos prontos (B3, item 4) |
-| 2026-10-28 | v1.41 — §2.1: a arrumação das páginas de componentes (o inventário em cima, o quadro Componentes com um cartão por peça embaixo; a vitrine nunca cinza) |
-| 2026-10-28 | v1.42 — §2.2, regra 4: as três regras da retrospectiva da B3 (a variante por cópia conferida, o miolo que estica, a foto nos dois modos) |
-| 2026-10-28 | v1.43 — §7.7: o fundo da T-01 e da T-02 (decisão (o): o Estuary em meio-tom, em grafite; no celular, a faixa do topo) |
-| 2026-10-28 | v1.44 — §2.2, regra 4: o `acabar.js` (B3, item 6) |
-| 2026-10-28 | v1.45 — §7.3 e §7.4: a fila dos envolvidos com o `Avatar` lado a lado, sem sobrepor (B3, item 9) |
-| 2026-10-28 | v1.46 — §2.2, regra 4: o `esqueleto.js` (o Carregando com a forma da tela, como a §5.2 já pedia; B3, item 10) |
-| 2026-10-28 | v1.47 — §7.7: a decisão (o), o fundo do login, suspensa; a iridescência para o fim da B3 |
-| 2026-10-29 | v1.48 — §7.7: a decisão (r), o fundo do login é o Prism do React Bits, na tela inteira, também no celular |
-| 2026-10-29 | v1.49 — §6.2 e §7.3: a decisão (s), a capa da NC sem a barra preta, com a luz do Prism no canto (parada ou em movimento, a escolha na Minha conta) |
-| 2026-10-29 | v1.50 — §6.2 e §7.3: a (s) revista, a capa numa barra de vidro líquido (refração, sombra interna sutil), com a luz no canto esquerdo |
-| 2026-10-29 | v1.51 — §5.2: a decisão (t), o `Esqueleto` em ASCII; a revelação só nas artes de pontos |
-| 2026-10-29 | v1.52 — §3.1: os tokens do vidro e da luz, sem o `fundo/destaque`; §6.2 e §7.3: no celular, a barra do topo branca e o bloco do título de vidro, com a luz atrás (B3, item 14) |
-| 2026-10-29 | v1.53 — §2.2 e §5.2: o ASCII testado no Figma e animado, e deixado de lado; o `Esqueleto` volta ao cinza pulsando |
-| 2026-10-29 | v1.54 — §3.1: o contraste sobre o vidro (G2): texto só em `texto/principal` |
-| 2026-10-29 | v1.55 — §5.1: o `AtalhoAtividade`; §7.7: a (p) fechada pela (s) (B3, item 14) |
-| 2026-10-30 | v1.56 — a decisão (u), a luz no app: §3.1, os tokens do vidro saíram e a nota de contraste passou para a luz da T-03; §6.2 e §7.3, a capa plana da NC, igual à dos filhos; §7.1, a luz da porta (o Brilho iridescente) e a borda que pega a luz; §7.12, a régua como a barra da referência, com os atalhos embaixo, e a eficácia por textura |
-| 2026-11-03 | v1.57 — Tema: a escolha Sistema · Claro · Escuro na tela Eu (Conta), guardada no aparelho (Matthew, na B4) |
-| 2026-11-03 | v1.58 — §4.2: a NC cancelada mostra a etapa onde parou (Matthew, na B4) |
-| 2026-11-03 | v1.59 — §10.3: os filhos sem título no MVP, revisável pelo teste da B4 (Matthew) |
+| 2026-10-26 | v1.22 — §7.5: a Investigação do computador com o desenho do celular (a faixa da T-06 e os três estados abertos, as seções em cartões, o Ishikawa em três colunas, a mesma tabela das hipóteses nas duas visões, a origem da causa direta, os porquês em linha do tempo, contramedidas e check em cartões com o andamento)                                                                                                                                                                                                                                                                                             |
+| 2026-10-26 | v1.23 — §7.4: o atalho Atividade deste item abre o feed da NC sem sair do filho (no celular, uma folha), filtrado pelo item, com o × que mostra o feed inteiro; §7.5: o check em linhas curtas com o ⌄                                                                                                                                                                                                                                                                                                                                                                                                                |
+| 2026-10-26 | v1.24 — §7.1: a T-03 Minhas pendências como tela de chegada (decisão (j) da B2, a C2): a saudação, o cartão do mais urgente, as gavetinhas do "Para você hoje" com o "em dia", Suas NCs no computador, o vazio em dois casos e os ícones do lucide; no celular, sem a barra de cima                                                                                                                                                                                                                                                                                                                                   |
+| 2026-10-26 | v1.25 — §6.1: os atalhos de teclado, um conjunto curto (Ctrl K, ?, J/K, Enter, Esc, G+P/N), que não age em campo de texto e pode ser desligado (WCAG 2.1.4); §11: fora do MVP fica só o que passa disso                                                                                                                                                                                                                                                                                                                                                                                                               |
+| 2026-10-26 | v1.26 — §7.12: a T-08 Relatórios (decisão (k) da B2, a C): a régua do período, o "o que mudou", as colunas sem caixa e os gráficos sem cor; §9: a dica do ícone sozinho, no mouse e no foco                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| 2026-10-26 | v1.27 — §7.13 a §7.15: a T-09, a T-10 e a T-11 numa tela só (lista + painel), a recusa da RN-43 como lista do que fazer e os pedidos de apelido; §6.1: a T-13 com a foto e o apelido, e o Minha conta no computador (decisão (l) da B2)                                                                                                                                                                                                                                                                                                                                                                               |
+| 2026-10-26 | v1.28 — §7.2: a T-04 revista para o estilo das telas novas (o estado na caixinha cinza com o ponto colorido, um ícone por etapa, as pílulas, o ⚠ do prazo, a coluna Com quem e o cartão do celular em três linhas)                                                                                                                                                                                                                                                                                                                                                                                                    |
+| 2026-10-27 | v1.29 — §7.16: a T-12 Setores pela decisão (m) da B2: a lista + painel da T-09, com as pessoas do setor, a zona de perigo e a recusa da RN-44 como lista do que fazer                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| 2026-10-27 | v1.30 — §8.2: o retirar da aprovação sem confirmação, o menu "Mais" (menu no computador, folha no celular) e o texto do `DialogoMotivo`; o diálogo numa versão só, com as quatro regras (B2, item 14)                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| 2026-10-27 | v1.31 — §3 e §8.2: o vermelho só no botão final do que não se desfaz (a exceção do `marca.md`; o reprovar sai) e a quinta regra do diálogo, o foco                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| 2026-10-27 | v1.32 — §7.4: o filho reprovado (o último motivo no topo, L7) e o filho fechado, só leitura (B2, item 14)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| 2026-10-27 | v1.33 — §6.1: a janela dos atalhos (o ?) desenhada, com o interruptor dos atalhos de uma tecla; o menu da pessoa com o Minha conta e o Atalhos de teclado (B2, item 14)                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| 2026-10-27 | v1.34 — §6.1: a busca (decisão (n) da B2: no computador, a janela de duas colunas antes de digitar e a lista com as pílulas depois; no celular, a tela cheia) e a navegação do celular revista: a lupa no lugar do ＋, a Nova NC no topo da T-04                                                                                                                                                                                                                                                                                                                                                                      |
+| 2026-10-27 | v1.35 — §5.3: o inventário do Figma (B2, item 15), nas páginas Átomos, Moléculas e Organismos                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| 2026-10-27 | v1.36 — revisão da fase B2: o menu da pessoa com o Minha conta e o Atalhos de teclado (§6.1), e os dois trechos que ainda falavam do ＋ da barra (§6.1, com outros módulos; §7.2, a busca da T-04)                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| 2026-10-28 | v1.37 — §3.1.1: os primitivos (a escala do Grafite em 12 degraus e as cores dos estados), os semânticos como alias e a tabela de contraste (B3, item 1)                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| 2026-10-28 | v1.38 — §2.2, regra 4: o caminho do script de valor solto (B3, item 2)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| 2026-10-28 | v1.39 — §5.3: o Botão (Tipo × Estado, com o Destrutivo) e os quatro Campos (Estado: Padrão, Foco, Erro, Desabilitado) prontos (B3, item 3)                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| 2026-10-28 | v1.40 — §5.3: os átomos todos prontos (B3, item 4)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| 2026-10-28 | v1.41 — §2.1: a arrumação das páginas de componentes (o inventário em cima, o quadro Componentes com um cartão por peça embaixo; a vitrine nunca cinza)                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| 2026-10-28 | v1.42 — §2.2, regra 4: as três regras da retrospectiva da B3 (a variante por cópia conferida, o miolo que estica, a foto nos dois modos)                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| 2026-10-28 | v1.43 — §7.7: o fundo da T-01 e da T-02 (decisão (o): o Estuary em meio-tom, em grafite; no celular, a faixa do topo)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| 2026-10-28 | v1.44 — §2.2, regra 4: o `acabar.js` (B3, item 6)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| 2026-10-28 | v1.45 — §7.3 e §7.4: a fila dos envolvidos com o `Avatar` lado a lado, sem sobrepor (B3, item 9)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| 2026-10-28 | v1.46 — §2.2, regra 4: o `esqueleto.js` (o Carregando com a forma da tela, como a §5.2 já pedia; B3, item 10)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| 2026-10-28 | v1.47 — §7.7: a decisão (o), o fundo do login, suspensa; a iridescência para o fim da B3                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| 2026-10-29 | v1.48 — §7.7: a decisão (r), o fundo do login é o Prism do React Bits, na tela inteira, também no celular                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| 2026-10-29 | v1.49 — §6.2 e §7.3: a decisão (s), a capa da NC sem a barra preta, com a luz do Prism no canto (parada ou em movimento, a escolha na Minha conta)                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| 2026-10-29 | v1.50 — §6.2 e §7.3: a (s) revista, a capa numa barra de vidro líquido (refração, sombra interna sutil), com a luz no canto esquerdo                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| 2026-10-29 | v1.51 — §5.2: a decisão (t), o `Esqueleto` em ASCII; a revelação só nas artes de pontos                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| 2026-10-29 | v1.52 — §3.1: os tokens do vidro e da luz, sem o `fundo/destaque`; §6.2 e §7.3: no celular, a barra do topo branca e o bloco do título de vidro, com a luz atrás (B3, item 14)                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| 2026-10-29 | v1.53 — §2.2 e §5.2: o ASCII testado no Figma e animado, e deixado de lado; o `Esqueleto` volta ao cinza pulsando                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| 2026-10-29 | v1.54 — §3.1: o contraste sobre o vidro (G2): texto só em `texto/principal`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| 2026-10-29 | v1.55 — §5.1: o `AtalhoAtividade`; §7.7: a (p) fechada pela (s) (B3, item 14)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| 2026-10-30 | v1.56 — a decisão (u), a luz no app: §3.1, os tokens do vidro saíram e a nota de contraste passou para a luz da T-03; §6.2 e §7.3, a capa plana da NC, igual à dos filhos; §7.1, a luz da porta (o Brilho iridescente) e a borda que pega a luz; §7.12, a régua como a barra da referência, com os atalhos embaixo, e a eficácia por textura                                                                                                                                                                                                                                                                          |
+| 2026-11-03 | v1.57 — Tema: a escolha Sistema · Claro · Escuro na tela Eu (Conta), guardada no aparelho (Matthew, na B4)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| 2026-11-03 | v1.58 — §4.2: a NC cancelada mostra a etapa onde parou (Matthew, na B4)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| 2026-11-03 | v1.59 — §10.3: os filhos sem título no MVP, revisável pelo teste da B4 (Matthew)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |

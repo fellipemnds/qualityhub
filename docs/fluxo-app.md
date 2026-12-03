@@ -26,12 +26,12 @@ Decididos com Matthew em 2026-09-24:
    atalho para a atividade dele no feed da NC. Cada item
    tem URL própria, que é também o destino das menções `#AC-2026-0003`.
 3. **Botão bloqueado: depende do motivo.**
-   - Falta **papel** (um `EDITOR` nunca aprova) → o botão **não aparece**.
-   - Falta **algo que a pessoa pode resolver** (campo obrigatório vazio,
-     guarda de fechamento não atendida) → o botão aparece **desabilitado,
+    - Falta **papel** (um `EDITOR` nunca aprova) → o botão **não aparece**.
+    - Falta **algo que a pessoa pode resolver** (campo obrigatório vazio,
+      guarda de fechamento não atendida) → o botão aparece **desabilitado,
      com a lista do que falta**.
-   - Falta **atribuição** (tem o papel, mas não está no item) → o botão
-     não aparece; o painel de atribuições mostra quem está.
+    - Falta **atribuição** (tem o papel, mas não está no item) → o botão
+      não aparece; o painel de atribuições mostra quem está.
 4. **Computador primeiro; celular para o essencial.** No celular precisam
    funcionar bem: registrar NC, anexar foto, ver pendências, aprovar ou
    reprovar, comentar. **A Investigação A3 também tem versão de celular**
@@ -73,21 +73,21 @@ flowchart TD
     Eu --> Usu
 ```
 
-| ID | Tela | Rota | Quem acessa | Celular |
-|---|---|---|---|:-:|
-| T-01 | Login | `/login` | Todos | ✅ |
-| T-02 | Definir senha | `/definir-senha?token=…` | Quem recebeu convite | ✅ |
-| T-03 | Minhas pendências | `/pendencias` | `EDITOR`, `APROVADOR`, `GERENTE` | ✅ |
-| T-04 | Lista de NCs | `/nc` | Todos com papel de negócio | ✅ |
-| T-05 | Nova NC | `/nc/nova` | `EDITOR`, `GERENTE` | ✅ |
-| T-06 | Detalhe da NC | `/nc/:id` | Todos com papel de negócio | ✅ |
-| T-07 | Detalhe do item filho | `/classificacoes/:id`, `/contencoes/:id`, `/investigacoes/:id`, `/acoes-corretivas/:id`, `/verificacoes/:id` | Todos com papel de negócio | ✅ (a Investigação, uma etapa por tela, decisão (i) da B2) |
-| T-08 | Relatórios | `/relatorios` | `GERENTE` | ✅ (a desenhar) |
-| T-09 | Usuários | `/admin/usuarios` | `ADMIN` | ✅ lista + painel (decisão (l)) |
-| T-10 | Detalhe do usuário | `/admin/usuarios/:id` | `ADMIN` | ✅ o painel da T-09 (decisão (l)) |
-| T-11 | Novo usuário | `/admin/usuarios/novo` | `ADMIN` | ✅ o painel da T-09 (decisão (l)) |
-| T-12 | Setores | `/admin/setores` | `ADMIN` | ✅ lista + painel, como a T-09 (decisão (m)) |
-| T-13 | Eu | `/eu` | Todos | ✅ no celular, a aba Eu; no computador, **Minha conta**, aberta pelo menu da pessoa (decisão (l)) |
+| ID   | Tela                  | Rota                                                                                                         | Quem acessa                      |                                              Celular                                              |
+| ---- | --------------------- | ------------------------------------------------------------------------------------------------------------ | -------------------------------- | :-----------------------------------------------------------------------------------------------: |
+| T-01 | Login                 | `/login`                                                                                                     | Todos                            |                                                ✅                                                 |
+| T-02 | Definir senha         | `/definir-senha?token=…`                                                                                     | Quem recebeu convite             |                                                ✅                                                 |
+| T-03 | Minhas pendências     | `/pendencias`                                                                                                | `EDITOR`, `APROVADOR`, `GERENTE` |                                                ✅                                                 |
+| T-04 | Lista de NCs          | `/nc`                                                                                                        | Todos com papel de negócio       |                                                ✅                                                 |
+| T-05 | Nova NC               | `/nc/nova`                                                                                                   | `EDITOR`, `GERENTE`              |                                                ✅                                                 |
+| T-06 | Detalhe da NC         | `/nc/:id`                                                                                                    | Todos com papel de negócio       |                                                ✅                                                 |
+| T-07 | Detalhe do item filho | `/classificacoes/:id`, `/contencoes/:id`, `/investigacoes/:id`, `/acoes-corretivas/:id`, `/verificacoes/:id` | Todos com papel de negócio       |                    ✅ (a Investigação, uma etapa por tela, decisão (i) da B2)                     |
+| T-08 | Relatórios            | `/relatorios`                                                                                                | `GERENTE`                        |                                          ✅ (a desenhar)                                          |
+| T-09 | Usuários              | `/admin/usuarios`                                                                                            | `ADMIN`                          |                                  ✅ lista + painel (decisão (l))                                  |
+| T-10 | Detalhe do usuário    | `/admin/usuarios/:id`                                                                                        | `ADMIN`                          |                                 ✅ o painel da T-09 (decisão (l))                                 |
+| T-11 | Novo usuário          | `/admin/usuarios/novo`                                                                                       | `ADMIN`                          |                                 ✅ o painel da T-09 (decisão (l))                                 |
+| T-12 | Setores               | `/admin/setores`                                                                                             | `ADMIN`                          |                           ✅ lista + painel, como a T-09 (decisão (m))                            |
+| T-13 | Eu                    | `/eu`                                                                                                        | Todos                            | ✅ no celular, a aba Eu; no computador, **Minha conta**, aberta pelo menu da pessoa (decisão (l)) |
 
 "Papel de negócio" = `VISUALIZADOR`, `EDITOR`, `APROVADOR` ou `GERENTE`.
 Um `ADMIN` só com esse papel não vê NCs (PRD §8).
@@ -106,17 +106,17 @@ Tela inicial, a Gestão para quem tem o papel e as duas saídas;
 embaixo, com o **Buscar** em primeiro (Ctrl K), e Tela inicial e as
 saídas ficam no **menu da pessoa**, que abre do fim da doca:
 
-| Item | Papéis | Detalhe |
-|---|---|---|
-| Minhas pendências | `EDITOR`, `APROVADOR`, `GERENTE` | Com contador de itens |
-| Não Conformidades | Papéis de negócio | |
-| Relatórios | `GERENTE` | |
-| Administração | `ADMIN` | Usuários, Setores |
-| Tela inicial | Quem acessa mais de uma tela inicial possível | Preferência (§3) |
-| Atalhos de teclado | Todos (só no computador) | Abre a janela dos atalhos (o ?), onde fica o interruptor dos atalhos de uma tecla (`ui-ux.md` §6.1, WCAG 2.1.4); a escolha fica no navegador |
-| Sair | Todos | |
-| Minha conta | Todos | No computador, abre a T-13: a foto, o apelido (RN-52), a Tela inicial, o Tema (Sistema · Claro · Escuro, guardado no aparelho; 2026-11-03), a sessão (decisão (l)). (A **luz da NC**, parada ou em movimento, da decisão (s), saiu com a (u): a NC ficou sem luz, e a luz da T-03 é sempre parada) |
-| Sair de todos os aparelhos | Todos | No menu da pessoa, embaixo do Sair: encerra as sessões abertas em outros computadores (`POST /auth/sair-de-todos`, pronto desde a A4; Matthew, 2026-10-21) |
+| Item                       | Papéis                                        | Detalhe                                                                                                                                                                                                                                                                                            |
+| -------------------------- | --------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Minhas pendências          | `EDITOR`, `APROVADOR`, `GERENTE`              | Com contador de itens                                                                                                                                                                                                                                                                              |
+| Não Conformidades          | Papéis de negócio                             |                                                                                                                                                                                                                                                                                                    |
+| Relatórios                 | `GERENTE`                                     |                                                                                                                                                                                                                                                                                                    |
+| Administração              | `ADMIN`                                       | Usuários, Setores                                                                                                                                                                                                                                                                                  |
+| Tela inicial               | Quem acessa mais de uma tela inicial possível | Preferência (§3)                                                                                                                                                                                                                                                                                   |
+| Atalhos de teclado         | Todos (só no computador)                      | Abre a janela dos atalhos (o ?), onde fica o interruptor dos atalhos de uma tecla (`ui-ux.md` §6.1, WCAG 2.1.4); a escolha fica no navegador                                                                                                                                                       |
+| Sair                       | Todos                                         |                                                                                                                                                                                                                                                                                                    |
+| Minha conta                | Todos                                         | No computador, abre a T-13: a foto, o apelido (RN-52), a Tela inicial, o Tema (Sistema · Claro · Escuro, guardado no aparelho; 2026-11-03), a sessão (decisão (l)). (A **luz da NC**, parada ou em movimento, da decisão (s), saiu com a (u): a NC ficou sem luz, e a luz da T-03 é sempre parada) |
+| Sair de todos os aparelhos | Todos                                         | No menu da pessoa, embaixo do Sair: encerra as sessões abertas em outros computadores (`POST /auth/sair-de-todos`, pronto desde a A4; Matthew, 2026-10-21)                                                                                                                                         |
 
 ---
 
@@ -125,12 +125,12 @@ saídas ficam no **menu da pessoa**, que abre do fim da doca:
 Papéis se somam, então a pessoa pode ter vários. **Por padrão**, vale o
 **primeiro** da lista que ela tiver:
 
-| Ordem | Papel | Tela inicial padrão | Por quê |
-|---|---|---|---|
-| 1 | `EDITOR` ou `APROVADOR` | T-03 Minhas pendências | Quem executa ou aprova precisa ver primeiro o que está esperando por ele |
-| 2 | `GERENTE` (sem os anteriores) | T-08 Relatórios | Visão geral do processo |
-| 3 | `VISUALIZADOR` | T-04 Lista de NCs | Só leitura |
-| 4 | `ADMIN` (sem papel de negócio) | T-09 Usuários | Única área que ele acessa |
+| Ordem | Papel                          | Tela inicial padrão    | Por quê                                                                  |
+| ----- | ------------------------------ | ---------------------- | ------------------------------------------------------------------------ |
+| 1     | `EDITOR` ou `APROVADOR`        | T-03 Minhas pendências | Quem executa ou aprova precisa ver primeiro o que está esperando por ele |
+| 2     | `GERENTE` (sem os anteriores)  | T-08 Relatórios        | Visão geral do processo                                                  |
+| 3     | `VISUALIZADOR`                 | T-04 Lista de NCs      | Só leitura                                                               |
+| 4     | `ADMIN` (sem papel de negócio) | T-09 Usuários          | Única área que ele acessa                                                |
 
 **A pessoa pode trocar** (F1): no menu, **Tela inicial** lista as telas
 que os papéis dela permitem, e a escolha fica salva na conta (vale em
@@ -149,31 +149,31 @@ A etapa é o "em que pé está" mostrado na lista e no detalhe. É
 **calculada** a partir da NC e dos filhos, nunca armazenada. Vale a
 **primeira** regra verdadeira, de cima para baixo:
 
-| # | Condição | Etapa exibida |
-|---|---|---|
-| 1 | NC em `RASCUNHO` | Rascunho |
-| 2 | NC `CANCELADA` | **A etapa onde ela parou**: a primeira das regras 4 a 7, como se estivesse aberta (Matthew, 2026-11-03: o badge de estado já diz que foi cancelada; a etapa diz até onde ela chegou) |
-| 3 | NC `EM_APROVACAO` | Aguardando aprovação do fechamento |
-| 4 | NC `ABERTA`, sem Classificação `FECHADA` | Aguardando classificação |
-| 5 | NC `ABERTA`, sem Investigação `FECHADA`, ou com alguma Investigação não cancelada ainda não `FECHADA` | Em investigação |
-| 6 | NC `ABERTA`, com Contenção pendente | Aguardando contenção |
-| 7 | NC `ABERTA`, **filhos** atendidos (regras 4–6 não se aplicam) | Pronta para fechamento |
-| 8 | NC `FECHADA`, com Ação Corretiva não cancelada ainda não executada | Fechada · ação em execução |
-| 9 | NC `FECHADA`, com Verificação em aberto | Fechada · em verificação |
-| 10 | NC `FECHADA`, nada pendente | Concluída |
+| #   | Condição                                                                                              | Etapa exibida                                                                                                                                                                        |
+| --- | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1   | NC em `RASCUNHO`                                                                                      | Rascunho                                                                                                                                                                             |
+| 2   | NC `CANCELADA`                                                                                        | **A etapa onde ela parou**: a primeira das regras 4 a 7, como se estivesse aberta (Matthew, 2026-11-03: o badge de estado já diz que foi cancelada; a etapa diz até onde ela chegou) |
+| 3   | NC `EM_APROVACAO`                                                                                     | Aguardando aprovação do fechamento                                                                                                                                                   |
+| 4   | NC `ABERTA`, sem Classificação `FECHADA`                                                              | Aguardando classificação                                                                                                                                                             |
+| 5   | NC `ABERTA`, sem Investigação `FECHADA`, ou com alguma Investigação não cancelada ainda não `FECHADA` | Em investigação                                                                                                                                                                      |
+| 6   | NC `ABERTA`, com Contenção pendente                                                                   | Aguardando contenção                                                                                                                                                                 |
+| 7   | NC `ABERTA`, **filhos** atendidos (regras 4–6 não se aplicam)                                         | Pronta para fechamento                                                                                                                                                               |
+| 8   | NC `FECHADA`, com Ação Corretiva não cancelada ainda não executada                                    | Fechada · ação em execução                                                                                                                                                           |
+| 9   | NC `FECHADA`, com Verificação em aberto                                                               | Fechada · em verificação                                                                                                                                                             |
+| 10  | NC `FECHADA`, nada pendente                                                                           | Concluída                                                                                                                                                                            |
 
 As regras 4 a 7 seguem a ordem da guarda de fechamento (RN-21), então a
 etapa sempre aponta **o próximo requisito que falta** nos filhos.
 
 O plano de ação acontece **dentro** da investigação (RN-24, PRD Q17):
 enquanto algum plano estiver por aprovar, a investigação não é enviada,
-e a etapa continua *Em investigação*. Por isso não há uma etapa própria
+e a etapa continua _Em investigação_. Por isso não há uma etapa própria
 para o plano.
 
 A etapa olha **só os filhos**. Os requisitos do **próprio envio** —
 riscos revisados, mudanças no SGQ e aprovador da NC definido — são
-preenchidos pelo colaborador **depois** que a NC chega a *Pronta para
-fechamento* (J6). Se entrassem na etapa, a NC nunca chegaria a "Pronta"
+preenchidos pelo colaborador **depois** que a NC chega a _Pronta para
+fechamento_ (J6). Se entrassem na etapa, a NC nunca chegaria a "Pronta"
 sem alguém antes preencher esses campos, e ninguém seria avisado para
 preenchê-los.
 
@@ -182,6 +182,7 @@ ação ainda em curso **não aparece como "Concluída"**. O auditor vê a
 diferença.
 
 **Indicadores paralelos** (aparecem junto da etapa, não no lugar dela):
+
 - **Contenção em andamento** — há Contenção `ABERTA` ou `EM_APROVACAO`,
   em qualquer etapa. Contenção corre em paralelo (RN-19).
 - **Prazo vencido** — alguma Ação Corretiva ou Verificação da NC passou
@@ -204,7 +205,7 @@ requisitos do MVP (gate G0 do `arquitetura.md` §11).
 3. **Salvar rascunho** a qualquer momento: a NC existe, sem código.
    Aparece nas pendências do autor como "Continuar rascunho".
 4. **Publicar**: valida os campos obrigatórios; a NC ganha código
-   (`NC-2026-0042`) e vai para `ABERTA` · etapa *Aguardando classificação*.
+   (`NC-2026-0042`) e vai para `ABERTA` · etapa _Aguardando classificação_.
 5. Cai no detalhe da NC (T-06).
 
 ### J2 — Triagem e classificação (QA) · RF-03, RF-10
@@ -222,7 +223,7 @@ requisitos do MVP (gate G0 do `arquitetura.md` §11).
 4. **Publicar** → **Concluir classificação**: ela fecha direto, como a
    Verificação (`ui-ux.md` §7.9). Antes da Q22, era Publicar → Submeter, e o
    próprio autor aprovava (RN-27/28, que saíram com a Q22).
-5. Etapa da NC → *Em investigação*.
+5. Etapa da NC → _Em investigação_.
 
 Se um filho for criado **antes** de a NC ter aprovador, ele nasce sem
 aprovador e aparece na triagem até alguém definir (RN-46).
@@ -245,11 +246,11 @@ aprovador e aparece na triagem até alguém definir (RN-46).
 2. Publica. O trabalho acontece ao longo de dias, com a investigação em
    `ABERTA` (editável, RN-07b).
 3. O formulário é **uma página com uma seção por etapa do A3** (F2):
-   *Percepção inicial → Descrição → Real problema → Ishikawa → Causa
+   _Percepção inicial → Descrição → Real problema → Ishikawa → Causa
    direta → 5 Porquês → Causa raiz → Contramedidas → Check de
-   efetividade*. Um índice lateral mostra quais etapas já estão
+   efetividade_. Um índice lateral mostra quais etapas já estão
    preenchidas e leva direto a qualquer uma, porque a investigação é
-   trabalhada ao longo de dias e fora de ordem. O *Check de efetividade* não
+   trabalhada ao longo de dias e fora de ordem. O _Check de efetividade_ não
    se preenche: resume as instruções de verificação de cada contramedida
    e, depois, a Verificação de cada uma (`ui-ux.md` §7.5).
 4. **Hipóteses**: lista dentro da investigação. Cada uma tem descrição,
@@ -295,7 +296,7 @@ aprovador e aparece na triagem até alguém definir (RN-46).
 
 ### J6 — Fechar a NC · RF-08, RF-14
 
-1. Quando a etapa chega a *Pronta para fechamento* (filhos atendidos),
+1. Quando a etapa chega a _Pronta para fechamento_ (filhos atendidos),
    os colaboradores da NC recebem a pendência **"Submeter para
    fechamento"**.
 2. O colaborador preenche **riscos revisados** e **mudanças no SGQ**
@@ -303,12 +304,12 @@ aprovador e aparece na triagem até alguém definir (RN-46).
 3. O botão **Submeter para fechamento** só habilita com **tudo**
    atendido — filhos e envio. Antes disso, aparece desabilitado com a
    **lista do que falta**, por exemplo:
-   - ✅ Classificação aprovada
-   - ❌ Investigação IV-2026-0007 ainda não aprovada
-   - ❌ Riscos revisados não preenchido
-   - ✅ Aprovador da NC definido
-4. Submete → o aprovador da NC aprova → NC `FECHADA` · etapa *Fechada ·
-   ação em execução* (ou *em verificação*, ou *Concluída*, conforme os
+    - ✅ Classificação aprovada
+    - ❌ Investigação IV-2026-0007 ainda não aprovada
+    - ❌ Riscos revisados não preenchido
+    - ✅ Aprovador da NC definido
+4. Submete → o aprovador da NC aprova → NC `FECHADA` · etapa _Fechada ·
+   ação em execução_ (ou _em verificação_, ou _Concluída_, conforme os
    filhos).
 
 ### J7 — Verificação de eficácia (QA) · RF-07
@@ -317,11 +318,11 @@ aprovador e aparece na triagem até alguém definir (RN-46).
 2. Lê as instruções copiadas do plano, faz a checagem e preenche
    **resultado**, **conclusão** e **data da verificação**.
 3. **Concluir**. Antes de confirmar, a tela explica o que vai acontecer:
-   - *Eficaz* → nada mais.
-   - *Parcialmente eficaz* → "Uma nova Ação Corretiva será criada em
-     rascunho para os mesmos colaboradores."
-   - *Não eficaz* → "A investigação e a NC serão reabertas" (só as que
-     estiverem fechadas).
+    - _Eficaz_ → nada mais.
+    - _Parcialmente eficaz_ → "Uma nova Ação Corretiva será criada em
+      rascunho para os mesmos colaboradores."
+    - _Não eficaz_ → "A investigação e a NC serão reabertas" (só as que
+      estiverem fechadas).
 4. Confirmação obrigatória, porque a ação dispara efeitos automáticos.
 
 ### J8 — Aprovar ou reprovar (aprovador, pode ser no celular) · RN-04, RN-16
@@ -334,7 +335,7 @@ aprovador e aparece na triagem até alguém definir (RN-46).
 ### J9 — Reabrir uma NC (QA) · RN-05, RN-17
 
 NC `FECHADA` → **Reabrir** → motivo obrigatório → NC volta para
-`ABERTA`, com o indicador *Reaberta*. Qualquer `APROVADOR` pode, sem
+`ABERTA`, com o indicador _Reaberta_. Qualquer `APROVADOR` pode, sem
 precisar estar atribuído.
 
 ### J10 — Conversar no item (qualquer papel com escrita) · RF-11
@@ -383,16 +384,16 @@ Minhas da T-04, com a etapa). As gavetas dependem dos papéis da pessoa
 (a tabela abaixo): quem só tem `EDITOR` nunca vê Aprovar nem Triagem, e a
 linha **"em dia"** lista só os tipos que podem chegar a ela.
 
-| Tipo de pendência | Quem vê | Some quando |
-|---|---|---|
-| **Aprovar** | O aprovador de itens `EM_APROVACAO` | Aprovar ou reprovar |
-| **Corrigir (reprovado)** | Colaboradores de item reprovado | O item é submetido de novo |
-| **Continuar rascunho** | Colaboradores de itens em `RASCUNHO` | Publicar ou excluir |
-| **Triagem: sem aprovador** | Todo `APROVADOR`/`GERENTE` (F5) — NCs publicadas sem aprovador e filhos publicados sem aprovador (RN-46) | Alguém define o aprovador |
-| **Executar ação** | Colaboradores de AC com plano aprovado | Finalizar a execução |
-| **Verificar** | Colaboradores de Verificação `ABERTA` | Concluir |
-| **Submeter para fechamento** | Colaboradores de NC *Pronta para fechamento* | Submeter |
-| **Você foi mencionado** | O mencionado | Abrir o item |
+| Tipo de pendência            | Quem vê                                                                                                  | Some quando                |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------- | -------------------------- |
+| **Aprovar**                  | O aprovador de itens `EM_APROVACAO`                                                                      | Aprovar ou reprovar        |
+| **Corrigir (reprovado)**     | Colaboradores de item reprovado                                                                          | O item é submetido de novo |
+| **Continuar rascunho**       | Colaboradores de itens em `RASCUNHO`                                                                     | Publicar ou excluir        |
+| **Triagem: sem aprovador**   | Todo `APROVADOR`/`GERENTE` (F5) — NCs publicadas sem aprovador e filhos publicados sem aprovador (RN-46) | Alguém define o aprovador  |
+| **Executar ação**            | Colaboradores de AC com plano aprovado                                                                   | Finalizar a execução       |
+| **Verificar**                | Colaboradores de Verificação `ABERTA`                                                                    | Concluir                   |
+| **Submeter para fechamento** | Colaboradores de NC _Pronta para fechamento_                                                             | Submeter                   |
+| **Você foi mencionado**      | O mencionado                                                                                             | Abrir o item               |
 
 **Destaques de prazo:** vencido em vermelho; vencendo em até **7 dias**
 em amarelo (F3). "Nunca só cor": o destaque também leva texto
@@ -471,13 +472,13 @@ para a NC) → barra de ações → formulário do tipo → atribuições → an
 celular, tudo empilhado numa página só, sem abas (decisão (h) da B2,
 `ui-ux.md` §7.4). O que muda é o formulário:
 
-| Tipo | Campos | Particularidade na tela |
-|---|---|---|
-| Classificação | Valor (Maior/Menor), justificativa | Formulário curto |
-| Contenção | Descrição, data de execução, disposição | — |
-| Investigação | Real problema, método (A3 SPS), conteúdo do A3, causa direta, causa raiz, **hipóteses** | Página com seções + índice lateral (J4) no computador; no celular, uma etapa por tela e, para o aprovador, uma página corrida de leitura (decisão (i) da B2). Lista de ações corretivas vinculadas, com **Nova ação corretiva** |
-| Ação Corretiva | **Plano:** descrição, prazo, instruções de verificação · **Execução:** data de execução, evidência | Dois blocos. O bloco Execução só fica editável depois do plano aprovado. Selo "Plano aprovado" |
-| Verificação | Instruções (só leitura), prazo, resultado, conclusão, data da verificação | Confirmação do efeito automático antes de concluir (J7) |
+| Tipo           | Campos                                                                                             | Particularidade na tela                                                                                                                                                                                                         |
+| -------------- | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Classificação  | Valor (Maior/Menor), justificativa                                                                 | Formulário curto                                                                                                                                                                                                                |
+| Contenção      | Descrição, data de execução, disposição                                                            | —                                                                                                                                                                                                                               |
+| Investigação   | Real problema, método (A3 SPS), conteúdo do A3, causa direta, causa raiz, **hipóteses**            | Página com seções + índice lateral (J4) no computador; no celular, uma etapa por tela e, para o aprovador, uma página corrida de leitura (decisão (i) da B2). Lista de ações corretivas vinculadas, com **Nova ação corretiva** |
+| Ação Corretiva | **Plano:** descrição, prazo, instruções de verificação · **Execução:** data de execução, evidência | Dois blocos. O bloco Execução só fica editável depois do plano aprovado. Selo "Plano aprovado"                                                                                                                                  |
+| Verificação    | Instruções (só leitura), prazo, resultado, conclusão, data da verificação                          | Confirmação do efeito automático antes de concluir (J7)                                                                                                                                                                         |
 
 ### T-08 Relatórios
 
@@ -512,22 +513,22 @@ celular, ou começa nas Pendências lá.
 A barra mostra só o que faz sentido **no estado atual**, filtrado pelo
 papel e pela atribuição da pessoa (princípio 3).
 
-| Estado | Ação | Quem | Tipos |
-|---|---|---|---|
-| `RASCUNHO` | Salvar | Colaborador | Todos (exceto Verificação, que nunca é rascunho) |
-| | Publicar | Colaborador | Todos |
-| | Excluir rascunho | Colaborador | Todos |
-| `ABERTO` | Salvar | Colaborador | Todos |
-| | Submeter | Colaborador | NC ("Submeter para fechamento"), Classificação, Contenção, Investigação |
-| | Submeter plano | Colaborador | Ação Corretiva, antes do plano aprovado |
-| | Finalizar execução | Colaborador | Ação Corretiva, depois do plano aprovado |
-| | Concluir | Colaborador com papel `APROVADOR` | Verificação |
-| | Cancelar | Aprovador do item ou `GERENTE` | Todos, **exceto Classificação** |
-| `EM_APROVACAO` | Aprovar · Reprovar | **O** aprovador | Todos com portão |
-| | Retirar da aprovação | Colaborador (RN-48) | Todos com portão |
-| | Cancelar | Aprovador do item ou `GERENTE` | Todos, exceto Classificação |
-| `FECHADO` | Reabrir | Qualquer `APROVADOR` | **Só NC** (RN-42) |
-| `CANCELADO` | — | — | — |
+| Estado         | Ação                 | Quem                              | Tipos                                                                   |
+| -------------- | -------------------- | --------------------------------- | ----------------------------------------------------------------------- |
+| `RASCUNHO`     | Salvar               | Colaborador                       | Todos (exceto Verificação, que nunca é rascunho)                        |
+|                | Publicar             | Colaborador                       | Todos                                                                   |
+|                | Excluir rascunho     | Colaborador                       | Todos                                                                   |
+| `ABERTO`       | Salvar               | Colaborador                       | Todos                                                                   |
+|                | Submeter             | Colaborador                       | NC ("Submeter para fechamento"), Classificação, Contenção, Investigação |
+|                | Submeter plano       | Colaborador                       | Ação Corretiva, antes do plano aprovado                                 |
+|                | Finalizar execução   | Colaborador                       | Ação Corretiva, depois do plano aprovado                                |
+|                | Concluir             | Colaborador com papel `APROVADOR` | Verificação                                                             |
+|                | Cancelar             | Aprovador do item ou `GERENTE`    | Todos, **exceto Classificação**                                         |
+| `EM_APROVACAO` | Aprovar · Reprovar   | **O** aprovador                   | Todos com portão                                                        |
+|                | Retirar da aprovação | Colaborador (RN-48)               | Todos com portão                                                        |
+|                | Cancelar             | Aprovador do item ou `GERENTE`    | Todos, exceto Classificação                                             |
+| `FECHADO`      | Reabrir              | Qualquer `APROVADOR`              | **Só NC** (RN-42)                                                       |
+| `CANCELADO`    | —                    | —                                 | —                                                                       |
 
 **Rascunho não se cancela** (RN-06): para desistir de um rascunho,
 exclui-se. Por isso Cancelar só aparece em `ABERTO` e `EM_APROVACAO`.
@@ -550,15 +551,15 @@ rascunho exigem papel `APROVADOR` ou `GERENTE`, não `EDITOR` (RN-20).
 Base do gate G4. O documento de UI/UX define a aparência; aqui fica o
 comportamento:
 
-| Situação | Comportamento |
-|---|---|
-| **Carregando** | Esqueleto da tela (cinza, pulsando; `ui-ux.md` §5.2), sem piscar conteúdo antigo |
-| **Vazio** | Frase explicando o vazio + a ação que resolve, se houver ("Nenhuma NC ainda. **Registrar a primeira**") |
-| **Erro de rede/servidor** | Mensagem + **Tentar de novo**. Formulários **não perdem** o que foi digitado |
-| **Erro de validação** | Mensagem ao lado de cada campo, como o backend devolveu |
-| **Sem permissão** (URL digitada à mão) | "Você não tem acesso a esta página" + link para a tela inicial |
-| **Não encontrado** | "Este item não existe ou foi excluído" (rascunho excluído) + link para a lista |
-| **Sessão expirada** | Volta para o login e, depois de entrar, retorna para onde a pessoa estava |
+| Situação                               | Comportamento                                                                                           |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| **Carregando**                         | Esqueleto da tela (cinza, pulsando; `ui-ux.md` §5.2), sem piscar conteúdo antigo                        |
+| **Vazio**                              | Frase explicando o vazio + a ação que resolve, se houver ("Nenhuma NC ainda. **Registrar a primeira**") |
+| **Erro de rede/servidor**              | Mensagem + **Tentar de novo**. Formulários **não perdem** o que foi digitado                            |
+| **Erro de validação**                  | Mensagem ao lado de cada campo, como o backend devolveu                                                 |
+| **Sem permissão** (URL digitada à mão) | "Você não tem acesso a esta página" + link para a tela inicial                                          |
+| **Não encontrado**                     | "Este item não existe ou foi excluído" (rascunho excluído) + link para a lista                          |
+| **Sessão expirada**                    | Volta para o login e, depois de entrar, retorna para onde a pessoa estava                               |
 
 **Onde cada erro aparece** (pedido de Matthew, 2026-10-28, B3): a **tela inteira**, no lugar do conteúdo e com a casca de pé (a doca, a barra), só quando **não há tela para mostrar**: não deu para abrir (rede ou 5xx ao carregar), não encontrado (404), sem permissão (403) e o erro inesperado do próprio app. Esses quatro ganham a **ilustração** (a decisão (q) da B3, arte em ASCII, a escolher). O resto aparece **no lugar**, sem tirar a pessoa do que estava fazendo: a validação (400) no campo; a falha ao salvar ou enviar num aviso no formulário, com **Tentar de novo** e nada perdido; o conflito (409: alguém mexeu antes, ou falta algo para enviar) no diálogo ou na lista do que falta; o excesso de tentativas do login (429) na própria T-01; a sessão expirada (401) na volta ao login; a falta de rede numa faixa no topo, enquanto durar; o convite vencido na T-02.
 
@@ -569,21 +570,21 @@ comportamento:
 O fluxo acima precisa de coisas que a API ainda não tem. Isto alimenta o
 TRD e o Plano de Implementação:
 
-| # | Lacuna | Usada em |
-|---|---|---|
-| L1 | **Hipóteses não têm rota**: o repository existe, mas nada as cria, edita ou exclui pela API | J4, T-07 Investigação |
-| L13 | **A hipótese não tem o como verificar**: a `Hipotese` só tem descrição, número do Ishikawa e classificação (`prisma/schema.prisma:347-354`); o campo novo (`comoVerificar`) entra na C2, na mesma migration das rotas da L1. Junto, o envio da investigação passa a exigir o campo em toda hipótese e ao menos uma hipótese de causa direta (PRD Q26, decisão (i) da B2) | J4, T-07 Investigação |
-| L2 | **Etapa calculada** (§4) não existe | T-04, T-06 |
-| L3 | **"Plano aprovado"** não é distinguível pelo estado: a AC volta para `ABERTO` tanto antes de submeter quanto depois de aprovada. Precisa de um sinal explícito (o `Aprovacao` existe; falta expor) | §7, J5, etapa 8 |
-| L4 | **Pendências** (T-03): nenhuma consulta junta tudo isso hoje | T-03 |
-| L5 | **Filtros novos na lista**: etapa, setor, prazo vencido, "sem aprovador" | T-04, triagem |
-| L6 | **Checklist de fechamento**: a guarda da RN-21 só responde com erro; a tela precisa perguntar *o que falta* sem tentar submeter | T-06, J6 |
-| L7 | **Último motivo de reprovação** exposto no item | J8, pendência "Corrigir" |
-| L8 | Tudo o que o PRD já listou: Feed, anexos, usuários, setores, relatórios, NC com colaboradores na criação | — |
-| L9 | **Preferência de tela inicial** salva por usuário | §3, menu |
-| L11 | **Foto da pessoa**: o `Usuario` não tem foto (`prisma/schema.prisma`); os avatares são as iniciais, geradas pelo nome. A foto pede envio, armazenamento e o cuidado da LGPD (escopo novo, sem fase; achado na decisão (g) da B2) | T-06, T-09, T-10 |
-| L12 | **Resposta em fio no feed**: o "Responder" num comentário pede que o comentário saiba quem é o pai (uma coluna a mais na tabela de comentários, que nasce na C4); e o filtro Tudo · Comentários · Histórico do painel (decisão (g) da B2) | T-06, J10 |
-| L10 | **Total e contagens na lista**: a paginação devolve só a página e o cursor (`paginacao-cursor.ts`); a frase de estado ("38 abertas"), o "Mostrando 6 de 38", o "Ver 20 NCs" da folha e as contagens por etapa precisam de um total (decisão (f) da B2, 2026-10-23) | T-04, a frase de estado (`ui-ux.md` §6.2) |
+| #   | Lacuna                                                                                                                                                                                                                                                                                                                                                                   | Usada em                                  |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------- |
+| L1  | **Hipóteses não têm rota**: o repository existe, mas nada as cria, edita ou exclui pela API                                                                                                                                                                                                                                                                              | J4, T-07 Investigação                     |
+| L13 | **A hipótese não tem o como verificar**: a `Hipotese` só tem descrição, número do Ishikawa e classificação (`prisma/schema.prisma:347-354`); o campo novo (`comoVerificar`) entra na C2, na mesma migration das rotas da L1. Junto, o envio da investigação passa a exigir o campo em toda hipótese e ao menos uma hipótese de causa direta (PRD Q26, decisão (i) da B2) | J4, T-07 Investigação                     |
+| L2  | **Etapa calculada** (§4) não existe                                                                                                                                                                                                                                                                                                                                      | T-04, T-06                                |
+| L3  | **"Plano aprovado"** não é distinguível pelo estado: a AC volta para `ABERTO` tanto antes de submeter quanto depois de aprovada. Precisa de um sinal explícito (o `Aprovacao` existe; falta expor)                                                                                                                                                                       | §7, J5, etapa 8                           |
+| L4  | **Pendências** (T-03): nenhuma consulta junta tudo isso hoje                                                                                                                                                                                                                                                                                                             | T-03                                      |
+| L5  | **Filtros novos na lista**: etapa, setor, prazo vencido, "sem aprovador"                                                                                                                                                                                                                                                                                                 | T-04, triagem                             |
+| L6  | **Checklist de fechamento**: a guarda da RN-21 só responde com erro; a tela precisa perguntar _o que falta_ sem tentar submeter                                                                                                                                                                                                                                          | T-06, J6                                  |
+| L7  | **Último motivo de reprovação** exposto no item                                                                                                                                                                                                                                                                                                                          | J8, pendência "Corrigir"                  |
+| L8  | Tudo o que o PRD já listou: Feed, anexos, usuários, setores, relatórios, NC com colaboradores na criação                                                                                                                                                                                                                                                                 | —                                         |
+| L9  | **Preferência de tela inicial** salva por usuário                                                                                                                                                                                                                                                                                                                        | §3, menu                                  |
+| L11 | **Foto da pessoa**: o `Usuario` não tem foto (`prisma/schema.prisma`); os avatares são as iniciais, geradas pelo nome. A foto pede envio, armazenamento e o cuidado da LGPD (escopo novo, sem fase; achado na decisão (g) da B2)                                                                                                                                         | T-06, T-09, T-10                          |
+| L12 | **Resposta em fio no feed**: o "Responder" num comentário pede que o comentário saiba quem é o pai (uma coluna a mais na tabela de comentários, que nasce na C4); e o filtro Tudo · Comentários · Histórico do painel (decisão (g) da B2)                                                                                                                                | T-06, J10                                 |
+| L10 | **Total e contagens na lista**: a paginação devolve só a página e o cursor (`paginacao-cursor.ts`); a frase de estado ("38 abertas"), o "Mostrando 6 de 38", o "Ver 20 NCs" da folha e as contagens por etapa precisam de um total (decisão (f) da B2, 2026-10-23)                                                                                                       | T-04, a frase de estado (`ui-ux.md` §6.2) |
 
 ---
 
@@ -591,50 +592,50 @@ TRD e o Plano de Implementação:
 
 Com Matthew, em 2026-09-24.
 
-| # | Pergunta | Decisão |
-|---|---|---|
-| — | Tela inicial | Depende do papel → §3 |
-| — | Organização da NC e dos filhos | NC como página central + página própria por filho → §1 |
-| — | Botão bloqueado | Some se falta papel ou atribuição; desabilitado com a lista do que falta se a pessoa pode resolver → §1 |
-| — | Aparelhos | Computador primeiro; celular para registrar, anexar, pendências, aprovar, comentar → §1 |
-| **F1** | Quem tem vários papéis cai em qual tela? | **A pessoa escolhe**, com o padrão da §3 |
-| **F2** | Formulário da Investigação A3 | **Página com seções** e índice lateral → J4 |
-| **F3** | O que é "prazo vencendo"? | **7 dias** antes do prazo → T-03 |
-| **F4** | Publicar e submeter num clique só? | **Não**, botões separados → §7 |
-| **F5** | Quem vê a triagem de NC sem aprovador? | **Todos os QAs** (`APROVADOR`/`GERENTE`); some quando alguém assume → T-03 |
+| #      | Pergunta                                 | Decisão                                                                                                 |
+| ------ | ---------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| —      | Tela inicial                             | Depende do papel → §3                                                                                   |
+| —      | Organização da NC e dos filhos           | NC como página central + página própria por filho → §1                                                  |
+| —      | Botão bloqueado                          | Some se falta papel ou atribuição; desabilitado com a lista do que falta se a pessoa pode resolver → §1 |
+| —      | Aparelhos                                | Computador primeiro; celular para registrar, anexar, pendências, aprovar, comentar → §1                 |
+| **F1** | Quem tem vários papéis cai em qual tela? | **A pessoa escolhe**, com o padrão da §3                                                                |
+| **F2** | Formulário da Investigação A3            | **Página com seções** e índice lateral → J4                                                             |
+| **F3** | O que é "prazo vencendo"?                | **7 dias** antes do prazo → T-03                                                                        |
+| **F4** | Publicar e submeter num clique só?       | **Não**, botões separados → §7                                                                          |
+| **F5** | Quem vê a triagem de NC sem aprovador?   | **Todos os QAs** (`APROVADOR`/`GERENTE`); some quando alguém assume → T-03                              |
 
 ---
 
 ## Histórico
 
-| Data | Mudança |
-|---|---|
-| 2026-09-24 | v1 — decisões de navegação e F1–F5 |
-| 2026-09-24 | v1.1 — revisão cruzada: etapa "Pronta para fechamento" olha só os filhos; aprovador no checklist; herança do aprovador (RN-46); rascunho não se cancela; vínculo obrigatório da AC com investigação; prefixos reais dos códigos |
-| 2026-09-30 | v1.2 — atribuições só em `RASCUNHO`/`ABERTO` (RN-47); ação "Retirar da aprovação" (RN-48) |
-| 2026-10-01 | v1.3 — planos de ação conferidos pela Investigação (PRD Q17): etapa "Em plano de ação" removida (10 etapas), J4 com as contramedidas, J5 com o vínculo desde a criação (RN-49), checklist da J6 sem os planos |
-| 2026-10-21 | v1.4 — o reativar setor (RN-44, pronto desde a A6) na J11 e na T-12 |
-| 2026-10-21 | v1.5 — "Sair de todos os aparelhos" no menu (§2.1) |
-| 2026-10-22 | v1.6 — a T-06 no celular em quatro abas (decisão (b) da B2, `ui-ux.md` §7.3); a menção abre na aba Feed (J10) |
-| 2026-10-22 | v1.7 — J4: o check de efetividade resume as contramedidas, e a hipótese aponta a causa numerada do Ishikawa |
-| 2026-10-22 | v1.8 — §2.1: no computador, a doca flutuante embaixo, com a busca e o menu da pessoa (decisão (e) da B2) |
-| 2026-10-23 | v1.9 — T-04: as visões separadas dos filtros, o agrupar opcional, a linha rica no celular (decisão (f) da B2); o "só as minhas" já existe na API; a lacuna L10, o total e as contagens na lista |
-| 2026-10-23 | v1.10 — T-06: os filhos num cartão só (agrupados ou não, lista ou cartões), o feed no painel Atividade no computador, a classificação vigente nos dados, o envio depois dos filhos (decisão (g) da B2); as lacunas L11 (a foto da pessoa) e L12 (a resposta em fio e o filtro do painel) |
-| 2026-10-26 | v1.11 — O feed mora só na NC, com os eventos dos filhos, e só se comenta nela (§1, J10, T-07; PRD Q25); a T-07 no celular empilhada, sem abas (decisão (h) da B2) |
+| Data       | Mudança                                                                                                                                                                                                                                                                                                       |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-09-24 | v1 — decisões de navegação e F1–F5                                                                                                                                                                                                                                                                            |
+| 2026-09-24 | v1.1 — revisão cruzada: etapa "Pronta para fechamento" olha só os filhos; aprovador no checklist; herança do aprovador (RN-46); rascunho não se cancela; vínculo obrigatório da AC com investigação; prefixos reais dos códigos                                                                               |
+| 2026-09-30 | v1.2 — atribuições só em `RASCUNHO`/`ABERTO` (RN-47); ação "Retirar da aprovação" (RN-48)                                                                                                                                                                                                                     |
+| 2026-10-01 | v1.3 — planos de ação conferidos pela Investigação (PRD Q17): etapa "Em plano de ação" removida (10 etapas), J4 com as contramedidas, J5 com o vínculo desde a criação (RN-49), checklist da J6 sem os planos                                                                                                 |
+| 2026-10-21 | v1.4 — o reativar setor (RN-44, pronto desde a A6) na J11 e na T-12                                                                                                                                                                                                                                           |
+| 2026-10-21 | v1.5 — "Sair de todos os aparelhos" no menu (§2.1)                                                                                                                                                                                                                                                            |
+| 2026-10-22 | v1.6 — a T-06 no celular em quatro abas (decisão (b) da B2, `ui-ux.md` §7.3); a menção abre na aba Feed (J10)                                                                                                                                                                                                 |
+| 2026-10-22 | v1.7 — J4: o check de efetividade resume as contramedidas, e a hipótese aponta a causa numerada do Ishikawa                                                                                                                                                                                                   |
+| 2026-10-22 | v1.8 — §2.1: no computador, a doca flutuante embaixo, com a busca e o menu da pessoa (decisão (e) da B2)                                                                                                                                                                                                      |
+| 2026-10-23 | v1.9 — T-04: as visões separadas dos filtros, o agrupar opcional, a linha rica no celular (decisão (f) da B2); o "só as minhas" já existe na API; a lacuna L10, o total e as contagens na lista                                                                                                               |
+| 2026-10-23 | v1.10 — T-06: os filhos num cartão só (agrupados ou não, lista ou cartões), o feed no painel Atividade no computador, a classificação vigente nos dados, o envio depois dos filhos (decisão (g) da B2); as lacunas L11 (a foto da pessoa) e L12 (a resposta em fio e o filtro do painel)                      |
+| 2026-10-26 | v1.11 — O feed mora só na NC, com os eventos dos filhos, e só se comenta nela (§1, J10, T-07; PRD Q25); a T-07 no celular empilhada, sem abas (decisão (h) da B2)                                                                                                                                             |
 | 2026-10-26 | v1.12 — A Investigação no celular (§1, princípio 4 revisto; mapa; J4; T-07): uma etapa por tela e, para o aprovador, a leitura corrida (decisão (i) da B2); a hipótese com o como verificar, a causa direta vinda da hipótese e o envio com ao menos uma hipótese de causa direta (J4, PRD Q26); a lacuna L13 |
-| 2026-10-26 | v1.13 — J10: o atalho do filho abre o feed da NC sem sair dele (no celular, uma folha), e o × do filtro mostra o feed inteiro |
-| 2026-10-26 | v1.14 — T-03: a tela de chegada (decisão (j) da B2): o cartão do mais urgente, as gavetas por grupo conforme os papéis, o "em dia", Suas NCs no computador e o vazio em dois casos |
-| 2026-10-26 | v1.15 — §2.1: o "Atalhos de teclado" no menu da pessoa (o conjunto curto, `ui-ux.md` §6.1) |
-| 2026-10-26 | v1.16 — T-08: a régua do período, o "O que mudou", a comparação com o período anterior e a pergunta da tela inicial do gerente no celular (decisão (k) da B2) |
-| 2026-10-26 | v1.17 — T-09 a T-11 numa tela só (lista + painel), a recusa da RN-43 como lista do que fazer, os pedidos de apelido; T-13 também no computador (Minha conta); o aviso do apelido na T-03 (decisão (l) da B2) |
-| 2026-10-26 | v1.18 — T-04: a coluna Com quem (os responsáveis), na revisão do estilo |
-| 2026-10-27 | v1.19 — T-12 (decisão (m)): lista + painel como a T-09, com as pessoas do setor e a recusa da RN-44 como lista do que fazer |
-| 2026-10-27 | v1.20 — §2.1 e T-04: a lupa da busca na barra do celular, no lugar do ＋; a Nova NC no topo da T-04 (decisão (n)) |
-| 2026-10-27 | v1.21 — revisão da fase B2: o Atalhos de teclado do menu abre a janela do ?, com o interruptor dentro (§2.1) |
-| 2026-10-28 | v1.22 — §8: onde cada erro aparece (a tela inteira só para não abrir, não encontrado, sem permissão e o erro inesperado; o resto no lugar) |
-| 2026-10-29 | v1.23 — T-06 na capa da NC (decisão (s)) e a luz da NC na Minha conta |
-| 2026-10-29 | v1.24 — §8: o Carregando em ASCII (decisão (t)), testado e desfeito no mesmo dia |
-| 2026-10-30 | v1.25 — a decisão (u): a T-06 com a capa plana, sem luz; a luz da NC sai da Minha conta; a T-08 com os atalhos embaixo da régua |
-| 2026-11-03 | v1.26 — Minha conta (T-13) com o Tema: Sistema · Claro · Escuro, guardado no aparelho |
-| 2026-11-03 | v1.27 — §4, regra 2: a NC cancelada mostra a etapa onde parou, não "Cancelada" (Matthew, na B4) |
-| 2026-11-03 | v1.28 — J2, passos 3 e 4: a Classificação sem portão, com o Concluir classificação (alinhado ao PRD Q22 e ao `ui-ux.md` §7.9, que já diziam isso; achado da revisão do protótipo da B4) |
+| 2026-10-26 | v1.13 — J10: o atalho do filho abre o feed da NC sem sair dele (no celular, uma folha), e o × do filtro mostra o feed inteiro                                                                                                                                                                                 |
+| 2026-10-26 | v1.14 — T-03: a tela de chegada (decisão (j) da B2): o cartão do mais urgente, as gavetas por grupo conforme os papéis, o "em dia", Suas NCs no computador e o vazio em dois casos                                                                                                                            |
+| 2026-10-26 | v1.15 — §2.1: o "Atalhos de teclado" no menu da pessoa (o conjunto curto, `ui-ux.md` §6.1)                                                                                                                                                                                                                    |
+| 2026-10-26 | v1.16 — T-08: a régua do período, o "O que mudou", a comparação com o período anterior e a pergunta da tela inicial do gerente no celular (decisão (k) da B2)                                                                                                                                                 |
+| 2026-10-26 | v1.17 — T-09 a T-11 numa tela só (lista + painel), a recusa da RN-43 como lista do que fazer, os pedidos de apelido; T-13 também no computador (Minha conta); o aviso do apelido na T-03 (decisão (l) da B2)                                                                                                  |
+| 2026-10-26 | v1.18 — T-04: a coluna Com quem (os responsáveis), na revisão do estilo                                                                                                                                                                                                                                       |
+| 2026-10-27 | v1.19 — T-12 (decisão (m)): lista + painel como a T-09, com as pessoas do setor e a recusa da RN-44 como lista do que fazer                                                                                                                                                                                   |
+| 2026-10-27 | v1.20 — §2.1 e T-04: a lupa da busca na barra do celular, no lugar do ＋; a Nova NC no topo da T-04 (decisão (n))                                                                                                                                                                                             |
+| 2026-10-27 | v1.21 — revisão da fase B2: o Atalhos de teclado do menu abre a janela do ?, com o interruptor dentro (§2.1)                                                                                                                                                                                                  |
+| 2026-10-28 | v1.22 — §8: onde cada erro aparece (a tela inteira só para não abrir, não encontrado, sem permissão e o erro inesperado; o resto no lugar)                                                                                                                                                                    |
+| 2026-10-29 | v1.23 — T-06 na capa da NC (decisão (s)) e a luz da NC na Minha conta                                                                                                                                                                                                                                         |
+| 2026-10-29 | v1.24 — §8: o Carregando em ASCII (decisão (t)), testado e desfeito no mesmo dia                                                                                                                                                                                                                              |
+| 2026-10-30 | v1.25 — a decisão (u): a T-06 com a capa plana, sem luz; a luz da NC sai da Minha conta; a T-08 com os atalhos embaixo da régua                                                                                                                                                                               |
+| 2026-11-03 | v1.26 — Minha conta (T-13) com o Tema: Sistema · Claro · Escuro, guardado no aparelho                                                                                                                                                                                                                         |
+| 2026-11-03 | v1.27 — §4, regra 2: a NC cancelada mostra a etapa onde parou, não "Cancelada" (Matthew, na B4)                                                                                                                                                                                                               |
+| 2026-11-03 | v1.28 — J2, passos 3 e 4: a Classificação sem portão, com o Concluir classificação (alinhado ao PRD Q22 e ao `ui-ux.md` §7.9, que já diziam isso; achado da revisão do protótipo da B4)                                                                                                                       |

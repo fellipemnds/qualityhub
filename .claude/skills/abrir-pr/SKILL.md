@@ -1,4 +1,5 @@
 ---
+
 name: abrir-pr
 description: Abre (ou atualiza) o Pull Request da branch atual com título e descrição no padrão do projeto, acompanha o CI até o fim e entrega a mensagem do merge pronta para colar. Também tira o PR de fase do rascunho quando o "pronto quando" está cumprido. Use quando Matthew pedir para abrir o PR, atualizar a descrição, ou chamar /abrir-pr.
 ---
@@ -74,15 +75,15 @@ Quando Matthew disser que a fase acabou:
    item já foi revisado sozinho (`/item` §4): aqui o foco é o **conjunto**, o que só aparece
    juntando os itens (padrão que divergiu entre eles, coerência dos documentos com o código,
    segurança da fase inteira):
-   - `agent-skills:code-review-and-quality`;
-   - `agent-skills:security-and-hardening`, se a fase mexeu em login, sessão, permissão,
-     entrada de usuário ou no CI;
-   - `agent-skills:documentation-and-adrs`: os documentos alterados conferidos contra o código.
+    - `agent-skills:code-review-and-quality`;
+    - `agent-skills:security-and-hardening`, se a fase mexeu em login, sessão, permissão,
+      entrada de usuário ou no CI;
+    - `agent-skills:documentation-and-adrs`: os documentos alterados conferidos contra o código.
 
-   Mostre os achados por severidade. O obrigatório se resolve antes de sair do rascunho: bug
-   pelo `/bug` (com o teste que falha primeiro), documento errado consertado. O que fica para
-   depois vai para o plano, na fase certa, com o ok de Matthew; o opcional é decisão dele.
-   Mudou algo: commit, push, CI de novo (passo 6).
+    Mostre os achados por severidade. O obrigatório se resolve antes de sair do rascunho: bug
+    pelo `/bug` (com o teste que falha primeiro), documento errado consertado. O que fica para
+    depois vai para o plano, na fase certa, com o ok de Matthew; o opcional é decisão dele.
+    Mudou algo: commit, push, CI de novo (passo 6).
 2. Confira o "pronto quando" do `docs/plano-implementacao.md` §1.1, item por item, e mostre
    o resultado. O último item ("Matthew consegue explicar o que a fase mudou e por quê") é dele:
    ofereça umas perguntas rápidas sobre a fase.
@@ -97,11 +98,11 @@ PR verde e pronto (e também quando ele pedir), seguindo o modelo dos merges ant
 - **Título:** o padrão do GitHub, `Merge pull request #<n> from fellipemnds/<branch>`.
 - **Descrição** (texto puro: é mensagem de commit, não Markdown; sem negrito e sem crases,
   uma ideia por linha, sem quebrar linha no meio da frase):
-  1. o título do PR;
-  2. uma frase com o objetivo da branch ou da fase;
-  3. `- ` uma linha por assunto, com os IDs (B-xx, RN-xx, achados);
-  4. se houve decisão nova, um parágrafo dizendo qual e onde ficou registrada;
-  5. por último, `Suíte: <n> testes passando.` e o que fica para depois (a próxima fase, o que
-     não entrou).
+    1. o título do PR;
+    2. uma frase com o objetivo da branch ou da fase;
+    3. `- ` uma linha por assunto, com os IDs (B-xx, RN-xx, achados);
+    4. se houve decisão nova, um parágrafo dizendo qual e onde ficou registrada;
+    5. por último, `Suíte: <n> testes passando.` e o que fica para depois (a próxima fase, o que
+       não entrou).
 
 Entregue o título e a descrição em dois blocos de código separados, prontos para copiar.

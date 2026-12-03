@@ -58,62 +58,62 @@ abaixo são **exceções de prazo**, de Matthew, e valem para esta entrega.
 - **O Compose de produção** (revisado pelo `planejador` antes do código,
   que montou a imagem e um Compose de teste; decisões de Matthew em
   2026-12-02):
-  - **As migrations rodam na subida do app** (`prisma migrate deploy` e
-    depois o servidor), como o TRD §10.1 já dizia, e não num serviço
-    `migrar` à parte: três serviços e um log só para quem opera, e sem a
-    armadilha do `restart: unless-stopped` reiniciando sem fim um serviço
-    que termina. Para isso, o `prisma` (CLI) foi para `dependencies`.
-  - **Os arquivos de produção ficam em `deploy/`** (`compose.yaml`,
-    `Caddyfile` e o `.env` dela, fora do Git), com `name: qualityhub`: um
-    `docker compose up` digitado na raiz, sem `-f`, subiria o Compose de
-    desenvolvimento (senha `qualityhub_dev`).
-  - **O e-mail de aviso do Let's Encrypt é o de Matthew** (a opção
-    `email` do Caddy, pela `deploy/.env`). O Caddy renova sozinho; o
-    e-mail só chega se a renovação falhar, e Matthew aceitou recebê-lo
-    nas férias.
-  - **Só o registro A no DNS, sem AAAA**: quem chega por IPv6 passa pelo
-    repassador do Docker e aparece com o endereço dele, e o limite do
-    login voltaria a juntar todo mundo.
-  - **A `PROXY_CONFIAVEL` é o IP fixo do Caddy na rede do Compose**, posto
-    no próprio `compose.yaml` (não é segredo); em produção, sem ela, o
-    servidor não sobe. O Caddy descarta o `X-Forwarded-For` que vem de quem
-    acessa (documentação do `reverse_proxy`, provado no teste do
-    `planejador`), então só o endereço real chega ao app.
-  - **`init: true` no app**: sem ele, o Node não recebe o pedido de parada
-    e o `docker compose stop` levava 10 s e o matava à força.
+    - **As migrations rodam na subida do app** (`prisma migrate deploy` e
+      depois o servidor), como o TRD §10.1 já dizia, e não num serviço
+      `migrar` à parte: três serviços e um log só para quem opera, e sem a
+      armadilha do `restart: unless-stopped` reiniciando sem fim um serviço
+      que termina. Para isso, o `prisma` (CLI) foi para `dependencies`.
+    - **Os arquivos de produção ficam em `deploy/`** (`compose.yaml`,
+      `Caddyfile` e o `.env` dela, fora do Git), com `name: qualityhub`: um
+      `docker compose up` digitado na raiz, sem `-f`, subiria o Compose de
+      desenvolvimento (senha `qualityhub_dev`).
+    - **O e-mail de aviso do Let's Encrypt é o de Matthew** (a opção
+      `email` do Caddy, pela `deploy/.env`). O Caddy renova sozinho; o
+      e-mail só chega se a renovação falhar, e Matthew aceitou recebê-lo
+      nas férias.
+    - **Só o registro A no DNS, sem AAAA**: quem chega por IPv6 passa pelo
+      repassador do Docker e aparece com o endereço dele, e o limite do
+      login voltaria a juntar todo mundo.
+    - **A `PROXY_CONFIAVEL` é o IP fixo do Caddy na rede do Compose**, posto
+      no próprio `compose.yaml` (não é segredo); em produção, sem ela, o
+      servidor não sobe. O Caddy descarta o `X-Forwarded-For` que vem de quem
+      acessa (documentação do `reverse_proxy`, provado no teste do
+      `planejador`), então só o endereço real chega ao app.
+    - **`init: true` no app**: sem ele, o Node não recebe o pedido de parada
+      e o `docker compose stop` levava 10 s e o matava à força.
 - **O backup** (`deploy/backup/`, TRD §10.3; plano revisado pelo
   `planejador`, que provou num laboratório os erros do rascunho):
-  - **`rclone` com o destino como variável:** a Nortetel ainda não decidiu
-    o destino. Recomendado: um S3-compatível (Backblaze B2, ou um S3 no
-    Brasil). O Google Drive não serve (a autorização expira em uma
-    semana). Fora do Brasil, mesmo cifrado, é transferência internacional
-    pela LGPD, que a Nortetel precisa aceitar.
-  - **Cifrado antes de sair** (o *crypt* do `rclone`), porque os dados
-    citam pessoas. A senha e o sal ficam no `deploy/.env.backup` e, em
-    texto, em dois lugares fora da VPS: sem eles, nenhum backup abre.
-  - **O canário** (`CHAVE-OK.txt`): com a senha errada, o `rclone` não dá
-    erro (a lista sai vazia); todo backup confere o canário antes. O código
-    de saída separa a senha (3 ou 4) do destino fora do ar (os outros),
-    com uma mensagem para cada um.
-  - **O teste de restauração compara com as contagens da hora do
+    - **`rclone` com o destino como variável:** a Nortetel ainda não decidiu
+      o destino. Recomendado: um S3-compatível (Backblaze B2, ou um S3 no
+      Brasil). O Google Drive não serve (a autorização expira em uma
+      semana). Fora do Brasil, mesmo cifrado, é transferência internacional
+      pela LGPD, que a Nortetel precisa aceitar.
+    - **Cifrado antes de sair** (o _crypt_ do `rclone`), porque os dados
+      citam pessoas. A senha e o sal ficam no `deploy/.env.backup` e, em
+      texto, em dois lugares fora da VPS: sem eles, nenhum backup abre.
+    - **O canário** (`CHAVE-OK.txt`): com a senha errada, o `rclone` não dá
+      erro (a lista sai vazia); todo backup confere o canário antes. O código
+      de saída separa a senha (3 ou 4) do destino fora do ar (os outros),
+      com uma mensagem para cada um.
+    - **O teste de restauração compara com as contagens da hora do
     backup**, não com a produção de agora (que muda depois das 3h).
-  - **A trava de "app parado" do `restaurar.sh` pergunta ao próprio app**
-    (`/api/saude`): contar conexões ao banco não serve, porque o app fecha
-    as ociosas em segundos (achado no laboratório: a trava deixava passar
-    com o app ligado).
-  - **Provisório, até Matthew confirmar** (as recomendações do
-    `planejador`, seguidas para não travar o código): os dois alarmes vão
-    para Matthew e para a pessoa da Nortetel, que encaminha e roda o
-    `docker compose logs backup`; a cópia da senha e do sal fica no cofre
-    de senhas da Nortetel e no gerenciador de senhas de Matthew; a
-    proteção contra apagar os backups pela VPS (chave sem permissão de
-    apagar, Object Lock) fica para depois das férias, como **risco
+    - **A trava de "app parado" do `restaurar.sh` pergunta ao próprio app**
+      (`/api/saude`): contar conexões ao banco não serve, porque o app fecha
+      as ociosas em segundos (achado no laboratório: a trava deixava passar
+      com o app ligado).
+    - **Provisório, até Matthew confirmar** (as recomendações do
+      `planejador`, seguidas para não travar o código): os dois alarmes vão
+      para Matthew e para a pessoa da Nortetel, que encaminha e roda o
+      `docker compose logs backup`; a cópia da senha e do sal fica no cofre
+      de senhas da Nortetel e no gerenciador de senhas de Matthew; a
+      proteção contra apagar os backups pela VPS (chave sem permissão de
+      apagar, Object Lock) fica para depois das férias, como **risco
     aceito**; restaurar a produção, só Matthew, ou alguém com ele ao
-    telefone.
-  - **Conhecido e não resolvido:** o `restaurar.sh` restaura só o banco;
-    os anexos entram com a C5. O tar completo dos anexos todo dia cresce
-    com as fotos: rever quando passar de ~1 GB (a troca é um envio
-    incremental).
+      telefone.
+    - **Conhecido e não resolvido:** o `restaurar.sh` restaura só o banco;
+      os anexos entram com a C5. O tar completo dos anexos todo dia cresce
+      com as fotos: rever quando passar de ~1 GB (a troca é um envio
+      incremental).
 - **O corte da entrega** (Matthew, 02/12, noite; `docs/plano-entrega-nortetel.md`): o C0 a C8 inteiro não
   cabe (~105 h contra ~32 h). O compromisso de segunda é o **nível A** (o ciclo 10.2 de ponta a ponta e a
   administração), **com os anexos** trocados do B para o A, sem tirar nada de antemão (~40 h contra ~32 h): se atrasar, cai nesta ordem, (1) a A3 completa, (2) Executar, Verificar e Fechar das pendências, (3) as pendências restantes; o deploy final fica fixo às 18h de domingo; o B e o C vão para a lista de "conhecido e não
@@ -128,23 +128,23 @@ abaixo são **exceções de prazo**, de Matthew, e valem para esta entrega.
 
 - **O SaaS fica para depois do MVP (Matthew).** Ainda não há segunda
   empresa em vista, nem data, nem quem opere; o objetivo em um ano é ter de
-  1 a 3 empresas pagando. Das sete variações, ficaram o *multi-tenant* de
+  1 a 3 empresas pagando. Das sete variações, ficaram o _multi-tenant_ de
   verdade (um sistema só, a `empresaId` em todas as tabelas e a separação
   no Postgres), a **empresa como dado**, a NC exportada com a identidade da
   empresa (para o auditor; junto com a Q28 do PRD) e, a validar
   conversando, o serviço e as consultorias de ISO como canal. **Saíram**
   uma instalação por empresa e um banco por empresa: quando a segunda
-  empresa vier, o caminho é o *multi-tenant* de verdade. A parte de negócio
+  empresa vier, o caminho é o _multi-tenant_ de verdade. A parte de negócio
   fica fora do repositório (ele é público).
 - **Duas regras para a C0, sem custo, para não desfazer depois:**
-  1. **A empresa vem da sessão, nunca da rota.** Nenhuma rota da API recebe
-     a empresa como parâmetro: quando o *multi-tenant* entrar, ela sai de
-     quem está logado, e o front não muda.
-  2. **Nada da empresa escrito no código do front.** O nome, o logo, o
-     prefixo dos códigos, o glossário e a cor de toque (`marca/toque`) vêm
-     de **um lugar só** (uma configuração), como o nome Andon, que já é uma
-     constante só. No MVP, essa configuração é fixa; depois, ela vem da API.
-- **Depois do MVP:** a fase do *multi-tenant* (backend), já pensada para
+    1. **A empresa vem da sessão, nunca da rota.** Nenhuma rota da API recebe
+       a empresa como parâmetro: quando o _multi-tenant_ entrar, ela sai de
+       quem está logado, e o front não muda.
+    2. **Nada da empresa escrito no código do front.** O nome, o logo, o
+       prefixo dos códigos, o glossário e a cor de toque (`marca/toque`) vêm
+       de **um lugar só** (uma configuração), como o nome Andon, que já é uma
+       constante só. No MVP, essa configuração é fixa; depois, ela vem da API.
+- **Depois do MVP:** a fase do _multi-tenant_ (backend), já pensada para
   **uma pessoa em várias empresas** (a consultora troca de empresa no menu
   da pessoa), para não refazer o vínculo; e a exportação com a identidade da
   empresa. Com a empresa atual em produção, a migração é dar a todas as
@@ -188,12 +188,12 @@ abaixo são **exceções de prazo**, de Matthew, e valem para esta entrega.
   esqueleto em ASCII foi feito nos 14 Carregando e desfeito no mesmo dia
   ("não curti"). O Carregando é o `skeleton` do shadcn, cinza e pulsando;
   o pacote ficou de fora. As artes em pontos das telas de erro (decisão
-  (q)) viram SVG ou *canvas* na C0.
+  (q)) viram SVG ou _canvas_ na C0.
 - **O bloco do título e o atalho da Atividade como componentes
   (2026-10-29, item 14).** Eram 118 cópias soltas na Mockups. Viraram os
   organismos `Bloco do título` (quatro variantes; as listas que variam de
   tela para tela, como envolvidos, indicadores e ações, ligam e desligam
-  por propriedade, porque o Figma não tem *slots*) e `Atalho/Atividade
+  por propriedade, porque o Figma não tem _slots_) e `Atalho/Atividade
   deste item`, com as linhas deles na tabela do `DESIGN.md`. O anel e a
   dica de foco ficam para a C0, onde vêm prontos do shadcn.
 
@@ -291,7 +291,7 @@ abaixo são **exceções de prazo**, de Matthew, e valem para esta entrega.
   C7, e o arquivo, fora do repositório público até a C0.
 - **A Figtree fica, e o logotipo provisório é "andon" em Figtree 600
   (2026-10-20).** A fonte foi conferida contra a Geist e a Schibsted
-  Grotesk: sem cor na interface, é ela que carrega o traço *humana*. O
+  Grotesk: sem cor na interface, é ela que carrega o traço _humana_. O
   logotipo, em minúsculas e no seminegrito (entre os pesos 500 a 800),
   com o favicon "a" num quadrado de cantos macios que inverte no
   escuro. Detalhe no `docs/marca.md`, "O logotipo provisório".
@@ -320,7 +320,7 @@ abaixo são **exceções de prazo**, de Matthew, e valem para esta entrega.
   genéricas a Matthew: a metáfora do dia foi encaixada no produto, não
   vivida. A marca recomeçou pela história real (a analista registrava
   sozinha, à mão, 52 NCs numa planilha que quebrava), que deu a ideia
-  *"o processo sai da mão de uma pessoa e fica claro para todos"* e o
+  _"o processo sai da mão de uma pessoa e fica claro para todos"_ e o
   território **Palpável**, que também substitui a Luminosa na
   personalidade (ela descartava "o pesado", e a direção pede peso). O
   nome passa a ser **Andon** (o sinal do Sistema Toyota que deixa o
@@ -344,7 +344,7 @@ abaixo são **exceções de prazo**, de Matthew, e valem para esta entrega.
   valores mudam. Limite de 4 sessões curtas, para a identidade não virar
   poço sem fundo. Detalhe em `ui-ux.md` §1 e no plano (B1).
 - **A direção e o brand brief (2026-10-13, sessão 1).** A entrevista
-  (`interview-me`) e o livro *Designing Brand Identity* deram o
+  (`interview-me`) e o livro _Designing Brand Identity_ deram o
   `docs/marca.md`: o propósito (sair das planilhas e e-mails, à altura de
   uma empresa de tecnologia), a personalidade (calma, precisa, confiável,
   humana, luminosa; "simples" virou regra de design), a base visual na linha do Linear com personalidade em
@@ -366,8 +366,8 @@ abaixo são **exceções de prazo**, de Matthew, e valem para esta entrega.
   no arquivo da fonte (licença OFL, acentos, números tabulares); três no
   Figma, cada uma com a Inter embaixo, com texto real do sistema. Claude
   recomendou a Instrument Sans (mais neutra para tela densa, eixo de
-  largura); Matthew escolheu a Figtree, a que mais veste *humana* e
-  *luminosa*. A Inter ficou de fora por ser o padrão de tudo (o Linear
+  largura); Matthew escolheu a Figtree, a que mais veste _humana_ e
+  _luminosa_. A Inter ficou de fora por ser o padrão de tudo (o Linear
   usa a `InterVariable`). Resolve a U3 do `ui-ux.md`.
 
 ### Fase A7 — travas entre linhas (branch `fase/a7-travas-entre-linhas`, PR #10)
@@ -383,7 +383,7 @@ abaixo são **exceções de prazo**, de Matthew, e valem para esta entrega.
   compartilhada, para quem a escolhe) e o setor (o mesmo par). O último
   `ADMIN` usa uma trava só (`pg_advisory_xact_lock`), porque cada lado
   mexe numa pessoa diferente. **`FOR NO KEY UPDATE`, nunca `FOR
-  UPDATE`:** o primeiro teste do B32 deu *deadlock*. O `FOR UPDATE`
+  UPDATE`:** o primeiro teste do B32 deu _deadlock_. O `FOR UPDATE`
   bloqueia também quem só aponta para a linha (a chave estrangeira da
   auditoria, que pega `FOR KEY SHARE`), e dois ADMINs agindo um no outro
   se esperavam. O `FOR NO KEY UPDATE` é a trava que um `UPDATE` comum já
@@ -480,54 +480,54 @@ abaixo são **exceções de prazo**, de Matthew, e valem para esta entrega.
 - **Convite e sessão sem depender do relógio (F5, 2026-10-08;
   `security-and-hardening` e dois ciclos de `doubt-driven-development`,
   um deles com o Gemini).** Decisões, todas aprovadas por Matthew:
-  - **Versão da sessão no lugar da data (B27).** O `Usuario` ganha
-    `versaoSessao` (inteiro) e perde o `sessaoValidaDesde`. O login lê a
-    senha e a versão **na mesma leitura** e grava a versão no JWT (`sv`); o
-    `autenticar` exige a **mesma** versão. Derrubar as sessões (sair de
-    todos, inativar, definir senha, gerar convite) soma 1. Com a data, um
-    login em voo durante a derrubada sobrevivia, todo token do mesmo
-    segundo passava, e um relógio que volta (NTP, WSL2) reabria sessões.
-  - **Revogar convite sem relógio.** O `TokenAcesso` ganha `revogadoEm`
-    (e um índice em `usuarioId`). Revogar marcando `expiraEm = agora`
-    dependia de o relógio de quem revoga estar antes do de quem usa: um
-    link revogado ainda definia a senha (a intercalação veio dos dois
-    revisores). O `usadoEm` continua querendo dizer "aceito".
-  - **Um lugar só para emitir convite** (`emitirConvite`): revoga os
-    pendentes e cria o novo; criar usuário, gerar convite e o script do
-    primeiro acesso passam por ele.
-  - **Travas sempre pelo `UPDATE` condicional, pelo `tx` e com o usuário
+    - **Versão da sessão no lugar da data (B27).** O `Usuario` ganha
+      `versaoSessao` (inteiro) e perde o `sessaoValidaDesde`. O login lê a
+      senha e a versão **na mesma leitura** e grava a versão no JWT (`sv`); o
+      `autenticar` exige a **mesma** versão. Derrubar as sessões (sair de
+      todos, inativar, definir senha, gerar convite) soma 1. Com a data, um
+      login em voo durante a derrubada sobrevivia, todo token do mesmo
+      segundo passava, e um relógio que volta (NTP, WSL2) reabria sessões.
+    - **Revogar convite sem relógio.** O `TokenAcesso` ganha `revogadoEm`
+      (e um índice em `usuarioId`). Revogar marcando `expiraEm = agora`
+      dependia de o relógio de quem revoga estar antes do de quem usa: um
+      link revogado ainda definia a senha (a intercalação veio dos dois
+      revisores). O `usadoEm` continua querendo dizer "aceito".
+    - **Um lugar só para emitir convite** (`emitirConvite`): revoga os
+      pendentes e cria o novo; criar usuário, gerar convite e o script do
+      primeiro acesso passam por ele.
+    - **Travas sempre pelo `UPDATE` condicional, pelo `tx` e com o usuário
     primeiro** (no gerar convite, no inativar e no definir senha): sem
-    `SELECT ... FOR UPDATE` (deadlock entre dois admins) e na mesma ordem
-    (deadlock entre convite e senha). O bcrypt do definir senha roda
-    **fora** da transação (não prende conexão).
-  - **Definir senha:** limite de tentativas, só token do tipo
-    `CONVITE`, uma mensagem única para todo link que não vale (inexistente,
-    aceito, revogado, expirado, usuário inativo). O limite ficou **por
+      `SELECT ... FOR UPDATE` (deadlock entre dois admins) e na mesma ordem
+      (deadlock entre convite e senha). O bcrypt do definir senha roda
+      **fora** da transação (não prende conexão).
+    - **Definir senha:** limite de tentativas, só token do tipo
+      `CONVITE`, uma mensagem única para todo link que não vale (inexistente,
+      aceito, revogado, expirado, usuário inativo). O limite ficou **por
     link** (5 por minuto, a chave é o hash do token), e não por IP (o
-    desenho): o que pesa é o bcrypt de um link válido; por IP, juntaria
-    pessoas atrás da mesma rede e travaria a suíte, que chama tudo do mesmo
-    IP (ajuste na F5c, 2026-10-08).
-  - **Aceitos como concessão:** o tempo da resposta ainda distingue "link
-    válido, usuário inativo" (recusa depois do bcrypt); dois `ADMIN`s
-    inativando um ao outro ao mesmo tempo (write skew). **Para depois:** o
-    token na URL do frontend vai no `#fragmento` (C0), e o corpo das
-    respostas fora do APM (D).
-  - **Ruído descartado** (o código já tratava): login de quem não tem
-    senha, JWT sem expiração, senha acima de 72 bytes.
-  - **F5b feita** (2026-10-08): `revogadoEm` e o índice em `usuarioId`
-    (migration `convite_revogavel`); `emitirConvite`
-    (`modulos/auth/emitir-convite.ts`), usado pelo criar usuário e pelo
-    `POST /usuarios/:id/convite`, que trava o usuário (`travarAtivo`),
-    derruba as sessões e responde `{ tokenConvite, expiraEm }` com
-    `no-store` (o criar usuário também). `GERAR_CONVITE` grava o id do
-    convite, nunca o token. O inativar ficou condicional (dois ao mesmo
-    tempo gravam uma vez) e revoga os convites pendentes. Prova de quebra
-    do teste de concorrência: sem a trava, três rodadas vermelhas.
-  - **F5c feita** (2026-10-08): o `definirSenha` valida o convite numa
-    leitura, calcula o bcrypt fora da transação e grava numa transação
-    curta (o usuário ativo primeiro, somando 1 à versão; depois o convite
-    ainda valendo, tudo no `WHERE`). A auditoria `DEFINIR_SENHA` grava o
-    `conviteId`, o mesmo do `GERAR_CONVITE`.
+      desenho): o que pesa é o bcrypt de um link válido; por IP, juntaria
+      pessoas atrás da mesma rede e travaria a suíte, que chama tudo do mesmo
+      IP (ajuste na F5c, 2026-10-08).
+    - **Aceitos como concessão:** o tempo da resposta ainda distingue "link
+      válido, usuário inativo" (recusa depois do bcrypt); dois `ADMIN`s
+      inativando um ao outro ao mesmo tempo (write skew). **Para depois:** o
+      token na URL do frontend vai no `#fragmento` (C0), e o corpo das
+      respostas fora do APM (D).
+    - **Ruído descartado** (o código já tratava): login de quem não tem
+      senha, JWT sem expiração, senha acima de 72 bytes.
+    - **F5b feita** (2026-10-08): `revogadoEm` e o índice em `usuarioId`
+      (migration `convite_revogavel`); `emitirConvite`
+      (`modulos/auth/emitir-convite.ts`), usado pelo criar usuário e pelo
+      `POST /usuarios/:id/convite`, que trava o usuário (`travarAtivo`),
+      derruba as sessões e responde `{ tokenConvite, expiraEm }` com
+      `no-store` (o criar usuário também). `GERAR_CONVITE` grava o id do
+      convite, nunca o token. O inativar ficou condicional (dois ao mesmo
+      tempo gravam uma vez) e revoga os convites pendentes. Prova de quebra
+      do teste de concorrência: sem a trava, três rodadas vermelhas.
+    - **F5c feita** (2026-10-08): o `definirSenha` valida o convite numa
+      leitura, calcula o bcrypt fora da transação e grava numa transação
+      curta (o usuário ativo primeiro, somando 1 à versão; depois o convite
+      ainda valendo, tudo no `WHERE`). A auditoria `DEFINIR_SENHA` grava o
+      `conviteId`, o mesmo do `GERAR_CONVITE`.
 - **Setores, F6a (2026-10-08):** módulo `setor/` com `GET /setores`
   (logado: os ativos, em ordem de nome; o `ADMIN` pede `?situacao=INATIVO`
   ou `TODOS`), `POST /setores` e `PATCH /setores/:id` (renomear), só do
@@ -838,7 +838,7 @@ abaixo são **exceções de prazo**, de Matthew, e valem para esta entrega.
   passou a usar o `hasZodFastifySchemaValidationErrors` da biblioteca, e
   o do `AppError`, um `send` só. **Limite conhecido:** POST **sem** corpo
   não tem `content-type` e continua passando; a proteção dele é o
-  `SameSite=Strict`, e o *Fetch Metadata* fica para a D1 (S5).
+  `SameSite=Strict`, e o _Fetch Metadata_ fica para a D1 (S5).
 - **Checksum dos binários no CI** (2026-10-06, revisão de segurança S3):
   o gitleaks e o osv-scanner só rodam depois do `sha256sum -c` com o hash
   fixo no `ci.yml`, tirado do arquivo de checksums da release. Trocar a
@@ -886,18 +886,18 @@ de código, e coerência documental. Nenhuma regra de negócio mudou.
   confirmada na Q1, que punha os planos na guarda da NC. O A3 da
   investigação inclui as contramedidas, então o QA não aprovaria a
   investigação sem aprovar os planos que ela propõe. Fica assim:
-  - a Investigação só é submetida com toda ação não cancelada ligada a
-    ela com o plano aprovado, e pode fechar sem nenhuma ação (RN-24);
-  - a NC exige **toda** investigação não cancelada fechada, e não olha
-    mais as ações (RN-21);
-  - a ação nasce ligada a uma investigação em `ABERTO`, e o
-    vínculo não se apaga (RN-49). Sem isso, uma ação criada depois do
-    envio escaparia das duas guardas. A exceção é a ação do
-    `PARCIALMENTE_EFICAZ`, que segue depois do fechamento.
+    - a Investigação só é submetida com toda ação não cancelada ligada a
+      ela com o plano aprovado, e pode fechar sem nenhuma ação (RN-24);
+    - a NC exige **toda** investigação não cancelada fechada, e não olha
+      mais as ações (RN-21);
+    - a ação nasce ligada a uma investigação em `ABERTO`, e o
+      vínculo não se apaga (RN-49). Sem isso, uma ação criada depois do
+      envio escaparia das duas guardas. A exceção é a ação do
+      `PARCIALMENTE_EFICAZ`, que segue depois do fechamento.
 
-  Efeitos: a etapa "Em plano de ação" deixa de existir (10 etapas,
-  `fluxo-app.md` §4); o B5 muda de lugar (esquema §7); o B10 é ampliado.
-  Implementação na ordem 8 da A3, dividida em 8a–8f.
+    Efeitos: a etapa "Em plano de ação" deixa de existir (10 etapas,
+    `fluxo-app.md` §4); o B5 muda de lugar (esquema §7); o B10 é ampliado.
+    Implementação na ordem 8 da A3, dividida em 8a–8f.
 - **Cancelar investigação com ações pendentes é recusado** (PRD Q18,
   RN-50, Matthew). Com a NC ignorando investigação cancelada e sem olhar
   as ações, cancelar a investigação deixaria ações soltas. Recusar (409
@@ -1119,29 +1119,29 @@ de código, e coerência documental. Nenhuma regra de negócio mudou.
 - **Filtros de listagem de NC implementados** (resolve a pendência #8):
   `GET /nc` aceita `estado`, `origem`, `classificacao`, `de`/`ate` (sobre
   `detectadoEm`), `minhas`, e paginação por `cursor`/`limit`.
-  - `ncRepository.listar` reescrito para entrar por `NaoConformidade.
+    - `ncRepository.listar` reescrito para entrar por `NaoConformidade.
 findMany` direto, igual às outras cinco entidades — antes entrava por
-    `registroRepository.listar` (Registro-primeiro), única exceção ao
-    padrão. `NaoConformidade.id` é o mesmo valor de `Registro.id` (chave
-    compartilhada), então o cursor filtra/ordena direto ali.
-  - `classificacao` filtra via `NaoConformidade.classificacoes` (relação
-    já existente), exigindo `some: { valor, registro: { estado: "FECHADO" } }`
-    — decisão consciente de **não** reviver o campo denormalizado
-    `classificacaoAtual` (ver item abaixo): uma NC pode ter mais de uma
-    Classificação ao longo da vida, e "qual é a atual" é regra de negócio
-    que ninguém definiu; join ao vivo reflete o banco sem inventar isso.
-  - `minhas` filtra via `Registro.atribuicoes` (`some: { usuarioId }`) —
-    "atribuído a mim" (colaborador ou aprovador), não "criado por mim".
-  - Novo helper compartilhado `compartilhado/registro/paginacao-cursor.ts`:
-    schema Zod (`cursor`, `limit`, teto de 100) + função `paginar`, que
-    corta o resultado de uma busca por `limit + 1` e calcula o próximo
-    cursor. Só exige `{ id: string }` — nenhuma entidade específica —
-    pensado pra ser reaproveitado pelas outras cinco quando precisarem
-    de paginação.
-  - `ncFiltrosListagemSchema`/`NCFiltrosListagemInput` centralizados em
-    `nc.schema.ts`, reaproveitados em `nc.routes.ts`, `nc.controller.ts`,
-    `nc.service.ts` e `nc.repository.ts` — schema único, tipo inferido,
-    nunca reescrito à mão (mesmo padrão de todo outro input do projeto).
+      `registroRepository.listar` (Registro-primeiro), única exceção ao
+      padrão. `NaoConformidade.id` é o mesmo valor de `Registro.id` (chave
+      compartilhada), então o cursor filtra/ordena direto ali.
+    - `classificacao` filtra via `NaoConformidade.classificacoes` (relação
+      já existente), exigindo `some: { valor, registro: { estado: "FECHADO" } }`
+      — decisão consciente de **não** reviver o campo denormalizado
+      `classificacaoAtual` (ver item abaixo): uma NC pode ter mais de uma
+      Classificação ao longo da vida, e "qual é a atual" é regra de negócio
+      que ninguém definiu; join ao vivo reflete o banco sem inventar isso.
+    - `minhas` filtra via `Registro.atribuicoes` (`some: { usuarioId }`) —
+      "atribuído a mim" (colaborador ou aprovador), não "criado por mim".
+    - Novo helper compartilhado `compartilhado/registro/paginacao-cursor.ts`:
+      schema Zod (`cursor`, `limit`, teto de 100) + função `paginar`, que
+      corta o resultado de uma busca por `limit + 1` e calcula o próximo
+      cursor. Só exige `{ id: string }` — nenhuma entidade específica —
+      pensado pra ser reaproveitado pelas outras cinco quando precisarem
+      de paginação.
+    - `ncFiltrosListagemSchema`/`NCFiltrosListagemInput` centralizados em
+      `nc.schema.ts`, reaproveitados em `nc.routes.ts`, `nc.controller.ts`,
+      `nc.service.ts` e `nc.repository.ts` — schema único, tipo inferido,
+      nunca reescrito à mão (mesmo padrão de todo outro input do projeto).
 
 - **Campo órfão `NaoConformidade.classificacaoAtual` removido via
   migration** (`remove_classificacao_atual_orfa`). Existia desde a Fase 0
@@ -1157,38 +1157,38 @@ findMany` direto, igual às outras cinco entidades — antes entrava por
   mas nunca era usado como validador de `submeter`.** Achados testando
   `testes/requests-fluxo-completo.http` (novo arquivo, encadeia as seis
   entidades ponta a ponta, feliz + modos de falha, criado nesta sessão):
-  1. `nc.schema.ts` — `riscosRevisados`/`mudancasSGQ` só existiam no
-     `.extend()` de `ncFechamentoSchema`, nunca em `ncBaseSchema`. Como
-     `PATCH /nc/:id` valida contra `ncRascunhoSchema` (derivado do base),
-     o Zod descartava os dois campos silenciosamente — a NC nunca
-     conseguia ser fechada de verdade pela API. Corrigido movendo os dois
-     pro `ncBaseSchema` como `.nullish()`, igual ao padrão de
-     Contenção/Investigação.
-  2. `acao-corretiva.schema.ts` — mesmo problema com `investigacaoId`: só
-     existia como intersecção de tipo TypeScript manual em
-     `acao-corretiva.controller/service/repository.ts` (sem efeito em
-     runtime), nunca no schema Zod real. Toda `AcaoCorretiva` criada
-     nascia com `investigacaoId: null`, silencioso até o ramo `NAO_EFICAZ`
-     da Verificação (o único que checa essa vinculação pra reabrir a
-     Investigação). Corrigido adicionando `investigacaoId: z.uuid()
+    1. `nc.schema.ts` — `riscosRevisados`/`mudancasSGQ` só existiam no
+       `.extend()` de `ncFechamentoSchema`, nunca em `ncBaseSchema`. Como
+       `PATCH /nc/:id` valida contra `ncRascunhoSchema` (derivado do base),
+       o Zod descartava os dois campos silenciosamente — a NC nunca
+       conseguia ser fechada de verdade pela API. Corrigido movendo os dois
+       pro `ncBaseSchema` como `.nullish()`, igual ao padrão de
+       Contenção/Investigação.
+    2. `acao-corretiva.schema.ts` — mesmo problema com `investigacaoId`: só
+       existia como intersecção de tipo TypeScript manual em
+       `acao-corretiva.controller/service/repository.ts` (sem efeito em
+       runtime), nunca no schema Zod real. Toda `AcaoCorretiva` criada
+       nascia com `investigacaoId: null`, silencioso até o ramo `NAO_EFICAZ`
+       da Verificação (o único que checa essa vinculação pra reabrir a
+       Investigação). Corrigido adicionando `investigacaoId: z.uuid()
 .nullish()` ao `acaoCorretivaBaseSchema`.
-  3. `contencao.service.ts` — `submeterContencao` validava contra
-     `contencaoPublicacaoSchema` (campos opcionais) em vez de
-     `contencaoFechamentoSchema` (campos obrigatórios) — era exatamente a
-     lacuna já anotada na seção "Entidade `Contencao`" abaixo, reaparecida
-     ao conferir se as outras entidades tinham o mesmo bug do item 1.
-     Corrigido trocando o validador de `submeterContencao`. Testado via
-     curl: sem `executadaEm`/`disposicao` → 400; preenchidos → 200.
+    3. `contencao.service.ts` — `submeterContencao` validava contra
+       `contencaoPublicacaoSchema` (campos opcionais) em vez de
+       `contencaoFechamentoSchema` (campos obrigatórios) — era exatamente a
+       lacuna já anotada na seção "Entidade `Contencao`" abaixo, reaparecida
+       ao conferir se as outras entidades tinham o mesmo bug do item 1.
+       Corrigido trocando o validador de `submeterContencao`. Testado via
+       curl: sem `executadaEm`/`disposicao` → 400; preenchidos → 200.
 
-  Limpeza relacionada: as intersecções manuais `& { investigacaoId?: string }`
-  em `acao-corretiva.controller.ts`, `.service.ts` e `.repository.ts` (só
-  tinham efeito em compile-time, redundantes desde que o campo entrou no
-  schema Zod do item 2 acima) foram removidas numa sessão seguinte.
+    Limpeza relacionada: as intersecções manuais `& { investigacaoId?: string }`
+    em `acao-corretiva.controller.ts`, `.service.ts` e `.repository.ts` (só
+    tinham efeito em compile-time, redundantes desde que o campo entrou no
+    schema Zod do item 2 acima) foram removidas numa sessão seguinte.
 
 - **Auditoria em `criarUsuario` adicionada** — `EntidadeAuditada.USUARIO`
-  + `acao: "CRIAR_USUARIO"`, mesmo padrão de `authService.definirSenha`.
-  (`atualizarNC` já registrava auditoria desde antes desta sessão — a
-  pendência original sobre isso estava parcialmente desatualizada.)
+    - `acao: "CRIAR_USUARIO"`, mesmo padrão de `authService.definirSenha`.
+      (`atualizarNC` já registrava auditoria desde antes desta sessão — a
+      pendência original sobre isso estava parcialmente desatualizada.)
 
 - **Lacuna nova identificada, ainda sem decisão de design**: o módulo
   `usuario` só tem `POST /usuarios` (criar). Não existe listagem/busca de
@@ -1619,7 +1619,7 @@ EFETIVIDADE`. A "causa raiz" identificada ao final do processo é a
   fato removidos (após dedupe e após filtrar quem já não era colaborador).
 - `definirAprovador` valida que o **alvo** (não o ator) tem papel
   `APROVADOR` antes de atribuí-lo; segue o padrão "hard delete do vigente
-  - insert" para respeitar o índice único parcial.
+    - insert" para respeitar o índice único parcial.
 - Ambas as operações de lote (`adicionarColaboradores`/`removerColaboradores`)
   usam filtro "B2": separam quem já satisfaz a condição (já é/não é
   colaborador) do que precisa de fato ser processado, devolvendo os dois
