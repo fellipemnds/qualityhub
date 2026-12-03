@@ -7,7 +7,7 @@
   },
   "files": {
     "ignoreUnknown": true,
-    "includes": ["**", "!**/.impeccable", "!deploy/front"]
+    "includes": ["**", "!**/.impeccable", "!deploy/front", "!web/src/api/gerado.ts", "!web/openapi.json"]
   },
   "formatter": {
     "enabled": true,

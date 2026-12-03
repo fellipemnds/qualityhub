@@ -13,7 +13,8 @@
     "lint:fix": "biome check --write .",
     "preparar": "npm ci && prisma generate && prisma migrate deploy",
     "ambiente": "bash scripts/ambiente.sh",
-    "criar-admin": "tsx src/criar-admin.ts"
+    "criar-admin": "tsx src/criar-admin.ts",
+    "openapi": "tsx scripts/gerar-openapi.ts"
   },
   "repository": {
     "type": "git",
