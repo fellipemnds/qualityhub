@@ -16,6 +16,7 @@ import { atribuicaoRoutes } from "./compartilhado/atribuicao/atribuicao.routes.j
 import { AppError, MuitasTentativasError } from "./compartilhado/errors/errors.js";
 import { prisma } from "./compartilhado/prisma/cliente.js";
 import { interfaceDaDocumentacao } from "./interface-documentacao.js";
+import { exigirMesmaOrigemNaEscrita } from "./middlewares/fetch-metadata.js";
 import { authRoutes } from "./modulos/auth/auth.routes.js";
 import { COOKIE_SESSAO } from "./modulos/auth/cookie-sessao.js";
 import { acaoCorretivaRoutes } from "./modulos/nc/acao-corretiva/acao-corretiva.routes.js";
@@ -44,6 +45,8 @@ app.setSerializerCompiler(serializerCompiler);
 
 // A API só aceita corpo JSON: um formulário de outro site manda text/plain sem o preflight do navegador (TRD §4.2, B20)
 app.removeContentTypeParser("text/plain");
+// E a escrita só vale da própria origem, pelo Sec-Fetch-Site do navegador: barra o subdomínio irmão (D1, S5)
+app.addHook("onRequest", exigirMesmaOrigemNaEscrita);
 
 const jwtSecret = process.env.JWT_SECRET;
 
