@@ -1,7 +1,17 @@
 import type { FastifyReply, FastifyRequest } from "fastify";
+import type { PaginacaoCursorInput } from "../registro/paginacao-cursor.js";
 import { atribuicaoService } from "./atribuicao.service.js";
 
 export const atribuicaoController = {
+    async listarDoRegistro(
+        request: FastifyRequest<{ Params: { id: string }; Querystring: PaginacaoCursorInput }>,
+        reply: FastifyReply,
+    ) {
+        const atribuicoes = await atribuicaoService.listarDoRegistro(request.params.id, request.user, request.query);
+
+        return reply.status(200).send(atribuicoes);
+    },
+
     async definirAprovador(
         request: FastifyRequest<{ Params: { id: string }; Body: { usuarioId: string } }>,
         reply: FastifyReply,

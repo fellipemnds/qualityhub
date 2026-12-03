@@ -1807,6 +1807,47 @@ export type CancelarNC4xx = {
   error?: unknown;
 };
 
+export type ListarAtribuicoesParams = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  cursor?: string;
+  /**
+   * @maximum 100
+   * @exclusiveMinimum 0
+   */
+  limit?: number;
+};
+
+export type ListarAtribuicoes200ItensDaPaginaItemFuncoesItemFuncao = typeof ListarAtribuicoes200ItensDaPaginaItemFuncoesItemFuncao[keyof typeof ListarAtribuicoes200ItensDaPaginaItemFuncoesItemFuncao];
+
+
+export const ListarAtribuicoes200ItensDaPaginaItemFuncoesItemFuncao = {
+  COLABORADOR: 'COLABORADOR',
+  APROVADOR: 'APROVADOR',
+} as const;
+
+export type ListarAtribuicoes200ItensDaPaginaItemFuncoesItem = {
+  funcao: ListarAtribuicoes200ItensDaPaginaItemFuncoesItemFuncao;
+  atribuidoEm: string;
+};
+
+export type ListarAtribuicoes200ItensDaPaginaItem = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  nome: string;
+  ativo: boolean;
+  funcoes: ListarAtribuicoes200ItensDaPaginaItemFuncoesItem[];
+};
+
+export type ListarAtribuicoes200 = {
+  itensDaPagina: ListarAtribuicoes200ItensDaPaginaItem[];
+  proximoCursor: string | null;
+};
+
+export type ListarAtribuicoes4xx = {
+  mensagem: string;
+  error?: unknown;
+};
+
 export type DefinirAprovadorBody = {
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   usuarioId: string;
@@ -8214,6 +8255,141 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       > => {
       return useMutation(getCancelarNCMutationOptions(options), queryClient);
     }
+
+export type listarAtribuicoesResponse200 = {
+  data: ListarAtribuicoes200
+  status: 200
+}
+
+export type listarAtribuicoesResponse4xx = {
+  data: ListarAtribuicoes4xx
+  status: HTTPStatusCode4xx
+}
+
+export type listarAtribuicoesResponseSuccess = (listarAtribuicoesResponse200) & {
+  headers: Headers;
+};
+export type listarAtribuicoesResponseError = (listarAtribuicoesResponse4xx) & {
+  headers: Headers;
+};
+
+export type listarAtribuicoesResponse = (listarAtribuicoesResponseSuccess | listarAtribuicoesResponseError)
+
+export const getListarAtribuicoesUrl = (id: string,
+    params?: ListarAtribuicoesParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/registros/${id}/atribuicoes?${stringifiedParams}` : `/api/registros/${id}/atribuicoes`
+}
+
+export const listarAtribuicoes = async (id: string,
+    params?: ListarAtribuicoesParams, options?: RequestInit): Promise<listarAtribuicoesResponse> => {
+
+  const res = await fetch(getListarAtribuicoesUrl(id,params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: listarAtribuicoesResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as listarAtribuicoesResponse
+}
+
+
+
+
+
+export const getListarAtribuicoesQueryKey = (id: string,
+    params?: ListarAtribuicoesParams,) => {
+    return [
+    `/api/registros/${id}/atribuicoes`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getListarAtribuicoesQueryOptions = <TData = Awaited<ReturnType<typeof listarAtribuicoes>>, TError = ListarAtribuicoes4xx>(id: string,
+    params?: ListarAtribuicoesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listarAtribuicoes>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListarAtribuicoesQueryKey(id,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listarAtribuicoes>>> = ({ signal }) => listarAtribuicoes(id,params, { signal, ...fetchOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listarAtribuicoes>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListarAtribuicoesQueryResult = NonNullable<Awaited<ReturnType<typeof listarAtribuicoes>>>
+export type ListarAtribuicoesQueryError = ListarAtribuicoes4xx
+
+
+export function useListarAtribuicoes<TData = Awaited<ReturnType<typeof listarAtribuicoes>>, TError = ListarAtribuicoes4xx>(
+ id: string,
+    params: undefined |  ListarAtribuicoesParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listarAtribuicoes>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listarAtribuicoes>>,
+          TError,
+          Awaited<ReturnType<typeof listarAtribuicoes>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListarAtribuicoes<TData = Awaited<ReturnType<typeof listarAtribuicoes>>, TError = ListarAtribuicoes4xx>(
+ id: string,
+    params?: ListarAtribuicoesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listarAtribuicoes>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listarAtribuicoes>>,
+          TError,
+          Awaited<ReturnType<typeof listarAtribuicoes>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListarAtribuicoes<TData = Awaited<ReturnType<typeof listarAtribuicoes>>, TError = ListarAtribuicoes4xx>(
+ id: string,
+    params?: ListarAtribuicoesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listarAtribuicoes>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListarAtribuicoes<TData = Awaited<ReturnType<typeof listarAtribuicoes>>, TError = ListarAtribuicoes4xx>(
+ id: string,
+    params?: ListarAtribuicoesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listarAtribuicoes>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListarAtribuicoesQueryOptions(id,params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export type definirAprovadorResponse200 = {
   data: DefinirAprovador200
