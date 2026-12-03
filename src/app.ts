@@ -31,6 +31,12 @@ const app = Fastify({
     // Nos testes, só "warn" para cima: some o log de cada requisição, mas o erro de um 500 continua aparecendo
     logger: { level: process.env.NODE_ENV === "test" ? "warn" : "info" },
     routerOptions: { ignoreTrailingSlash: true },
+    // Em produção, toda requisição chega pelo Caddy (D1, TRD §10.1): sem isto, o request.ip seria sempre o dele, e o
+    // limite do login (IP + e-mail) viraria só por e-mail, com qualquer um bloqueando o login de outro (S2). Confia só
+    // no endereço do Caddy (a rede fixa do Compose de produção): de quem mais vier, o X-Forwarded-For não vale, porque
+    // pode ser forjado. O Fastify 5 recusa a confiança por número de saltos pelo mesmo motivo. Sem a variável
+    // (desenvolvimento), não confia em ninguém e vale o endereço da conexão, como antes
+    trustProxy: process.env.PROXY_CONFIAVEL ?? false,
 });
 
 app.setValidatorCompiler(validatorCompiler);
