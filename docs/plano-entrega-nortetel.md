@@ -139,7 +139,7 @@ Antes: Matthew manda o e-mail (com o corte) e faz o merge do PR #16.
 
 ### Sexta 04/12 (`entrega/2026-12-04-sexta`): "registrar e ver uma NC"
 
-- **T08 · `GET /nc/:id` e `GET /nc` com etapa, indicadores e o resumo dos filhos** (M), só acrescentando.
+- **T08 · `GET /nc/:id` e `GET /nc` com etapa, indicadores e o resumo dos filhos** (M), só acrescentando. **Feito** (2026-12-03, `334ae27`): `etapa` e `indicadores` na lista e no detalhe; `filhos` no detalhe (os cinco tipos, com o texto do `rotuloDoItem`, os prazos, o `planoAprovado` e o código da ação de cada verificação), de uma consulta só (`INCLUIR_FILHOS`). 8 testes de rota; 549 na suíte, cobertura 97,74%, diff-cover 100%. O `openapi.json` e o cliente do front regerados.
 - **T09 · `GET /registros/:id/atribuicoes`** (S).
 - **T10 · Hipóteses (L1): criar, editar, apagar, e o detalhe da investigação com hipóteses e ações** (M),
   com a trava do B19 e a auditoria.
