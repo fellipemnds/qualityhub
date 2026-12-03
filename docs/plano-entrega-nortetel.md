@@ -128,7 +128,7 @@ Antes: Matthew manda o e-mail (com o corte) e faz o merge do PR #16.
   rota por papel; `/` leva à tela inicial do `GET /auth/eu` (com a troca enquanto a tela não existe); T-13 Eu
   mínima. `destinosDoPapel` com teste. Matthew revisa a guarda de rota. **Feito** (2026-12-03, `3f7f2b4`): a doca, a barra, o menu da pessoa, a guarda (`ExigirTela`), o `/` pela tela inicial (a que não existe cai no primeiro destino) e a T-13 mínima; 21 testes do front; conferido no Aside a 375 px e a 1280 px. Fora: a busca, a assinatura da empresa (o logo, com o repositório privado), a Tela inicial e os Atalhos no menu. A revisão da guarda foi dispensada por Matthew (2026-12-03: até a entrega, só entregar; os conceitos ficam para o Sunglass).
 - **T03 · Peças comuns** (M): `EstadoDaTela`; `ListaDoQueFalta` (o 400 e o 409 em português); o mapa de
-  rótulos dos enums e o `rotuloDoItem`, com teste.
+  rótulos dos enums e o `rotuloDoItem`, com teste. **Feito** (2026-12-03, `525350d`): o `lib/rotulos.ts` (o mapa único e o `rotuloDoItem`), o `lib/erros.ts` (o 400 nos dois formatos e o 409 das guardas, testados com corpos reais da API), a `ListaDoQueFalta`, o `EstadoDaTela`, o esqueleto e a `TelaDaConsulta`. Fora: a ilustração em ASCII dos estados (decisão (q)).
 - **T04 · Usuários: lista, novo e o link do convite** (M), com teste da montagem do link.
 - **T05 · O painel da pessoa (T-10)** (S): editar, papéis, convite, inativar e reativar; a RN-43 como lista.
 - **T06 · Setores (T-12)** (S).
