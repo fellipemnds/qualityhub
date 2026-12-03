@@ -24,6 +24,7 @@ export async function usuarioRoutes(app: FastifyInstance) {
         url: "/usuarios",
         onRequest: [autenticar],
         schema: {
+            operationId: "criarUsuario",
             body: criarUsuarioSchema,
             response: { 201: usuarioCriadoRespostaSchema, "4xx": erroSchema },
         },
@@ -35,6 +36,7 @@ export async function usuarioRoutes(app: FastifyInstance) {
         url: "/usuarios",
         onRequest: [autenticar],
         schema: {
+            operationId: "listarUsuarios",
             querystring: usuarioFiltrosListagemSchema,
             response: { 200: paginaSchema(usuarioRespostaSchema), "4xx": erroSchema },
         },
@@ -46,6 +48,7 @@ export async function usuarioRoutes(app: FastifyInstance) {
         url: "/pessoas",
         onRequest: [autenticar],
         schema: {
+            operationId: "listarPessoas",
             querystring: pessoaFiltrosListagemSchema,
             response: { 200: paginaSchema(pessoaRespostaSchema), "4xx": erroSchema },
         },
@@ -57,6 +60,7 @@ export async function usuarioRoutes(app: FastifyInstance) {
         url: "/usuarios/:id",
         onRequest: [autenticar],
         schema: {
+            operationId: "buscarUsuario",
             params: buscarUsuarioIdSchema,
             response: { 200: usuarioRespostaSchema, "4xx": erroSchema },
         },
@@ -68,6 +72,7 @@ export async function usuarioRoutes(app: FastifyInstance) {
         url: "/usuarios/:id",
         onRequest: [autenticar],
         schema: {
+            operationId: "editarUsuario",
             params: buscarUsuarioIdSchema,
             body: editarUsuarioSchema,
             response: { 200: usuarioRespostaSchema, "4xx": erroSchema },
@@ -80,6 +85,7 @@ export async function usuarioRoutes(app: FastifyInstance) {
         url: "/usuarios/:id/convite",
         onRequest: [autenticar],
         schema: {
+            operationId: "gerarConviteUsuario",
             params: buscarUsuarioIdSchema,
             response: { 200: conviteRespostaSchema, "4xx": erroSchema },
         },
@@ -91,6 +97,7 @@ export async function usuarioRoutes(app: FastifyInstance) {
         url: "/usuarios/:id/inativar",
         onRequest: [autenticar],
         schema: {
+            operationId: "inativarUsuario",
             params: buscarUsuarioIdSchema,
             response: { 200: usuarioRespostaSchema, "4xx": erroSchema },
         },
@@ -102,6 +109,7 @@ export async function usuarioRoutes(app: FastifyInstance) {
         url: "/usuarios/:id/reativar",
         onRequest: [autenticar],
         schema: {
+            operationId: "reativarUsuario",
             params: buscarUsuarioIdSchema,
             response: { 200: usuarioRespostaSchema, "4xx": erroSchema },
         },
@@ -113,6 +121,7 @@ export async function usuarioRoutes(app: FastifyInstance) {
         url: "/usuarios/:id/papeis",
         onRequest: [autenticar],
         schema: {
+            operationId: "concederPapel",
             params: buscarUsuarioIdSchema,
             body: papelSchema,
             response: { 200: usuarioRespostaSchema, "4xx": erroSchema },
@@ -125,6 +134,7 @@ export async function usuarioRoutes(app: FastifyInstance) {
         url: "/usuarios/:id/papeis/:papel",
         onRequest: [autenticar],
         schema: {
+            operationId: "revogarPapel",
             params: papelDoUsuarioParamsSchema,
             response: { 200: usuarioRespostaSchema, "4xx": erroSchema },
         },

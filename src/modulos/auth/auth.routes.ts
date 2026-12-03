@@ -27,6 +27,7 @@ export async function authRoutes(app: FastifyInstance) {
             },
         },
         schema: {
+            operationId: "definirSenha",
             body: definirSenhaSchema,
             response: { 204: z.null(), "4xx": erroSchema },
         },
@@ -48,17 +49,14 @@ export async function authRoutes(app: FastifyInstance) {
             },
         },
         // O token vai só no cookie (HttpOnly), nunca no corpo: o 204 não tem corpo
-        schema: {
-            body: loginSchema,
-            response: { 204: z.null(), "4xx": erroSchema },
-        },
+        schema: { operationId: "login", body: loginSchema, response: { 204: z.null(), "4xx": erroSchema } },
         handler: authController.login,
     });
     app.withTypeProvider<ZodTypeProvider>().route({
         method: "GET",
         url: "/auth/eu",
         onRequest: [autenticar],
-        schema: { response: { 200: euRespostaSchema, "4xx": erroSchema } },
+        schema: { operationId: "buscarEu", response: { 200: euRespostaSchema, "4xx": erroSchema } },
         handler: authController.eu,
     });
     app.withTypeProvider<ZodTypeProvider>().route({
@@ -66,6 +64,7 @@ export async function authRoutes(app: FastifyInstance) {
         url: "/auth/eu",
         onRequest: [autenticar],
         schema: {
+            operationId: "alterarEu",
             body: alterarEuSchema,
             response: { 200: euRespostaSchema, "4xx": erroSchema },
         },
@@ -75,14 +74,14 @@ export async function authRoutes(app: FastifyInstance) {
         method: "POST",
         url: "/auth/logout",
         onRequest: [autenticar],
-        schema: { response: { 204: z.null(), "4xx": erroSchema } },
+        schema: { operationId: "logout", response: { 204: z.null(), "4xx": erroSchema } },
         handler: authController.logout,
     });
     app.withTypeProvider<ZodTypeProvider>().route({
         method: "POST",
         url: "/auth/sair-de-todos",
         onRequest: [autenticar],
-        schema: { response: { 204: z.null(), "4xx": erroSchema } },
+        schema: { operationId: "sairDeTodos", response: { 204: z.null(), "4xx": erroSchema } },
         handler: authController.sairDeTodos,
     });
 }

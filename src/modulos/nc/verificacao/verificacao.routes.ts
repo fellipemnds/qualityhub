@@ -18,6 +18,7 @@ export async function verificacaoRoutes(app: FastifyInstance) {
         url: "/verificacoes/:id",
         onRequest: [autenticar],
         schema: {
+            operationId: "atualizarVerificacao",
             params: z.object({ id: z.uuid() }),
             body: verificacaoRascunhoSchema,
             response: { 200: verificacaoRespostaSchema, "4xx": erroSchema },
@@ -29,7 +30,11 @@ export async function verificacaoRoutes(app: FastifyInstance) {
         method: "POST",
         url: "/verificacoes/:id/concluir",
         onRequest: [autenticar],
-        schema: { params: z.object({ id: z.uuid() }), response: { 200: verificacaoRespostaSchema, "4xx": erroSchema } },
+        schema: {
+            operationId: "concluirVerificacao",
+            params: z.object({ id: z.uuid() }),
+            response: { 200: verificacaoRespostaSchema, "4xx": erroSchema },
+        },
         handler: verificacaoController.concluirVerificacao,
     });
 
@@ -38,6 +43,7 @@ export async function verificacaoRoutes(app: FastifyInstance) {
         url: "/verificacoes/:id/cancelar",
         onRequest: [autenticar],
         schema: {
+            operationId: "cancelarVerificacao",
             params: z.object({ id: z.uuid() }),
             body: motivoSchema,
             response: { 200: verificacaoRespostaSchema, "4xx": erroSchema },
@@ -49,7 +55,11 @@ export async function verificacaoRoutes(app: FastifyInstance) {
         method: "GET",
         url: "/verificacoes/:id",
         onRequest: [autenticar],
-        schema: { params: z.object({ id: z.uuid() }), response: { 200: verificacaoRespostaSchema, "4xx": erroSchema } },
+        schema: {
+            operationId: "buscarPorIdVerificacao",
+            params: z.object({ id: z.uuid() }),
+            response: { 200: verificacaoRespostaSchema, "4xx": erroSchema },
+        },
         handler: verificacaoController.buscarPorIdVerificacao,
     });
 
@@ -58,6 +68,7 @@ export async function verificacaoRoutes(app: FastifyInstance) {
         url: "/verificacoes",
         onRequest: [autenticar],
         schema: {
+            operationId: "listarVerificacoes",
             querystring: verificacaoFiltrosListagemSchema,
             response: { 200: paginaSchema(verificacaoRespostaSchema), "4xx": erroSchema },
         },

@@ -87,6 +87,7 @@ app.register(
             "/saude",
             {
                 schema: {
+                    operationId: "verSaude",
                     response: {
                         200: z.object({ status: z.literal("ok") }),
                         503: z.object({ status: z.literal("indisponivel") }),

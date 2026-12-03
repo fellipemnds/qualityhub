@@ -112,7 +112,7 @@ describe("Corpo da requisição (B20, B21)", () => {
 // O contrato com o frontend (TRD §7.2, ADR-37): o OpenAPI sai dos schemas das rotas, e o Orval gera o cliente a partir dele
 describe("Documentação da API (OpenAPI)", () => {
     type Resposta = { description: string; content?: unknown };
-    type Operacao = { responses?: Record<string, Resposta> };
+    type Operacao = { responses?: Record<string, Resposta>; operationId?: string };
     const documento = async () => {
         await app.ready();
         return app.swagger() as { openapi: string; paths: Record<string, Record<string, Operacao>> };
@@ -125,6 +125,24 @@ describe("Documentação da API (OpenAPI)", () => {
         // Confere
         expect(doc.openapi).toMatch(/^3\./);
         expect(Object.keys(doc.paths)).toEqual(expect.arrayContaining(["/api/nc/{id}", "/api/auth/eu"]));
+    });
+
+    it("toda rota da API tem um operationId único: é o nome da função no cliente do Orval (QH-4)", async () => {
+        // Chama
+        const doc = await documento();
+
+        // Confere: sem ele, o Orval inventa o nome pelo caminho; repetido, duas funções do cliente colidem
+        const operacoes = Object.entries(doc.paths)
+            .filter(([caminho]) => caminho.startsWith("/api/"))
+            .flatMap(([caminho, metodos]) =>
+                Object.entries(metodos).map(([metodo, operacao]) => ({
+                    rota: `${metodo.toUpperCase()} ${caminho}`,
+                    id: operacao.operationId,
+                })),
+            );
+        expect(operacoes.filter(({ id }) => !id).map(({ rota }) => rota)).toEqual([]);
+        const ids = operacoes.map(({ id }) => id);
+        expect(ids.filter((id, i) => ids.indexOf(id) !== i)).toEqual([]);
     });
 
     it("toda rota da API declara a resposta de sucesso: sem ela, o cliente gerado não sabe o que volta", async () => {
