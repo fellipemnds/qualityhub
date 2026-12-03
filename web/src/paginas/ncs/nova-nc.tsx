@@ -1,18 +1,18 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { X } from "lucide-react";
-import { type FormEvent, type ReactNode, useEffect, useRef, useState } from "react";
+import { type FormEvent, useEffect, useRef, useState } from "react";
 import { Link, useBlocker, useNavigate } from "react-router";
 import {
     adicionarColaboradores,
     atualizarNC,
     type CriarRascunhoNCBody,
-    type CriarRascunhoNCBodyOrigem,
     criarRascunhoNC,
     publicarNC,
     useListarPessoas,
 } from "@/api/gerado";
 import { CampoSetor } from "@/components/campo-setor";
 import { EstadoDaTela } from "@/components/estado-da-tela";
+import { Campo, CampoOrigem, Grupo, type Origem } from "@/components/formulario";
 import { ListaDoQueFalta } from "@/components/lista-do-que-falta";
 import {
     AlertDialog,
@@ -27,18 +27,13 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import type { Recusa } from "@/lib/acao";
 import { hojeEmSaoPaulo } from "@/lib/datas";
 import { faltaParaPublicar } from "@/lib/nova-nc";
-import { ROTULO } from "@/lib/rotulos";
 import { useEu } from "@/lib/sessao";
 
-type Origem = CriarRascunhoNCBodyOrigem;
 type Pessoa = { id: string; nome: string; setor: { nome: string } };
-
-const ORIGENS = Object.keys(ROTULO.origem) as Origem[];
 
 // T-05 Nova NC (ui-ux.md §7.6): os campos em três grupos, com a regra como ajuda fixa, e os responsáveis. O que falta
 // para publicar é conferido antes, na tela (faltaParaPublicar). O rascunho nasce numa chamada e os colaboradores entram
@@ -212,26 +207,13 @@ function FormularioNovaNC() {
                                 onChange={(e) => mudar("detectadoEm", e.target.value)}
                             />
                         </Campo>
-                        <Campo id="origem" rotulo="Origem">
-                            <Select
-                                value={origem ?? ""}
-                                onValueChange={(valor) => {
-                                    setOrigem(valor as Origem);
-                                    setSujo(true);
-                                }}
-                            >
-                                <SelectTrigger id="origem" className="w-full">
-                                    <SelectValue placeholder="Escolha a origem" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    {ORIGENS.map((valor) => (
-                                        <SelectItem key={valor} value={valor}>
-                                            {ROTULO.origem[valor]}
-                                        </SelectItem>
-                                    ))}
-                                </SelectContent>
-                            </Select>
-                        </Campo>
+                        <CampoOrigem
+                            valor={origem}
+                            aoMudar={(valor) => {
+                                setOrigem(valor);
+                                setSujo(true);
+                            }}
+                        />
                     </div>
                 </Grupo>
 
@@ -316,31 +298,6 @@ function FormularioNovaNC() {
                 </AlertDialogContent>
             </AlertDialog>
         </section>
-    );
-}
-
-function Grupo({ titulo, children }: { titulo: string; children: ReactNode }) {
-    return (
-        <fieldset className="flex flex-col gap-5">
-            <legend className="mb-4 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-                {titulo}
-            </legend>
-            {children}
-        </fieldset>
-    );
-}
-
-function Campo({ id, rotulo, ajuda, children }: { id: string; rotulo: string; ajuda?: string; children: ReactNode }) {
-    return (
-        <div className="flex flex-col gap-2">
-            <Label htmlFor={id}>{rotulo}</Label>
-            {children}
-            {ajuda && (
-                <p id={`${id}-ajuda`} className="text-sm text-muted-foreground">
-                    {ajuda}
-                </p>
-            )}
-        </div>
     );
 }
 
