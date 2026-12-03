@@ -142,7 +142,12 @@ Antes: Matthew manda o e-mail (com o corte) e faz o merge do PR #16.
 - **T08 · `GET /nc/:id` e `GET /nc` com etapa, indicadores e o resumo dos filhos** (M), só acrescentando. **Feito** (2026-12-03, `334ae27`): `etapa` e `indicadores` na lista e no detalhe; `filhos` no detalhe (os cinco tipos, com o texto do `rotuloDoItem`, os prazos, o `planoAprovado` e o código da ação de cada verificação), de uma consulta só (`INCLUIR_FILHOS`). 8 testes de rota; 549 na suíte, cobertura 97,74%, diff-cover 100%. O `openapi.json` e o cliente do front regerados.
 - **T09 · `GET /registros/:id/atribuicoes`** (S). **Feito** (2026-12-03, `56a3e58`): uma linha por pessoa, com o nome, `ativo` e as funções dela no item; paginada pelo id da pessoa (a trava L4 do `app.test` cobra paginação em toda lista, e o item não tem teto de colaboradores). 7 testes; 556 na suíte, diff-cover 100%.
 - **T10 · Hipóteses (L1): criar, editar, apagar, e o detalhe da investigação com hipóteses e ações** (M),
-  com a trava do B19 e a auditoria.
+  com a trava do B19 e a auditoria. **Feito** (2026-12-03, `3ea9200`): `POST /investigacoes/:id/hipoteses`,
+  `PATCH` e `DELETE /hipoteses/:id`, com as regras da edição da investigação (colaborador, rascunho ou aberta); cada
+  mudança toca o registro dela pela trava do B19 (a hipótese criada no meio do envio recebe 409, com prova de quebra)
+  e entra na auditoria dela como `EDITAR`. O `GET /investigacoes/:id` traz `hipoteses` e `acoesCorretivas` (com o
+  `planoAprovado`). O `comoVerificar` (M6) continua para a T21. 22 testes; 578 na suíte, cobertura 98,04%,
+  diff-cover 100%.
 - **T11 · T-04 Lista de NCs** (M).
 - **T12 · T-05 Nova NC** (M); colaboradores em duas chamadas; confirmação ao sair sem salvar.
 - **T13 · T-06: cabeçalho, dados e ações** (M), com a função pura `acoesDisponiveis` (testada, reaproveitada
