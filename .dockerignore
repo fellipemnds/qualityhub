@@ -12,7 +12,8 @@ dist
 src/generated
 coverage
 
-# Não é código do servidor
+# Não é código do servidor (o front é compilado à parte, para deploy/front)
+web
 .git
 .github
 .claude

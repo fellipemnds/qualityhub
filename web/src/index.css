@@ -1,0 +1,166 @@
+/* Os tokens do DESIGN.md (§2): os primitivos no tema do Tailwind, os semânticos nas variáveis do shadcn/ui, em :root
+   (claro) e .dark (escuro), pela tabela do §2.6. Tela e componente usam só os semânticos (regra 8: nada solto) */
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+/* Uma fonte só, servida pelo nosso servidor (regra 4) */
+@import "@fontsource-variable/figtree";
+
+@custom-variant dark (&:is(.dark *));
+
+/* Os primitivos (§2.1): só valores; os semânticos apontam para eles */
+@theme {
+    --color-grafite-0: #ffffff;
+    --color-grafite-25: #fbfbfc;
+    --color-grafite-50: #f7f7f8;
+    --color-grafite-100: #ececef;
+    --color-grafite-150: #e6e6ea;
+    --color-grafite-400: #a1a1aa;
+    --color-grafite-500: #8a8a8f;
+    --color-grafite-600: #68686d;
+    --color-grafite-800: #25252a;
+    --color-grafite-900: #121214;
+    --color-grafite-925: #0e0e11;
+    --color-grafite-950: #09090b;
+    --color-azul-600: #2e6fe0;
+    --color-azul-400: #6aa6ff;
+    --color-violeta-600: #7c4fe0;
+    --color-violeta-400: #ae92ff;
+    --color-verde-700: #16883f;
+    --color-verde-400: #4cd486;
+    --color-ambar-800: #975700;
+    --color-ambar-400: #f5b83d;
+    --color-vermelho-600: #d12e2e;
+    --color-vermelho-400: #ff7b73;
+}
+
+@theme inline {
+    --font-heading: var(--font-sans);
+    --font-sans: "Figtree Variable", sans-serif;
+    --color-sidebar-ring: var(--sidebar-ring);
+    --color-sidebar-border: var(--sidebar-border);
+    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+    --color-sidebar-accent: var(--sidebar-accent);
+    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+    --color-sidebar-primary: var(--sidebar-primary);
+    --color-sidebar-foreground: var(--sidebar-foreground);
+    --color-sidebar: var(--sidebar);
+    --color-ring: var(--ring);
+    --color-input: var(--input);
+    --color-border: var(--border);
+    --color-destructive: var(--destructive);
+    --color-accent-foreground: var(--accent-foreground);
+    --color-accent: var(--accent);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-muted: var(--muted);
+    --color-secondary-foreground: var(--secondary-foreground);
+    --color-secondary: var(--secondary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-primary: var(--primary);
+    --color-popover-foreground: var(--popover-foreground);
+    --color-popover: var(--popover);
+    --color-card-foreground: var(--card-foreground);
+    --color-card: var(--card);
+    --color-foreground: var(--foreground);
+    --color-background: var(--background);
+    /* Os estados não têm par no shadcn: variáveis próprias (§2.6) */
+    --color-estado-rascunho: var(--estado-rascunho);
+    --color-estado-aberta: var(--estado-aberta);
+    --color-estado-em-aprovacao: var(--estado-em-aprovacao);
+    --color-estado-fechada: var(--estado-fechada);
+    --color-estado-vence-em-breve: var(--estado-vence-em-breve);
+    --color-estado-vencida: var(--estado-vencida);
+    --color-borda-controle: var(--borda-controle);
+    --radius-sm: 4px; /* raio/chip */
+    --radius-md: 6px; /* raio/controle */
+    --radius-lg: var(--radius); /* raio/card */
+    --radius-xl: calc(var(--radius) * 1.4);
+    --radius-2xl: 20px; /* raio/folha */
+}
+
+/* Claro */
+:root {
+    --radius: 8px; /* raio/card */
+    --background: var(--color-grafite-50); /* fundo/pagina */
+    --foreground: var(--color-grafite-900); /* texto/principal */
+    --card: var(--color-grafite-0); /* fundo/card */
+    --card-foreground: var(--color-grafite-900);
+    --popover: var(--color-grafite-0);
+    --popover-foreground: var(--color-grafite-900);
+    --primary: var(--color-grafite-900); /* acao/primaria */
+    --primary-foreground: var(--color-grafite-0); /* acao/primaria-texto */
+    --secondary: var(--color-grafite-100); /* fundo/selecao */
+    --secondary-foreground: var(--color-grafite-900);
+    --muted: var(--color-grafite-100); /* fundo/selecao */
+    --muted-foreground: var(--color-grafite-600); /* texto/apoio */
+    --accent: var(--color-grafite-100); /* fundo/selecao */
+    --accent-foreground: var(--color-grafite-900);
+    --destructive: var(--color-vermelho-600); /* acao/destrutiva */
+    --border: var(--color-grafite-150); /* borda/padrao */
+    --input: var(--color-grafite-500); /* borda/controle: a borda do campo, ≥ 3:1 */
+    --borda-controle: var(--color-grafite-500);
+    --ring: var(--color-grafite-900); /* foco/anel */
+    --sidebar: var(--color-grafite-25); /* fundo/lateral */
+    --sidebar-foreground: var(--color-grafite-900);
+    --sidebar-primary: var(--color-grafite-900);
+    --sidebar-primary-foreground: var(--color-grafite-0);
+    --sidebar-accent: var(--color-grafite-100);
+    --sidebar-accent-foreground: var(--color-grafite-900);
+    --sidebar-border: var(--color-grafite-150);
+    --sidebar-ring: var(--color-grafite-900);
+    --estado-rascunho: var(--color-grafite-600);
+    --estado-aberta: var(--color-azul-600);
+    --estado-em-aprovacao: var(--color-violeta-600);
+    --estado-fechada: var(--color-verde-700);
+    --estado-vence-em-breve: var(--color-ambar-800);
+    --estado-vencida: var(--color-vermelho-600);
+}
+
+/* Escuro */
+.dark {
+    --background: var(--color-grafite-950);
+    --foreground: var(--color-grafite-100);
+    --card: var(--color-grafite-900);
+    --card-foreground: var(--color-grafite-100);
+    --popover: var(--color-grafite-900);
+    --popover-foreground: var(--color-grafite-100);
+    --primary: var(--color-grafite-100);
+    --primary-foreground: var(--color-grafite-950);
+    --secondary: var(--color-grafite-800);
+    --secondary-foreground: var(--color-grafite-100);
+    --muted: var(--color-grafite-800);
+    --muted-foreground: var(--color-grafite-400);
+    --accent: var(--color-grafite-800);
+    --accent-foreground: var(--color-grafite-100);
+    --destructive: var(--color-vermelho-400);
+    --border: var(--color-grafite-800);
+    --input: var(--color-grafite-600);
+    --borda-controle: var(--color-grafite-600);
+    --ring: var(--color-grafite-100);
+    --sidebar: var(--color-grafite-925);
+    --sidebar-foreground: var(--color-grafite-100);
+    --sidebar-primary: var(--color-grafite-100);
+    --sidebar-primary-foreground: var(--color-grafite-950);
+    --sidebar-accent: var(--color-grafite-800);
+    --sidebar-accent-foreground: var(--color-grafite-100);
+    --sidebar-border: var(--color-grafite-800);
+    --sidebar-ring: var(--color-grafite-100);
+    --estado-rascunho: var(--color-grafite-400);
+    --estado-aberta: var(--color-azul-400);
+    --estado-em-aprovacao: var(--color-violeta-400);
+    --estado-fechada: var(--color-verde-400);
+    --estado-vence-em-breve: var(--color-ambar-400);
+    --estado-vencida: var(--color-vermelho-400);
+}
+
+@layer base {
+    * {
+        @apply border-border outline-ring;
+    }
+    body {
+        @apply bg-background text-foreground;
+    }
+    html {
+        @apply font-sans;
+    }
+}

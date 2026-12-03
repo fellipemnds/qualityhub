@@ -7,7 +7,7 @@
   },
   "files": {
     "ignoreUnknown": true,
-    "includes": ["**", "!**/.impeccable"]
+    "includes": ["**", "!**/.impeccable", "!deploy/front"]
   },
   "formatter": {
     "enabled": true,
@@ -173,5 +173,10 @@
         }
       }
     }
-  ]
+  ],
+  "css": {
+    "parser": {
+      "tailwindDirectives": true
+    }
+  }
 }
