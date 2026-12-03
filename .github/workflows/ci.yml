@@ -20,6 +20,8 @@ jobs:
             - run: npx prisma generate
             - run: npm run lint
             - run: npm run typecheck
+            # O build de produção (D1): um import de teste no código de produção quebra aqui, e não no deploy
+            - run: npm run build
             # O Testcontainers baixa o Postgres e o ryuk do Docker Hub. Sem login, o limite de downloads é por endereço, e
             # as máquinas do GitHub dividem endereços: a suíte caía sem rodar nenhum teste (2026-10-09). O token é só de
             # leitura de imagens públicas; entra por env e pela entrada do comando, nunca como argumento
