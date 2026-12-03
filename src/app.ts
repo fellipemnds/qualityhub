@@ -12,6 +12,7 @@ import {
     type ZodTypeProvider,
 } from "fastify-type-provider-zod";
 import { ZodError, z } from "zod";
+import { exigirAmbienteDeProducao } from "./compartilhado/ambiente/exigir-ambiente.js";
 import { atribuicaoRoutes } from "./compartilhado/atribuicao/atribuicao.routes.js";
 import { AppError, MuitasTentativasError } from "./compartilhado/errors/errors.js";
 import { prisma } from "./compartilhado/prisma/cliente.js";
@@ -27,6 +28,9 @@ import { ncRoutes } from "./modulos/nc/nc/nc.routes.js";
 import { verificacaoRoutes } from "./modulos/nc/verificacao/verificacao.routes.js";
 import { setorRoutes } from "./modulos/setor/setor.routes.js";
 import { usuarioRoutes } from "./modulos/usuario/usuario.routes.js";
+
+// Antes de tudo: em produção, sem as variáveis obrigatórias o servidor não sobe (TRD §10.4)
+exigirAmbienteDeProducao(process.env);
 
 const app = Fastify({
     // Nos testes, só "warn" para cima: some o log de cada requisição, mas o erro de um 500 continua aparecendo
