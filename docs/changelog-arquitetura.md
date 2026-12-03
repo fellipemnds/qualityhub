@@ -81,6 +81,39 @@ abaixo são **exceções de prazo**, de Matthew, e valem para esta entrega.
     `planejador`), então só o endereço real chega ao app.
   - **`init: true` no app**: sem ele, o Node não recebe o pedido de parada
     e o `docker compose stop` levava 10 s e o matava à força.
+- **O backup** (`deploy/backup/`, TRD §10.3; plano revisado pelo
+  `planejador`, que provou num laboratório os erros do rascunho):
+  - **`rclone` com o destino como variável:** a Nortetel ainda não decidiu
+    o destino. Recomendado: um S3-compatível (Backblaze B2, ou um S3 no
+    Brasil). O Google Drive não serve (a autorização expira em uma
+    semana). Fora do Brasil, mesmo cifrado, é transferência internacional
+    pela LGPD, que a Nortetel precisa aceitar.
+  - **Cifrado antes de sair** (o *crypt* do `rclone`), porque os dados
+    citam pessoas. A senha e o sal ficam no `deploy/.env.backup` e, em
+    texto, em dois lugares fora da VPS: sem eles, nenhum backup abre.
+  - **O canário** (`CHAVE-OK.txt`): com a senha errada, o `rclone` não dá
+    erro (a lista sai vazia); todo backup confere o canário antes. O código
+    de saída separa a senha (3 ou 4) do destino fora do ar (os outros),
+    com uma mensagem para cada um.
+  - **O teste de restauração compara com as contagens da hora do
+    backup**, não com a produção de agora (que muda depois das 3h).
+  - **A trava de "app parado" do `restaurar.sh` pergunta ao próprio app**
+    (`/api/saude`): contar conexões ao banco não serve, porque o app fecha
+    as ociosas em segundos (achado no laboratório: a trava deixava passar
+    com o app ligado).
+  - **Provisório, até Matthew confirmar** (as recomendações do
+    `planejador`, seguidas para não travar o código): os dois alarmes vão
+    para Matthew e para a pessoa da Nortetel, que encaminha e roda o
+    `docker compose logs backup`; a cópia da senha e do sal fica no cofre
+    de senhas da Nortetel e no gerenciador de senhas de Matthew; a
+    proteção contra apagar os backups pela VPS (chave sem permissão de
+    apagar, Object Lock) fica para depois das férias, como **risco
+    aceito**; restaurar a produção, só Matthew, ou alguém com ele ao
+    telefone.
+  - **Conhecido e não resolvido:** o `restaurar.sh` restaura só o banco;
+    os anexos entram com a C5. O tar completo dos anexos todo dia cresce
+    com as fotos: rever quando passar de ~1 GB (a troca é um envio
+    incremental).
 - **Deploy no fim de semana pelo PC de casa**, se a VPS sair a tempo; o
   primeiro deploy é do PC do trabalho, quinta à noite ou sexta.
 

@@ -489,9 +489,19 @@ servidor dentro da empresa, sem TI, é o ponto mais trabalhoso.
 - **Onde:** **fora** da máquina do sistema (outro provedor, outra
   região ou um armazenamento de objetos barato). Backup na mesma
   máquina não protege contra a perda da máquina.
-- **Teste de restauração periódico** (mensal): restaurar banco e anexos
-  num ambiente separado e abrir uma NC com anexo. Backup nunca
+- **Teste de restauração periódico** (semanal e automático, desde a D1):
+  restaurar banco e anexos num ambiente separado e conferir. Backup nunca
   restaurado não é backup.
+- **Como (D1, `deploy/backup/`):** o `rclone` envia para qualquer destino
+  (S3-compatível, SFTP...) configurado só no `deploy/.env.backup`, e cifra
+  antes (o *crypt*: nem os nomes ficam legíveis). Um backup só conta quando
+  o `manifesto.txt` chega, o último arquivo; a conferência é por hash, com
+  o arquivo baixado de volta. A rotação conta as pastas completas. Um
+  arquivo-canário no destino pega a senha trocada (o `rclone` não dá erro
+  com ela). O aviso de falha vem do monitor externo (`/start`, `/fail` e o
+  prazo). O teste de restauração roda toda segunda num Postgres temporário
+  e compara com as contagens gravadas na hora do backup. O guia de
+  operação está no `SETUP.md`.
 
 Se uma restauração trouxer um anexo sem registro no banco (ou
 vice-versa), a rotina de limpeza (§10.4) resolve.
