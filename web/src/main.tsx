@@ -1,29 +1,63 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { createBrowserRouter, RouterProvider } from "react-router";
+import { createBrowserRouter, Navigate, RouterProvider } from "react-router";
 import "./index.css";
 import { ExigirSessao } from "@/components/exigir-sessao";
+import { ExigirTela } from "@/components/exigir-tela";
+import { Casca } from "@/components/shell/casca";
 import { seguirTemaDoAparelho } from "@/lib/tema";
 import { DefinirSenha } from "@/paginas/definir-senha";
-import { Inicio } from "@/paginas/inicio";
+import { EmBreve } from "@/paginas/em-breve";
+import { Eu } from "@/paginas/eu";
 import { Login } from "@/paginas/login";
+import { Raiz } from "@/paginas/raiz";
 
 seguirTemaDoAparelho();
 
 const clienteDeConsultas = new QueryClient();
 
 const rotas = createBrowserRouter([
+    // As telas logadas: a sessão primeiro (sem ela, a T-01), depois a casca (a doca e a barra) e, em cada tela, o papel
     {
-        path: "/",
         element: (
             <ExigirSessao>
-                <Inicio />
+                <Casca />
             </ExigirSessao>
         ),
+        children: [
+            { path: "/", element: <Raiz /> },
+            { path: "/eu", element: <Eu /> },
+            {
+                path: "/ncs",
+                element: (
+                    <ExigirTela tela="NCS">
+                        <EmBreve titulo="Não Conformidades" />
+                    </ExigirTela>
+                ),
+            },
+            {
+                path: "/usuarios",
+                element: (
+                    <ExigirTela tela="USUARIOS">
+                        <EmBreve titulo="Usuários" />
+                    </ExigirTela>
+                ),
+            },
+            {
+                path: "/setores",
+                element: (
+                    <ExigirTela tela="SETORES">
+                        <EmBreve titulo="Setores" />
+                    </ExigirTela>
+                ),
+            },
+        ],
     },
     { path: "/login", element: <Login /> },
     { path: "/definir-senha", element: <DefinirSenha /> },
+    // Endereço que não existe: para o "/", que leva à tela inicial (ou à T-01, sem sessão)
+    { path: "*", element: <Navigate to="/" replace /> },
 ]);
 
 const raiz = document.getElementById("root");

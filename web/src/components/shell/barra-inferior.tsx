@@ -1,0 +1,45 @@
+import { UserRound } from "lucide-react";
+import { NavLink } from "react-router";
+import { ICONE_DA_TELA } from "@/components/shell/icones";
+import { destinosDoPapel } from "@/lib/destinos";
+import { useEu } from "@/lib/sessao";
+import { cn } from "@/lib/utils";
+
+// O Shell/Barra inferior (ui-ux.md §6.1, U2): só no celular, uma pílula flutuante com três abas, a última é a Eu. Os
+// dois primeiros destinos do papel (Pendências e NCs; para o ADMIN sem papel de negócio, Usuários e Setores); o resto
+// mora na tela Eu, na Gestão. A lupa ao lado entra com a busca, depois da entrega
+export function BarraInferior() {
+    const eu = useEu();
+    if (!eu) {
+        return null;
+    }
+    const abas = [
+        ...destinosDoPapel(eu.papeis)
+            .slice(0, 2)
+            .map((d) => ({ chave: d.tela, rotulo: d.rotulo, caminho: d.caminho, Icone: ICONE_DA_TELA[d.tela] })),
+        { chave: "EU", rotulo: "Eu", caminho: "/eu", Icone: UserRound },
+    ];
+
+    return (
+        <nav
+            aria-label="Principal"
+            className="fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 flex items-center justify-around rounded-full border bg-card p-1.5 shadow-sm md:hidden"
+        >
+            {abas.map(({ chave, rotulo, caminho, Icone }) => (
+                <NavLink
+                    key={chave}
+                    to={caminho}
+                    className={({ isActive }) =>
+                        cn(
+                            "flex min-h-11 flex-1 flex-col items-center justify-center gap-0.5 rounded-full text-xs text-muted-foreground focus-visible:outline-2 focus-visible:outline-ring",
+                            isActive && "bg-muted font-semibold text-foreground",
+                        )
+                    }
+                >
+                    <Icone className="size-5" aria-hidden />
+                    {rotulo}
+                </NavLink>
+            ))}
+        </nav>
+    );
+}
