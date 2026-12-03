@@ -3,8 +3,10 @@
 > Montado na noite de 02/12 pelo `planejador`, pelo método da skill `planning-and-task-breakdown`
 > (grafo de dependências, fatias verticais, tarefas S/M, checkpoints, riscos primeiro). **Decisões de
 > Matthew (02/12, noite): "sim" para as 8 perguntas do §8, com uma troca: os anexos entram no nível A.**
-> O que sai no lugar deles (a proposta do `planejador` ou a de Claude, no §8, pergunta 2) **ainda está em
-> aberto**. Fontes: `docs/plano-implementacao.md` §5 e §6, `docs/esquema-backend.md`
+> **Nada sai de antemão** (Matthew, 02/12): o nível A fica com os anexos, a A3 completa e as pendências
+> inteiras (~40 h contra ~32 h de capacidade), com uma **ordem de sacrifício** decidida agora e o **deploy
+> final fixo às 18h de domingo** (sem estender a noite). Os anexos entram na sexta ou no sábado (têm
+> migration, e migration só até sábado). Fontes: `docs/plano-implementacao.md` §5 e §6, `docs/esquema-backend.md`
 > §6.7 e §6.8, `docs/changelog-arquitetura.md` ("Entrega à Nortetel em 07/12"), `handoff.md` e o código
 > da branch `entrega/2026-12-02-quarta`.
 
@@ -176,6 +178,9 @@ Congelamento: nenhuma migration; a partir das 15h, só consertos; deploy final �
 
 ### Regra de corte diária
 
+**Ordem de sacrifício** (Matthew, 02/12; vale acima das regras abaixo): (1) a A3 completa; (2) a T15; (3) a
+T14 e a T22. Os anexos (B1, agora no A) entram na sexta ou no sábado, antes do deploy 2.
+
 - **Quinta:** a T07 passa para a sexta.
 - **Sexta:** a T10 passa para domingo; o cancelar e o reabrir da T13 esperam.
 - **Sábado:** a T15 passa para domingo. A T19 nunca sai.
@@ -218,13 +223,11 @@ Nenhuma tira teste, cobertura ou check (`CONSTRAINTS.md` §6). O corte é no esc
 ## 8. Perguntas para Matthew
 
 1. **O compromisso de segunda é o nível A** **Sim (Matthew, 02/12).**, e o e-mail de quinta diz isso? Recomendado: sim.
-2. **Anexos (B1) no B ou trocados para o A?** **Decidido: no A** (Matthew, 02/12). Falta escolher o que sai:
-   - **(a) a proposta do `planejador`:** saem as pendências inteiras (T14, T15, T22) e a A3 completa (T20, T21,
-     e a T10, que só a T21 usa);
-   - **(b) a recomendação de Claude:** sai a A3 completa (T10, T20, T21; a investigação fica a básica da T18,
-     com o texto livre) e as pendências ficam pela metade (a T14, Aprovar, Corrigir e Triagem, e uma T-03
-     simples; sai a T15, Executar, Verificar e Fechar). Conta: +5,5 h dos anexos, −6 h. Motivo: a T-03 é a
-     tela inicial de quem aprova.
+2. **Anexos (B1) no B ou trocados para o A?** **Decidido: no A, sem tirar nada de antemão** (Matthew, 02/12).
+   Com eles, o nível A tem ~40 h contra ~32 h: se um dia atrasar, cai nesta **ordem de sacrifício**, sem
+   discussão na hora: (1) a A3 completa (T10, T20, T21; a investigação fica a básica da T18, com o texto
+   livre); (2) a parte de Executar, Verificar e Fechar das pendências (T15); (3) as pendências restantes (T14,
+   T22). O deploy final continua às 18h de domingo, fixo.
 3. **Q22 fora da entrega** **Sim (Matthew, 02/12).**, escrita na lista? Recomendado: sim.
 4. **Testar em produção no sábado **Sim (Matthew, 02/12).** e zerar o banco no domingo**, antes das pessoas reais? Recomendado: sim.
 5. **Congelamento no domingo** **Sim (Matthew, 02/12).** (sem migration; só consertos a partir das 15h; deploy às 18h)?

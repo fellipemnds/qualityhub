@@ -116,7 +116,7 @@ abaixo são **exceções de prazo**, de Matthew, e valem para esta entrega.
     incremental).
 - **O corte da entrega** (Matthew, 02/12, noite; `docs/plano-entrega-nortetel.md`): o C0 a C8 inteiro não
   cabe (~105 h contra ~32 h). O compromisso de segunda é o **nível A** (o ciclo 10.2 de ponta a ponta e a
-  administração), **com os anexos** trocados do B para o A; o B e o C vão para a lista de "conhecido e não
+  administração), **com os anexos** trocados do B para o A, sem tirar nada de antemão (~40 h contra ~32 h): se atrasar, cai nesta ordem, (1) a A3 completa, (2) Executar, Verificar e Fechar das pendências, (3) as pendências restantes; o deploy final fica fixo às 18h de domingo; o B e o C vão para a lista de "conhecido e não
   resolvido". A **Q22 fica fora** (o backend segue a regra antiga, e a analista pode aprovar a própria
   classificação), escrita para o auditor. Teste em produção no sábado e **banco zerado no domingo**, antes das
   pessoas reais. Congelamento no domingo (só consertos a partir das 15h, deploy às 18h). Guias em Markdown com
