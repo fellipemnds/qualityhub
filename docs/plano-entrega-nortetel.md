@@ -153,7 +153,11 @@ Antes: Matthew manda o e-mail (com o corte) e faz o merge do PR #16.
   Nova NC só para `EDITOR` e `GERENTE`. Conferida no navegador (1280 e 375 px). Fora, para o nível B (B4): a busca,
   os filtros, a Vencidas, o Com quem e as contagens. A lista sai na ordem da criação (a mais antiga primeiro), a ordem
   do cursor da API.
-- **T12 · T-05 Nova NC** (M); colaboradores em duas chamadas; confirmação ao sair sem salvar.
+- **T12 · T-05 Nova NC** (M); colaboradores em duas chamadas; confirmação ao sair sem salvar. **Feito** (2026-12-03, `7c261dc`): os
+  campos em três grupos com a ajuda fixa; os responsáveis pela busca no nome (`GET /pessoas`), numa segunda chamada; o
+  Publicar na terceira (se uma falha, a NC já é rascunho e o próximo clique a atualiza). O que falta para publicar é
+  conferido na tela antes de gravar (`faltaParaPublicar`, com teste). Sair com algo preenchido pede confirmação.
+  Conferida no navegador (1280 e 375 px). Sem anexos (nível B, B1).
 - **T13 · T-06: cabeçalho, dados e ações** (M), com a função pura `acoesDisponiveis` (testada, reaproveitada
   pela T18) e o `DialogoMotivo`. Matthew revisa a `acoesDisponiveis`.
 - **Checkpoint:** merge (sem deploy); criar, publicar, reprovar e cancelar uma NC no navegador; Matthew
