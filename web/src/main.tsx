@@ -12,6 +12,8 @@ import { EmBreve } from "@/paginas/em-breve";
 import { Eu } from "@/paginas/eu";
 import { Login } from "@/paginas/login";
 import { Raiz } from "@/paginas/raiz";
+import { NenhumSetorEscolhido, PaginaSetores } from "@/paginas/setores/pagina-setores";
+import { NovoSetor, Setor } from "@/paginas/setores/setor";
 import { NovoUsuario } from "@/paginas/usuarios/novo-usuario";
 import { NenhumaPessoaEscolhida, PaginaUsuarios } from "@/paginas/usuarios/pagina-usuarios";
 import { Pessoa } from "@/paginas/usuarios/pessoa";
@@ -56,9 +58,14 @@ const rotas = createBrowserRouter([
                 path: "/setores",
                 element: (
                     <ExigirTela tela="SETORES">
-                        <EmBreve titulo="Setores" />
+                        <PaginaSetores />
                     </ExigirTela>
                 ),
+                children: [
+                    { index: true, element: <NenhumSetorEscolhido /> },
+                    { path: "novo", element: <NovoSetor /> },
+                    { path: ":id", element: <Setor /> },
+                ],
             },
         ],
     },

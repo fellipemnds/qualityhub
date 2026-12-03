@@ -25,7 +25,7 @@ export function PaginaUsuarios() {
     const usuarios = useListarUsuarios({ busca: busca || undefined, situacao, limit: 100 });
 
     return (
-        <div className="grid gap-8 md:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-8 md:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
             <section className={cn(painelAberto && "hidden md:block")} aria-label="Lista de usuários">
                 <div className="flex items-center justify-between gap-2">
                     <h1 className="text-2xl font-semibold">Usuários</h1>

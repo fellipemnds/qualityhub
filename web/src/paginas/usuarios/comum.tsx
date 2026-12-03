@@ -88,14 +88,14 @@ export function useRecarregarUsuarios() {
 }
 
 // No celular, o painel é uma tela: a seta de volta para a lista (ui-ux.md §6.1, item 3)
-export function VoltarParaALista() {
+export function VoltarParaALista({ para = "/usuarios", rotulo = "Usuários" }: { para?: string; rotulo?: string }) {
     return (
         <Link
-            to="/usuarios"
+            to={para}
             className="mb-4 inline-flex min-h-11 items-center gap-1 text-sm text-muted-foreground md:hidden"
         >
             <ChevronLeft className="size-4" aria-hidden />
-            Usuários
+            {rotulo}
         </Link>
     );
 }

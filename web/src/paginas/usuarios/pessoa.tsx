@@ -11,27 +11,16 @@ import {
     useRevogarPapel,
 } from "@/api/gerado";
 import { CaixaDoConvite } from "@/components/caixa-do-convite";
+import { Confirmar, type PedidoDeConfirmacao } from "@/components/confirmar";
 import { Esqueleto, TelaDaConsulta } from "@/components/estado-da-tela";
 import { ListaDoQueFalta } from "@/components/lista-do-que-falta";
 import { AvatarDaPessoa } from "@/components/shell/avatar-da-pessoa";
-import {
-    AlertDialog,
-    AlertDialogAction,
-    AlertDialogCancel,
-    AlertDialogContent,
-    AlertDialogDescription,
-    AlertDialogFooter,
-    AlertDialogHeader,
-    AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useAcao } from "@/lib/acao";
 import { ROTULO } from "@/lib/rotulos";
 import { CampoSetor, InterruptoresDePapel, type Papel, useRecarregarUsuarios, VoltarParaALista } from "./comum";
-
-type Erro = { status: number; corpo: unknown };
-type Confirmacao = { titulo: string; texto: string; botao: string; fazer: () => Promise<void> };
 
 // T-10 Pessoa, no painel (ui-ux.md §7.13): os dados, os papéis, o convite e a situação
 export function Pessoa() {
@@ -67,10 +56,9 @@ function PainelDaPessoa({ pessoa }: { pessoa: BuscarUsuario200 }) {
 
     const [nome, setNome] = useState(pessoa.nome);
     const [setorId, setSetorId] = useState<number>(pessoa.setor.id);
-    const [erro, setErro] = useState<Erro | null>(null);
     const [salvo, setSalvo] = useState(false);
     const [convite, setConvite] = useState<{ token: string; expiraEm: string } | null>(null);
-    const [confirmacao, setConfirmacao] = useState<Confirmacao | null>(null);
+    const [confirmacao, setConfirmacao] = useState<PedidoDeConfirmacao | null>(null);
 
     const inativa = pessoa.desativadoEm !== null;
     const ocupado =
@@ -82,24 +70,10 @@ function PainelDaPessoa({ pessoa }: { pessoa: BuscarUsuario200 }) {
         reativar.isPending;
     const mudouOsDados = nome.trim() !== pessoa.nome || setorId !== pessoa.setor.id;
 
-    // Toda ação segue o mesmo caminho: limpa o aviso, chama a API e, se ela recusar, mostra a lista do que falta
-    async function executar(
-        chamada: () => Promise<{ status: number; data: unknown }>,
-        depois?: (resposta: { status: number; data: unknown }) => void,
-    ) {
-        setErro(null);
+    const acao = useAcao(recarregar);
+    async function executar(...args: Parameters<typeof acao.executar>) {
         setSalvo(false);
-        try {
-            const resposta = await chamada();
-            if (resposta.status >= 200 && resposta.status < 300) {
-                depois?.(resposta);
-                await recarregar();
-                return;
-            }
-            setErro({ status: resposta.status, corpo: resposta.data });
-        } catch {
-            setErro({ status: 0, corpo: null });
-        }
+        await acao.executar(...args);
     }
 
     function salvar(evento: FormEvent) {
@@ -160,7 +134,7 @@ function PainelDaPessoa({ pessoa }: { pessoa: BuscarUsuario200 }) {
                 </div>
             </header>
 
-            {erro && <ListaDoQueFalta status={erro.status} corpo={erro.corpo} />}
+            {acao.recusa && <ListaDoQueFalta status={acao.recusa.status} corpo={acao.recusa.corpo} />}
             {convite && <CaixaDoConvite nome={pessoa.nome} token={convite.token} expiraEm={convite.expiraEm} />}
 
             <form onSubmit={salvar} className="flex flex-col gap-5" noValidate>
@@ -237,27 +211,7 @@ function PainelDaPessoa({ pessoa }: { pessoa: BuscarUsuario200 }) {
                 )}
             </section>
 
-            <AlertDialog open={confirmacao !== null} onOpenChange={(aberto) => !aberto && setConfirmacao(null)}>
-                <AlertDialogContent>
-                    <AlertDialogHeader>
-                        <AlertDialogTitle>{confirmacao?.titulo}</AlertDialogTitle>
-                        <AlertDialogDescription>{confirmacao?.texto}</AlertDialogDescription>
-                    </AlertDialogHeader>
-                    <AlertDialogFooter>
-                        <AlertDialogCancel>Cancelar</AlertDialogCancel>
-                        <AlertDialogAction
-                            variant="destructive"
-                            onClick={() => {
-                                const fazer = confirmacao?.fazer;
-                                setConfirmacao(null);
-                                void fazer?.();
-                            }}
-                        >
-                            {confirmacao?.botao}
-                        </AlertDialogAction>
-                    </AlertDialogFooter>
-                </AlertDialogContent>
-            </AlertDialog>
+            <Confirmar pedido={confirmacao} aoFechar={() => setConfirmacao(null)} />
         </div>
     );
 }
