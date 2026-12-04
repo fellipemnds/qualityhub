@@ -1516,7 +1516,11 @@ EFETIVIDADE`. A "causa raiz" identificada ao final do processo é a
   `ADICIONAR_COLABORADOR` (qualquer `EDITOR`/`GERENTE`, sem exigir
   atribuição prévia) e `DEFINIR_APROVADOR` (só `APROVADOR`/`GERENTE`).
   Motivo: colaboradores precisam de liberdade para se auto-organizar; QA
-  precisa de controle mais rígido sobre quem aprova.
+  precisa de controle mais rígido sobre quem aprova. **Revista em
+  2026-12-04 (Q23, B2 da entrega):** o `EDITOR` também define o aprovador,
+  só nos itens em que é colaborador (a ação `DEFINIR_APROVADOR_COMO_COLABORADOR`);
+  o escolhido continua precisando do papel `APROVADOR`, e a Triagem continua
+  só de `APROVADOR`/`GERENTE` (Matthew).
 - **`Verificacao`**: `concluir` exige colaborador atribuído com papel
   `APROVADOR` (não `EDITOR`) — regra específica do service, análoga à
   RN-20 (Classificação). O Effectiveness Check do ETQ Reliance exigia QA.

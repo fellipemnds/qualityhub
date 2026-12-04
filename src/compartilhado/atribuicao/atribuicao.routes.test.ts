@@ -8,8 +8,10 @@ import {
     perfisDeFora,
     statusDe,
 } from "../../testes/cenarios.js";
+import { loginComo } from "../../testes/fabricas.js";
 import { levarContencaoAte } from "../../testes/levar-ate/contencao.js";
 import { prisma } from "../prisma/cliente.js";
+import { registroRepository } from "../registro/registro.repository.js";
 import { atribuicaoRepository } from "./atribuicao.repository.js";
 
 const ID_INEXISTENTE = "00000000-0000-0000-0000-000000000000";
@@ -90,33 +92,130 @@ describe("PUT /registros/:id/aprovador", () => {
         expect(await aprovadoresDe(nc.id)).toEqual([qa.usuario.id]);
     });
 
-    it("recusa quem não tem papel APROVADOR nem GERENTE (403)", async () => {
-        // Prepara
-        const { editor, aprovador, qa, nc } = await ncPublicada();
+    // Q23 (B2): o EDITOR define o aprovador dos itens em que é colaborador; quem cria é colaborador
+    it("o EDITOR colaborador define o aprovador, com a auditoria em nome dele (Q23)", async () => {
+        // Prepara (o editor criou a NC)
+        const { editor, qa, nc } = await ncPublicada();
 
         // Chama
-        await chamar(editor, "PUT", `/api/registros/${nc.id}/aprovador`, 403, { usuarioId: qa.usuario.id });
+        const resposta = await chamar(editor, "PUT", `/api/registros/${nc.id}/aprovador`, 200, {
+            usuarioId: qa.usuario.id,
+        });
+
+        // Confere
+        expect(resposta).toMatchObject({ usuarioId: qa.usuario.id, atribuidoPorId: editor.usuario.id });
+        expect(await aprovadoresDe(nc.id)).toEqual([qa.usuario.id]);
+        const auditoria = await prisma.auditoria.findFirst({
+            where: { entidadeId: nc.id, acao: "DEFINIR_APROVADOR" },
+            orderBy: { id: "desc" },
+        });
+        expect(auditoria?.usuarioId).toBe(editor.usuario.id);
+    });
+
+    it("o EDITOR colaborador define o aprovador de um filho em rascunho (Q23)", async () => {
+        // Prepara (o editor criou a contenção)
+        const { editor, qa, contencao } = await levarContencaoAte("RASCUNHO");
+
+        // Chama
+        await chamar(editor, "PUT", `/api/registros/${contencao.id}/aprovador`, 200, { usuarioId: qa.usuario.id });
+
+        // Confere
+        expect(await aprovadoresDe(contencao.id)).toEqual([qa.usuario.id]);
+    });
+
+    it("recusa o EDITOR que não é colaborador do item (403, Q23)", async () => {
+        // Prepara (a NC é do qa; o editor não trabalha nela)
+        const editor = await loginComo("editor");
+        const qa = await loginComo("qa");
+        const nc = await ncAbertaSemAprovador(qa, "Rebarba no furo da tampa");
+
+        // Chama
+        const resposta = await chamar(editor, "PUT", `/api/registros/${nc.id}/aprovador`, 403, {
+            usuarioId: qa.usuario.id,
+        });
+
+        // Confere
+        expect(resposta).toEqual({ mensagem: "Você não tem permissões suficientes para gerenciar aprovadores." });
+        expect(await aprovadoresDe(nc.id)).toEqual([]);
+    });
+
+    it("a regra vale por item: colaborador da NC não define o aprovador do filho criado por outro (403, Q23)", async () => {
+        // Prepara (o gerente cria a contenção; o editor é colaborador só da NC)
+        const { editor, gerente, aprovador, qa, nc } = await ncPublicada();
+        const contencao = await chamar(gerente, "POST", `/api/nc/${nc.id}/contencoes`, 201, {
+            descricao: "Retrabalho realizado na peça com defeito, substituindo a vedação danificada.",
+        });
+
+        // Chama
+        await chamar(editor, "PUT", `/api/registros/${contencao.id}/aprovador`, 403, { usuarioId: qa.usuario.id });
+
+        // Confere (o filho herdou o aprovador da NC, e ele continua)
+        expect(await aprovadoresDe(contencao.id)).toEqual([aprovador.usuario.id]);
+    });
+
+    it("o EDITOR colaborador escolher a si mesmo recebe 400: ele não tem o papel APROVADOR (Q23)", async () => {
+        // Prepara
+        const { editor, aprovador, nc } = await ncPublicada();
+
+        // Chama
+        await chamar(editor, "PUT", `/api/registros/${nc.id}/aprovador`, 400, { usuarioId: editor.usuario.id });
 
         // Confere
         expect(await aprovadoresDe(nc.id)).toEqual([aprovador.usuario.id]);
     });
 
-    // Quem não pode definir aprovador não aprende nada com a resposta: nem se o usuário escolhido existe, nem se ele é
-    // aprovador (auditoria L5). A permissão vem antes de qualquer busca
+    // Quem não pode definir aprovador não aprende nada com a resposta: nem se o item ou o usuário escolhido existem,
+    // nem se ele é aprovador (auditoria L5). A permissão (papel ou colaboração) vem antes dessas buscas
     it.each([
-        { caso: "que não existe", usuarioId: () => ID_INEXISTENTE },
-        { caso: "sem o papel APROVADOR", usuarioId: (editor: { usuario: { id: string } }) => editor.usuario.id },
-    ])("sem permissão, escolher um usuário $caso também responde 403 (L5)", async ({ usuarioId }) => {
+        { caso: "um usuário que não existe", item: (nc: string) => nc, usuarioId: () => ID_INEXISTENTE },
+        { caso: "um usuário sem o papel APROVADOR", item: (nc: string) => nc, usuarioId: (editor: string) => editor },
+        { caso: "num item que não existe", item: () => ID_INEXISTENTE, usuarioId: (editor: string) => editor },
+    ])("o EDITOR de fora, escolhendo $caso, também recebe 403 (L5)", async ({ item, usuarioId }) => {
         // Prepara
-        const { editor, nc } = await ncPublicada();
+        const editor = await loginComo("editor");
+        const qa = await loginComo("qa");
+        const nc = await ncAbertaSemAprovador(qa, "Rebarba no furo da tampa");
 
         // Chama
-        const resposta = await chamar(editor, "PUT", `/api/registros/${nc.id}/aprovador`, 403, {
-            usuarioId: usuarioId(editor),
+        const resposta = await chamar(editor, "PUT", `/api/registros/${item(nc.id)}/aprovador`, 403, {
+            usuarioId: usuarioId(editor.usuario.id),
         });
 
         // Confere
         expect(resposta).toEqual({ mensagem: "Você não tem permissões suficientes para gerenciar aprovadores." });
+    });
+
+    it.each(["admin", "visualizador", "semPapel"] as const)(
+        "%s não define o aprovador, nem num item que não existe (403, L5)",
+        async (perfil) => {
+            // Prepara
+            const fora = (await perfisDeFora())[perfil];
+            const { qa, nc } = await ncPublicada();
+
+            // Chama
+            await chamar(fora, "PUT", `/api/registros/${nc.id}/aprovador`, 403, { usuarioId: qa.usuario.id });
+            await chamar(fora, "PUT", `/api/registros/${ID_INEXISTENTE}/aprovador`, 403, { usuarioId: qa.usuario.id });
+        },
+    );
+
+    // A conferência da colaboração vem depois da trava do item: uma remoção no meio espera, e o PUT vê o editor já
+    // fora. Com a conferência antes da trava, o PUT dava 200 com quem já não trabalha no item (A7)
+    it("o editor removido dos colaboradores no meio do PUT recebe 403 (A7, Q23)", async () => {
+        // Prepara (o qa entra antes: o item não fica sem colaborador, RN-12)
+        const { editor, gerente, aprovador, qa, nc } = await ncPublicada();
+        await chamar(gerente, "POST", `/api/registros/${nc.id}/colaboradores`, 200, { colaboradores: [qa.usuario.id] });
+        const pausa = pausarNoMeio(registroRepository, "travar", () =>
+            statusDe(gerente, "DELETE", `/api/registros/${nc.id}/colaboradores`, {
+                colaboradores: [editor.usuario.id],
+            }),
+        );
+
+        // Chama
+        await chamar(editor, "PUT", `/api/registros/${nc.id}/aprovador`, 403, { usuarioId: qa.usuario.id });
+
+        // Confere
+        expect(await pausa.outra()).toBe(200);
+        expect(await aprovadoresDe(nc.id)).toEqual([aprovador.usuario.id]);
     });
 
     it("com o item em aprovação, quem não é gerente recebe 403 antes de saber se o usuário existe (L5, RN-47)", async () => {
@@ -525,6 +624,33 @@ describe("Atribuições conforme o estado do item (RN-47)", () => {
 
         // Confere
         expect(await aprovadoresDe(contencao.id)).not.toContain(qa.usuario.id);
+    });
+
+    it.each(definitivos)("%s recusa o EDITOR colaborador trocar o aprovador (409, Q23)", async (estado) => {
+        // Prepara
+        const { editor, qa, contencao } = await levarContencaoAte(estado);
+
+        // Chama
+        await chamar(editor, "PUT", `/api/registros/${contencao.id}/aprovador`, 409, { usuarioId: qa.usuario.id });
+
+        // Confere
+        expect(await aprovadoresDe(contencao.id)).not.toContain(qa.usuario.id);
+    });
+
+    it("EM_APROVACAO: o EDITOR colaborador recebe 403; depois de retirar, define (Q23, RN-48)", async () => {
+        // Prepara
+        const { editor, qa, contencao } = await levarContencaoAte("EM_APROVACAO");
+
+        // Chama
+        const recusa = await chamar(editor, "PUT", `/api/registros/${contencao.id}/aprovador`, 403, {
+            usuarioId: qa.usuario.id,
+        });
+        await chamar(editor, "POST", `/api/contencoes/${contencao.id}/retirar`, 200);
+        await chamar(editor, "PUT", `/api/registros/${contencao.id}/aprovador`, 200, { usuarioId: qa.usuario.id });
+
+        // Confere
+        expect(recusa).toEqual({ mensagem: "Com o item em aprovação, só o gerente troca o aprovador." });
+        expect(await aprovadoresDe(contencao.id)).toEqual([qa.usuario.id]);
     });
 
     it("EM_APROVACAO: só o gerente troca o aprovador (B17, RN-47)", async () => {

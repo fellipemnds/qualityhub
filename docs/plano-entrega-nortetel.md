@@ -67,7 +67,7 @@ Capacidade ≈ 8 h/dia, ~32 h em 4 dias.
 | #   | Item                                                                           | Tamanho                         | Sem ele, a equipe faz…                                                  |
 | --- | ------------------------------------------------------------------------------ | ------------------------------- | ----------------------------------------------------------------------- |
 | B1  | Anexos sem a M7 (M3, envio com nova tentativa, câmera, volume, `restaurar.sh`) | ~5,5 h; migration e dependência | A foto vai pelo canal de hoje, com o código da NC; a evidência em texto |
-| B2  | Q23: o colaborador define o aprovador                                          | S                               | A analista define pela Triagem                                          |
+| B2  | Q23: o colaborador define o aprovador. **Feito** 04/12                         | S                               | A analista define pela Triagem                                          |
 | B3  | M6 e Q26 (o "como verificar", ao menos uma causa direta). **Feito** 04/12      | 2S, migration                   | A analista confere ao aprovar                                           |
 | B4  | Filtros da T-04 (busca, setor, sem aprovador, vencido)                         | M + S                           | Visões Todas e Minhas e o Ctrl F                                        |
 | B5  | Relatórios mínimos (abertas e atrasados, em tabela)                            | 2M + S                          | A lista e a planilha                                                    |
@@ -278,18 +278,18 @@ migration** (a regra do §1: só até o deploy de sábado, e nada aqui precisa).
 `/verificar` e um commit; conferidos no navegador a 1280 e a 375 px. **O código congela sábado às 15h**: o que não
 estiver verde até lá fica fora do deploy.
 
-| Ordem | Item                                                                                   | Tamanho | Backend                                                  |
-| ----- | -------------------------------------------------------------------------------------- | ------- | -------------------------------------------------------- |
-| 1     | B8 · link clicável nas descrições (só `http` e `https`) ✅                             | S       | —                                                        |
-| 2     | Editar a hipótese depois de criada (descrição, causa, como verificar) ✅               | S       | — (o `PATCH /hipoteses/:id` já aceita)                   |
-| 3     | O **Assumir** da Triagem ✅                                                            | S       | — (o `PUT /registros/:id/aprovador` já existe)           |
-| 4     | O contador da aba se atualiza sozinho; as gavetas fechadas no celular ✅               | S       | —                                                        |
-| 5     | O texto do Gerente na tela de usuários, igual ao guia (sem "relatórios") ✅            | S       | —                                                        |
-| 6     | B6 · a lista do que falta **antes** do clique, nos filhos ✅                           | M + S   | Um checklist de envio por tipo, como o da NC             |
-| 7     | B7 · o histórico da NC, só leitura ✅                                                  | M + S   | Uma rota que lê a `Auditoria` da NC e dos filhos         |
-| 8     | B4 · os filtros da lista de NCs (busca, setor, sem aprovador, vencido) ✅              | M + S   | Quatro filtros novos no `GET /nc`                        |
-| 9     | B2 · Q23, o colaborador define o aprovador — **permissão: plano aprovado por Matthew** | S       | A ação de definir aprovador aceita o colaborador do item |
-| 10    | B5 · relatórios mínimos (abertas e atrasadas, em tabela)                               | 2M + S  | Duas rotas de contagem                                   |
+| Ordem | Item                                                                                      | Tamanho | Backend                                                  |
+| ----- | ----------------------------------------------------------------------------------------- | ------- | -------------------------------------------------------- |
+| 1     | B8 · link clicável nas descrições (só `http` e `https`) ✅                                | S       | —                                                        |
+| 2     | Editar a hipótese depois de criada (descrição, causa, como verificar) ✅                  | S       | — (o `PATCH /hipoteses/:id` já aceita)                   |
+| 3     | O **Assumir** da Triagem ✅                                                               | S       | — (o `PUT /registros/:id/aprovador` já existe)           |
+| 4     | O contador da aba se atualiza sozinho; as gavetas fechadas no celular ✅                  | S       | —                                                        |
+| 5     | O texto do Gerente na tela de usuários, igual ao guia (sem "relatórios") ✅               | S       | —                                                        |
+| 6     | B6 · a lista do que falta **antes** do clique, nos filhos ✅                              | M + S   | Um checklist de envio por tipo, como o da NC             |
+| 7     | B7 · o histórico da NC, só leitura ✅                                                     | M + S   | Uma rota que lê a `Auditoria` da NC e dos filhos         |
+| 8     | B4 · os filtros da lista de NCs (busca, setor, sem aprovador, vencido) ✅                 | M + S   | Quatro filtros novos no `GET /nc`                        |
+| 9     | B2 · Q23, o colaborador define o aprovador — **permissão: plano aprovado por Matthew** ✅ | S       | A ação de definir aprovador aceita o colaborador do item |
+| 10    | B5 · relatórios mínimos (abertas e atrasadas, em tabela)                                  | 2M + S  | Duas rotas de contagem                                   |
 
 **Sexta:** de 1 a 8. **Sexta à noite:** o plano do B2 (permissão, `planejador` com esforço alto) para Matthew aprovar.
 **Sábado de manhã:** o B2, depois o B5. **Ordem de sacrifício** (se o tempo apertar): o B5, depois o B4, depois o B7.

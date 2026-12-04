@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { podeNoPainel } from "./atribuicoes";
 
-describe("podeNoPainel (RN-18, RN-47)", () => {
+describe("podeNoPainel (RN-18, RN-47, Q23)", () => {
     it.each([
         ["o editor, no rascunho", "RASCUNHO", ["EDITOR"], { responsaveis: true, aprovador: false }],
         ["o aprovador, aberto", "ABERTO", ["APROVADOR"], { responsaveis: false, aprovador: true }],
@@ -23,5 +23,15 @@ describe("podeNoPainel (RN-18, RN-47)", () => {
         ["quem só vê", "ABERTO", ["VISUALIZADOR"], { responsaveis: false, aprovador: false }],
     ] as const)("%s", (_quem, estado, papeis, esperado) => {
         expect(podeNoPainel(estado, [...papeis])).toEqual(esperado);
+    });
+
+    // Q23: o EDITOR define o aprovador só nos itens em que é responsável, e só com o item editável
+    it.each([
+        ["responsável, aberto", "ABERTO", true, true],
+        ["de fora, aberto", "ABERTO", false, false],
+        ["responsável, em aprovação", "EM_APROVACAO", true, false],
+        ["responsável, fechado", "FECHADO", true, false],
+    ] as const)("o editor %s", (_caso, estado, souResponsavel, aprovador) => {
+        expect(podeNoPainel(estado, ["EDITOR"], souResponsavel).aprovador).toBe(aprovador);
     });
 });

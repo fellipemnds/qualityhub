@@ -257,11 +257,12 @@ existem mais).
 
 Ações novas em `compartilhado/permissoes/catalogo.ts`:
 
-| Ação                            | Papéis                           | Usada em                                                                                                             |
-| ------------------------------- | -------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `ANEXAR`                        | `EDITOR`, `APROVADOR`, `GERENTE` | Enviar e remover anexo (com atribuição de colaborador). `APROVADOR` entra porque o QA anexa evidência na Verificação |
-| `GERENCIAR_SETORES`             | `ADMIN`                          | Criar, renomear, desativar e reativar setores                                                                        |
-| `TROCAR_APROVADOR_EM_APROVACAO` | `GERENTE`                        | Trocar o aprovador de item `EM_APROVACAO` (RN-47, B17). O limite de estado fica no service; o catálogo diz só quem   |
+| Ação                                 | Papéis                           | Usada em                                                                                                                                        |
+| ------------------------------------ | -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ANEXAR`                             | `EDITOR`, `APROVADOR`, `GERENTE` | Enviar e remover anexo (com atribuição de colaborador). `APROVADOR` entra porque o QA anexa evidência na Verificação                            |
+| `GERENCIAR_SETORES`                  | `ADMIN`                          | Criar, renomear, desativar e reativar setores                                                                                                   |
+| `DEFINIR_APROVADOR_COMO_COLABORADOR` | `EDITOR`                         | Definir o aprovador dos itens em que é colaborador (Q23, B2 da entrega). O "neste item" fica no service, conferido depois da trava do item (A7) |
+| `TROCAR_APROVADOR_EM_APROVACAO`      | `GERENTE`                        | Trocar o aprovador de item `EM_APROVACAO` (RN-47, B17). O limite de estado fica no service; o catálogo diz só quem                              |
 
 Comentar (`COMENTAR`), relatórios (`GERAR_RELATORIOS`) e usuários
 (`GERENCIAR_USUARIOS`) já existem. A busca de pessoas e o feed usam
@@ -756,3 +757,4 @@ Com Matthew, em 2026-09-24.
 | 2026-12-03 | v1.66 — B38 registrado e corrigido (entrega, T01): a trava de "app parado" do `restaurar.sh` pelo DNS interno, não pelo `/api/saude`                                                                                             |
 | 2026-12-04 | v1.67 — M6 aplicada (entrega, B3): `Hipotese.comoVerificar`, o número do Ishikawa exigido, as hipóteses na guarda (409)                                                                                                          |
 | 2026-12-04 | v1.68 — nível B (entrega): `GET /registros/:id/o-que-falta` (B6), `GET /nc/:id/historico` (B7) e os filtros do `GET /nc` (B4)                                                                                                    |
+| 2026-12-04 | v1.69 — B2 da entrega (Q23): a ação `DEFINIR_APROVADOR_COMO_COLABORADOR` no catálogo                                                                                                                                             |

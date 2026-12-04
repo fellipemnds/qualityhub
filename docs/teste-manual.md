@@ -30,7 +30,8 @@ Marque ✓ ou ✗ em cada linha. Um ✗ vira um relato (§4) antes de seguir.
 
 - [ ] A NC nova aparece nas Pendências do APROVADOR e do GERENTE em
       **Triagem**; não aparece para o EDITOR.
-- [ ] **Definir aprovador** no painel de atribuições: a Triagem some.
+- [ ] **Definir aprovador** no painel de atribuições: a Triagem some. O EDITOR
+      que criou a NC também vê o botão (Q23); um EDITOR de fora, não.
 - [ ] **Nova classificação** (o EDITOR não vê o botão): Maior ou Menor e a
       justificativa → Publicar → Enviar para aprovação → Aprovar. A etapa
       da NC muda.

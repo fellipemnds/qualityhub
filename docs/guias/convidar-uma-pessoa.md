@@ -4,7 +4,8 @@ Para o ADMIN. Leva 1 minuto.
 
 1. No menu de baixo, **Usuários** → **Novo usuário**.
 2. Preencha o nome, o e-mail e o setor, e marque os papéis:
-    - **Editor**: registra NCs e trabalha nos itens (contenção, investigação, ações).
+    - **Editor**: registra NCs, trabalha nos itens (contenção, investigação, ações) e escolhe o aprovador dos itens em
+      que trabalha.
     - **Aprovador**: classifica, aprova ou reprova e verifica a eficácia.
     - **Gerente**: faz o do editor, cancela, reabre e troca aprovadores (para aprovar, ligue também Aprovador).
     - **Visualizador**: só consulta.

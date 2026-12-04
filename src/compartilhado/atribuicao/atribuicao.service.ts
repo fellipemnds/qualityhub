@@ -172,15 +172,24 @@ export const atribuicaoService = {
     async definirAprovador(registroId: string, aprovadorId: string, ator: Ator) {
         return prisma.$transaction(async (tx) => {
             // A permissão vem antes de qualquer busca: quem não pode definir aprovador não aprende nada com a resposta, nem se
-            // o usuário escolhido existe, nem se ele é aprovador (auditoria L5)
-            const papelAtor = temPapel(ator, "DEFINIR_APROVADOR");
+            // o item ou o usuário escolhido existem, nem se ele é aprovador (auditoria L5)
+            const semPermissao = new SemPermissaoError(
+                "Você não tem permissões suficientes para gerenciar aprovadores.",
+            );
+            const porPapel = temPapel(ator, "DEFINIR_APROVADOR");
 
-            if (!papelAtor) {
-                throw new SemPermissaoError("Você não tem permissões suficientes para gerenciar aprovadores.");
+            if (!porPapel && !temPapel(ator, "DEFINIR_APROVADOR_COMO_COLABORADOR")) {
+                throw semPermissao;
             }
 
-            // Trava o item antes de ler o aprovador atual: uma troca no meio espera e troca de novo (B36)
+            // Trava o item antes de ler o aprovador atual: uma troca no meio espera e troca de novo (B36). A colaboração
+            // (Q23) também é conferida depois da trava: uma remoção no meio espera (A7)
             await registroRepository.travar(tx, registroId);
+
+            if (!porPapel && !(await atribuicaoRepository.ehColaborador(tx, registroId, ator.id))) {
+                throw semPermissao;
+            }
+
             const registro = await registroRepository.buscarPorId(tx, registroId);
 
             if (registro === null) {

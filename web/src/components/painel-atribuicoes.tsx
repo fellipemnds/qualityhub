@@ -36,13 +36,13 @@ export function PainelAtribuicoes({ registroId, estado }: { registroId: string; 
             cache.invalidateQueries({ queryKey: ["/api/pendencias"] }),
         ]);
     const { recusa, executar } = useAcao(recarregar);
-    const pode = podeNoPainel(estado, eu?.papeis ?? []);
 
     const pessoas = atribuicoes.data?.status === 200 ? atribuicoes.data.data.itensDaPagina : [];
     const temFuncao = (funcao: "COLABORADOR" | "APROVADOR") =>
         pessoas.filter((p) => p.funcoes.some((f) => f.funcao === funcao)).map((p) => p.id);
     const responsaveis = temFuncao("COLABORADOR");
     const aprovador = temFuncao("APROVADOR")[0];
+    const pode = podeNoPainel(estado, eu?.papeis ?? [], responsaveis.includes(eu?.id ?? ""));
 
     function pedirRemocao(id: string, nome: string) {
         setConfirmacao({
