@@ -1,5 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { ChevronLeft, CircleAlert } from "lucide-react";
+import { CircleAlert } from "lucide-react";
 import { type FormEvent, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import {
@@ -17,7 +17,7 @@ import {
     useListarAtribuicoes,
 } from "@/api/gerado";
 import { CampoSetor } from "@/components/campo-setor";
-import { CapaDoItem } from "@/components/capa-do-item";
+import { AcoesNoCelular, CapaDoItem } from "@/components/capa-do-item";
 import { ChecklistFechamento } from "@/components/checklist-fechamento";
 import { Confirmar, type PedidoDeConfirmacao } from "@/components/confirmar";
 import { DialogoMotivo, type PedidoDeMotivo } from "@/components/dialogo-motivo";
@@ -40,6 +40,8 @@ import { ROTULO } from "@/lib/rotulos";
 import { useEu } from "@/lib/sessao";
 
 type NC = BuscarPorIdNC200;
+
+const FORMULARIO = "dados-da-nc";
 
 // T-06 Detalhe da NC (ui-ux.md §7.3), na T13 da entrega: a capa (código, título, estado, etapa, indicadores e as
 // ações) e os Dados, editáveis por quem colabora enquanto ela está em rascunho ou aberta; o checklist e os itens
@@ -108,10 +110,8 @@ function PaginaDaNC({ nc }: { nc: NC }) {
     const { recusa, executar } = useAcao(recarregar);
 
     // As funções da pessoa nesta NC: enquanto a lista não chega, nenhuma (a barra aparece sem as ações dela)
-    const minhas =
-        atribuicoes.data?.status === 200
-            ? (atribuicoes.data.data.itensDaPagina.find((p) => p.id === eu?.id)?.funcoes.map((f) => f.funcao) ?? [])
-            : [];
+    const envolvidos = atribuicoes.data?.status === 200 ? atribuicoes.data.data.itensDaPagina : [];
+    const minhas = envolvidos.find((p) => p.id === eu?.id)?.funcoes.map((f) => f.funcao) ?? [];
     const acoes = acoesDisponiveis({
         tipo: "NAO_CONFORMIDADE",
         estado: nc.estado,
@@ -224,27 +224,27 @@ function PaginaDaNC({ nc }: { nc: NC }) {
         void salvar();
     }
 
+    const barra = {
+        acoes,
+        aoFazer: fazer,
+        nomes: { SUBMETER: "Enviar para fechamento", CANCELAR: "Cancelar a NC…" },
+        salvar: edita ? { form: FORMULARIO, sujo, salvo } : undefined,
+    };
+
     return (
         <article className="mx-auto flex max-w-4xl flex-col gap-6">
-            <Link
-                to="/ncs"
-                className="inline-flex w-fit items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
-            >
-                <ChevronLeft className="size-4" aria-hidden />
-                NCs
-            </Link>
-
             <CapaDoItem
-                codigo={codigo}
-                titulo={nc.titulo?.trim() || "Sem título"}
+                {...barra}
+                titulo={`${codigo} · ${nc.titulo?.trim() || "Sem título"}`}
                 estado={nc.estado}
-                acoes={acoes}
-                aoFazer={fazer}
-                nomes={{ SUBMETER: "Enviar para fechamento", CANCELAR: "Cancelar a NC…" }}
-                aoLadoDoEstado={<EtapaNC etapa={nc.etapa} />}
-            >
-                <IndicadoresDaNC indicadores={nc.indicadores} />
-            </CapaDoItem>
+                aoLadoDoEstado={
+                    <>
+                        <EtapaNC etapa={nc.etapa} />
+                        <IndicadoresDaNC indicadores={nc.indicadores} />
+                    </>
+                }
+                envolvidos={envolvidos}
+            />
 
             {recusa && <ListaDoQueFalta status={recusa.status} corpo={recusa.corpo} />}
 
@@ -263,7 +263,7 @@ function PaginaDaNC({ nc }: { nc: NC }) {
                     Dados
                 </h2>
                 {edita ? (
-                    <form onSubmit={enviar} className="mt-6 flex flex-col gap-8" noValidate>
+                    <form id={FORMULARIO} onSubmit={enviar} className="mt-6 flex flex-col gap-8" noValidate>
                         <Grupo titulo="O que aconteceu">
                             <Campo id="titulo" rotulo="Título" ajuda="Pelo menos 5 caracteres.">
                                 <Input
@@ -359,16 +359,6 @@ function PaginaDaNC({ nc }: { nc: NC }) {
                                 </Campo>
                             </Grupo>
                         )}
-                        <div className="flex items-center gap-3">
-                            <Button type="submit" variant="outline" disabled={!sujo}>
-                                Salvar
-                            </Button>
-                            {salvo && !sujo && (
-                                <span role="status" className="text-sm text-muted-foreground">
-                                    Salvo.
-                                </span>
-                            )}
-                        </div>
                     </form>
                 ) : (
                     <DadosParaLer nc={nc} />
@@ -380,6 +370,7 @@ function PaginaDaNC({ nc }: { nc: NC }) {
             <PainelAtribuicoes registroId={nc.id} estado={nc.estado} />
             <SecaoAnexos registroId={nc.id} edita={edita} />
             <HistoricoNC ncId={nc.id} />
+            <AcoesNoCelular {...barra} />
 
             <DialogoMotivo pedido={motivo} aoFechar={() => setMotivo(null)} />
             <Confirmar pedido={confirmacao} aoFechar={() => setConfirmacao(null)} />

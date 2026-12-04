@@ -1,9 +1,9 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { ChevronLeft, CircleAlert, ListChecks } from "lucide-react";
+import { CircleAlert, Clock, ListChecks, TriangleAlert } from "lucide-react";
 import { type FormEvent, type ReactNode, useState } from "react";
-import { Link, useNavigate } from "react-router";
+import { useNavigate } from "react-router";
 import { useBuscarPorIdNC, useListarAtribuicoes, useOQueFalta } from "@/api/gerado";
-import { CapaDoItem } from "@/components/capa-do-item";
+import { AcoesNoCelular, CapaDoItem } from "@/components/capa-do-item";
 import { Confirmar, type PedidoDeConfirmacao } from "@/components/confirmar";
 import { DialogoEfeito, type PedidoDeEfeito } from "@/components/dialogo-efeito";
 import { DialogoMotivo, type PedidoDeMotivo } from "@/components/dialogo-motivo";
@@ -12,7 +12,6 @@ import { ListaDoQueFalta } from "@/components/lista-do-que-falta";
 import { PainelAtribuicoes } from "@/components/painel-atribuicoes";
 import { SecaoAnexos } from "@/components/secao-anexos";
 import { TextoComLinks } from "@/components/texto-com-links";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
@@ -20,6 +19,7 @@ import { type RespostaDaApi, useAcao } from "@/lib/acao";
 import { type AcaoDoItem, acoesDisponiveis } from "@/lib/acoes-disponiveis";
 import { diaNaTela, hojeEmSaoPaulo } from "@/lib/datas";
 import { itensDoQueFalta } from "@/lib/o-que-falta";
+import { textoDoPrazo } from "@/lib/pendencias";
 import { ROTULO } from "@/lib/rotulos";
 import { useEu } from "@/lib/sessao";
 import { type CampoDoItem, type ConfigDoItem, efeitoDaConclusao, type Valores } from "./config";
@@ -41,7 +41,11 @@ type ItemBase = {
     ultimoMotivoReprovacao: string | null;
     // Só a Ação Corretiva
     planoAprovado?: boolean;
+    // A Ação Corretiva e a Verificação
+    prazo?: string | null;
 };
+
+const FORMULARIO = "dados-do-item";
 
 // T-07 Detalhe do item filho (fluxo-app.md): a mesma página para os tipos, pela tabela do config.ts. O caminho de
 // volta para a NC, a capa com a barra de ações, o formulário (ou a leitura), as atribuições e os anexos. `extra` é o
@@ -78,10 +82,8 @@ export function PaginaDoItem<Item extends ItemBase, Corpo>({
     // Uma transição do item muda a NC (a etapa, os itens, o checklist), as atribuições e as pendências: recarrega tudo
     const { recusa, executar } = useAcao(() => cache.invalidateQueries());
 
-    const minhas =
-        atribuicoes.data?.status === 200
-            ? (atribuicoes.data.data.itensDaPagina.find((p) => p.id === eu?.id)?.funcoes.map((f) => f.funcao) ?? [])
-            : [];
+    const envolvidos = atribuicoes.data?.status === 200 ? atribuicoes.data.data.itensDaPagina : [];
+    const minhas = envolvidos.find((p) => p.id === eu?.id)?.funcoes.map((f) => f.funcao) ?? [];
     const acoes = acoesDisponiveis({
         tipo: config.tipo,
         estado: item.estado,
@@ -219,26 +221,31 @@ export function PaginaDoItem<Item extends ItemBase, Corpo>({
         void salvar();
     }
 
+    const barra = {
+        acoes,
+        aoFazer: fazer,
+        nomes: NOMES_NA_BARRA[config.tipo] ?? {},
+        salvar: edita ? { form: FORMULARIO, sujo, salvo } : undefined,
+    };
+
     return (
         <article className="mx-auto flex max-w-4xl flex-col gap-6">
-            <Link
-                to={`/ncs/${item.naoConformidadeId}`}
-                className="inline-flex w-fit max-w-full items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
-            >
-                <ChevronLeft className="size-4 shrink-0" aria-hidden />
-                <span className="truncate">
-                    {ncNaTela ? `${ncNaTela.codigo ?? "NC"} · ${ncNaTela.titulo ?? ""}` : "A NC"}
-                </span>
-            </Link>
-
             <CapaDoItem
-                codigo={codigo}
+                {...barra}
+                caminho={{
+                    para: `/ncs/${item.naoConformidadeId}`,
+                    rotulo: ncNaTela ? `${ncNaTela.codigo ?? "NC"} · ${ncNaTela.titulo ?? ""}` : "A NC",
+                    atual: codigo,
+                }}
                 titulo={ROTULO.tipo[config.tipo]}
                 estado={item.estado}
-                acoes={acoes}
-                aoFazer={fazer}
-                nomes={NOMES_NA_BARRA[config.tipo] ?? {}}
-                aoLadoDoEstado={aoLadoDoEstado}
+                aoLadoDoEstado={
+                    <>
+                        {aoLadoDoEstado}
+                        <Prazo prazo={item.prazo} estado={item.estado} />
+                    </>
+                }
+                envolvidos={envolvidos}
             />
 
             {recusa && <ListaDoQueFalta status={recusa.status} corpo={recusa.corpo} rotulos={rotulos} />}
@@ -276,7 +283,7 @@ export function PaginaDoItem<Item extends ItemBase, Corpo>({
                     {formulario?.titulo ?? "Dados"}
                 </h2>
                 {formulario ? (
-                    <form onSubmit={enviar} className="mt-6 flex flex-col gap-8" noValidate>
+                    <form id={FORMULARIO} onSubmit={enviar} className="mt-6 flex flex-col gap-8" noValidate>
                         {formulario.render({
                             edita,
                             aoMudar: (corpo) => {
@@ -285,10 +292,9 @@ export function PaginaDoItem<Item extends ItemBase, Corpo>({
                                 setSalvo(false);
                             },
                         })}
-                        {edita && <BotaoSalvar sujo={sujo} salvo={salvo} />}
                     </form>
                 ) : edita ? (
-                    <form onSubmit={enviar} className="mt-6 flex flex-col gap-8" noValidate>
+                    <form id={FORMULARIO} onSubmit={enviar} className="mt-6 flex flex-col gap-8" noValidate>
                         {grupos(config.campos).map(([grupo, campos]) => {
                             const lista = campos.map((campo) =>
                                 editaveis.includes(campo.id) ? (
@@ -317,7 +323,6 @@ export function PaginaDoItem<Item extends ItemBase, Corpo>({
                                 </div>
                             );
                         })}
-                        <BotaoSalvar sujo={sujo} salvo={salvo} />
                     </form>
                 ) : (
                     <dl className="mt-4 grid gap-x-6 gap-y-4 sm:grid-cols-[12rem_minmax(0,1fr)]">
@@ -336,6 +341,7 @@ export function PaginaDoItem<Item extends ItemBase, Corpo>({
             {extra}
             <PainelAtribuicoes registroId={item.id} estado={item.estado} comAprovador={config.decidir !== undefined} />
             <SecaoAnexos registroId={item.id} edita={edita} />
+            <AcoesNoCelular {...barra} />
 
             <DialogoMotivo pedido={motivo} aoFechar={() => setMotivo(null)} />
             <DialogoEfeito pedido={efeito} aoFechar={() => setEfeito(null)} />
@@ -344,18 +350,20 @@ export function PaginaDoItem<Item extends ItemBase, Corpo>({
     );
 }
 
-function BotaoSalvar({ sujo, salvo }: { sujo: boolean; salvo: boolean }) {
+// O prazo do item enquanto ele corre (a Ação Corretiva e a Verificação), em palavras; vencido em vermelho, com o ⚠
+// (a exceção da regra 1 do DESIGN.md). A mesma régua do backend: vence quando o dia dele já passou
+function Prazo({ prazo, estado }: { prazo?: string | null; estado: ItemBase["estado"] }) {
+    if (!prazo || estado === "FECHADO" || estado === "CANCELADO") return null;
+    const hoje = hojeEmSaoPaulo();
+    const vencido = prazo.slice(0, 10) < hoje;
+    const Icone = vencido ? TriangleAlert : Clock;
     return (
-        <div className="flex items-center gap-3">
-            <Button type="submit" variant="outline" disabled={!sujo}>
-                Salvar
-            </Button>
-            {salvo && !sujo && (
-                <span role="status" className="text-sm text-muted-foreground">
-                    Salvo.
-                </span>
-            )}
-        </div>
+        <span
+            className={`inline-flex items-center gap-1 text-sm ${vencido ? "font-medium text-estado-vencida" : "text-muted-foreground"}`}
+        >
+            <Icone className="size-4 shrink-0" aria-hidden />
+            {textoDoPrazo(prazo, hoje)}
+        </span>
     );
 }
 

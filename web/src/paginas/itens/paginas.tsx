@@ -1,5 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { Plus } from "lucide-react";
+import { CircleCheck, Plus } from "lucide-react";
 import { Link, useNavigate, useParams } from "react-router";
 import {
     type BuscarPorIdAcaoCorretiva200,
@@ -121,13 +121,6 @@ function VerificacaoComAcao({ verificacao }: { verificacao: BuscarPorIdVerificac
                         ultimoMotivoReprovacao: null,
                     }}
                     config={VERIFICACAO}
-                    aoLadoDoEstado={
-                        verificacao.prazo && (
-                            <span className="text-sm text-muted-foreground tabular-nums">
-                                Prazo {diaNaTela(verificacao.prazo)}
-                            </span>
-                        )
-                    }
                     extra={<SobreAAcao acao={acao} />}
                 />
             )}
@@ -164,8 +157,14 @@ function SobreAAcao({ acao }: { acao: BuscarPorIdAcaoCorretiva200 }) {
     );
 }
 
+// Um fato do item ao lado do estado (516:71589): o ícone e o texto, sem pílula, para não parecer um segundo estado
 function Selo({ children }: { children: string }) {
-    return <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium">{children}</span>;
+    return (
+        <span className="inline-flex items-center gap-1 text-sm">
+            <CircleCheck className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+            {children}
+        </span>
+    );
 }
 
 // As ações corretivas ligadas à investigação (T-07, a particularidade da Investigação), com a "Nova ação corretiva",
