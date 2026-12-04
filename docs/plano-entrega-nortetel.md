@@ -186,7 +186,11 @@ Antes: Matthew manda o e-mail (com o corte) e faz o merge do PR #16.
   a limpeza de órfãos (nível C) e a foto HEIC do iPhone, não conferida num aparelho.
 
 - **T14 · `GET /pendencias`: Aprovar, Corrigir, Continuar rascunho, Triagem** (M). Matthew revisa as regras
-  contra o `esquema-backend.md` §4.4.
+  contra o `esquema-backend.md` §4.4. **Feito** (2026-12-04, na nuvem, `72411c1`): `src/modulos/pendencia/`, a lista
+  inteira na ordem da urgência, com a NC de cada item e o motivo no Corrigir; teto de 200 com o `cortada`. A
+  Triagem só traz os tipos com aprovação (a Verificação fica de fora) e só para quem define aprovador. Fora: o
+  papel não é conferido no Aprovar, no Corrigir e no Continuar rascunho (quem perdeu o papel e continua atribuído
+  vê o item e recebe 403 ao agir). A revisão de Matthew fica para a volta.
 - **T15 · `GET /pendencias`: Executar, Verificar, Submeter para fechamento e o prazo** (M).
 - **T16 · Painel de atribuições** (M).
 - **T17 · T-06: checklist de fechamento e itens da NC** (S).

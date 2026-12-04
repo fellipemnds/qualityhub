@@ -150,8 +150,10 @@ abaixo são **exceções de prazo**, de Matthew, e valem para esta entrega.
   2026-12-04), em vez da paginação por cursor. As pendências de uma
   pessoa são poucas, e a tela agrupa por tipo; cortar no meio de um
   grupo confundiria. A trava L4 do `app.test.ts` (toda lista paginada)
-  ganha a exceção dela num commit próprio, aprovado por Matthew
-  (`CONSTRAINTS.md` §6), como já têm o checklist e os setores.
+  ganharia a exceção dela num commit próprio, aprovado por Matthew
+  (`CONSTRAINTS.md` §6). Na T14, a exceção não foi precisa: a resposta é
+  um objeto, `{ itens, cortada }`, e não um array solto, e o `cortada`
+  diz à tela que a lista passou do teto. A trava ficou como estava.
 - **Link clicável nas descrições vai para o nível B** (Matthew,
   2026-12-04). Até lá, o endereço colado num texto aparece como texto.
   Quando entrar, só `http` e `https` viram link (nada de `javascript:`).
