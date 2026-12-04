@@ -79,17 +79,17 @@ Capacidade ≈ 8 h/dia, ~32 h em 4 dias.
 
 O plano de cada item, depois do deploy, em fases e tarefas, com a comparação com o Figma: `docs/plano-nivel-c.md`.
 
-| Item                                                                                                  | No lugar                                               |
-| ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
-| C4 inteira (feed, comentários, menções, Ctrl K, Tiptap)                                               | A conversa no canal de hoje, citando o código da NC    |
-| Q22 (colaborador e aprovador excludentes, Classificação sem portão, Verificação só com o colaborador) | O backend segue a regra antiga; escrito para o auditor |
-| M7 (apelido e foto)                                                                                   | O avatar com as iniciais                               |
-| T-08 completa (régua, gráficos, comparação, PDF)                                                      | A planilha                                             |
-| C8 (teclado completo, atalhos, a janela "?")                                                          | O teclado básico do shadcn                             |
-| A Investigação no celular, uma etapa por tela                                                         | A mesma página, empilhada                              |
-| Agrupar por etapa, contagens de setores, "Em andamento com ela", validade do convite                  | Lista simples; convite de 72 h                         |
-| Prism, brilho, "O mais urgente", esqueletos com forma, faixa de resumo                                | Um "Carregando…" padrão                                |
-| QH-3, QH-7, Redocly, homologação, PWA, "reduzir movimento", "Andon" nos documentos, limpeza de órfãos | —                                                      |
+| Item                                                                                                                                                | No lugar                                            |
+| --------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| C4 inteira (feed, comentários, menções, Ctrl K, Tiptap)                                                                                             | A conversa no canal de hoje, citando o código da NC |
+| Q22 (colaborador e aprovador excludentes, Classificação sem portão, Verificação só com o colaborador). **Feito** 04/12, puxada do nível C (Matthew) | —                                                   |
+| M7 (apelido e foto)                                                                                                                                 | O avatar com as iniciais                            |
+| T-08 completa (régua, gráficos, comparação, PDF)                                                                                                    | A planilha                                          |
+| C8 (teclado completo, atalhos, a janela "?")                                                                                                        | O teclado básico do shadcn                          |
+| A Investigação no celular, uma etapa por tela                                                                                                       | A mesma página, empilhada                           |
+| Agrupar por etapa, contagens de setores, "Em andamento com ela", validade do convite                                                                | Lista simples; convite de 72 h                      |
+| Prism, brilho, "O mais urgente", esqueletos com forma, faixa de resumo                                                                              | Um "Carregando…" padrão                             |
+| QH-3, QH-7, Redocly, homologação, PWA, "reduzir movimento", "Andon" nos documentos, limpeza de órfãos                                               | —                                                   |
 
 ## 4. O grafo de dependências
 
@@ -335,7 +335,7 @@ Nenhuma tira teste, cobertura ou check (`CONSTRAINTS.md` §6). O corte é no esc
 | Convite de 72 h vencendo no fim de semana             | Médio             | Setores na sexta, pessoas a partir de domingo à noite                                                        |
 | CI lento e `diff-cover` a 100%                        | Médio             | Backend no começo do dia; merge à noite                                                                      |
 | `osv-scanner` barrando dependência nova               | Médio             | O A não tem dependência nova                                                                                 |
-| Q22 fora: a analista aprova a própria classificação   | Médio (auditoria) | Escrito na lista para o auditor                                                                              |
+| Q22 fora: a analista aprova a própria classificação   | Médio (auditoria) | ~~Escrito na lista para o auditor~~ A Q22 entrou em 04/12 (Matthew): o risco saiu                            |
 | Tela confusa sem o teste G3                           | Médio             | Risco aceito; planilha em paralelo; T23 no celular                                                           |
 | Front que Matthew não escreveu                        | Médio             | Ele revisa a `calcularEtapa`, a `acoesDisponiveis` e as pendências; passeio guiado na volta                  |
 
@@ -347,7 +347,7 @@ Nenhuma tira teste, cobertura ou check (`CONSTRAINTS.md` §6). O corte é no esc
    discussão na hora: (1) a A3 completa (T10, T20, T21; a investigação fica a básica da T18, com o texto
    livre); (2) a parte de Executar, Verificar e Fechar das pendências (T15); (3) as pendências restantes (T14,
    T22). O deploy final continua às 18h de domingo, fixo.
-3. **Q22 fora da entrega** **Sim (Matthew, 02/12).**, escrita na lista? Recomendado: sim.
+3. **Q22 fora da entrega** **Sim (Matthew, 02/12).**, escrita na lista? Recomendado: sim. **Revisto em 04/12:** a equipe só usa na volta das férias, e a Q22 entrou junto com o B2.
 4. **Testar em produção no sábado **Sim (Matthew, 02/12).** e zerar o banco no domingo**, antes das pessoas reais? Recomendado: sim.
 5. **Congelamento no domingo** **Sim (Matthew, 02/12).** (sem migration; só consertos a partir das 15h; deploy às 18h)?
 6. **Formato dos guias (D1a):** **Sim (Matthew, 02/12).** Markdown curto por jornada, com capturas, exportado em PDF? Recomendado: sim.

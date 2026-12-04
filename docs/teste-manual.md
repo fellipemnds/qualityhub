@@ -33,8 +33,10 @@ Marque ✓ ou ✗ em cada linha. Um ✗ vira um relato (§4) antes de seguir.
 - [ ] **Definir aprovador** no painel de atribuições: a Triagem some. O EDITOR
       que criou a NC também vê o botão (Q23); um EDITOR de fora, não.
 - [ ] **Nova classificação** (o EDITOR não vê o botão): Maior ou Menor e a
-      justificativa → Publicar → Enviar para aprovação → Aprovar. A etapa
-      da NC muda.
+      justificativa → Publicar → **Concluir classificação…** (sem aprovação,
+      Q22): **Fechada**. A etapa da NC muda.
+- [ ] Quem é responsável pela NC tenta **Definir aprovador** com o próprio
+      nome: a recusa diz para sair dos responsáveis antes (Q22).
 
 ### J3 — Contenção, com uma reprovação (EDITOR + APROVADOR)
 

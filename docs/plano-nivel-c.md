@@ -35,6 +35,9 @@ Tamanhos como no plano de implementação: S (1–2 arquivos), M (3–5), L (div
 
 ### Fase C-1: Q22, a regra de quem aprova (risco alto, primeiro)
 
+**Feita em 2026-12-04, na entrega** (Matthew puxou do nível C: a equipe só usa na volta das férias, e o banco é zerado
+antes, então o levantamento 1.1 não teve dado real a tratar). Falta só o índice único no banco, a decidir (ver o PR #21).
+
 Skills: `planejador` (xhigh), `doubt-driven-development`, `test-driven-development`. Conversa com a analista antes.
 
 | #   | Tarefa                                                                                                          | Pronto quando                                                                                                                                                           | Depende | Tamanho |

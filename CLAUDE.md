@@ -260,8 +260,16 @@ Matthew usa a extensão do Biome no VS Code (Prettier desinstalado).
 
 ## Particularidades por entidade (as pegadinhas reais)
 
+- **Colaborador e aprovador excludentes (Q22)**: a mesma pessoa não é
+  responsável e aprovadora do mesmo item. O `definirAprovador` e o
+  `adicionarColaboradores` recusam com 409 (dizendo o que fazer), e o
+  `herdarAprovadorDaNC` não herda quem já é colaborador do filho (chamar
+  depois de gravar os colaboradores). Sem exceção.
 - **`Classificacao`**: só `APROVADOR`/`GERENTE` cria/edita/publica/
-  submete/exclui (RN-20) — usa a ação `CLASSIFICAR`, não as genéricas.
+  conclui/exclui (RN-20) — usa a ação `CLASSIFICAR`, não as genéricas.
+  **Sem portão (Q22)**: conclui direto (`POST /classificacoes/:id/concluir`,
+  o `cicloVidaService.concluir` com a ação `CLASSIFICAR`), nasce sem
+  aprovador e não aceita um.
 - **`Investigacao`**: `causaRaiz` e `causaDireta` são campos de texto
   simples (não tabelas) — decisão tomada depois de mapear o processo
   real com a analista de qualidade. `Hipotese` é tabela de apoio, sem
@@ -283,8 +291,9 @@ Matthew usa a extensão do Biome no VS Code (Prettier desinstalado).
   409) e não há mais nada a submeter (B2). Nos testes, o degrau
   `"PLANO_APROVADO"` do `levarAcaoCorretivaAte` é esse `ABERTO`.
 - **`Verificacao`**: nunca criada diretamente pelo usuário — só nasce
-  via `finalizarExecucaoAcaoCorretiva`. Sem portão, conclui direto
-  (`concluir()`). O `resultado` da conclusão dispara lógica automática:
+  via `finalizarExecucaoAcaoCorretiva`, só com o colaborador (Q22). Sem
+  portão, conclui direto (`concluir()`, ação `CONCLUIR_VERIFICACAO`; a
+  auditoria grava `CONCLUIR`). O `resultado` da conclusão dispara lógica automática:
   `PARCIALMENTE_EFICAZ` cria nova `AcaoCorretiva` (mesma investigação);
   `NAO_EFICAZ` reabre a `Investigacao` e a `NaoConformidade`
   automaticamente.

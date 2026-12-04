@@ -157,6 +157,16 @@ abaixo são **exceções de prazo**, de Matthew, e valem para esta entrega.
 - **Link clicável nas descrições vai para o nível B** (Matthew,
   2026-12-04). Até lá, o endereço colado num texto aparece como texto.
   Quando entrar, só `http` e `https` viram link (nada de `javascript:`).
+- **A Q22 entra na entrega** (Matthew, 2026-12-04; revê o corte de 02/12).
+  A equipe só usa o sistema na volta das férias e o banco é zerado antes,
+  então este é o momento mais barato de mudar a regra de aprovação: não há
+  dado real para migrar. Colaborador e aprovador excludentes por item, sem
+  exceção e sem segundo aprovador por ora (a analista gere o caminho de
+  três passos: incluir outro responsável, sair, aprovar); a Classificação e
+  a Verificação sem portão; o filho não herda o aprovador que já é
+  colaborador dele. O `cicloVidaService.concluir` passou a receber a ação
+  de permissão, e a ação auditada virou `CONCLUIR` (era
+  `CONCLUIR_VERIFICACAO`).
 
 ### Antes da C0 — o Andon como SaaS (sessão de `idea-refine`, 2026-11-03)
 

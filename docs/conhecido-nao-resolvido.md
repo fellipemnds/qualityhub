@@ -6,20 +6,20 @@ nem deixa alguém fazer o que o papel não permite: são limites, não falhas. A
 
 ## 1. No tratamento da NC
 
-| O que falta                                                                                   | No lugar                                                      |
-| --------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| O número da causa da hipótese é o de hoje no Ishikawa: tirar uma causa renumera as seguintes  | A linha avisa; Editar a hipótese e escolher a causa de novo   |
-| O "Check de efetividade" da A3 (o resumo das verificações)                                    | Abrir cada ação e a verificação dela pela seção Contramedidas |
-| A classificação passa por aprovação, e a verificação pode ter o mesmo aprovador da ação (Q22) | O fluxo de hoje; escrito para o auditor                       |
-| O histórico da NC não mostra o motivo da reprovação e do cancelamento                         | O motivo da última reprovação fica no topo do item            |
+| O que falta                                                                                  | No lugar                                                      |
+| -------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| O número da causa da hipótese é o de hoje no Ishikawa: tirar uma causa renumera as seguintes | A linha avisa; Editar a hipótese e escolher a causa de novo   |
+| O "Check de efetividade" da A3 (o resumo das verificações)                                   | Abrir cada ação e a verificação dela pela seção Contramedidas |
+| O histórico da NC não mostra o motivo da reprovação e do cancelamento                        | O motivo da última reprovação fica no topo do item            |
 
 ## 2. Nas Pendências
 
-| O que falta                                                                     | No lugar                                                    |
-| ------------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| O rascunho sem código aparece só como "Rascunho · Contenção", sem o texto       | A NC de cada um aparece embaixo; abrir para ver             |
-| Sem a coluna "Suas NCs"                                                         | A lista de NCs, visão Minhas                                |
-| Quem perdeu o papel e continua atribuído ainda vê o item em Aprovar ou Corrigir | Ao agir, recebe "sem permissão"; o ADMIN troca a atribuição |
+| O que falta                                                                                                                                 | No lugar                                                                                                   |
+| ------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| O rascunho sem código aparece só como "Rascunho · Contenção", sem o texto                                                                   | A NC de cada um aparece embaixo; abrir para ver                                                            |
+| Sem a coluna "Suas NCs"                                                                                                                     | A lista de NCs, visão Minhas                                                                               |
+| Quem perdeu o papel e continua atribuído ainda vê o item em Aprovar ou Corrigir                                                             | Ao agir, recebe "sem permissão"; o ADMIN troca a atribuição                                                |
+| Quem é responsável pela NC (quem a criou, por exemplo) e clica Assumir na Triagem recebe a recusa: quem trabalha no item não o aprova (Q22) | Outro aprovador assume; com uma aprovadora só, ela inclui outro responsável, sai dos responsáveis e assume |
 
 ## 3. Fora desta entrega
 
@@ -43,3 +43,4 @@ nem deixa alguém fazer o que o papel não permite: são limites, não falhas. A
 | 2026-12-04 | v1.3 — a lista do que falta antes do clique (B6), o histórico da NC (B7) e os filtros da lista (B4)      |
 | 2026-12-04 | v1.4 — o colaborador define o aprovador do item (B2, Q23)                                                |
 | 2026-12-04 | v1.5 — os relatórios mínimos (B5): as NCs abertas por setor e por origem, e as atrasadas                 |
+| 2026-12-04 | v1.6 — a Q22 feita: sai a linha da aprovação; entra o Assumir de quem é responsável pela NC              |
