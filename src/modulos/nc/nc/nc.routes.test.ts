@@ -359,6 +359,19 @@ describe("GET /nc/:id/historico", () => {
         expect(proximoCursor).toBeNull();
     });
 
+    it("as verificações entram pelas ações (elas não apontam para a NC)", async () => {
+        // Prepara: a verificação nasce da execução da ação
+        const { editor, nc, verificacao } = await levarVerificacaoAte("ABERTO");
+
+        // Chama
+        const { itensDaPagina } = await chamar(editor, "GET", `/api/nc/${nc.id}/historico?limit=100`, 200);
+
+        // Confere
+        expect(itensDaPagina).toContainEqual(
+            expect.objectContaining({ tipo: "VERIFICACAO", registroId: verificacao.id, acao: "GERAR_VERIFICACAO" }),
+        );
+    });
+
     it("em páginas: o cursor continua de onde a anterior parou, sem repetir", async () => {
         // Prepara: a NC tem quatro linhas (rascunho, edição, publicação e aprovador)
         const { editor, nc } = await ncPublicada();
