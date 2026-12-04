@@ -205,7 +205,11 @@ Antes: Matthew manda o e-mail (com o corte) e faz o merge do PR #16.
   páginas dos itens respondem "Esta tela está chegando" até a T18. Sem o responsável de cada item (o `filhos` da API
   não o traz) e sem o medidor do checklist. Conferido no navegador (1280 e 375 px).
 - **T18 · A página do item (T-07): Classificação, Contenção e Investigação básica** (M); uma tabela de
-  configuração por tipo; o ciclo fecha já no sábado.
+  configuração por tipo; o ciclo fecha já no sábado. **Feito** (2026-12-04, na nuvem, `4688b10`): a `PaginaDoItem`
+  comum com a tabela `paginas/itens/config.ts` (testada) e a capa comum `CapaDoItem` (a da NC também). A
+  investigação guarda o A3 em texto livre em `conteudo.textoLivre` (a T20 precisa ler esse formato), com as ações
+  ligadas e a "Nova ação corretiva"; sem as hipóteses (T21). O ciclo fechou no navegador: classificação, contenção
+  reprovada e reenviada, investigação, envio e aprovação da NC.
 - **T19 · Ação Corretiva e Verificação** (M), com o `DialogoEfeito`. **Nunca se corta.**
 - **Checkpoint (noite, PC de casa):** merge; `backup.sh agora`; **deploy 2**; Matthew roda as jornadas J1 a
   J8 no celular, em produção, até "Concluída"; decide zerar o banco no domingo (pergunta 4).
