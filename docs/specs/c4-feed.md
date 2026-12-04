@@ -1,8 +1,7 @@
 # Spec da C-4: o feed, os comentários e as menções — V1
 
-**Estado:** as decisões D-1 a D-6 foram aprovadas por Matthew em 2026-12-04, como recomendadas ("pode seguir o que você
-recomendar"). A **D-7** (mencionar anexos) foi pedida por ele no mesmo dia; a forma dela espera o ok. Item 4.1 do
-`docs/plano-nivel-c.md`. Nenhum código da C-4 começa antes da aprovação desta versão.
+**Estado:** aprovada por Matthew em 2026-12-04: as decisões D-1 a D-6 como recomendadas e a D-7 (mencionar anexos
+com o `#`, só os da própria NC). Item 4.1 do `docs/plano-nivel-c.md`. A 4.2 começa pelo plano do `planejador`.
 
 ## 1. Objetivo
 
@@ -63,7 +62,7 @@ conversa e a evidência morarem no mesmo lugar: quem abre a NC entende o que aco
 - **(D-6, aprovada) Quem é mencionado:** com `@`, pessoa **ativa** que vê as NCs; outra → 409 com o nome e o motivo.
   Com `#`, item **publicado** com código, de qualquer NC (a busca por código do esquema, `GET /registros/busca`,
   RN-11; a rota ainda não existe e nasce na 4.5).
-- **(D-7, espera o ok) Mencionar anexos com o mesmo `#`, não com um terceiro caractere.** O padrão das ferramentas
+- **(D-7, aprovada) Mencionar anexos com o mesmo `#`, não com um terceiro caractere.** O padrão das ferramentas
   conhecidas é ter **dois** gatilhos: o de pessoa (`@`) e o de "coisa" (`#` no GitHub e no Slack; o `@` faz tudo no
   Notion e no Linear). Nenhuma usa `*` ou `.`, e os dois brigam com o texto comum: o `.` termina toda frase, e o `*` é
   o negrito de quem digita Markdown. Então o `#` sugere os itens e, num grupo próprio, os **anexos da NC e dos filhos
@@ -160,4 +159,4 @@ ação de auditoria da exclusão de comentário. Não mexe em dado existente; ai
 
 ## 10. Perguntas abertas
 
-1. **D-7:** o `#` para itens e anexos, só os anexos da própria NC. Ok?
+Nenhuma (a D-7 foi aprovada em 2026-12-04).
