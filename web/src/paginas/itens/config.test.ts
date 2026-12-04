@@ -31,22 +31,13 @@ describe("a tabela dos itens (T-07)", () => {
         });
     });
 
-    it("a investigação: o método vai sempre, e a análise vai e volta pelo conteudo.textoLivre", () => {
-        const corpo = INVESTIGACAO.corpo(
-            { realProblema: "", analise: " 5 porquês ", causaDireta: "", causaRaiz: "" },
-            iv,
-        );
-        expect(corpo).toEqual({
+    it("a investigação: o corpo sai da A3, com o método sempre (o formulário da A3 tem os testes dele)", () => {
+        expect(INVESTIGACAO.corpo({}, { ...iv, conteudo: { textoLivre: "Notas" } })).toMatchObject({
             realProblema: undefined,
             metodo: "A3_SPS",
-            conteudo: { textoLivre: "5 porquês" },
+            conteudo: { textoLivre: "Notas" },
             causaDireta: null,
-            causaRaiz: null,
         });
-        expect(INVESTIGACAO.corpo({ analise: "" }, iv).conteudo).toBeNull();
-        const lido = { realProblema: null, conteudo: { textoLivre: "5 porquês" }, causaDireta: null, causaRaiz: null };
-        expect(INVESTIGACAO.valores(lido).analise).toBe("5 porquês");
-        expect(INVESTIGACAO.valores({ ...lido, conteudo: { outro: 1 } }).analise).toBe("");
     });
 
     it("só a classificação não se cancela; a verificação não tem portão nem rascunho", () => {

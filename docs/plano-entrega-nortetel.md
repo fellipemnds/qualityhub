@@ -224,7 +224,12 @@ Antes: Matthew manda o e-mail (com o corte) e faz o merge do PR #16.
 
 Congelamento: nenhuma migration; a partir das 15h, só consertos; deploy final às 18h.
 
-- **T20 · A3: as seções** (M): Ishikawa como 6 listas numeradas, 5 porquês, índice ✓ ◐ ○ (função pura).
+- **T20 · A3: as seções** (M): Ishikawa como 6 listas numeradas, 5 porquês, índice ✓ ◐ ○ (função pura). **Feito**
+  (2026-12-05, madrugada, na nuvem): o `FormularioA3` (8 seções na ordem do A3, com o índice ✓ ◐ ○ fixo ao lado no
+  computador e em cima no celular) e as funções puras em `paginas/itens/a3.ts` (testadas, com mutação). Tudo vai no
+  `conteudo` da investigação, sem migration; o `textoLivre` da T18 aparece em "Anotações" enquanto tiver algo. O
+  Ishikawa conta como completo com 1 causa (decisão de produto pendente, no handoff). Conferido no navegador (1280 e
+  375 px): do 1 ao 6 de 8, a causa do meio tirada sem embaralhar as outras, e o aprovador só lê.
 - **T21 · A3: hipóteses e contramedidas** (M).
 - **T22 · T-03 Minhas pendências e o contador** (M), com a formatação do prazo testada.
 - **T23 · Teste de ponta a ponta e consertos** (M; **nunca se corta**): `docs/teste-manual.md` (QH-10).
