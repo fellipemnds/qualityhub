@@ -4,7 +4,18 @@ import type { BuscarPorIdInvestigacao200 } from "@/api/gerado";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { CATEGORIAS, corpoDaA3, type EstadoDaEtapa, etapasDaA3, PORQUES, type TelaDaA3, telaDaA3 } from "./a3";
+import {
+    CATEGORIAS,
+    causasNumeradas,
+    corpoDaA3,
+    type EstadoDaEtapa,
+    estadoDasHipoteses,
+    etapasDaA3,
+    PORQUES,
+    type TelaDaA3,
+    telaDaA3,
+} from "./a3";
+import { Hipoteses } from "./hipoteses";
 
 type Corpo = ReturnType<typeof corpoDaA3>;
 
@@ -14,6 +25,8 @@ const FRASE: Record<string, string> = {
     descricao: "O que aconteceu: onde, quando e quanto.",
     realProblema: "O problema de fato, separado do sintoma. Pelo menos 20 caracteres.",
     ishikawa: "As causas possíveis em cada categoria. O número de cada causa é o que a hipótese cita.",
+    hipoteses:
+        "O que pode ter provocado o problema, cada uma ligada a uma causa do Ishikawa. Fica salva na hora; para enviar, todas classificadas.",
     causaDireta: "O que provocou o problema. Pelo menos 20 caracteres.",
     porques: "Da causa direta até a causa raiz, um porquê por vez.",
     causaRaiz: "A origem que, corrigida, impede a volta do problema. Pelo menos 20 caracteres.",
@@ -29,8 +42,8 @@ const SIMBOLO: Record<EstadoDaEtapa, { sinal: string; nome: string }> = {
 
 // A A3 numa página (fluxo-app.md J4, ui-ux.md §7.5; no celular empilhada, decisão 7 do plano da entrega): o índice
 // com o estado de cada etapa, fixo ao rolar no computador, e uma seção por etapa. Quem não edita lê a mesma página.
-// As contramedidas são o cartão das ações, logo abaixo. shortcut: sem as hipóteses (T21) e sem o Check de
-// efetividade, que espera o andamento das verificações
+// As contramedidas são o cartão das ações, logo abaixo. shortcut: sem o Check de efetividade, que espera o andamento
+// das verificações
 export function FormularioA3({
     investigacao,
     edita,
@@ -44,7 +57,10 @@ export function FormularioA3({
     // As anotações da investigação básica aparecem enquanto existirem quando a página abre: apagar o texto não some
     // com o campo no meio da edição
     const [temAnotacoes] = useState(() => tela.textoLivre.trim() !== "");
-    const etapas = etapasDaA3(tela, investigacao.acoesCorretivas.length);
+    const etapas = etapasDaA3(tela, {
+        contramedidas: investigacao.acoesCorretivas.length,
+        hipoteses: estadoDasHipoteses(investigacao.hipoteses),
+    });
     const completas = etapas.filter((e) => e.estado === "cheia").length;
 
     function mudar(parte: Partial<TelaDaA3>) {
@@ -106,6 +122,14 @@ export function FormularioA3({
                 </Secao>
                 <Secao id="ishikawa" titulo="Ishikawa">
                     <Ishikawa tela={tela} edita={edita} aoMudar={(ishikawa) => mudar({ ishikawa })} />
+                </Secao>
+                <Secao id="hipoteses" titulo="Hipóteses">
+                    <Hipoteses
+                        investigacaoId={investigacao.id}
+                        hipoteses={investigacao.hipoteses}
+                        causas={causasNumeradas(tela)}
+                        edita={edita}
+                    />
                 </Secao>
                 <Secao id="causaDireta" titulo="Causa direta">
                     {textoLongo("causaDireta")}

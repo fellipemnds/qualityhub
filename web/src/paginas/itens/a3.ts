@@ -77,7 +77,19 @@ export type EstadoDaEtapa = "cheia" | "parcial" | "vazia";
 // As etapas do índice, na ordem do A3 (J4). Os textos com mínimo (o real problema e as causas, 20 caracteres, como o
 // backend pede para enviar) ficam parciais abaixo dele; os porquês, parciais até os cinco. shortcut: o Ishikawa
 // conta cheio com uma causa, sem exigir as seis categorias, até Matthew decidir a régua; sem o Check de efetividade
-export function etapasDaA3(a: TelaDaA3, contramedidas: number): { id: string; nome: string; estado: EstadoDaEtapa }[] {
+// As hipóteses ficam completas como o envio da investigação pede (hipoteseFechamentoSchema): todas com a descrição e a
+// classificação. shortcut: sem o "como verificar" (M6, L13), que pede migration e espera passar o congelamento
+export function estadoDasHipoteses(
+    hipoteses: { descricao: string | null; classificacao: string | null }[],
+): EstadoDaEtapa {
+    if (hipoteses.length === 0) return "vazia";
+    return hipoteses.every((h) => h.descricao?.trim() && h.classificacao) ? "cheia" : "parcial";
+}
+
+export function etapasDaA3(
+    a: TelaDaA3,
+    { contramedidas, hipoteses }: { contramedidas: number; hipoteses: EstadoDaEtapa },
+): { id: string; nome: string; estado: EstadoDaEtapa }[] {
     const comMinimo = (v: string, minimo: number): EstadoDaEtapa =>
         !v.trim() ? "vazia" : v.trim().length >= minimo ? "cheia" : "parcial";
     const preenchidos = a.porques.filter((p) => p.trim()).length;
@@ -86,6 +98,7 @@ export function etapasDaA3(a: TelaDaA3, contramedidas: number): { id: string; no
         { id: "descricao", nome: "Descrição", estado: comMinimo(a.descricao, 1) },
         { id: "realProblema", nome: "Real problema", estado: comMinimo(a.realProblema, 20) },
         { id: "ishikawa", nome: "Ishikawa", estado: causasNumeradas(a).length > 0 ? "cheia" : "vazia" },
+        { id: "hipoteses", nome: "Hipóteses", estado: hipoteses },
         { id: "causaDireta", nome: "Causa direta", estado: comMinimo(a.causaDireta, 20) },
         {
             id: "porques",

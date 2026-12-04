@@ -230,7 +230,12 @@ Congelamento: nenhuma migration; a partir das 15h, só consertos; deploy final �
   `conteudo` da investigação, sem migration; o `textoLivre` da T18 aparece em "Anotações" enquanto tiver algo. O
   Ishikawa conta como completo com 1 causa (decisão de produto pendente, no handoff). Conferido no navegador (1280 e
   375 px): do 1 ao 6 de 8, a causa do meio tirada sem embaralhar as outras, e o aprovador só lê.
-- **T21 · A3: hipóteses e contramedidas** (M).
+- **T21 · A3: hipóteses e contramedidas** (M). **Feito** (2026-12-04, madrugada, na nuvem): a seção Hipóteses na
+  A3 (`paginas/itens/hipoteses.tsx`), pelas rotas que já existiam (L1), salva na hora como as contramedidas: criar
+  com a causa do Ishikawa, classificar na linha, apagar; entra no índice (9 etapas), completa como o envio pede. As
+  contramedidas são o cartão das ações (T18/T19). **Sem o `comoVerificar`** (M6, L13: pede migration, e o domingo
+  congela) e sem editar a descrição depois de criada (corte do domingo). No caminho, um bug da tela antes de sair:
+  o "Adicionar" num `form` dentro do form da página disparava o Salvar da A3. Conferido no navegador (1280 e 375 px).
 - **T22 · T-03 Minhas pendências e o contador** (M), com a formatação do prazo testada.
 - **T23 · Teste de ponta a ponta e consertos** (M; **nunca se corta**): `docs/teste-manual.md` (QH-10).
 - **T24 · Guia de operação e a lista "conhecido e não resolvido"** (S).

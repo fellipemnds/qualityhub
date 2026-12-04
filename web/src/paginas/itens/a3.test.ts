@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { causasNumeradas, conteudoDaA3, etapasDaA3, PORQUES, telaDaA3 } from "./a3";
+import { causasNumeradas, conteudoDaA3, estadoDasHipoteses, etapasDaA3, PORQUES, telaDaA3 } from "./a3";
 
 const vazia = { realProblema: null, conteudo: null, causaDireta: null, causaRaiz: null };
 
@@ -53,12 +53,15 @@ describe("a A3 no conteudo da investigação", () => {
         a.causaDireta = "Broca gasta";
         a.causaRaiz = "Não havia troca programada de ferramenta.";
         a.porques = ["1", "2", "", "", ""];
-        const estado = Object.fromEntries(etapasDaA3(a, 0).map((e) => [e.id, e.estado]));
+        const estado = Object.fromEntries(
+            etapasDaA3(a, { contramedidas: 0, hipoteses: "vazia" }).map((e) => [e.id, e.estado]),
+        );
         expect(estado).toEqual({
             percepcaoInicial: "cheia",
             descricao: "vazia",
             realProblema: "parcial",
             ishikawa: "vazia",
+            hipoteses: "vazia",
             causaDireta: "parcial",
             porques: "parcial",
             causaRaiz: "cheia",
@@ -67,8 +70,18 @@ describe("a A3 no conteudo da investigação", () => {
         a.porques = ["1", "2", "3", "4", "5"];
         a.ishikawa.medicao = ["Paquímetro descalibrado"];
         a.causaRaiz = "Sem troca";
-        const depois = Object.fromEntries(etapasDaA3(a, 1).map((e) => [e.id, e.estado]));
+        const depois = Object.fromEntries(
+            etapasDaA3(a, { contramedidas: 1, hipoteses: "parcial" }).map((e) => [e.id, e.estado]),
+        );
         expect([depois.porques, depois.ishikawa, depois.contramedidas]).toEqual(["cheia", "cheia", "cheia"]);
         expect(depois.causaRaiz).toBe("parcial");
+    });
+
+    it("as hipóteses: completas só com a descrição e a classificação de todas, como o envio pede", () => {
+        expect(estadoDasHipoteses([])).toBe("vazia");
+        const completa = { descricao: "Broca gasta", classificacao: "CAUSA_DIRETA" };
+        expect(estadoDasHipoteses([completa])).toBe("cheia");
+        expect(estadoDasHipoteses([completa, { descricao: "Rotação", classificacao: null }])).toBe("parcial");
+        expect(estadoDasHipoteses([{ descricao: "  ", classificacao: "SEM_RELACAO" }])).toBe("parcial");
     });
 });
