@@ -17,6 +17,8 @@ type Estado = keyof typeof ROTULO.estado;
 const NA_BARRA: Partial<Record<AcaoDoItem, string>> = {
     PUBLICAR: "Publicar",
     SUBMETER: "Enviar para aprovação",
+    FINALIZAR_EXECUCAO: "Finalizar execução…",
+    CONCLUIR: "Concluir verificação…",
     APROVAR: "Aprovar",
     REPROVAR: "Reprovar…",
     REABRIR: "Reabrir…",

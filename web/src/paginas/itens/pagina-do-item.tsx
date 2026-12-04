@@ -5,8 +5,9 @@ import { Link, useNavigate } from "react-router";
 import { useBuscarPorIdNC, useListarAtribuicoes } from "@/api/gerado";
 import { CapaDoItem } from "@/components/capa-do-item";
 import { Confirmar, type PedidoDeConfirmacao } from "@/components/confirmar";
+import { DialogoEfeito, type PedidoDeEfeito } from "@/components/dialogo-efeito";
 import { DialogoMotivo, type PedidoDeMotivo } from "@/components/dialogo-motivo";
-import { Campo } from "@/components/formulario";
+import { Campo, Grupo } from "@/components/formulario";
 import { ListaDoQueFalta } from "@/components/lista-do-que-falta";
 import { PainelAtribuicoes } from "@/components/painel-atribuicoes";
 import { SecaoAnexos } from "@/components/secao-anexos";
@@ -19,7 +20,7 @@ import { type AcaoDoItem, acoesDisponiveis } from "@/lib/acoes-disponiveis";
 import { diaNaTela, hojeEmSaoPaulo } from "@/lib/datas";
 import { ROTULO } from "@/lib/rotulos";
 import { useEu } from "@/lib/sessao";
-import type { CampoDoItem, ConfigDoItem, Valores } from "./config";
+import { type CampoDoItem, type ConfigDoItem, efeitoDaConclusao, type Valores } from "./config";
 
 // O que a página usa de todo item filho, além dos campos do tipo
 type ItemBase = {
@@ -28,19 +29,24 @@ type ItemBase = {
     codigo: string | null;
     naoConformidadeId: string;
     ultimoMotivoReprovacao: string | null;
+    // Só a Ação Corretiva
+    planoAprovado?: boolean;
 };
 
 // T-07 Detalhe do item filho (fluxo-app.md): a mesma página para os tipos, pela tabela do config.ts. O caminho de
 // volta para a NC, a capa com a barra de ações, o formulário (ou a leitura), as atribuições e os anexos. `extra` é o
-// que só um tipo tem (as ações da investigação). shortcut: sem o atalho "Atividade deste item", que espera o feed
+// que só um tipo tem (as ações da investigação, o "Sobre a ação" da verificação), e `aoLadoDoEstado`, o selo do tipo
+// (o "Plano aprovado"). shortcut: sem o atalho "Atividade deste item", que espera o feed
 export function PaginaDoItem<Item extends ItemBase, Corpo>({
     item,
     config,
     extra,
+    aoLadoDoEstado,
 }: {
     item: Item;
     config: ConfigDoItem<Item, Corpo>;
     extra?: ReactNode;
+    aoLadoDoEstado?: ReactNode;
 }) {
     const eu = useEu();
     const navegar = useNavigate();
@@ -51,6 +57,7 @@ export function PaginaDoItem<Item extends ItemBase, Corpo>({
     const [sujo, setSujo] = useState(false);
     const [salvo, setSalvo] = useState(false);
     const [motivo, setMotivo] = useState<PedidoDeMotivo | null>(null);
+    const [efeito, setEfeito] = useState<PedidoDeEfeito | null>(null);
     const [confirmacao, setConfirmacao] = useState<PedidoDeConfirmacao | null>(null);
 
     // Uma transição do item muda a NC (a etapa, os itens, o checklist), as atribuições e as pendências: recarrega tudo
@@ -66,8 +73,10 @@ export function PaginaDoItem<Item extends ItemBase, Corpo>({
         papeis: eu?.papeis ?? [],
         colaborador: minhas.includes("COLABORADOR"),
         aprovador: minhas.includes("APROVADOR"),
-    }).filter((a) => a !== "CANCELAR" || config.cancelar);
+        planoAprovado: item.planoAprovado,
+    }).filter((a) => temChamada(config, a));
     const edita = acoes.includes("SALVAR");
+    const editaveis = config.editaveis?.(item) ?? config.campos.map((c) => c.id);
     const codigo = item.codigo ?? "Rascunho";
     const ncNaTela = nc.data?.status === 200 ? nc.data.data : null;
 
@@ -78,7 +87,7 @@ export function PaginaDoItem<Item extends ItemBase, Corpo>({
     }
 
     async function salvar() {
-        const deu = await executar(() => config.atualizar(item.id, config.corpo(valores)));
+        const deu = await executar(() => config.atualizar(item.id, config.corpo(valores, item)));
         if (deu) {
             setSujo(false);
             setSalvo(true);
@@ -98,24 +107,54 @@ export function PaginaDoItem<Item extends ItemBase, Corpo>({
         return true;
     };
 
+    // A barra só mostra o que tem chamada (temChamada), então cada caso confere a sua só para o TypeScript
     function fazer(acao: AcaoDoItem) {
-        const { cancelar } = config;
+        const { publicar, submeter, decidir, retirar, cancelar, excluirRascunho, finalizarExecucao, concluir } = config;
         switch (acao) {
             case "PUBLICAR":
-                return void comOQueEstaNaTela(() => config.publicar(item.id));
+                return publicar && void comOQueEstaNaTela(() => publicar(item.id));
             case "SUBMETER":
-                return void comOQueEstaNaTela(() => config.submeter(item.id));
+                return submeter && void comOQueEstaNaTela(() => submeter(item.id));
             case "APROVAR":
-                return void executar(() => config.decidir(item.id, { decisao: "APROVADO" }));
+                return decidir && void executar(() => decidir(item.id, { decisao: "APROVADO" }));
             case "RETIRAR":
-                return void executar(() => config.retirar(item.id));
+                return retirar && void executar(() => retirar(item.id));
             case "REPROVAR":
-                return setMotivo({
-                    titulo: `Reprovar ${config.nome}?`,
-                    texto: "Volta para aberto, para quem preenche corrigir. O seu motivo aparece no topo até o próximo envio.",
-                    botao: "Reprovar",
-                    fazer: comMotivo((m) => config.decidir(item.id, { decisao: "REPROVADO", motivo: m })),
+                return (
+                    decidir &&
+                    setMotivo({
+                        titulo: `Reprovar ${config.nome}?`,
+                        texto: "Volta para aberto, para quem preenche corrigir. O seu motivo aparece no topo até o próximo envio.",
+                        botao: "Reprovar",
+                        fazer: comMotivo((m) => decidir(item.id, { decisao: "REPROVADO", motivo: m })),
+                    })
+                );
+            case "FINALIZAR_EXECUCAO":
+                return (
+                    finalizarExecucao &&
+                    setEfeito({
+                        titulo: "Finalizar a execução?",
+                        texto: "A ação fecha, e a verificação da eficácia nasce aberta, para quem aprovou o plano, com o prazo nos dias abaixo.",
+                        botao: "Finalizar execução",
+                        pedeDias: true,
+                        fazer: (dias = 0) =>
+                            comOQueEstaNaTela(() => finalizarExecucao(item.id, { diasParaVerificar: dias })),
+                    })
+                );
+            case "CONCLUIR": {
+                if (!concluir) return;
+                const { titulo, texto, destrutivo } = efeitoDaConclusao(
+                    valores.resultado ?? "",
+                    ncNaTela?.codigo ?? "NC",
+                );
+                return setEfeito({
+                    titulo,
+                    texto,
+                    destrutivo,
+                    botao: "Concluir",
+                    fazer: () => comOQueEstaNaTela(() => concluir(item.id)),
                 });
+            }
             case "CANCELAR":
                 return (
                     cancelar &&
@@ -128,17 +167,20 @@ export function PaginaDoItem<Item extends ItemBase, Corpo>({
                     })
                 );
             case "EXCLUIR_RASCUNHO":
-                return setConfirmacao({
-                    titulo: "Excluir o rascunho?",
-                    texto: "Não dá para desfazer.",
-                    botao: "Excluir rascunho",
-                    fazer: async () => {
-                        await executar(
-                            () => config.excluirRascunho(item.id),
-                            () => void navegar(`/ncs/${item.naoConformidadeId}`, { replace: true }),
-                        );
-                    },
-                });
+                return (
+                    excluirRascunho &&
+                    setConfirmacao({
+                        titulo: "Excluir o rascunho?",
+                        texto: "Não dá para desfazer.",
+                        botao: "Excluir rascunho",
+                        fazer: async () => {
+                            await executar(
+                                () => excluirRascunho(item.id),
+                                () => void navegar(`/ncs/${item.naoConformidadeId}`, { replace: true }),
+                            );
+                        },
+                    })
+                );
             default:
                 return;
         }
@@ -167,6 +209,8 @@ export function PaginaDoItem<Item extends ItemBase, Corpo>({
                 estado={item.estado}
                 acoes={acoes}
                 aoFazer={fazer}
+                nomes={config.tipo === "ACAO_CORRETIVA" ? { SUBMETER: "Enviar o plano para aprovação" } : {}}
+                aoLadoDoEstado={aoLadoDoEstado}
             />
 
             {recusa && <ListaDoQueFalta status={recusa.status} corpo={recusa.corpo} />}
@@ -186,15 +230,35 @@ export function PaginaDoItem<Item extends ItemBase, Corpo>({
                     Dados
                 </h2>
                 {edita ? (
-                    <form onSubmit={enviar} className="mt-6 flex flex-col gap-5" noValidate>
-                        {config.campos.map((campo) => (
-                            <CampoEditavel
-                                key={campo.id}
-                                campo={campo}
-                                valor={valores[campo.id] ?? ""}
-                                aoMudar={(v) => mudar(campo.id, v)}
-                            />
-                        ))}
+                    <form onSubmit={enviar} className="mt-6 flex flex-col gap-8" noValidate>
+                        {grupos(config.campos).map(([grupo, campos]) => {
+                            const lista = campos.map((campo) =>
+                                editaveis.includes(campo.id) ? (
+                                    <CampoEditavel
+                                        key={campo.id}
+                                        campo={campo}
+                                        valor={valores[campo.id] ?? ""}
+                                        aoMudar={(v) => mudar(campo.id, v)}
+                                    />
+                                ) : (
+                                    <div key={campo.id} className="flex flex-col gap-1">
+                                        <p className="text-sm font-medium">{campo.rotulo}</p>
+                                        <p className="text-sm break-words whitespace-pre-line text-muted-foreground">
+                                            {naLeitura(campo, valores[campo.id] ?? "")}
+                                        </p>
+                                    </div>
+                                ),
+                            );
+                            return grupo ? (
+                                <Grupo key={grupo} titulo={grupo}>
+                                    {lista}
+                                </Grupo>
+                            ) : (
+                                <div key="campos" className="flex flex-col gap-5">
+                                    {lista}
+                                </div>
+                            );
+                        })}
                         <div className="flex items-center gap-3">
                             <Button type="submit" variant="outline" disabled={!sujo}>
                                 Salvar
@@ -225,9 +289,34 @@ export function PaginaDoItem<Item extends ItemBase, Corpo>({
             <SecaoAnexos registroId={item.id} edita={edita} />
 
             <DialogoMotivo pedido={motivo} aoFechar={() => setMotivo(null)} />
+            <DialogoEfeito pedido={efeito} aoFechar={() => setEfeito(null)} />
             <Confirmar pedido={confirmacao} aoFechar={() => setConfirmacao(null)} />
         </article>
     );
+}
+
+// Que ação da barra o tipo tem: a que não tem chamada na tabela não aparece
+function temChamada<I, C>(config: ConfigDoItem<I, C>, acao: AcaoDoItem): boolean {
+    const chamada: Partial<Record<AcaoDoItem, unknown>> = {
+        SALVAR: config.atualizar,
+        PUBLICAR: config.publicar,
+        EXCLUIR_RASCUNHO: config.excluirRascunho,
+        SUBMETER: config.submeter,
+        FINALIZAR_EXECUCAO: config.finalizarExecucao,
+        CONCLUIR: config.concluir,
+        RETIRAR: config.retirar,
+        APROVAR: config.decidir,
+        REPROVAR: config.decidir,
+        CANCELAR: config.cancelar,
+    };
+    return chamada[acao] !== undefined;
+}
+
+// Os campos em blocos, na ordem em que aparecem; sem bloco, um grupo só, sem título
+function grupos(campos: CampoDoItem[]): [string | undefined, CampoDoItem[]][] {
+    const blocos = new Map<string | undefined, CampoDoItem[]>();
+    for (const campo of campos) blocos.set(campo.grupo, [...(blocos.get(campo.grupo) ?? []), campo]);
+    return [...blocos];
 }
 
 function naLeitura(campo: CampoDoItem, valor: string) {
@@ -255,7 +344,7 @@ function CampoEditavel({
                     id={campo.id}
                     type="date"
                     className="w-fit"
-                    max={hojeEmSaoPaulo()}
+                    max={campo.futuro ? undefined : hojeEmSaoPaulo()}
                     value={valor}
                     onChange={(e) => aoMudar(e.target.value)}
                 />
