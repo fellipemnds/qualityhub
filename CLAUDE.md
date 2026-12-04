@@ -264,7 +264,8 @@ Matthew usa a extensão do Biome no VS Code (Prettier desinstalado).
   responsável e aprovadora do mesmo item. O `definirAprovador` e o
   `adicionarColaboradores` recusam com 409 (dizendo o que fazer), e o
   `herdarAprovadorDaNC` não herda quem já é colaborador do filho (chamar
-  depois de gravar os colaboradores). Sem exceção.
+  depois de gravar os colaboradores). Sem exceção. No banco, o índice
+  único `atribuicao_uma_funcao_por_pessoa` (`registroId`, `usuarioId`).
 - **`Classificacao`**: só `APROVADOR`/`GERENTE` cria/edita/publica/
   conclui/exclui (RN-20) — usa a ação `CLASSIFICAR`, não as genéricas.
   **Sem portão (Q22)**: conclui direto (`POST /classificacoes/:id/concluir`,

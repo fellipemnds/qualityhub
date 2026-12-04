@@ -166,7 +166,10 @@ abaixo são **exceções de prazo**, de Matthew, e valem para esta entrega.
   a Verificação sem portão; o filho não herda o aprovador que já é
   colaborador dele. O `cicloVidaService.concluir` passou a receber a ação
   de permissão, e a ação auditada virou `CONCLUIR` (era
-  `CONCLUIR_VERIFICACAO`).
+  `CONCLUIR_VERIFICACAO`). No banco, o índice único (item, pessoa) na
+  `Atribuicao`, com a limpeza antes: a produção entra vazia (só o ADMIN do
+  deploy), mas os bancos de desenvolvimento tinham a regra antiga, e o
+  `npm run preparar` falharia neles.
 
 ### Antes da C0 — o Andon como SaaS (sessão de `idea-refine`, 2026-11-03)
 

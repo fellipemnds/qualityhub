@@ -218,7 +218,11 @@ Q22: a `Classificacao` também sem portão (`portoes.ts`), concluída pelo
 `POST /classificacoes/:id/concluir` (o `cicloVidaService.concluir` recebe a
 ação, `CLASSIFICAR`; a auditoria grava `CONCLUIR` nos dois tipos); o
 `definirAprovador` e o `adicionarColaboradores` recusam a mesma pessoa nas
-duas funções (409); o `herdarAprovadorDaNC` não herda quem já é colaborador.
+duas funções (409); o `herdarAprovadorDaNC` não herda quem já é colaborador. No banco, o índice
+único `atribuicao_uma_funcao_por_pessoa` (`registroId`, `usuarioId`) é a
+segunda trava; a migration `20261204130000` apaga antes a linha de
+aprovador de quem também é colaborador do mesmo item (na produção, vazia,
+não apaga nada).
 
 ### M7 — `Usuario`: apelido e foto (nova, C5)
 
@@ -765,3 +769,4 @@ Com Matthew, em 2026-09-24.
 | 2026-12-04 | v1.69 — B2 da entrega (Q23): a ação `DEFINIR_APROVADOR_COMO_COLABORADOR` no catálogo                                                                                                                                             |
 | 2026-12-04 | v1.70 — B5 da entrega: `GET /relatorios/ncs-abertas` e `GET /relatorios/atrasados` (sem período; com teto de 200)                                                                                                                |
 | 2026-12-04 | v1.71 — Q22: colaborador e aprovador excludentes; a Classificação sem portão (`concluir` no lugar de `submeter`, `retirar` e `decidir`); a ação auditada `CONCLUIR`                                                              |
+| 2026-12-04 | v1.72 — Q22 no banco: o índice único `atribuicao_uma_funcao_por_pessoa` (`registroId`, `usuarioId`); a migration tira antes o aprovador de quem também é colaborador do item (dados da regra antiga)                             |

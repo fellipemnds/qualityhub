@@ -761,6 +761,24 @@ describe("GET /registros/:id/atribuicoes", () => {
 // Q22: quem é responsável pelo item não o aprova, e quem o aprova não é responsável por ele. Sem exceção: quem criou só
 // aprova saindo dos responsáveis
 describe("Responsável e aprovador excludentes (Q22)", () => {
+    // A segunda trava, no banco: um caminho de código novo que esqueça a regra recebe o erro do índice, não grava
+    it("o banco recusa a mesma pessoa nas duas funções do mesmo item (índice único)", async () => {
+        // Prepara: o aprovador da NC
+        const { aprovador, nc } = await ncPublicada();
+
+        // Chama e confere: direto no banco, por fora dos services
+        await expect(
+            prisma.atribuicao.create({
+                data: {
+                    registroId: nc.id,
+                    usuarioId: aprovador.usuario.id,
+                    atribuidoPorId: aprovador.usuario.id,
+                    funcao: "COLABORADOR",
+                },
+            }),
+        ).rejects.toMatchObject({ code: "P2002" });
+    });
+
     const colaboradoresDe = async (registroId: string) =>
         (await prisma.atribuicao.findMany({ where: { registroId, funcao: "COLABORADOR" } })).map((a) => a.usuarioId);
 

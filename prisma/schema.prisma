@@ -225,6 +225,8 @@ model Atribuicao {
 
   @@id([registroId, usuarioId, funcao])
   @@unique([registroId], where: { funcao: "APROVADOR" }, map: "atribuicao_um_aprovador")
+  // Quem trabalha no item não o aprova (Q22): uma pessoa, uma função por item
+  @@unique([registroId, usuarioId], map: "atribuicao_uma_funcao_por_pessoa")
 }
 
 // Auditoria
