@@ -1,5 +1,5 @@
 import type { FastifyReply, FastifyRequest } from "fastify";
-import type { ComentarInput, EditarComentarioInput } from "./comentario.schema.js";
+import type { ComentarInput, EditarComentarioInput, FeedQuery } from "./comentario.schema.js";
 import { comentarioService } from "./comentario.service.js";
 
 export const comentarioController = {
@@ -17,5 +17,9 @@ export const comentarioController = {
         await comentarioService.excluir(request.params.id, request.user);
 
         return reply.status(204).send();
+    },
+
+    async feed(request: FastifyRequest<{ Params: { id: string }; Querystring: FeedQuery }>) {
+        return comentarioService.feed(request.params.id, request.user, request.query);
     },
 };

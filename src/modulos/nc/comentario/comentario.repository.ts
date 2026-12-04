@@ -49,6 +49,18 @@ export const comentarioRepository = {
         await tx.comentario.delete({ where: { id } });
     },
 
+    // Os raízes da NC, do mais novo ao mais antigo, até limit + 1, cada um com as respostas na ordem em que chegaram
+    // (RN-34: um nível só, então a página nunca corta um fio ao meio). Um include só, sem uma consulta por raiz
+    async listarRaizesDaNC(cliente: ClientePrisma, ncId: string, pagina: { cursor?: string; limit: number }) {
+        const linhas = await cliente.comentario.findMany({
+            where: { naoConformidadeId: ncId, respostaAId: null, id: { lt: pagina.cursor } },
+            orderBy: { id: "desc" },
+            take: pagina.limit + 1,
+            select: { ...COMO_RESPOSTA, respostas: { select: COMO_RESPOSTA, orderBy: { id: "asc" } } },
+        });
+        return linhas.map((linha) => ({ ...comConteudo(linha), respostas: linha.respostas.map(comConteudo) }));
+    },
+
     async buscarPorId(cliente: ClientePrisma, id: string) {
         const linha = await cliente.comentario.findUnique({ where: { id }, select: COMO_RESPOSTA });
         return linha === null ? null : comConteudo(linha);

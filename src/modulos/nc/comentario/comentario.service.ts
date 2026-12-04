@@ -6,8 +6,10 @@ import { temPapel } from "../../../compartilhado/permissoes/pode-executar.js";
 import { prisma } from "../../../compartilhado/prisma/cliente.js";
 import type { ClientePrisma } from "../../../compartilhado/prisma/tipos.js";
 import { buscarRegistroDoTipoOuFalhar } from "../../../compartilhado/registro/buscar-registro-do-tipo.js";
+import { LIMITE_PADRAO_PAGINACAO, paginar } from "../../../compartilhado/registro/paginacao-cursor.js";
+import { eventosDaNC } from "../nc/eventos-da-nc.js";
 import { comentarioRepository, violouChaveEstrangeira } from "./comentario.repository.js";
-import type { ComentarInput, EditarComentarioInput } from "./comentario.schema.js";
+import type { ComentarInput, EditarComentarioInput, FeedQuery } from "./comentario.schema.js";
 
 // Trava e lê o comentário, na transação de quem vai editar ou excluir
 async function travarOuFalhar(tx: ClientePrisma, id: string) {
@@ -92,5 +94,34 @@ export const comentarioService = {
                 antes: comentario,
             });
         });
+    },
+
+    // A linha do tempo da NC (RF-11, Q25): os eventos da auditoria e os comentários, juntos pelo id. Os dois são UUIDv7,
+    // então o id é a ordem do tempo e serve de cursor único: cada fonte traz até limit + 1 linhas antes do cursor, e a
+    // junção corta no limit
+    async feed(ncId: string, ator: Ator, { cursor, limit: pedido, item, tipo }: FeedQuery) {
+        await buscarRegistroDoTipoOuFalhar(prisma, ncId, "NAO_CONFORMIDADE");
+
+        if (!temPapel(ator, "VISUALIZAR")) {
+            throw new SemPermissaoError("Você não tem permissões suficientes para visualizar.");
+        }
+
+        const limit = pedido ?? LIMITE_PADRAO_PAGINACAO;
+        const pagina = { cursor, limit };
+        const eventos = tipo === "COMENTARIOS" ? [] : await eventosDaNC(prisma, ncId, pagina, item);
+        // O comentário é da NC, não do item: com o filtro por item, só os eventos
+        const comentarios =
+            tipo === "EVENTOS" || item !== undefined
+                ? []
+                : await comentarioRepository.listarRaizesDaNC(prisma, ncId, pagina);
+
+        const linhas = [
+            ...eventos.map((evento) => ({ tipo: "EVENTO" as const, id: evento.id, evento })),
+            ...comentarios.map((comentario) => ({ tipo: "COMENTARIO" as const, ...comentario })),
+        ];
+        // A comparação simples do texto, a mesma do banco (C); o localeCompare ordenaria diferente e repetiria linha
+        linhas.sort((a, b) => (a.id < b.id ? 1 : -1));
+
+        return paginar(linhas, limit);
     },
 };

@@ -2,9 +2,16 @@ import type { FastifyInstance } from "fastify";
 import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import z from "zod";
 import { erroSchema } from "../../../compartilhado/errors/erro.schema.js";
+import { paginaSchema } from "../../../compartilhado/registro/paginacao-cursor.js";
 import { autenticar } from "../../../middlewares/autenticar.js";
 import { comentarioController } from "./comentario.controller.js";
-import { comentarioRespostaSchema, comentarSchema, editarComentarioSchema } from "./comentario.schema.js";
+import {
+    comentarioRespostaSchema,
+    comentarSchema,
+    editarComentarioSchema,
+    feedQuerySchema,
+    linhaDoFeedSchema,
+} from "./comentario.schema.js";
 
 // O :id é o da NC, e não :naoConformidadeId, para a rota entrar na trava do B23 do app.test.ts
 export async function comentarioRoutes(app: FastifyInstance) {
@@ -44,5 +51,18 @@ export async function comentarioRoutes(app: FastifyInstance) {
             response: { 204: z.null(), "4xx": erroSchema },
         },
         handler: comentarioController.excluir,
+    });
+
+    app.withTypeProvider<ZodTypeProvider>().route({
+        method: "GET",
+        url: "/nc/:id/feed",
+        onRequest: [autenticar],
+        schema: {
+            operationId: "feedNC",
+            params: z.object({ id: z.uuid() }),
+            querystring: feedQuerySchema,
+            response: { 200: paginaSchema(linhaDoFeedSchema), "4xx": erroSchema },
+        },
+        handler: comentarioController.feed,
     });
 }
