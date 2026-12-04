@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { diaNaTela, hojeEmSaoPaulo, ontemEmSaoPaulo } from "./datas";
+import { daquiADiasEmSaoPaulo, diaNaTela, hojeEmSaoPaulo, ontemEmSaoPaulo } from "./datas";
 
 describe("diaNaTela", () => {
     it("mostra o dia como DD/MM/AAAA, sem passar pelo fuso", () => {
@@ -30,5 +30,12 @@ describe("ontemEmSaoPaulo", () => {
 
     it("às 23h de São Paulo, o ontem é o do dia de São Paulo, não o do UTC", () => {
         expect(ontemEmSaoPaulo(new Date("2026-12-04T02:00:00.000Z"))).toBe("2026-12-02");
+    });
+});
+
+describe("daquiADiasEmSaoPaulo", () => {
+    it("conta a partir do dia de São Paulo, atravessando o mês e o ano", () => {
+        expect(daquiADiasEmSaoPaulo(15, new Date("2026-12-20T12:00:00.000Z"))).toBe("2027-01-04");
+        expect(daquiADiasEmSaoPaulo(30, new Date("2026-12-04T02:00:00.000Z"))).toBe("2027-01-02");
     });
 });

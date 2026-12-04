@@ -1,5 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { Camera, FileText, Paperclip, RotateCw, Trash2 } from "lucide-react";
+import { Camera, FileText, Paperclip, RotateCw, Trash2, Upload } from "lucide-react";
 import { useRef, useState } from "react";
 import { enviarAnexo, type ListarAnexos200ItensDaPaginaItem, removerAnexo, useListarAnexos } from "@/api/gerado";
 import { Confirmar, type PedidoDeConfirmacao } from "@/components/confirmar";
@@ -18,20 +18,14 @@ type Envio = { chave: number; arquivo: File; situacao: "enviando" | "falhou"; er
 const ESPERAS_MS = [1000, 3000, 8000];
 const esperar = (ms: number) => new Promise((pronto) => setTimeout(pronto, ms));
 
-// Os anexos de um item (TRD §8), na página dele: a lista para quem vê, o enviar e o remover para quem preenche. Cada
-// arquivo sobe numa requisição própria, com nova tentativa, sem segurar o resto da página
-export function SecaoAnexos({ registroId, edita }: { registroId: string; edita: boolean }) {
+// A fila dos envios de um item: cada arquivo sobe numa requisição própria, com nova tentativa, sem segurar o resto da
+// página. Fora da SecaoAnexos para a área de arrastar da Execução (516:71589) mandar para a mesma fila que o cartão mostra
+export function useEnviosDeAnexos(registroId: string) {
     const cache = useQueryClient();
-    // shortcut: os 100 primeiros anexos, sem o "Carregar mais"; passa disso só se um item juntar mais de 100 arquivos
-    const anexos = useListarAnexos(registroId, { limit: 100 });
     const [envios, setEnvios] = useState<Envio[]>([]);
-    const [confirmacao, setConfirmacao] = useState<PedidoDeConfirmacao | null>(null);
-    const arquivos = useRef<HTMLInputElement>(null);
-    const camera = useRef<HTMLInputElement>(null);
     const proximaChave = useRef(0);
 
     const recarregar = () => cache.invalidateQueries({ queryKey: [`/api/registros/${registroId}/anexos`] });
-    const { recusa, executar } = useAcao(recarregar);
 
     const mudarEnvio = (chave: number, mudanca: Partial<Envio> | null) =>
         setEnvios((atuais) =>
@@ -86,6 +80,26 @@ export function SecaoAnexos({ registroId, edita }: { registroId: string; edita: 
             if (!recusada) void enviar(chave, arquivo);
         }
     }
+
+    return { envios, escolher, enviar, mudarEnvio };
+}
+
+export type FilaDeEnvios = ReturnType<typeof useEnviosDeAnexos>;
+
+// Os anexos de um item (TRD §8), na página dele: a lista para quem vê, o enviar e o remover para quem preenche. `fila`
+// é a de fora, quando outra parte da página também envia (a Execução da Ação Corretiva); sem ela, a do cartão
+export function SecaoAnexos({ registroId, edita, fila }: { registroId: string; edita: boolean; fila?: FilaDeEnvios }) {
+    const cache = useQueryClient();
+    // shortcut: os 100 primeiros anexos, sem o "Carregar mais"; passa disso só se um item juntar mais de 100 arquivos
+    const anexos = useListarAnexos(registroId, { limit: 100 });
+    const propria = useEnviosDeAnexos(registroId);
+    const { envios, escolher, enviar, mudarEnvio } = fila ?? propria;
+    const [confirmacao, setConfirmacao] = useState<PedidoDeConfirmacao | null>(null);
+    const arquivos = useRef<HTMLInputElement>(null);
+    const camera = useRef<HTMLInputElement>(null);
+
+    const recarregar = () => cache.invalidateQueries({ queryKey: [`/api/registros/${registroId}/anexos`] });
+    const { recusa, executar } = useAcao(recarregar);
 
     function pedirRemocao(anexo: Anexo) {
         setConfirmacao({
@@ -268,5 +282,48 @@ function ItemDoAnexo({ anexo, aoRemover }: { anexo: Anexo; aoRemover?: () => voi
                 </Button>
             )}
         </li>
+    );
+}
+
+// A área de arrastar da Execução (516:71589): soltar ou clicar para escolher, para a mesma fila do cartão Anexos. É um
+// botão (o teclado chega e abre o seletor); o arrastar é o atalho de quem usa o mouse
+export function AreaDeArrastar({ fila, titulo }: { fila: FilaDeEnvios; titulo: string }) {
+    const entrada = useRef<HTMLInputElement>(null);
+    const [sobre, setSobre] = useState(false);
+    return (
+        <>
+            <button
+                type="button"
+                onClick={() => entrada.current?.click()}
+                onDragOver={(e) => {
+                    e.preventDefault();
+                    setSobre(true);
+                }}
+                onDragLeave={() => setSobre(false)}
+                onDrop={(e) => {
+                    e.preventDefault();
+                    setSobre(false);
+                    fila.escolher(e.dataTransfer.files);
+                }}
+                className={`flex w-full flex-col items-center justify-center gap-1 rounded-lg border border-dashed p-6 text-center text-sm hover:bg-muted/50 focus-visible:outline-2 focus-visible:outline-ring ${sobre ? "border-foreground bg-muted/50" : ""}`}
+            >
+                <Upload aria-hidden="true" className="size-5" />
+                <span className="font-medium">{titulo}</span>
+                <span className="text-xs text-muted-foreground">
+                    ou clique para escolher · JPEG, PNG, WebP ou PDF, até 10 MB
+                </span>
+            </button>
+            <input
+                ref={entrada}
+                type="file"
+                accept={TIPOS_ACEITOS}
+                multiple
+                hidden
+                onChange={(e) => {
+                    fila.escolher(e.target.files);
+                    e.target.value = "";
+                }}
+            />
+        </>
     );
 }

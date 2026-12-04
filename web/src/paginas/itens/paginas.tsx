@@ -1,5 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { CircleCheck, Plus } from "lucide-react";
+import { ChevronRight, CircleCheck, Plus } from "lucide-react";
 import { Link, useNavigate, useParams } from "react-router";
 import {
     type BuscarPorIdAcaoCorretiva200,
@@ -91,6 +91,9 @@ export function PaginaAcaoCorretiva() {
                     item={data}
                     config={ACAO_CORRETIVA}
                     aoLadoDoEstado={data.planoAprovado && <Selo>Plano aprovado</Selo>}
+                    noGrupo={{
+                        Plano: { depoisDe: "prazo", conteudo: <InvestigacaoDaAcao id={data.investigacaoId} /> },
+                    }}
                 />
             )}
         </TelaDaConsulta>
@@ -154,6 +157,29 @@ function SobreAAcao({ acao }: { acao: BuscarPorIdAcaoCorretiva200 }) {
                 ))}
             </dl>
         </section>
+    );
+}
+
+// A investigação de que a ação nasceu, no Plano (516:71511): o vínculo não muda (RN-49), então é só leitura
+function InvestigacaoDaAcao({ id }: { id: string }) {
+    const consulta = useBuscarPorIdInvestigacao(id);
+    const investigacao = consulta.data?.status === 200 ? consulta.data.data : null;
+    return (
+        <div className="flex flex-col gap-1 text-sm">
+            <p className="text-muted-foreground">Investigação</p>
+            {investigacao ? (
+                <Link to={`/investigacoes/${id}`} className="inline-flex min-w-0 items-center gap-0.5 hover:underline">
+                    <span className="truncate">
+                        {investigacao.codigo ?? "Rascunho"}
+                        {investigacao.realProblema ? ` · ${investigacao.realProblema}` : ""}
+                    </span>
+                    <ChevronRight className="size-4 shrink-0" aria-hidden />
+                </Link>
+            ) : (
+                <p>…</p>
+            )}
+            <p className="text-muted-foreground">A ação nasceu dela, e o vínculo não muda.</p>
+        </div>
     );
 }
 

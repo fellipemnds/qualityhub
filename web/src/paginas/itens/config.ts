@@ -54,6 +54,8 @@ export type CampoDoItem = {
     grupo?: string;
     // A explicação de cada opção: a opção vira cartões de rádio (a Disposição)
     explicacoes?: Record<string, string>;
+    // Ocupa a linha toda no bloco em duas colunas
+    largo?: boolean;
 };
 
 type Decisao = { decisao: "APROVADO" | "REPROVADO"; motivo?: string };
@@ -68,6 +70,14 @@ export type ConfigDoItem<Item, Corpo> = {
     campos: CampoDoItem[];
     // A ajuda embaixo do título de um bloco, pelo nome dele
     ajudaDosGrupos?: Record<string, string>;
+    // Os blocos com os campos em duas colunas no computador (o Plano; 516:71589)
+    duasColunas?: string[];
+    // O bloco que ainda não abriu: o texto no lugar dos campos (a Execução antes do plano aprovado; 516:71511)
+    avisoDoGrupo?: (item: Item) => Partial<Record<string, string>>;
+    // O que o canto do bloco diz quando, para quem edita, nada nele se edita mais ("aprovado · só leitura")
+    travadoDiz?: string;
+    // A área de arrastar anexos dentro de um bloco, depois de um campo (a Execução; 516:71589)
+    arrastar?: { grupo: string; depoisDe: string; titulo: string };
     // Os campos que se editam agora (a Ação Corretiva trava o plano depois de aprovado); sem ela, todos
     editaveis?: (item: Item) => string[];
     valores: (item: Item) => Valores;
@@ -214,7 +224,6 @@ export const ACAO_CORRETIVA: ConfigDoItem<AcaoCorretiva, AtualizarAcaoCorretivaB
             tipo: "texto-longo",
             grupo: "Plano",
         },
-        { id: "prazo", rotulo: "Prazo", tipo: "data", futuro: true, grupo: "Plano" },
         {
             id: "instrucoesVerificacao",
             rotulo: "Como verificar a eficácia",
@@ -222,15 +231,28 @@ export const ACAO_CORRETIVA: ConfigDoItem<AcaoCorretiva, AtualizarAcaoCorretivaB
             tipo: "texto-longo",
             grupo: "Plano",
         },
-        { id: "executadoEm", rotulo: "Executada em", tipo: "data", grupo: "Execução" },
+        { id: "prazo", rotulo: "Prazo", tipo: "data", futuro: true, grupo: "Plano" },
+        {
+            id: "executadoEm",
+            rotulo: "Executada em",
+            ajuda: "Para finalizar: a data e a evidência. Ao finalizar, a verificação nasce.",
+            tipo: "data",
+            grupo: "Execução",
+        },
         {
             id: "evidencia",
             rotulo: "Evidência",
             ajuda: "O que mostra que foi feito.",
             tipo: "texto-longo",
             grupo: "Execução",
+            largo: true,
         },
     ],
+    duasColunas: ["Plano", "Execução"],
+    avisoDoGrupo: (a) =>
+        a.planoAprovado ? {} : { Execução: "Abre depois que o plano for aprovado: a data de execução e a evidência." },
+    travadoDiz: "aprovado · só leitura",
+    arrastar: { grupo: "Execução", depoisDe: "executadoEm", titulo: "Arraste fotos ou PDF da execução" },
     editaveis: (a) => (a.planoAprovado ? EXECUCAO : PLANO),
     valores: (a) => ({
         descricao: a.descricao ?? "",

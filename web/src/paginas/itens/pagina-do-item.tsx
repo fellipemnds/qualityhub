@@ -11,7 +11,7 @@ import { DialogoMotivo, type PedidoDeMotivo } from "@/components/dialogo-motivo"
 import { Campo } from "@/components/formulario";
 import { ListaDoQueFalta } from "@/components/lista-do-que-falta";
 import { PainelAtribuicoes } from "@/components/painel-atribuicoes";
-import { SecaoAnexos } from "@/components/secao-anexos";
+import { AreaDeArrastar, SecaoAnexos, useEnviosDeAnexos } from "@/components/secao-anexos";
 import { SobreANC } from "@/components/sobre-a-nc";
 import { TextoComLinks } from "@/components/texto-com-links";
 import { Button } from "@/components/ui/button";
@@ -20,11 +20,12 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { type RespostaDaApi, useAcao } from "@/lib/acao";
 import { type AcaoDoItem, acoesDisponiveis } from "@/lib/acoes-disponiveis";
-import { diaNaTela, hojeEmSaoPaulo, ontemEmSaoPaulo } from "@/lib/datas";
+import { daquiADiasEmSaoPaulo, diaNaTela, hojeEmSaoPaulo, ontemEmSaoPaulo } from "@/lib/datas";
 import { itensDoQueFalta } from "@/lib/o-que-falta";
 import { textoDoPrazo } from "@/lib/pendencias";
 import { ROTULO } from "@/lib/rotulos";
 import { useEu } from "@/lib/sessao";
+import { cn } from "@/lib/utils";
 import { type CampoDoItem, type ConfigDoItem, efeitoDaConclusao, type Valores } from "./config";
 
 // O próximo passo de quem preenche e como a lista do "o que falta" o chama (B6)
@@ -62,10 +63,13 @@ export function PaginaDoItem<Item extends ItemBase, Corpo>({
     extra,
     aoLadoDoEstado,
     formulario,
+    noGrupo,
 }: {
     item: Item;
     config: ConfigDoItem<Item, Corpo>;
     extra?: ReactNode;
+    // O que só o tipo tem dentro de um bloco, depois de um campo (a investigação no Plano; a área de arrastar na Execução)
+    noGrupo?: Partial<Record<string, { depoisDe: string; conteudo: ReactNode }>>;
     aoLadoDoEstado?: ReactNode;
     formulario?: { titulo: string; render: (p: { edita: boolean; aoMudar: (corpo: Corpo) => void }) => ReactNode };
 }) {
@@ -74,6 +78,7 @@ export function PaginaDoItem<Item extends ItemBase, Corpo>({
     const cache = useQueryClient();
     const nc = useBuscarPorIdNC(item.naoConformidadeId);
     const atribuicoes = useListarAtribuicoes(item.id, { limit: 100 });
+    const fila = useEnviosDeAnexos(item.id);
     const [valores, setValores] = useState(config.valores(item));
     const [sujo, setSujo] = useState(false);
     const [corpoDoFormulario, setCorpoDoFormulario] = useState<Corpo | null>(null);
@@ -261,7 +266,7 @@ export function PaginaDoItem<Item extends ItemBase, Corpo>({
                             estado={item.estado}
                             comAprovador={config.decidir !== undefined}
                         />
-                        <SecaoAnexos registroId={item.id} edita={edita} />
+                        <SecaoAnexos registroId={item.id} edita={edita} fila={fila} />
                     </>
                 }
             >
@@ -297,6 +302,17 @@ export function PaginaDoItem<Item extends ItemBase, Corpo>({
                 ) : (
                     <CartoesDosCampos
                         config={config}
+                        item={item}
+                        noGrupo={{
+                            ...noGrupo,
+                            ...(config.arrastar &&
+                                edita && {
+                                    [config.arrastar.grupo]: {
+                                        depoisDe: config.arrastar.depoisDe,
+                                        conteudo: <AreaDeArrastar fila={fila} titulo={config.arrastar.titulo} />,
+                                    },
+                                }),
+                        }}
                         edita={edita}
                         editaveis={editaveis}
                         valores={valores}
@@ -320,6 +336,8 @@ export function PaginaDoItem<Item extends ItemBase, Corpo>({
 // um cartão "Dados". Para quem edita, um formulário só em volta dos cartões (o Salvar da capa o envia pelo id)
 function CartoesDosCampos<I, C>({
     config,
+    item,
+    noGrupo,
     edita,
     editaveis,
     valores,
@@ -327,38 +345,66 @@ function CartoesDosCampos<I, C>({
     aoEnviar,
 }: {
     config: ConfigDoItem<I, C>;
+    item: I;
+    noGrupo?: Partial<Record<string, { depoisDe: string; conteudo: ReactNode }>>;
     edita: boolean;
     editaveis: string[];
     valores: Valores;
     aoMudar: (campo: string, valor: string) => void;
     aoEnviar: (evento: FormEvent) => void;
 }) {
+    const avisos = config.avisoDoGrupo?.(item) ?? {};
     const cartoes = grupos(config.campos).map(([grupo, campos], i) => {
         const titulo = `titulo-bloco-${i}`;
         const ajuda = grupo && config.ajudaDosGrupos?.[grupo];
+        const aviso = grupo && avisos[grupo];
+        const duas = grupo !== undefined && config.duasColunas?.includes(grupo);
+        const travado = edita && config.travadoDiz && campos.every((c) => !editaveis.includes(c.id));
+        const junto = grupo ? noGrupo?.[grupo] : undefined;
+        // O conteúdo do tipo entra depois do campo que ele diz, na mesma grade
+        const comOJunto = (lista: ReactNode[]) => {
+            const depois = campos.findIndex((c) => c.id === junto?.depoisDe);
+            if (!junto || depois < 0) return lista;
+            return [
+                ...lista.slice(0, depois + 1),
+                <div key="junto" className="min-w-0">
+                    {junto.conteudo}
+                </div>,
+                ...lista.slice(depois + 1),
+            ];
+        };
+        const largo = (campo: CampoDoItem) => (duas && campo.largo ? "sm:col-span-2" : undefined);
         return (
             <section key={grupo ?? "dados"} aria-labelledby={titulo} className="rounded-xl border bg-card p-5 sm:p-6">
-                <h2 id={titulo} className="text-lg font-semibold">
-                    {grupo ?? "Dados"}
-                </h2>
+                <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+                    <h2 id={titulo} className="text-lg font-semibold">
+                        {grupo ?? "Dados"}
+                    </h2>
+                    {travado && !aviso && <span className="text-sm text-muted-foreground">{config.travadoDiz}</span>}
+                </div>
                 {ajuda && <p className="mt-1 text-sm text-muted-foreground">{ajuda}</p>}
-                {edita ? (
-                    <div className="mt-6 flex flex-col gap-5">
-                        {campos.map((campo) =>
-                            editaveis.includes(campo.id) ? (
-                                <CampoEditavel
-                                    key={campo.id}
-                                    campo={campo}
-                                    valor={valores[campo.id] ?? ""}
-                                    aoMudar={(v) => aoMudar(campo.id, v)}
-                                />
-                            ) : (
-                                <div key={campo.id} className="flex flex-col gap-1">
-                                    <p className="text-sm font-medium">{campo.rotulo}</p>
-                                    <p className="text-sm break-words whitespace-pre-line text-muted-foreground">
-                                        <TextoComLinks texto={naLeitura(campo, valores[campo.id] ?? "")} />
-                                    </p>
-                                </div>
+                {aviso ? (
+                    <p className="mt-2 text-sm text-muted-foreground">{aviso}</p>
+                ) : edita || duas ? (
+                    <div className={cn("mt-6 grid gap-5", duas && "sm:grid-cols-2 sm:gap-x-6")}>
+                        {comOJunto(
+                            campos.map((campo) =>
+                                edita && editaveis.includes(campo.id) ? (
+                                    <div key={campo.id} className={cn("min-w-0", largo(campo))}>
+                                        <CampoEditavel
+                                            campo={campo}
+                                            valor={valores[campo.id] ?? ""}
+                                            aoMudar={(v) => aoMudar(campo.id, v)}
+                                        />
+                                    </div>
+                                ) : (
+                                    <div key={campo.id} className={cn("flex min-w-0 flex-col gap-1", largo(campo))}>
+                                        <p className="text-sm text-muted-foreground">{campo.rotulo}</p>
+                                        <p className="text-sm break-words whitespace-pre-line">
+                                            <TextoComLinks texto={naLeitura(campo, valores[campo.id] ?? "")} />
+                                        </p>
+                                    </div>
+                                ),
                             ),
                         )}
                     </div>
@@ -466,26 +512,30 @@ function CampoEditavel({
                         value={valor}
                         onChange={(e) => aoMudar(e.target.value)}
                     />
-                    {/* Os atalhos só na data do passado (quando foi executada); o prazo é escolhido no calendário */}
-                    {!campo.futuro &&
-                        (
-                            [
-                                ["Hoje", hojeEmSaoPaulo()],
-                                ["Ontem", ontemEmSaoPaulo()],
-                            ] as const
-                        ).map(([rotulo, dia]) => (
-                            <Button
-                                key={rotulo}
-                                type="button"
-                                variant="outline"
-                                className="rounded-full"
-                                aria-label={`${campo.rotulo}: ${rotulo.toLowerCase()}`}
-                                aria-pressed={valor === dia}
-                                onClick={() => aoMudar(dia)}
-                            >
-                                {rotulo}
-                            </Button>
-                        ))}
+                    {/* Os atalhos do dia: no passado (quando foi executada), Hoje e Ontem; no prazo, 15 e 30 dias (516:71511) */}
+                    {(
+                        (campo.futuro
+                            ? [
+                                  ["Em 15 dias", daquiADiasEmSaoPaulo(15)],
+                                  ["Em 30 dias", daquiADiasEmSaoPaulo(30)],
+                              ]
+                            : [
+                                  ["Hoje", hojeEmSaoPaulo()],
+                                  ["Ontem", ontemEmSaoPaulo()],
+                              ]) as [string, string][]
+                    ).map(([rotulo, dia]) => (
+                        <Button
+                            key={rotulo}
+                            type="button"
+                            variant="outline"
+                            className="rounded-full"
+                            aria-label={`${campo.rotulo}: ${rotulo.toLowerCase()}`}
+                            aria-pressed={valor === dia}
+                            onClick={() => aoMudar(dia)}
+                        >
+                            {rotulo}
+                        </Button>
+                    ))}
                 </div>
             ) : (
                 <Select value={valor} onValueChange={aoMudar}>
