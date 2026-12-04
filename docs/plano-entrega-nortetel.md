@@ -244,7 +244,13 @@ Congelamento: nenhuma migration; a partir das 15h, só consertos; deploy final �
   e as gavetas fechadas no celular. O rascunho sem código aparece só como "Rascunho · Contenção" (a API não manda o
   texto). Conferido no navegador com os 4 papéis (1280 e 375 px); o vencido, só no teste (nenhuma ação aberta com
   prazo no banco local).
-- **T23 · Teste de ponta a ponta e consertos** (M; **nunca se corta**): `docs/teste-manual.md` (QH-10).
+- **T23 · Teste de ponta a ponta e consertos** (M; **nunca se corta**): `docs/teste-manual.md` (QH-10). **A parte local
+  feita** (2026-12-04, madrugada, na nuvem): o `docs/teste-manual.md` escrito (não existia; J1 a J9 como a entrega
+  os tem, as duas contas, o celular e os bloqueios, o formato do relato) e rodado no navegador por um script, com 4
+  contas: a NC registrada no celular, triada, classificada, contida com uma reprovação, investigada na A3 com
+  hipóteses, com a ação aprovada, executada e verificada, fechada e reaberta. Um conserto (`797cdbe`): a recusa de
+  uma guarda não dizia quais itens faltavam (o código da ação do plano). **Falta (Matthew):** a §3, no celular de
+  verdade e em produção, que a nuvem não alcança.
 - **T24 · Guia de operação e a lista "conhecido e não resolvido"** (S).
 - **T25 · Guias de uso por jornada (D1a)** (M; se faltar tempo, só o do ADMIN e o de registrar a NC).
 - **T26 · Deploy final** (S; **nunca se corta**): backup, deploy, zerar o banco se decidido, restauração,
