@@ -8,10 +8,13 @@ Para o ADMIN. Leva 1 minuto.
     - **Aprovador**: classifica, aprova ou reprova e verifica a eficácia.
     - **Gerente**: tudo do editor e do aprovador, e troca aprovadores.
     - **Visualizador**: só consulta.
-      📷 _o formulário preenchido_
+    - **Administrador**: cuida das pessoas e dos setores (quem faz este guia).
+
+    ![O formulário preenchido](capturas/convidar-1-formulario.png)
 3. **Criar e gerar convite**. O sistema mostra o **link de convite**. Toque em **Copiar link** e envie à pessoa pelo WhatsApp ou pelo
    Teams. O link vale **72 horas** e funciona **uma vez**.
-   📷 _a caixa do convite_
+
+    ![A caixa do convite](capturas/convidar-2-convite.png)
 4. A pessoa abre o link, cria a senha e entra.
 
 **Se ela esquecer a senha ou o link vencer:** Usuários → a pessoa → **Gerar novo convite**. O link antigo deixa de
