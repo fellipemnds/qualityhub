@@ -5,7 +5,7 @@
 > computador". Aqui fica só o que muda de sessão para sessão; o que é
 > estável mora nos documentos apontados.
 
-**Última atualização:** 2026-12-04, tarde (na **nuvem**, com Matthew). Na `entrega/2026-12-04-nivel-b` (**PR #21 em rascunho**, sobre o PR #20 não mesclado): o nível B inteiro (itens 1 a 10) e a **Q22**, puxada do nível C. Backend 688 testes com a cobertura e o diff-cover 100%; front 134. **O que falta está no primeiro "Agora" do §6.** Antes:
+**Última atualização:** 2026-12-04, fim da tarde (na **nuvem**, com Matthew). A **C-3 fechou** (PR #23 mesclado em `34e0249`, Claude mesclou com o ok de Matthew); a branch nova é a `entrega/2026-12-05-c10-telas-medias`, para a C-10 (10.1 e 10.2, antecipadas para antes da C-4). Suíte: 702 testes no backend e 150 no front. O resto desta seção e as seções abaixo guardam o estado de antes, para referência.
 
 ## 1. Objetivo
 
@@ -402,6 +402,8 @@ com a coleção "Tema" (19 cores, 4 modos) e as páginas "Marca", "Fonte" e
   configurações do trabalho.
 
 ## 6. Próximo passo
+
+**Agora (2026-12-04, fim da tarde, na nuvem):** a **C-3 fechou** (PR #23, `34e0249`): a lista de NCs (setor e responsáveis, contagens, pílulas, filtro de etapa no SQL, agrupar por etapa) e a T-03 igual ao Figma; o detalhe na mensagem do merge e no `docs/plano-nivel-c.md` (checkpoint C-3). A branch remota `entrega/2026-12-05-c3-lista` continua no GitHub (não apagada sem pedido). **Próximo:** a **C-10, item 10.1** (o levantamento das telas a 768, 1024 e 1280 px), na `entrega/2026-12-05-c10-telas-medias`; as capturas já foram tiradas (fora do Git) e o que achar vira o documento da 10.1; depois a **10.2** (as larguras de referência no `DESIGN.md`) e a C-4.
 
 **Agora (2026-12-04, sexta, tarde, na nuvem):** feitos o **B2** (Q23, `18c1053`), o **B5** (relatórios mínimos, `5e21581`) e a **Q22** inteira (`c967076`, `a9b8750`, `028acee`, `6e53b44`): colaborador e aprovador excludentes; o filho não herda o aprovador que já é colaborador; a Verificação só com o colaborador; a **Classificação sem portão** (`POST /classificacoes/:id/concluir`; submeter, retirar e decidir saíram); a ação auditada `CONCLUIR`. Documentos em dia (PRD v1.14, esquema v1.71, changelog, conhecido, guia de aprovar e o PDF, J2 do teste manual). O plano do nível C fica para a volta das férias (`docs/plano-nivel-c.md`). O índice único (item, pessoa) na `Atribuicao` entrou (migration `20261204130000`, com a limpeza da regra antiga antes; provada numa cópia do banco local: 5 linhas duplicadas, nenhuma depois). **No PC, depois do `git pull`: `npm run preparar`** (aplica a migration; tira o aprovador de quem também é responsável no banco local). **De Matthew:** revisar e mesclar o PR #20 e depois o #21; o `backup.sh agora`; o deploy; **o banco zerado antes do uso real** (a Q22 conta com isso); a revisão dos guias com a analista.
 
