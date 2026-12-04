@@ -86,6 +86,11 @@ Skills: `api-and-interface-design` (as mudanças no `GET /nc`), `figma-design-to
 | 3.4 | Agrupar por etapa                                                                                                                                                                                                                    | O agrupamento não quebra a paginação por cursor (decidir: agrupar só a página carregada ou uma consulta por grupo) | 3.3     | M       |
 | 3.5 | **Pendências (T-03) igual ao 542:18539**: o avatar na saudação e "1 está vencida", "O mais urgente" com o ícone e as ações à direita, cada linha com o que fazer e há quanto tempo, a lateral "Suas NCs" e o rodapé "X tipos em dia" | "Suas NCs" de uma rota que já existe ou com teste de API; o mesmo `GET` das pendências                             | —       | M       |
 
+Checkpoint C-3: as capturas da T-03 (542:18539) e da lista revisadas por Matthew em 04/12. A revisão da fase pôs o
+contrato da API em dia (esquema v1.75) e a etapa no SQL no changelog; o levantamento da C-10 achou a tabela da lista
+encavalada entre 768 e 1023 px, consertada antes do merge (a tabela só a partir de 1024 px). **C-3 concluída** (PR #23,
+`34e0249`).
+
 ### Fase C-4: o feed, os comentários e as menções (C4)
 
 Skills: `spec-driven-development` (a spec primeiro), `planejador` (xhigh: migration e XSS), `security-and-hardening`,
@@ -174,6 +179,10 @@ Skills: `frontend-ui-engineering`, `accessibility-engineering`, `/desenhar` (qua
 | 10.2 | As larguras de referência no `DESIGN.md`: onde cada grade muda (`md`, `lg`, `xl`) e o que sai primeiro da tabela | A regra escrita; a tela nova passa a ser conferida também a 1024 px                    | 10.1    | S       |
 | 10.3 | Os consertos, um item por tela, na ordem do uso (lista de NCs, NC, itens, Pendências, relatórios)                | Cada tela legível nas três larguras, conferida pela captura; os testes do front iguais | 10.2    | L       |
 
+Checkpoint C-10 (parcial): a 10.1 (`docs/c10/levantamento.md`, com as capturas) e a regra da 10.2 (a regra 9 do
+`DESIGN.md`) revistas e aprovadas por Matthew em 04/12; mescladas antes da C-4. A **10.3** (os consertos, a lista no
+fim do levantamento) continua no fim do nível C, numa branch própria.
+
 ## 3. A comparação com o Figma (2026-12-04)
 
 Feita a 1440 px com o usuário gerente, contra os frames 503:63847 (NC), 506:65287 (lista), 510:66145 (Contenção) e
@@ -212,3 +221,5 @@ C-2 e C-3:
 | 2026-12-04 | v1.1 — o checkpoint da C-2 (a 2.8, a 2.9 e a 3.5) e o B39 na 3.1                                 |
 | 2026-12-04 | v1.2 — a C-10, a interface nas telas médias (768 a 1280 px), a pedido de Matthew                 |
 | 2026-12-04 | v1.3 — a 10.1 e a 10.2 antecipadas para logo depois da C-3 (Matthew)                             |
+| 2026-12-04 | v1.4 — C-3 concluída (PR #23), com o checkpoint e a lista em cartão abaixo de 1024 px            |
+| 2026-12-04 | v1.5 — a 10.1 e a 10.2 feitas (o levantamento e a regra 9 do DESIGN.md); a 10.3 fica no fim      |
