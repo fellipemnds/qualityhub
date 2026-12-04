@@ -323,6 +323,9 @@ describe("Documentação da API (OpenAPI)", () => {
             "finalizar-execucao": { diasParaVerificar: 30 },
             papeis: { papel: "EDITOR" },
             hipoteses: {},
+            comentarios: {
+                conteudo: { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "B23" }] }] },
+            },
         };
 
         // O "id de outro tipo" de cada rota: a de NC recebe o da contenção; a de setor, que tem id numérico, um número que

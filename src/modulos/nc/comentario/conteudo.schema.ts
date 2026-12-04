@@ -44,11 +44,3 @@ export const conteudoSchema = z
     });
 
 export type Conteudo = z.infer<typeof conteudoSchema>;
-
-export const comentarSchema = z.strictObject({
-    conteudo: conteudoSchema,
-    // A quem responde: um comentário da mesma NC (RN-34)
-    respostaAId: z.uuid().optional(),
-});
-
-export const editarComentarioSchema = z.strictObject({ conteudo: conteudoSchema });

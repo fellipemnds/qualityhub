@@ -1,0 +1,35 @@
+import type { ClientePrisma } from "../../../compartilhado/prisma/tipos.js";
+import { Prisma } from "../../../generated/prisma/client.js";
+import type { Conteudo } from "./conteudo.schema.js";
+
+const COMO_RESPOSTA = {
+    id: true,
+    naoConformidadeId: true,
+    autor: { select: { id: true, nome: true } },
+    conteudo: true,
+    respostaAId: true,
+    criadoEm: true,
+    editadoEm: true,
+} as const;
+
+// O banco recusou por uma chave estrangeira (P2003): o comentário a que a linha aponta, ou que aponta para ela, mudou
+// no meio (RN-33)
+export const violouChaveEstrangeira = (erro: unknown) =>
+    erro instanceof Prisma.PrismaClientKnownRequestError && erro.code === "P2003";
+
+// O conteudo sai do banco como JsonValue; quem grava é o comentarSchema, então o formato é o do Conteudo
+const comConteudo = <T extends { conteudo: unknown }>(linha: T) => ({ ...linha, conteudo: linha.conteudo as Conteudo });
+
+export const comentarioRepository = {
+    async criar(
+        tx: ClientePrisma,
+        dados: { naoConformidadeId: string; autorId: string; conteudo: Conteudo; respostaAId: string | null },
+    ) {
+        return comConteudo(await tx.comentario.create({ data: dados, select: COMO_RESPOSTA }));
+    },
+
+    async buscarPorId(cliente: ClientePrisma, id: string) {
+        const linha = await cliente.comentario.findUnique({ where: { id }, select: COMO_RESPOSTA });
+        return linha === null ? null : comConteudo(linha);
+    },
+};
