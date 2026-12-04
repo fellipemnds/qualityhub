@@ -12,6 +12,7 @@ import { Campo, Grupo } from "@/components/formulario";
 import { ListaDoQueFalta } from "@/components/lista-do-que-falta";
 import { PainelAtribuicoes } from "@/components/painel-atribuicoes";
 import { SecaoAnexos } from "@/components/secao-anexos";
+import { SobreANC } from "@/components/sobre-a-nc";
 import { TextoComLinks } from "@/components/texto-com-links";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -263,6 +264,7 @@ export function PaginaDoItem<Item extends ItemBase, Corpo>({
                     </>
                 }
             >
+                {ncNaTela && <SobreANC nc={ncNaTela} />}
                 {recusa && <ListaDoQueFalta status={recusa.status} corpo={recusa.corpo} rotulos={rotulos} />}
 
                 {item.estado === "ABERTO" && item.ultimoMotivoReprovacao && (
