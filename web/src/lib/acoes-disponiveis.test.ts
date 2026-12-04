@@ -59,7 +59,8 @@ describe("acoesDisponiveis: os filhos", () => {
         expect(acoesDisponiveis({ ...contexto, planoAprovado: true })).toEqual(["FINALIZAR_EXECUCAO", "SALVAR"]);
     });
 
-    it("a Verificação conclui pelo colaborador com papel de aprovador, sem portão", () => {
+    // Editar a verificação também é do colaborador com CONCLUIR_VERIFICACAO (verificacao.service.ts:27), não do EDITOR
+    it("a Verificação conclui e se edita pelo colaborador com papel de aprovador, sem portão", () => {
         const contexto: ContextoDaAcao = {
             tipo: "VERIFICACAO",
             estado: "ABERTO",
@@ -67,8 +68,8 @@ describe("acoesDisponiveis: os filhos", () => {
             colaborador: true,
             aprovador: false,
         };
-        expect(acoesDisponiveis(contexto)).toEqual(["CONCLUIR"]);
-        expect(acoesDisponiveis({ ...contexto, papeis: ["EDITOR"] })).toEqual(["SALVAR"]);
+        expect(acoesDisponiveis(contexto)).toEqual(["CONCLUIR", "SALVAR"]);
+        expect(acoesDisponiveis({ ...contexto, papeis: ["EDITOR"] })).toEqual([]);
     });
 
     it("só a NC reabre", () => {
