@@ -123,8 +123,17 @@ export async function perfisDeFora() {
     return { admin, visualizador, semPapel };
 }
 
-// A investigação ABERTA, com método, conteúdo e as duas causas preenchidos: pronta para receber as ações
-// corretivas, que só se ligam a uma investigação editável (RN-49)
+// A hipótese que o envio da investigação aceita: completa e de causa direta. Os testes que montam o envio por conta
+// própria também a usam
+export const HIPOTESE_COMPLETA = {
+    descricao: "Material da vedação incompatível com o fluido",
+    numeroIshikawa: 1,
+    comoVerificar: "Testar a vedação atual e uma de outro material no mesmo fluido por 48 h",
+    classificacao: "CAUSA_DIRETA",
+} as const;
+
+// A investigação ABERTA, com método, conteúdo, as duas causas e a hipótese de causa direta: pronta para o envio e
+// para receber as ações corretivas, que só se ligam a uma investigação editável (RN-49)
 export async function investigacaoAberta() {
     const cenario = await ncPublicada();
     const { editor, gerente, aprovador, nc } = cenario;
@@ -148,6 +157,7 @@ export async function investigacaoAberta() {
         causaDireta: "Vedação de material incompatível com o fluido hidráulico utilizado na máquina.",
         causaRaiz: "Procedimento de manutenção não especifica o material correto de vedação para esta bomba.",
     });
+    await chamar(editor, "POST", `/api/investigacoes/${investigacao.id}/hipoteses`, 201, HIPOTESE_COMPLETA);
     expect(await chamar(editor, "GET", `/api/investigacoes/${investigacao.id}`, 200)).toMatchObject({
         estado: "ABERTO",
     });

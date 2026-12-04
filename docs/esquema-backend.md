@@ -188,7 +188,7 @@ execução, verificação gerada/concluída, mudança de atribuições e
 anexos. Edições de campos aparecem **agrupadas** ("Fulana editou os
 dados") sem detalhar o antes/depois — o detalhe continua na auditoria.
 
-### M6 — `Hipotese`: como verificar (nova, C2)
+### M6 — `Hipotese`: como verificar ✅ (entrega à Nortetel, 2026-12-04)
 
 Decidida na B2 (decisão (i), PRD Q26, `fluxo-app.md` L13), entra na C2 junto
 com as rotas das hipóteses (L1):
@@ -201,6 +201,13 @@ O `avaliarSubmissaoInvestigacao` ganha dois requisitos: toda hipótese com o
 `comoVerificar`, e **ao menos uma hipótese `CAUSA_DIRETA`**. A
 `causaDireta` da investigação continua um texto (o front a preenche a partir
 da hipótese, e a pessoa confirma a redação).
+
+**Feita** na entrega à Nortetel (2026-12-04, nível B3, migration `hipotese_como_verificar`), antes da C2: a
+hipótese completa (`hipoteseFechamentoSchema`) exige também o `numeroIshikawa` (Matthew, 2026-12-04: a hipótese
+parte de uma causa do Ishikawa), e as hipóteses entram no `avaliarSubmissaoInvestigacao` como os requisitos
+`HIPOTESES_COMPLETAS` (com `H1`, `H2`… em `pendentes`) e `CAUSA_DIRETA_DEFINIDA`. A hipótese incompleta, que antes
+parava num 400 do schema, agora responde **409 com a lista**, como os planos. A `causaDireta` da investigação
+continua digitada; trazê-la da hipótese fica para a C2.
 
 **Na mesma fase (C2), a Q22 na Verificação:** o `finalizarExecucao` hoje
 dá ao aprovador da ação as duas funções na Verificação gerada
@@ -457,7 +464,7 @@ a lista dela filtra por `acaoCorretivaId`. A Ação Corretiva tem ainda
 | ＋ ✅ | Todos os `POST /<tipo>/:id/retirar`                               | Retira da aprovação, como na NC (RN-48). Não vale para Verificação (não tem portão). **Feito na A3** (2026-10-01): `cicloVidaService.retirar`, com a ação do submeter como parâmetro (`CLASSIFICAR` na Classificação); auditoria `RETIRAR_DA_APROVACAO`     |
 | Δ     | Todos os `GET /<tipo>/:id`                                        | + último motivo de reprovação                                                                                                                                                                                                                               |
 | Δ ✅  | `POST /nc/:ncId/acoes-corretivas` · `PATCH /acoes-corretivas/:id` | `investigacaoId` **obrigatório já na criação**, de uma investigação **desta NC** em `ABERTO`; o `PATCH` não o apaga (B10, RN-49)                                                                                                                            |
-| Δ ✅  | `POST /investigacoes/:id/submeter`                                | Exige os planos das ações ligadas aprovados (RN-24, B5); responde 409 com a lista do que falta. **Na C2 (M6, Q26):** também o `comoVerificar` em toda hipótese e ao menos uma hipótese de causa direta                                                      |
+| Δ ✅  | `POST /investigacoes/:id/submeter`                                | Exige os planos das ações ligadas aprovados (RN-24, B5); responde 409 com a lista do que falta. **Desde a M6 (2026-12-04, Q26):** também as hipóteses completas e ao menos uma de causa direta                                                              |
 | Δ ✅  | `POST /investigacoes/:id/cancelar`                                | Exige as ações ligadas canceladas ou fechadas (RN-50); responde 409 com a lista das que faltam. **Feito na A3 (8f):** `avaliarCancelamentoInvestigacao`, no validador opcional que o `cicloVidaService.cancelar` ganhou (roda depois de estado e permissão) |
 | ＋ ✅ | `POST /investigacoes/:id/hipoteses`                               | Cria hipótese (lacuna L1) — só colaborador, investigação editável                                                                                                                                                                                           |
 | ＋ ✅ | `PATCH /hipoteses/:id` · `DELETE /hipoteses/:id`                  | Edita / apaga — mesmas regras                                                                                                                                                                                                                               |
@@ -747,3 +754,4 @@ Com Matthew, em 2026-09-24.
 | 2026-10-27 | v1.64 — B2, item 16 (fatia 1): §6.7, as 82 rotas que existem no código; as marcas ✅ conferidas contra ele (as rotas de usuários e pessoas, o `/docs`; o `/saude` existe sem conferir o banco)                                   |
 | 2026-10-27 | v1.65 — B2, item 16 (fatia 2): §6.8, as rotas que as telas pedem, tela por tela, com a situação no código e a fase; duas faltas novas (o aviso do apelido visto, o Em andamento com ela)                                         |
 | 2026-12-03 | v1.66 — B38 registrado e corrigido (entrega, T01): a trava de "app parado" do `restaurar.sh` pelo DNS interno, não pelo `/api/saude`                                                                                             |
+| 2026-12-04 | v1.67 — M6 aplicada (entrega, B3): `Hipotese.comoVerificar`, o número do Ishikawa exigido, as hipóteses na guarda (409)                                                                                                          |

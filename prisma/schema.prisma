@@ -352,6 +352,7 @@ model Hipotese {
   investigacao   Investigacao           @relation(fields: [investigacaoId], references: [id], onDelete: Cascade)
   descricao      String?
   numeroIshikawa Int?
+  comoVerificar  String?
   classificacao  ClassificacaoHipotese?
 }
 

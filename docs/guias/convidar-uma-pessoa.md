@@ -1,0 +1,21 @@
+# Convidar uma pessoa
+
+Para o ADMIN. Leva 1 minuto.
+
+1. No menu de baixo, **Usuários** → **Novo usuário**.
+2. Preencha o nome, o e-mail e o setor, e marque os papéis:
+    - **Editor**: registra NCs e trabalha nos itens (contenção, investigação, ações).
+    - **Aprovador**: classifica, aprova ou reprova e verifica a eficácia.
+    - **Gerente**: tudo do editor e do aprovador, e troca aprovadores.
+    - **Visualizador**: só consulta.
+    - **Administrador**: cuida das pessoas e dos setores (quem faz este guia).
+
+    ![O formulário preenchido](capturas/convidar-1-formulario.png)
+3. **Criar e gerar convite**. O sistema mostra o **link de convite**. Toque em **Copiar link** e envie à pessoa pelo WhatsApp ou pelo
+   Teams. O link vale **72 horas** e funciona **uma vez**.
+
+    ![A caixa do convite](capturas/convidar-2-convite.png)
+4. A pessoa abre o link, cria a senha e entra.
+
+**Se ela esquecer a senha ou o link vencer:** Usuários → a pessoa → **Gerar novo convite**. O link antigo deixa de
+valer.

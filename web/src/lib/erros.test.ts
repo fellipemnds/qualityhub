@@ -133,6 +133,26 @@ describe("explicarErro", () => {
         });
     });
 
+    it("o 409 de uma guarda com os itens pendentes: a mensagem leva os códigos (J4, a ação do plano)", () => {
+        const corpo = {
+            mensagem: "Ainda falta o que está na lista para submeter esta investigação.",
+            error: [
+                {
+                    requisito: "PLANOS_APROVADOS",
+                    atendido: false,
+                    mensagem: "Falta aprovar o plano das ações corretivas",
+                    pendentes: [
+                        { id: "a", codigo: "AC-2026-0003" },
+                        { id: "b", codigo: null },
+                    ],
+                },
+            ],
+        };
+        expect(explicarErro(409, corpo).itens).toEqual([
+            "Falta aprovar o plano das ações corretivas: AC-2026-0003, Rascunho",
+        ]);
+    });
+
     it("o 409 da RN-43 (os itens da pessoa) e da RN-44 (as pessoas do setor)", () => {
         expect(
             explicarErro(409, {

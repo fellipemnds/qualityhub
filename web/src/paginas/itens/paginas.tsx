@@ -23,6 +23,7 @@ import { podeCriar } from "@/lib/itens-da-nc";
 import { rotuloDoItem } from "@/lib/rotulos";
 import { useEu } from "@/lib/sessao";
 import { ACAO_CORRETIVA, CLASSIFICACAO, CONTENCAO, INVESTIGACAO, VERIFICACAO } from "./config";
+import { FormularioA3 } from "./formulario-a3";
 import { PaginaDoItem } from "./pagina-do-item";
 
 // As rotas da T-07: cada uma busca o seu tipo e entrega à página comum. A chave é o id: trocar de item zera o formulário
@@ -62,6 +63,12 @@ export function PaginaInvestigacao() {
                     key={data.id}
                     item={data}
                     config={INVESTIGACAO}
+                    formulario={{
+                        titulo: "A3",
+                        render: ({ edita, aoMudar }) => (
+                            <FormularioA3 investigacao={data} edita={edita} aoMudar={aoMudar} />
+                        ),
+                    }}
                     extra={<AcoesDaInvestigacao investigacao={data} />}
                 />
             )}
@@ -179,7 +186,7 @@ function AcoesDaInvestigacao({ investigacao }: { investigacao: BuscarPorIdInvest
         <section aria-labelledby="titulo-acoes" className="rounded-xl border bg-card p-5 sm:p-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
                 <h2 id="titulo-acoes" className="text-lg font-semibold">
-                    Ações corretivas
+                    Contramedidas
                 </h2>
                 {pode && (
                     <Button variant="outline" onClick={nova}>

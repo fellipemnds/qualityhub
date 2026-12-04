@@ -68,7 +68,7 @@ Capacidade ≈ 8 h/dia, ~32 h em 4 dias.
 | --- | ------------------------------------------------------------------------------ | ------------------------------- | ----------------------------------------------------------------------- |
 | B1  | Anexos sem a M7 (M3, envio com nova tentativa, câmera, volume, `restaurar.sh`) | ~5,5 h; migration e dependência | A foto vai pelo canal de hoje, com o código da NC; a evidência em texto |
 | B2  | Q23: o colaborador define o aprovador                                          | S                               | A analista define pela Triagem                                          |
-| B3  | M6 e Q26 (o "como verificar", ao menos uma causa direta)                       | 2S, migration                   | A analista confere ao aprovar                                           |
+| B3  | M6 e Q26 (o "como verificar", ao menos uma causa direta). **Feito** 04/12      | 2S, migration                   | A analista confere ao aprovar                                           |
 | B4  | Filtros da T-04 (busca, setor, sem aprovador, vencido)                         | M + S                           | Visões Todas e Minhas e o Ctrl F                                        |
 | B5  | Relatórios mínimos (abertas e atrasados, em tabela)                            | 2M + S                          | A lista e a planilha                                                    |
 | B6  | Lista do que falta **antes** do clique, nos filhos                             | M + S                           | A lista aparece **depois** do clique                                    |
@@ -217,18 +217,54 @@ Antes: Matthew manda o e-mail (com o corte) e faz o merge do PR #16.
   o backend o dá ao colaborador com papel de aprovador. O resultado ficou num seletor, sem as três colunas com o
   efeito de cada um (o diálogo explica). Conferido no navegador até o Não eficaz reabrir a investigação.
 - **Checkpoint (noite, PC de casa):** merge; `backup.sh agora`; **deploy 2**; Matthew roda as jornadas J1 a
-  J8 no celular, em produção, até "Concluída"; decide zerar o banco no domingo (pergunta 4).
+  J8 no celular, em produção, até "Concluída"; decide zerar o banco no domingo (pergunta 4). **O merge feito**
+  (2026-12-04, na nuvem, `f110f3f`, a pedido de Matthew); o backup, o deploy 2 e as jornadas esperam a VPS.
 
 ### Domingo 06/12 (`entrega/2026-12-06-domingo`): "A3, pendências e adoção"
 
 Congelamento: nenhuma migration; a partir das 15h, só consertos; deploy final às 18h.
 
-- **T20 · A3: as seções** (M): Ishikawa como 6 listas numeradas, 5 porquês, índice ✓ ◐ ○ (função pura).
-- **T21 · A3: hipóteses e contramedidas** (M).
-- **T22 · T-03 Minhas pendências e o contador** (M), com a formatação do prazo testada.
-- **T23 · Teste de ponta a ponta e consertos** (M; **nunca se corta**): `docs/teste-manual.md` (QH-10).
-- **T24 · Guia de operação e a lista "conhecido e não resolvido"** (S).
-- **T25 · Guias de uso por jornada (D1a)** (M; se faltar tempo, só o do ADMIN e o de registrar a NC).
+- **T20 · A3: as seções** (M): Ishikawa como 6 listas numeradas, 5 porquês, índice ✓ ◐ ○ (função pura). **Feito**
+  (2026-12-04, madrugada, na nuvem, `691e0d5`): o `FormularioA3` (8 seções na ordem do A3, com o índice ✓ ◐ ○ fixo ao lado no
+  computador e em cima no celular) e as funções puras em `paginas/itens/a3.ts` (testadas, com mutação). Tudo vai no
+  `conteudo` da investigação, sem migration; o `textoLivre` da T18 aparece em "Anotações" enquanto tiver algo. O
+  Ishikawa conta como completo com 1 causa (decisão de produto pendente, no handoff). Conferido no navegador (1280 e
+  375 px): do 1 ao 6 de 8, a causa do meio tirada sem embaralhar as outras, e o aprovador só lê.
+- **T21 · A3: hipóteses e contramedidas** (M). **Feito** (2026-12-04, madrugada, na nuvem): a seção Hipóteses na
+  A3 (`paginas/itens/hipoteses.tsx`), pelas rotas que já existiam (L1), salva na hora como as contramedidas: criar
+  com a causa do Ishikawa, classificar na linha, apagar; entra no índice (9 etapas), completa como o envio pede. As
+  contramedidas são o cartão das ações (T18/T19). **Sem o `comoVerificar`** (M6, L13: pede migration, e o domingo
+  congela) e sem editar a descrição depois de criada (corte do domingo). No caminho, um bug da tela antes de sair:
+  o "Adicionar" num `form` dentro do form da página disparava o Salvar da A3. Conferido no navegador (1280 e 375 px).
+  **Depois, a M6** (2026-12-04, manhã, decisão de Matthew: "como avançamos muito, pode entrar agora"): o "Como
+  verificar" e a causa do Ishikawa obrigatórios na hipótese (sem o "Sem causa do Ishikawa"), o envio exige ao menos
+  uma causa direta, e a recusa diz qual hipótese falta (`H2`). O índice segue a mesma regra. Migration
+  `hipotese_como_verificar`: **entra no primeiro deploy da VPS, com o backup antes**. Conferido no navegador.
+- **T22 · T-03 Minhas pendências e o contador** (M), com a formatação do prazo testada. **Feito**
+  (2026-12-04, madrugada, na nuvem): a T-03 em `/pendencias` (a saudação, o mais urgente e as gavetas na ordem do
+  `ui-ux.md` §7.1, com o "em dia"), as funções puras em `lib/pendencias.ts` (o prazo em palavras pelo dia de São
+  Paulo, testado na virada do ano) e o selo na doca e na barra. As Pendências viram a tela inicial de quem tem
+  EDITOR, APROVADOR ou GERENTE. Fora (no código, com `shortcut:`): o brilho da porta, Suas NCs, o Assumir da Triagem
+  e as gavetas fechadas no celular. O rascunho sem código aparece só como "Rascunho · Contenção" (a API não manda o
+  texto). Conferido no navegador com os 4 papéis (1280 e 375 px); o vencido, só no teste (nenhuma ação aberta com
+  prazo no banco local).
+- **T23 · Teste de ponta a ponta e consertos** (M; **nunca se corta**): `docs/teste-manual.md` (QH-10). **A parte local
+  feita** (2026-12-04, madrugada, na nuvem): o `docs/teste-manual.md` escrito (não existia; J1 a J9 como a entrega
+  os tem, as duas contas, o celular e os bloqueios, o formato do relato) e rodado no navegador por um script, com 4
+  contas: a NC registrada no celular, triada, classificada, contida com uma reprovação, investigada na A3 com
+  hipóteses, com a ação aprovada, executada e verificada, fechada e reaberta. Um conserto (`797cdbe`): a recusa de
+  uma guarda não dizia quais itens faltavam (o código da ação do plano). **Falta (Matthew):** a §3, no celular de
+  verdade e em produção, que a nuvem não alcança.
+- **T24 · Guia de operação e a lista "conhecido e não resolvido"** (S). **Feito** (2026-12-04, madrugada, na
+  nuvem): o `docs/guia-operacao.md` (para o ADMIN da Nortetel e Matthew: quem resolve o quê, o que fazer em cada
+  falha, o relato e a rotina; os comandos ficam no `SETUP.md` §14) e o `docs/conhecido-nao-resolvido.md` (os níveis B
+  e C e o que a T20 a T23 deixaram, cada um com o que a equipe faz no lugar). Matthew revisa antes de entregar.
+- **T25 · Guias de uso por jornada (D1a)** (M; se faltar tempo, só o do ADMIN e o de registrar a NC). **Rascunho**
+  (2026-12-04, madrugada, na nuvem): `docs/guias/`, três textos (convidar uma pessoa, registrar a NC, aprovar ou
+  reprovar), com os rótulos conferidos no código e o lugar das capturas marcado. **Em PDF** (2026-12-04, manhã;
+  formato decidido por Matthew): seis capturas no celular (390 px, pt-BR), tiradas por script que também confere os
+  botões citados, e os PDFs em `docs/guias/pdf/` (`docs/guias/gerar/pdf.mjs`). **Falta (Matthew):** a revisão com a
+  analista (depois dela, os PDFs se geram de novo) e os dois guias restantes (A3, executar e verificar).
 - **T26 · Deploy final** (S; **nunca se corta**): backup, deploy, zerar o banco se decidido, restauração,
   teste a frio, o ADMIN cria as pessoas.
 

@@ -19,6 +19,8 @@ const CAMPO: Record<string, string> = {
     riscosRevisados: "Riscos revisados",
     mudancasSGQ: "Mudanças no SGQ",
     valor: "Classificação",
+    // Só a hipótese tem este campo (o envio da investigação confere todas): o 400 não diz qual delas
+    classificacao: "Classificação de uma hipótese",
     justificativa: "Justificativa",
     disposicao: "Disposição",
     prazo: "Prazo",
@@ -127,11 +129,14 @@ function itemDoProblema(p: Problema): string {
 }
 
 // Um item da lista do 409, nos três formatos que a API manda: o do checklist das guardas (a mensagem já escrita para a
-// tela), um item (RN-43: o código e o tipo) e uma pessoa (RN-44: o nome)
+// tela, com os códigos dos pendentes), um item (RN-43: o código e o tipo) e uma pessoa (RN-44: o nome)
 function itemDoConflito(d: Record<string, unknown>): string | undefined {
     const mensagem = texto(d.mensagem);
     if (mensagem) {
-        return mensagem;
+        // Os itens que faltam, pelo código: "Falta aprovar o plano…: AC-2026-0003"
+        const pendentes = Array.isArray(d.pendentes) ? d.pendentes.filter(ehObjeto) : [];
+        const codigos = pendentes.map((p) => texto(p.codigo) ?? "Rascunho");
+        return codigos.length > 0 ? `${mensagem}: ${codigos.join(", ")}` : mensagem;
     }
     const tipo = texto(d.tipo);
     if (tipo && tipo in ROTULO.tipo) {

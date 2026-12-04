@@ -36,17 +36,21 @@ type ItemBase = {
 // T-07 Detalhe do item filho (fluxo-app.md): a mesma página para os tipos, pela tabela do config.ts. O caminho de
 // volta para a NC, a capa com a barra de ações, o formulário (ou a leitura), as atribuições e os anexos. `extra` é o
 // que só um tipo tem (as ações da investigação, o "Sobre a ação" da verificação), e `aoLadoDoEstado`, o selo do tipo
-// (o "Plano aprovado"). shortcut: sem o atalho "Atividade deste item", que espera o feed
+// (o "Plano aprovado"). `formulario` troca os campos da tabela por um formulário próprio (a A3), que guarda o estado
+// dele e entrega à página o corpo pronto a cada mudança. shortcut: sem o atalho "Atividade deste item", que espera o
+// feed
 export function PaginaDoItem<Item extends ItemBase, Corpo>({
     item,
     config,
     extra,
     aoLadoDoEstado,
+    formulario,
 }: {
     item: Item;
     config: ConfigDoItem<Item, Corpo>;
     extra?: ReactNode;
     aoLadoDoEstado?: ReactNode;
+    formulario?: { titulo: string; render: (p: { edita: boolean; aoMudar: (corpo: Corpo) => void }) => ReactNode };
 }) {
     const eu = useEu();
     const navegar = useNavigate();
@@ -55,6 +59,7 @@ export function PaginaDoItem<Item extends ItemBase, Corpo>({
     const atribuicoes = useListarAtribuicoes(item.id, { limit: 100 });
     const [valores, setValores] = useState(config.valores(item));
     const [sujo, setSujo] = useState(false);
+    const [corpoDoFormulario, setCorpoDoFormulario] = useState<Corpo | null>(null);
     const [salvo, setSalvo] = useState(false);
     const [motivo, setMotivo] = useState<PedidoDeMotivo | null>(null);
     const [efeito, setEfeito] = useState<PedidoDeEfeito | null>(null);
@@ -87,7 +92,7 @@ export function PaginaDoItem<Item extends ItemBase, Corpo>({
     }
 
     async function salvar() {
-        const deu = await executar(() => config.atualizar(item.id, config.corpo(valores, item)));
+        const deu = await executar(() => config.atualizar(item.id, corpoDoFormulario ?? config.corpo(valores, item)));
         if (deu) {
             setSujo(false);
             setSalvo(true);
@@ -227,9 +232,21 @@ export function PaginaDoItem<Item extends ItemBase, Corpo>({
 
             <section aria-labelledby="titulo-dados" className="rounded-xl border bg-card p-5 sm:p-6">
                 <h2 id="titulo-dados" className="text-lg font-semibold">
-                    Dados
+                    {formulario?.titulo ?? "Dados"}
                 </h2>
-                {edita ? (
+                {formulario ? (
+                    <form onSubmit={enviar} className="mt-6 flex flex-col gap-8" noValidate>
+                        {formulario.render({
+                            edita,
+                            aoMudar: (corpo) => {
+                                setCorpoDoFormulario(corpo);
+                                setSujo(true);
+                                setSalvo(false);
+                            },
+                        })}
+                        {edita && <BotaoSalvar sujo={sujo} salvo={salvo} />}
+                    </form>
+                ) : edita ? (
                     <form onSubmit={enviar} className="mt-6 flex flex-col gap-8" noValidate>
                         {grupos(config.campos).map(([grupo, campos]) => {
                             const lista = campos.map((campo) =>
@@ -259,16 +276,7 @@ export function PaginaDoItem<Item extends ItemBase, Corpo>({
                                 </div>
                             );
                         })}
-                        <div className="flex items-center gap-3">
-                            <Button type="submit" variant="outline" disabled={!sujo}>
-                                Salvar
-                            </Button>
-                            {salvo && !sujo && (
-                                <span role="status" className="text-sm text-muted-foreground">
-                                    Salvo.
-                                </span>
-                            )}
-                        </div>
+                        <BotaoSalvar sujo={sujo} salvo={salvo} />
                     </form>
                 ) : (
                     <dl className="mt-4 grid gap-x-6 gap-y-4 sm:grid-cols-[12rem_minmax(0,1fr)]">
@@ -292,6 +300,21 @@ export function PaginaDoItem<Item extends ItemBase, Corpo>({
             <DialogoEfeito pedido={efeito} aoFechar={() => setEfeito(null)} />
             <Confirmar pedido={confirmacao} aoFechar={() => setConfirmacao(null)} />
         </article>
+    );
+}
+
+function BotaoSalvar({ sujo, salvo }: { sujo: boolean; salvo: boolean }) {
+    return (
+        <div className="flex items-center gap-3">
+            <Button type="submit" variant="outline" disabled={!sujo}>
+                Salvar
+            </Button>
+            {salvo && !sujo && (
+                <span role="status" className="text-sm text-muted-foreground">
+                    Salvo.
+                </span>
+            )}
+        </div>
     );
 }
 

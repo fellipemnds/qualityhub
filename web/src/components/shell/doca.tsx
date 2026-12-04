@@ -1,5 +1,6 @@
 import { Fragment } from "react";
 import { NavLink } from "react-router";
+import { ContadorDePendencias } from "@/components/shell/contador-pendencias";
 import { ICONE_DA_TELA } from "@/components/shell/icones";
 import { MenuDaPessoa } from "@/components/shell/menu-da-pessoa";
 import { destinosDoPapel } from "@/lib/destinos";
@@ -38,6 +39,7 @@ export function Doca() {
                         >
                             <Icone className="size-4" aria-hidden />
                             {destino.rotulo}
+                            {destino.tela === "PENDENCIAS" && <ContadorDePendencias />}
                         </NavLink>
                     </Fragment>
                 );
