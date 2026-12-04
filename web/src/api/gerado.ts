@@ -957,6 +957,21 @@ export type ListarNC200ItensDaPaginaItemIndicadores = {
   reaberta: boolean;
 };
 
+export type ListarNC200ItensDaPaginaItemSetor = {
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  id: number;
+  nome: string;
+} | null;
+
+export type ListarNC200ItensDaPaginaItemResponsaveisItem = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  nome: string;
+};
+
 export type ListarNC200ItensDaPaginaItem = {
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   id: string;
@@ -987,6 +1002,8 @@ export type ListarNC200ItensDaPaginaItem = {
   detectadoEm: string | null;
   etapa: ListarNC200ItensDaPaginaItemEtapa;
   indicadores: ListarNC200ItensDaPaginaItemIndicadores;
+  setor: ListarNC200ItensDaPaginaItemSetor;
+  responsaveis: ListarNC200ItensDaPaginaItemResponsaveisItem[];
 };
 
 export type ListarNC200 = {

@@ -96,7 +96,12 @@ const etapaEIndicadores = {
     }),
 };
 
-export const ncItemDaListaSchema = ncRespostaSchema.extend(etapaEIndicadores);
+// Na lista, também o setor com o nome (B39: só o ADMIN lista todos os setores) e os responsáveis, a coluna "Com quem"
+export const ncItemDaListaSchema = ncRespostaSchema.extend({
+    ...etapaEIndicadores,
+    setor: z.object({ id: z.number().int(), nome: z.string() }).nullable(),
+    responsaveis: z.array(z.object({ id: z.uuid(), nome: z.string() })),
+});
 
 const filhoBasico = {
     id: z.uuid(),

@@ -65,6 +65,7 @@ const rotas = createBrowserRouter([
             },
             {
                 path: "/ncs",
+                handle: LARGA,
                 element: (
                     <ExigirTela tela="NCS">
                         <PaginaNCs />

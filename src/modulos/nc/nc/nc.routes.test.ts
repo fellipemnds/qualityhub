@@ -578,6 +578,37 @@ describe("GET /nc", () => {
         // Confere
         expect(resposta.itensDaPagina[0].detectadoEm).toBe("2026-09-10");
     });
+
+    // A coluna "Com quem" da T-04 (506:65287): os responsáveis, sem o aprovador. E o nome do setor vem no item (B39):
+    // a lista não precisa pedir os setores, que só o ADMIN vê todos
+    it("traz o setor e os responsáveis de cada NC, sem o aprovador", async () => {
+        // Prepara
+        const { editor, nc } = await ncPublicada();
+
+        // Chama
+        const resposta = await chamar(editor, "GET", "/api/nc", 200);
+
+        // Confere
+        expect(resposta.itensDaPagina).toEqual([
+            expect.objectContaining({
+                id: nc.id,
+                setor: { id: editor.usuario.setorId, nome: "Qualidade" },
+                responsaveis: [{ id: editor.usuario.id, nome: editor.usuario.nome }],
+            }),
+        ]);
+    });
+
+    it("o setor desativado continua com o nome na lista (B39)", async () => {
+        // Prepara: desativado direto no banco; pela rota, o setor com pessoas ativas não se desativa (RN-44)
+        const { editor } = await ncPublicada();
+        await prisma.setor.update({ where: { id: editor.usuario.setorId }, data: { desativadoEm: new Date() } });
+
+        // Chama
+        const resposta = await chamar(editor, "GET", "/api/nc", 200);
+
+        // Confere
+        expect(resposta.itensDaPagina[0].setor).toEqual({ id: editor.usuario.setorId, nome: "Qualidade" });
+    });
 });
 
 describe("GET /nc/:id", () => {

@@ -294,9 +294,10 @@ export const ncService = {
         // Na lista, a etapa e os indicadores; os filhos ficam para o detalhe
         const registros = ncs.map((item) => {
             const { registro, classificacoes, contencoes, investigacoes, acoesCorretivas, ...resto } = item;
-            const { _count, ...dadosDoRegistro } = registro;
+            const { _count, atribuicoes, ...dadosDoRegistro } = registro;
             const { etapa, indicadores } = resumoDaNC(item, hoje);
-            return { ...dadosDoRegistro, ...resto, etapa, indicadores };
+            const responsaveis = atribuicoes.map((a) => a.usuario);
+            return { ...dadosDoRegistro, ...resto, etapa, indicadores, responsaveis };
         });
 
         const resultadosPagina = paginar(registros, filtros.limit ?? LIMITE_PADRAO_PAGINACAO);

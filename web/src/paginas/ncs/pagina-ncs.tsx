@@ -5,6 +5,7 @@ import { type ListarNC200ItensDaPaginaItem, type ListarNCParams, useListarNC, us
 import { EstadoBadge } from "@/components/estado-badge";
 import { EstadoDaTela, TelaDaConsulta } from "@/components/estado-da-tela";
 import { EtapaNC, IndicadoresDaNC } from "@/components/etapa-nc";
+import { AvatarDaPessoa } from "@/components/shell/avatar-da-pessoa";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
@@ -41,12 +42,14 @@ function parametros(visao: Visao, filtros: Filtros): ListarNCParams {
 const POR_PAGINA = 25;
 
 // As colunas do computador, as mesmas no cabeçalho e nas linhas
-const COLUNAS = "md:grid md:grid-cols-[8.5rem_minmax(0,1fr)_8rem_minmax(0,15rem)_minmax(0,9rem)_6rem] md:gap-4";
+const COLUNAS =
+    "md:grid md:grid-cols-[8.5rem_minmax(10rem,1fr)_8rem_minmax(0,15rem)_minmax(0,9rem)_5.5rem_6rem] md:gap-4";
 
 // T-04 Lista de NCs (ui-ux.md §7.2, decisão (f) da B2): as visões Todas, Minhas e Vencidas, a busca por código ou
 // título, o setor e o "sem aprovador" (B4), e o "Carregar mais". Trocar a visão ou um filtro volta à primeira página.
-// shortcut: sem os filtros de estado, origem, classificação, período e etapa, sem o Com quem e sem as contagens; a API
-// já filtra estado, origem, classificação e período, falta só a tela
+// O setor e os responsáveis (o "Com quem") vêm no item (3.1, B39). shortcut: sem os filtros de estado, origem,
+// classificação, período e etapa e sem as contagens (C-3, 3.2 e 3.3); a API já filtra estado, origem, classificação e
+// período, falta só a tela
 export function PaginaNCs() {
     const eu = useEu();
     const [visao, setVisao] = useState<Visao>("todas");
@@ -54,9 +57,8 @@ export function PaginaNCs() {
     const [texto, setTexto] = useState("");
     // Os cursores das páginas já abertas: a primeira sem cursor; o "Carregar mais" acrescenta o próximo
     const [cursores, setCursores] = useState<(string | undefined)[]>([undefined]);
-    const setores = useListarSetores({ situacao: "TODOS" });
-    const nomeDoSetor = (id: number | null) =>
-        (setores.data?.status === 200 && setores.data.data.find((s) => s.id === id)?.nome) || "—";
+    // Só as opções do filtro: os ativos, que qualquer pessoa vê (o nome de cada NC vem nela, B39)
+    const setores = useListarSetores({ situacao: "ATIVO" });
     const podeCriar = eu?.papeis.some((papel) => papel === "EDITOR" || papel === "GERENTE") ?? false;
 
     function trocarVisao(nova: Visao) {
@@ -169,6 +171,7 @@ export function PaginaNCs() {
                     <span>Estado</span>
                     <span>Etapa</span>
                     <span>Setor</span>
+                    <span>Com quem</span>
                     <span>Detecção</span>
                 </div>
                 {cursores.map((cursor, i) => (
@@ -179,7 +182,6 @@ export function PaginaNCs() {
                         filtrado={filtrado}
                         cursor={cursor}
                         ultima={i === cursores.length - 1}
-                        nomeDoSetor={nomeDoSetor}
                         aoCarregarMais={(proximo) => setCursores((atuais) => [...atuais, proximo])}
                     />
                 ))}
@@ -194,7 +196,6 @@ function PaginaDaLista({
     filtrado,
     cursor,
     ultima,
-    nomeDoSetor,
     aoCarregarMais,
 }: {
     visao: Visao;
@@ -202,7 +203,6 @@ function PaginaDaLista({
     filtrado: boolean;
     cursor: string | undefined;
     ultima: boolean;
-    nomeDoSetor: (id: number | null) => string;
     aoCarregarMais: (cursor: string) => void;
 }) {
     const consulta = useListarNC({ ...params, cursor });
@@ -241,7 +241,7 @@ function PaginaDaLista({
                     <>
                         <ul className="flex flex-col gap-2 md:gap-0">
                             {data.itensDaPagina.map((nc) => (
-                                <LinhaDaNC key={nc.id} nc={nc} setor={nomeDoSetor(nc.setorId)} />
+                                <LinhaDaNC key={nc.id} nc={nc} />
                             ))}
                         </ul>
                         {ultima && data.proximoCursor && (
@@ -259,8 +259,9 @@ function PaginaDaLista({
 }
 
 // No computador, uma linha da tabela; no celular, um cartão de linhas justas (ui-ux.md §7.2)
-function LinhaDaNC({ nc, setor }: { nc: NC; setor: string }) {
+function LinhaDaNC({ nc }: { nc: NC }) {
     const codigo = nc.codigo ?? "Rascunho";
+    const setor = nc.setor?.nome ?? "—";
     const titulo = nc.titulo?.trim() || "Sem título";
     return (
         <li>
@@ -281,7 +282,10 @@ function LinhaDaNC({ nc, setor }: { nc: NC; setor: string }) {
                     </span>
                     <span className="font-semibold">{titulo}</span>
                     <IndicadoresDaNC indicadores={nc.indicadores} />
-                    <EtapaNC etapa={nc.etapa} />
+                    <span className="flex items-center justify-between gap-2">
+                        <EtapaNC etapa={nc.etapa} />
+                        <ComQuem pessoas={nc.responsaveis} />
+                    </span>
                 </span>
                 {/* Computador */}
                 <span className="hidden text-sm text-muted-foreground tabular-nums md:block">{codigo}</span>
@@ -295,9 +299,38 @@ function LinhaDaNC({ nc, setor }: { nc: NC; setor: string }) {
                 <span className="hidden min-w-0 md:block">
                     <EtapaNC etapa={nc.etapa} />
                 </span>
-                <span className="hidden truncate text-sm md:block">{setor}</span>
+                <span className="hidden min-w-0 md:block">
+                    {nc.setor ? (
+                        <span className="inline-block max-w-full truncate rounded-full bg-muted px-2 py-0.5 text-xs font-medium align-middle">
+                            {setor}
+                        </span>
+                    ) : (
+                        <span className="text-sm text-muted-foreground">—</span>
+                    )}
+                </span>
+                <span className="hidden md:block">
+                    <ComQuem pessoas={nc.responsaveis} />
+                </span>
                 <span className="hidden text-sm tabular-nums md:block">{diaNaTela(nc.detectadoEm)}</span>
             </Link>
         </li>
+    );
+}
+
+// Os responsáveis da NC em iniciais (506:65287), até três e o resto em número; o nome inteiro para o leitor de tela
+function ComQuem({ pessoas }: { pessoas: NC["responsaveis"] }) {
+    if (pessoas.length === 0) return <span className="text-sm text-muted-foreground">—</span>;
+    const visiveis = pessoas.slice(0, 3);
+    const resto = pessoas.length - visiveis.length;
+    return (
+        <span className="flex items-center gap-1">
+            {visiveis.map((p) => (
+                <span key={p.id} title={p.nome}>
+                    <AvatarDaPessoa nome={p.nome} className="size-6" />
+                </span>
+            ))}
+            {resto > 0 && <span className="text-xs text-muted-foreground">+{resto}</span>}
+            <span className="sr-only">Com {pessoas.map((p) => p.nome).join(", ")}</span>
+        </span>
     );
 }

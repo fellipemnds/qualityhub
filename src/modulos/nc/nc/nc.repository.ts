@@ -28,6 +28,22 @@ export const INCLUIR_FILHOS = {
     },
 } as const;
 
+// A lista leva também o setor e os responsáveis (a coluna "Com quem" da T-04 e o B39); o detalhe já os tem por fora
+const INCLUIR_NA_LISTA = {
+    ...INCLUIR_FILHOS,
+    setor: { select: { id: true, nome: true } },
+    registro: {
+        include: {
+            _count: { select: { reaberturas: true } },
+            atribuicoes: {
+                where: { funcao: "COLABORADOR" },
+                select: { usuario: { select: { id: true, nome: true } } },
+                orderBy: { atribuidoEm: "asc" },
+            },
+        },
+    },
+} as const;
+
 export const ncRepository = {
     async criar(tx: ClientePrisma, dados: NCRascunhoInput & { id: string }) {
         return tx.naoConformidade.create({ data: dados });
@@ -92,7 +108,7 @@ export const ncRepository = {
                 detectadoEm: { gte: filtros.de, lte: filtros.ate },
                 id: { gt: filtros.cursor },
             },
-            include: INCLUIR_FILHOS,
+            include: INCLUIR_NA_LISTA,
             orderBy: { id: "asc" },
             take: (filtros.limit ?? LIMITE_PADRAO_PAGINACAO) + 1,
         });
