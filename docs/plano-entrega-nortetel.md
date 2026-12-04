@@ -191,7 +191,10 @@ Antes: Matthew manda o e-mail (com o corte) e faz o merge do PR #16.
   Triagem só traz os tipos com aprovação (a Verificação fica de fora) e só para quem define aprovador. Fora: o
   papel não é conferido no Aprovar, no Corrigir e no Continuar rascunho (quem perdeu o papel e continua atribuído
   vê o item e recebe 403 ao agir). A revisão de Matthew fica para a volta.
-- **T15 · `GET /pendencias`: Executar, Verificar, Submeter para fechamento e o prazo** (M).
+- **T15 · `GET /pendencias`: Executar, Verificar, Submeter para fechamento e o prazo** (M). **Feito** (2026-12-04, na
+  nuvem, `a2e8245`): o Submeter usa a etapa da lista de NCs (`resumoDaNC`), uma regra só; o prazo vem com a
+  `situacaoDoPrazo` (vencido, vencendo até 7 dias, em dia), pelo dia de São Paulo. A verificação aparece para o
+  colaborador dela, que é quem aprovou a ação. A revisão de Matthew fica para a volta.
 - **T16 · Painel de atribuições** (M).
 - **T17 · T-06: checklist de fechamento e itens da NC** (S).
 - **T18 · A página do item (T-07): Classificação, Contenção e Investigação básica** (M); uma tabela de
