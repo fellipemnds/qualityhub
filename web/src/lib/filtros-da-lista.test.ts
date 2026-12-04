@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { filtrado, maisFiltrosLigados, parametros, SEM_FILTRO, semVisao } from "./filtros-da-lista";
+import { comVisao, filtrado, maisFiltrosLigados, parametros, SEM_FILTRO, semVisao } from "./filtros-da-lista";
 
 // Meio-dia em São Paulo, para o dia não depender do fuso da máquina
 const AGORA = new Date("2026-12-04T15:00:00Z");
@@ -37,6 +37,13 @@ describe("parametros", () => {
         expect(parametros("minhas", SEM_FILTRO, 25, AGORA)).toMatchObject({ minhas: "true", limit: 25 });
         expect(parametros("vencidas", SEM_FILTRO, 25, AGORA)).toMatchObject({ vencido: "true" });
         expect(parametros("todas", SEM_FILTRO, 25, AGORA)).toMatchObject({ minhas: undefined, vencido: undefined });
+    });
+
+    it("o comVisao é o mesmo sem a página: o agrupar conta o que os grupos listam", () => {
+        const { limit, ...semPagina } = parametros("vencidas", { ...SEM_FILTRO, etapa: "CONCLUIDA" }, 25, AGORA);
+
+        expect(limit).toBe(25);
+        expect(comVisao("vencidas", { ...SEM_FILTRO, etapa: "CONCLUIDA" }, AGORA)).toEqual(semPagina);
     });
 });
 

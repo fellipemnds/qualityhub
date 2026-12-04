@@ -2000,6 +2000,79 @@ export type ContarNC4xx = {
   error?: unknown;
 };
 
+export type ContarNCPorEtapaParams = {
+  estado?: ContarNCPorEtapaEstado;
+  origem?: ContarNCPorEtapaOrigem;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$ */
+  de?: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$ */
+  ate?: string;
+  minhas?: string;
+  classificacao?: ContarNCPorEtapaClassificacao;
+  etapa?: ContarNCPorEtapaEtapa;
+  /**
+   * @minLength 1
+   * @maxLength 200
+   */
+  busca?: string;
+  /**
+   * @maximum 9007199254740991
+   * @exclusiveMinimum 0
+   */
+  setorId?: number;
+  semAprovador?: string;
+  vencido?: string;
+};
+
+export type ContarNCPorEtapaEstado = typeof ContarNCPorEtapaEstado[keyof typeof ContarNCPorEtapaEstado];
+
+
+export const ContarNCPorEtapaEstado = {
+  RASCUNHO: 'RASCUNHO',
+  ABERTO: 'ABERTO',
+  EM_APROVACAO: 'EM_APROVACAO',
+  FECHADO: 'FECHADO',
+  CANCELADO: 'CANCELADO',
+} as const;
+
+export type ContarNCPorEtapaOrigem = typeof ContarNCPorEtapaOrigem[keyof typeof ContarNCPorEtapaOrigem];
+
+
+export const ContarNCPorEtapaOrigem = {
+  AUDITORIA_INTERNA: 'AUDITORIA_INTERNA',
+  AUDITORIA_EXTERNA: 'AUDITORIA_EXTERNA',
+  OPERACAO: 'OPERACAO',
+  RECLAMACAO_CLIENTE: 'RECLAMACAO_CLIENTE',
+} as const;
+
+export type ContarNCPorEtapaClassificacao = typeof ContarNCPorEtapaClassificacao[keyof typeof ContarNCPorEtapaClassificacao];
+
+
+export const ContarNCPorEtapaClassificacao = {
+  MAIOR: 'MAIOR',
+  MENOR: 'MENOR',
+} as const;
+
+export type ContarNCPorEtapaEtapa = typeof ContarNCPorEtapaEtapa[keyof typeof ContarNCPorEtapaEtapa];
+
+
+export const ContarNCPorEtapaEtapa = {
+  RASCUNHO: 'RASCUNHO',
+  AGUARDANDO_APROVACAO_FECHAMENTO: 'AGUARDANDO_APROVACAO_FECHAMENTO',
+  AGUARDANDO_CLASSIFICACAO: 'AGUARDANDO_CLASSIFICACAO',
+  EM_INVESTIGACAO: 'EM_INVESTIGACAO',
+  AGUARDANDO_CONTENCAO: 'AGUARDANDO_CONTENCAO',
+  PRONTA_PARA_FECHAMENTO: 'PRONTA_PARA_FECHAMENTO',
+  FECHADA_ACAO_EM_EXECUCAO: 'FECHADA_ACAO_EM_EXECUCAO',
+  FECHADA_EM_VERIFICACAO: 'FECHADA_EM_VERIFICACAO',
+  CONCLUIDA: 'CONCLUIDA',
+} as const;
+
+export type ContarNCPorEtapa4xx = {
+  mensagem: string;
+  error?: unknown;
+};
+
 export type ListarAtribuicoesParams = {
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   cursor?: string;
@@ -9088,6 +9161,133 @@ export function useContarNC<TData = Awaited<ReturnType<typeof contarNC>>, TError
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getContarNCQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export type contarNCPorEtapaResponse200 = {
+  data: Partial<Record<'RASCUNHO' | 'AGUARDANDO_APROVACAO_FECHAMENTO' | 'AGUARDANDO_CLASSIFICACAO' | 'EM_INVESTIGACAO' | 'AGUARDANDO_CONTENCAO' | 'PRONTA_PARA_FECHAMENTO' | 'FECHADA_ACAO_EM_EXECUCAO' | 'FECHADA_EM_VERIFICACAO' | 'CONCLUIDA', number>>
+  status: 200
+}
+
+export type contarNCPorEtapaResponse4xx = {
+  data: ContarNCPorEtapa4xx
+  status: HTTPStatusCode4xx
+}
+
+export type contarNCPorEtapaResponseSuccess = (contarNCPorEtapaResponse200) & {
+  headers: Headers;
+};
+export type contarNCPorEtapaResponseError = (contarNCPorEtapaResponse4xx) & {
+  headers: Headers;
+};
+
+export type contarNCPorEtapaResponse = (contarNCPorEtapaResponseSuccess | contarNCPorEtapaResponseError)
+
+export const getContarNCPorEtapaUrl = (params?: ContarNCPorEtapaParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/nc/contagens-por-etapa?${stringifiedParams}` : `/api/nc/contagens-por-etapa`
+}
+
+export const contarNCPorEtapa = async (params?: ContarNCPorEtapaParams, options?: RequestInit): Promise<contarNCPorEtapaResponse> => {
+
+  const res = await fetch(getContarNCPorEtapaUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: contarNCPorEtapaResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as contarNCPorEtapaResponse
+}
+
+
+
+
+
+export const getContarNCPorEtapaQueryKey = (params?: ContarNCPorEtapaParams,) => {
+    return [
+    `/api/nc/contagens-por-etapa`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getContarNCPorEtapaQueryOptions = <TData = Awaited<ReturnType<typeof contarNCPorEtapa>>, TError = ContarNCPorEtapa4xx>(params?: ContarNCPorEtapaParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contarNCPorEtapa>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getContarNCPorEtapaQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof contarNCPorEtapa>>> = ({ signal }) => contarNCPorEtapa(params, { signal, ...fetchOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof contarNCPorEtapa>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ContarNCPorEtapaQueryResult = NonNullable<Awaited<ReturnType<typeof contarNCPorEtapa>>>
+export type ContarNCPorEtapaQueryError = ContarNCPorEtapa4xx
+
+
+export function useContarNCPorEtapa<TData = Awaited<ReturnType<typeof contarNCPorEtapa>>, TError = ContarNCPorEtapa4xx>(
+ params: undefined |  ContarNCPorEtapaParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof contarNCPorEtapa>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof contarNCPorEtapa>>,
+          TError,
+          Awaited<ReturnType<typeof contarNCPorEtapa>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useContarNCPorEtapa<TData = Awaited<ReturnType<typeof contarNCPorEtapa>>, TError = ContarNCPorEtapa4xx>(
+ params?: ContarNCPorEtapaParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contarNCPorEtapa>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof contarNCPorEtapa>>,
+          TError,
+          Awaited<ReturnType<typeof contarNCPorEtapa>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useContarNCPorEtapa<TData = Awaited<ReturnType<typeof contarNCPorEtapa>>, TError = ContarNCPorEtapa4xx>(
+ params?: ContarNCPorEtapaParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contarNCPorEtapa>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useContarNCPorEtapa<TData = Awaited<ReturnType<typeof contarNCPorEtapa>>, TError = ContarNCPorEtapa4xx>(
+ params?: ContarNCPorEtapaParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contarNCPorEtapa>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getContarNCPorEtapaQueryOptions(params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

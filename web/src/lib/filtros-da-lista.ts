@@ -1,4 +1,11 @@
-import type { ContarNCEstado, ContarNCEtapa, ContarNCOrigem, ContarNCParams, ListarNCParams } from "@/api/gerado";
+import type {
+    ContarNCEstado,
+    ContarNCEtapa,
+    ContarNCOrigem,
+    ContarNCParams,
+    ContarNCPorEtapaParams,
+    ListarNCParams,
+} from "@/api/gerado";
 import { daquiADiasEmSaoPaulo } from "@/lib/datas";
 
 // Os filtros da T-04 (ui-ux.md §7.2): as visões são abas; o resto, pílulas. O vazio ("") é "sem filtro"
@@ -46,14 +53,18 @@ export function semVisao(filtros: Filtros, agora = new Date()): ContarNCParams {
     };
 }
 
-// O que vai para o GET /nc, sem o cursor: a visão vira o minhas ou o vencido
-export function parametros(visao: Visao, filtros: Filtros, porPagina: number, agora = new Date()): ListarNCParams {
+// Os filtros com a visão (o minhas ou o vencido): o GET /nc/contagens-por-etapa, e o GET /nc com a página
+export function comVisao(visao: Visao, filtros: Filtros, agora = new Date()): ContarNCPorEtapaParams {
     return {
         ...semVisao(filtros, agora),
         minhas: visao === "minhas" ? "true" : undefined,
         vencido: visao === "vencidas" ? "true" : undefined,
-        limit: porPagina,
     };
+}
+
+// O que vai para o GET /nc, sem o cursor
+export function parametros(visao: Visao, filtros: Filtros, porPagina: number, agora = new Date()): ListarNCParams {
+    return { ...comVisao(visao, filtros, agora), limit: porPagina };
 }
 
 // Algum filtro ligado: a lista vazia diz "tire um filtro", não "nenhuma NC registrada"

@@ -10,8 +10,10 @@ import { ncController } from "./nc.controller.js";
 import {
     checklistFechamentoRespostaSchema,
     historicoNCItemSchema,
+    ncContagensPorEtapaRespostaSchema,
     ncContagensRespostaSchema,
     ncDetalheRespostaSchema,
+    ncFiltrosContagemPorEtapaSchema,
     ncFiltrosContagemSchema,
     ncFiltrosListagemSchema,
     ncItemDaListaSchema,
@@ -191,5 +193,17 @@ export async function ncRoutes(app: FastifyInstance) {
             response: { 200: ncContagensRespostaSchema, "4xx": erroSchema },
         },
         handler: ncController.contarNC,
+    });
+
+    app.withTypeProvider<ZodTypeProvider>().route({
+        method: "GET",
+        url: "/nc/contagens-por-etapa",
+        onRequest: [autenticar],
+        schema: {
+            operationId: "contarNCPorEtapa",
+            querystring: ncFiltrosContagemPorEtapaSchema,
+            response: { 200: ncContagensPorEtapaRespostaSchema, "4xx": erroSchema },
+        },
+        handler: ncController.contarPorEtapa,
     });
 }

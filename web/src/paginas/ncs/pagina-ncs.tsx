@@ -1,10 +1,12 @@
-import { Plus, Search, TriangleAlert } from "lucide-react";
+import { ChevronDown, ListFilter, Plus, Search, TriangleAlert } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router";
 import {
+    type ContarNCEtapa,
     type ListarNC200ItensDaPaginaItem,
     type ListarNCParams,
     useContarNC,
+    useContarNCPorEtapa,
     useListarNC,
     useListarSetores,
 } from "@/api/gerado";
@@ -13,10 +15,18 @@ import { EstadoDaTela, TelaDaConsulta } from "@/components/estado-da-tela";
 import { EtapaNC, IndicadoresDaNC } from "@/components/etapa-nc";
 import { AvatarDaPessoa } from "@/components/shell/avatar-da-pessoa";
 import { Button } from "@/components/ui/button";
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuRadioGroup,
+    DropdownMenuRadioItem,
+    DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { diaNaTela } from "@/lib/datas";
 import {
     filtrado as algumFiltro,
+    comVisao,
     type Filtros,
     maisFiltrosLigados,
     PERIODOS,
@@ -54,20 +64,14 @@ export function PaginaNCs() {
     const [visao, setVisao] = useState<Visao>("todas");
     const [filtros, setFiltros] = useState<Filtros>(SEM_FILTRO);
     const [texto, setTexto] = useState("");
-    // Os cursores das páginas já abertas: a primeira sem cursor; o "Carregar mais" acrescenta o próximo
-    const [cursores, setCursores] = useState<(string | undefined)[]>([undefined]);
+    const [agrupado, setAgrupado] = useState(false);
     // Só as opções do filtro: os ativos, que qualquer pessoa vê (o nome de cada NC vem nela, B39)
     const setores = useListarSetores({ situacao: "ATIVO" });
     const podeCriar = eu?.papeis.some((papel) => papel === "EDITOR" || papel === "GERENTE") ?? false;
 
-    function trocarVisao(nova: Visao) {
-        setVisao(nova);
-        setCursores([undefined]);
-    }
-
+    // Trocar a visão ou um filtro volta à primeira página: a lista é remontada pela chave, que leva os parâmetros
     function filtrar(parte: Partial<Filtros>) {
         setFiltros((atuais) => ({ ...atuais, ...parte }));
-        setCursores([undefined]);
     }
 
     const params = parametros(visao, filtros, POR_PAGINA);
@@ -100,7 +104,7 @@ export function PaginaNCs() {
                         type="button"
                         role="tab"
                         aria-selected={visao === valor}
-                        onClick={() => trocarVisao(valor)}
+                        onClick={() => setVisao(valor)}
                         className={cn(
                             "-mb-px min-h-11 border-b-2 border-transparent px-3 text-sm text-muted-foreground",
                             visao === valor && "border-foreground font-semibold text-foreground",
@@ -190,6 +194,7 @@ export function PaginaNCs() {
                         aoMudarSemAprovador={(semAprovador) => filtrar({ semAprovador })}
                     />
                 </div>
+                <Agrupar agrupado={agrupado} aoMudar={setAgrupado} />
             </div>
             <div className="mt-4" role="tabpanel">
                 <div
@@ -207,22 +212,148 @@ export function PaginaNCs() {
                     <span>Com quem</span>
                     <span>Detecção</span>
                 </div>
-                {cursores.map((cursor, i) => (
-                    <PaginaDaLista
-                        key={`${JSON.stringify(params)}-${cursor ?? "primeira"}`}
+                {agrupado ? (
+                    <ListaAgrupada
+                        key={JSON.stringify(params)}
+                        visao={visao}
+                        filtros={filtros}
+                        params={params}
+                        filtrado={filtrado}
+                    />
+                ) : (
+                    <ListaPaginada
+                        key={JSON.stringify(params)}
                         visao={visao}
                         params={params}
                         filtrado={filtrado}
-                        cursor={cursor}
-                        anteriores={i * POR_PAGINA}
                         total={contagens?.visoes[visao]}
-                        ultima={i === cursores.length - 1}
-                        aoCarregarMais={(proximo) => setCursores((atuais) => [...atuais, proximo])}
                     />
-                ))}
+                )}
             </div>
         </section>
     );
+}
+
+// "Agrupar: nenhum ⌄", só no computador (ui-ux.md §7.2, item 4): para quem gerencia a fila
+function Agrupar({ agrupado, aoMudar }: { agrupado: boolean; aoMudar: (agrupado: boolean) => void }) {
+    return (
+        <DropdownMenu>
+            <DropdownMenuTrigger className="ml-auto hidden min-h-11 items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground md:flex">
+                <ListFilter className="size-4" aria-hidden />
+                Agrupar: {agrupado ? "etapa" : "nenhum"}
+                <ChevronDown className="size-3.5" aria-hidden />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+                <DropdownMenuRadioGroup
+                    value={agrupado ? "etapa" : "nenhum"}
+                    onValueChange={(valor) => aoMudar(valor === "etapa")}
+                >
+                    <DropdownMenuRadioItem value="nenhum">Nenhum</DropdownMenuRadioItem>
+                    <DropdownMenuRadioItem value="etapa">Etapa</DropdownMenuRadioItem>
+                </DropdownMenuRadioGroup>
+            </DropdownMenuContent>
+        </DropdownMenu>
+    );
+}
+
+// As etapas das NCs já fechadas: o grupo começa recolhido
+const RECOLHIDAS: ContarNCEtapa[] = ["FECHADA_ACAO_EM_EXECUCAO", "FECHADA_EM_VERIFICACAO", "CONCLUIDA"];
+
+// Um grupo por etapa que tem NC, com a contagem ("Em investigação · 20"). Cada grupo é a lista com o filtro da etapa,
+// com o seu cursor e o seu "Carregar mais": a paginação continua por cursor, grupo a grupo
+function ListaAgrupada({
+    visao,
+    filtros,
+    params,
+    filtrado,
+}: {
+    visao: Visao;
+    filtros: Filtros;
+    params: ListarNCParams;
+    filtrado: boolean;
+}) {
+    const consulta = useContarNCPorEtapa(comVisao(visao, filtros));
+    return (
+        <TelaDaConsulta consulta={consulta}>
+            {({ data }) => {
+                const grupos = (Object.keys(ROTULO.etapa) as ContarNCEtapa[]).filter((etapa) => (data[etapa] ?? 0) > 0);
+                if (grupos.length === 0) {
+                    return (
+                        <EstadoDaTela
+                            tipo="vazio"
+                            titulo="Nenhuma NC nesta visão."
+                            texto={filtrado ? "Tire um filtro ou mude a busca." : "Troque a aba ou registre uma NC."}
+                        />
+                    );
+                }
+                return grupos.map((etapa) => (
+                    <GrupoDaEtapa
+                        key={etapa}
+                        etapa={etapa}
+                        total={data[etapa] ?? 0}
+                        visao={visao}
+                        params={{ ...params, etapa }}
+                        filtrado={filtrado}
+                    />
+                ));
+            }}
+        </TelaDaConsulta>
+    );
+}
+
+function GrupoDaEtapa({
+    etapa,
+    total,
+    visao,
+    params,
+    filtrado,
+}: {
+    etapa: ContarNCEtapa;
+    total: number;
+    visao: Visao;
+    params: ListarNCParams;
+    filtrado: boolean;
+}) {
+    // Recolhido, o grupo não busca as NCs: só a contagem, que já veio
+    const [aberto, setAberto] = useState(!RECOLHIDAS.includes(etapa));
+    return (
+        <details open={aberto} onToggle={(e) => setAberto(e.currentTarget.open)} className="group mt-4">
+            <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 border-b text-sm font-medium [&::-webkit-details-marker]:hidden">
+                <ChevronDown className="size-4 -rotate-90 transition-transform group-open:rotate-0" aria-hidden />
+                <EtapaNC etapa={etapa} />
+                <span className="text-muted-foreground">· {total}</span>
+            </summary>
+            {aberto && <ListaPaginada visao={visao} params={params} filtrado={filtrado} total={total} />}
+        </details>
+    );
+}
+
+// As páginas já abertas de uma lista: a primeira sem cursor; o "Carregar mais" acrescenta o próximo
+function ListaPaginada({
+    visao,
+    params,
+    filtrado,
+    total,
+}: {
+    visao: Visao;
+    params: ListarNCParams;
+    filtrado: boolean;
+    total: number | undefined;
+}) {
+    const [cursores, setCursores] = useState<(string | undefined)[]>([undefined]);
+    return cursores.map((cursor, i) => (
+        <PaginaDaLista
+            key={cursor ?? "primeira"}
+            visao={visao}
+            params={params}
+            filtrado={filtrado}
+            cursor={cursor}
+            anteriores={i * POR_PAGINA}
+            total={total}
+            ultima={i === cursores.length - 1}
+            aoCarregarMais={(proximo) => setCursores((atuais) => [...atuais, proximo])}
+        />
+    ));
 }
 
 function PaginaDaLista({

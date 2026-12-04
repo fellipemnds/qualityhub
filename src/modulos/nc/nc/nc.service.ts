@@ -25,9 +25,11 @@ import { classificacaoRepository } from "../classificacao/classificacao.reposito
 import { contencaoRepository } from "../contencao/contencao.repository.js";
 import { investigacaoRepository } from "../investigacao/investigacao.repository.js";
 import { avaliarFechamentoNC, type DadosFechamentoNC } from "./avaliar-fechamento.js";
+import { EtapaNC } from "./calcular-etapa.js";
 import { ncRepository } from "./nc.repository.js";
 import {
     type NCFiltrosContagemInput,
+    type NCFiltrosContagemPorEtapaInput,
     type NCFiltrosListagemInput,
     type NCRascunhoInput,
     ncFechamentoSchema,
@@ -324,5 +326,25 @@ export const ncService = {
         ]);
 
         return { visoes: { todas, minhas, vencidas }, abertas, comPrazoVencido };
+    },
+
+    async contarPorEtapa(ator: Ator, filtros: NCFiltrosContagemPorEtapaInput) {
+        if (!temPapel(ator, "VISUALIZAR")) {
+            throw new SemPermissaoError("Você não tem permissões suficientes para visualizar.");
+        }
+
+        const hoje = new Date(`${hojeEmSaoPaulo()}T00:00:00.000Z`);
+        // Com a etapa filtrada, as outras etapas não têm NC nenhuma: o banco nem é consultado para elas
+        const contagens = await Promise.all(
+            Object.values(EtapaNC).map(async (etapa) => {
+                const total =
+                    filtros.etapa && filtros.etapa !== etapa
+                        ? 0
+                        : await ncRepository.contar(prisma, ator.id, { ...filtros, etapa }, hoje);
+                return [etapa, total] as const;
+            }),
+        );
+
+        return Object.fromEntries(contagens) as Record<EtapaNC, number>;
     },
 };

@@ -594,6 +594,33 @@ describe("GET /nc/contagens", () => {
     });
 });
 
+describe("GET /nc/contagens-por-etapa", () => {
+    it("conta cada etapa com os filtros e a visão; a etapa filtrada zera as outras", async () => {
+        // Prepara: uma NC aguardando classificação e um rascunho
+        const { editor } = await ncPublicada();
+        await chamar(editor, "POST", "/api/nc", 201, { titulo: "NC que fica em rascunho" });
+        const zeradas = Object.fromEntries(Object.values(EtapaNC).map((etapa) => [etapa, 0]));
+
+        // Chama
+        const todas = await chamar(editor, "GET", "/api/nc/contagens-por-etapa", 200);
+        const soRascunho = await chamar(editor, "GET", "/api/nc/contagens-por-etapa?etapa=RASCUNHO", 200);
+        const vencidas = await chamar(editor, "GET", "/api/nc/contagens-por-etapa?vencido=true", 200);
+
+        // Confere
+        expect(todas).toEqual({ ...zeradas, RASCUNHO: 1, AGUARDANDO_CLASSIFICACAO: 1 });
+        expect(soRascunho).toEqual({ ...zeradas, RASCUNHO: 1 });
+        expect(vencidas).toEqual(zeradas);
+    });
+
+    it("recusa quem não tem papel de leitura", async () => {
+        // Prepara
+        const { semPapel } = await perfisDeFora();
+
+        // Chama e confere
+        await chamar(semPapel, "GET", "/api/nc/contagens-por-etapa", 403);
+    });
+});
+
 describe("GET /nc?etapa: o filtro diz o mesmo que a etapa calculada (3.3)", () => {
     // A regra da etapa está em dois lugares: no calcularEtapa e, para o filtro, no banco. Esta conferência é a trava:
     // para cada uma das nove etapas, o filtro devolve exatamente as NCs em que a lista calcula aquela etapa. E as

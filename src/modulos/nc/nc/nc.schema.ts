@@ -70,6 +70,11 @@ export const ncFiltrosContagemSchema = ncFiltrosListagemSchema.omit({
     limit: true,
 });
 
+// O agrupar por etapa (3.4): os filtros da lista com a visão, sem a paginação; uma contagem por etapa
+export const ncFiltrosContagemPorEtapaSchema = ncFiltrosListagemSchema.omit({ cursor: true, limit: true });
+
+export const ncContagensPorEtapaRespostaSchema = z.record(z.enum(EtapaNC), z.number().int());
+
 export const ncContagensRespostaSchema = z.object({
     // As abas, com os filtros de agora: o "Mostrando X de Y" usa a da aba aberta
     visoes: z.object({ todas: z.number().int(), minhas: z.number().int(), vencidas: z.number().int() }),
@@ -84,6 +89,7 @@ export type NCPublicacaoInput = z.infer<typeof ncPublicacaoSchema>;
 export type NCFechamentoInput = z.infer<typeof ncFechamentoSchema>;
 export type NCFiltrosListagemInput = z.infer<typeof ncFiltrosListagemSchema>;
 export type NCFiltrosContagemInput = z.infer<typeof ncFiltrosContagemSchema>;
+export type NCFiltrosContagemPorEtapaInput = z.infer<typeof ncFiltrosContagemPorEtapaSchema>;
 
 export const ncRespostaSchema = z.object({
     id: z.uuid(),
