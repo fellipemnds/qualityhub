@@ -10,6 +10,7 @@ import { seguirTemaDoAparelho } from "@/lib/tema";
 import { DefinirSenha } from "@/paginas/definir-senha";
 import { EmBreve } from "@/paginas/em-breve";
 import { Eu } from "@/paginas/eu";
+import { PaginaClassificacao, PaginaContencao, PaginaInvestigacao } from "@/paginas/itens/paginas";
 import { Login } from "@/paginas/login";
 import { DetalheNC } from "@/paginas/ncs/detalhe-nc";
 import { NovaNC } from "@/paginas/ncs/nova-nc";
@@ -60,17 +61,19 @@ const rotas = createBrowserRouter([
                     </ExigirTela>
                 ),
             },
-            // As páginas dos itens da NC (T-07) chegam na T18; até lá, o link dos itens não cai na raiz
-            ...["/classificacoes", "/contencoes", "/investigacoes", "/acoes-corretivas", "/verificacoes"].map(
-                (caminho) => ({
-                    path: `${caminho}/:id`,
-                    element: (
-                        <ExigirTela tela="NCS">
-                            <EmBreve titulo="Item da NC" />
-                        </ExigirTela>
-                    ),
-                }),
-            ),
+            // As páginas dos itens da NC (T-07): a Ação Corretiva e a Verificação chegam na T19
+            ...(
+                [
+                    ["/classificacoes", <PaginaClassificacao key="cl" />],
+                    ["/contencoes", <PaginaContencao key="ct" />],
+                    ["/investigacoes", <PaginaInvestigacao key="iv" />],
+                    ["/acoes-corretivas", <EmBreve key="ac" titulo="Ação Corretiva" />],
+                    ["/verificacoes", <EmBreve key="ve" titulo="Verificação" />],
+                ] as const
+            ).map(([caminho, pagina]) => ({
+                path: `${caminho}/:id`,
+                element: <ExigirTela tela="NCS">{pagina}</ExigirTela>,
+            })),
             {
                 path: "/usuarios",
                 element: (
