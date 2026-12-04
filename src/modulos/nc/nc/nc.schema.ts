@@ -8,6 +8,7 @@ import { TipoRegistro } from "../../../compartilhado/entidades/tipos-registro.js
 import { paginacaoCursorSchema } from "../../../compartilhado/registro/paginacao-cursor.js";
 import { TEXTO_CURTO, TEXTO_LONGO } from "../../../compartilhado/validacao/tetos.js";
 import { GrupoFechamento, RequisitoFechamento } from "./avaliar-fechamento.js";
+import { EtapaNC } from "./calcular-etapa.js";
 
 // Compara dias, não instantes (TRD §6, B11): o dia guardado é lido em UTC (meia-noite UTC do dia), e o "hoje" é o de São
 // Paulo. Os dois no formato "AAAA-MM-DD", que ordena como texto
@@ -80,9 +81,51 @@ export const ncRespostaSchema = z.object({
     detectadoEm: diaDeCalendario().nullable(),
 });
 
-// O detalhe traz também o motivo da última reprovação (L7); o resto do que a tela pedir entra na C1 (D5)
+// A etapa e os indicadores (fluxo-app.md §4, calcularEtapa): na lista e no detalhe (T08)
+const etapaEIndicadores = {
+    etapa: z.enum(EtapaNC),
+    indicadores: z.object({
+        contencaoEmAndamento: z.boolean(),
+        prazoVencido: z.boolean(),
+        reaberta: z.boolean(),
+    }),
+};
+
+export const ncItemDaListaSchema = ncRespostaSchema.extend(etapaEIndicadores);
+
+const filhoBasico = {
+    id: z.uuid(),
+    codigo: z.string().nullable(),
+    estado: z.enum(EstadoRegistro),
+    criadoEm: z.date(),
+};
+
+// O detalhe traz também o motivo da última reprovação (L7) e os filhos, com o que a T-06 mostra de cada um (T08)
 export const ncDetalheRespostaSchema = ncRespostaSchema.extend({
     ultimoMotivoReprovacao: z.string().nullable(),
+    ...etapaEIndicadores,
+    filhos: z.object({
+        classificacoes: z.array(z.object({ ...filhoBasico, valor: z.enum(ClassificacaoNC).nullable() })),
+        contencoes: z.array(z.object({ ...filhoBasico, descricao: z.string().nullable() })),
+        investigacoes: z.array(z.object({ ...filhoBasico, realProblema: z.string().nullable() })),
+        acoesCorretivas: z.array(
+            z.object({
+                ...filhoBasico,
+                descricao: z.string().nullable(),
+                prazo: diaDeCalendario().nullable(),
+                investigacaoId: z.uuid(),
+                planoAprovado: z.boolean(),
+            }),
+        ),
+        verificacoes: z.array(
+            z.object({
+                ...filhoBasico,
+                prazo: diaDeCalendario().nullable(),
+                acaoCorretivaId: z.uuid(),
+                codigoDaAcao: z.string().nullable(),
+            }),
+        ),
+    }),
 });
 
 // A lista da guarda de fechamento (RN-21), um item por requisito, atendido ou não, na ordem do avaliarFechamentoNC

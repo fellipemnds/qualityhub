@@ -15,7 +15,8 @@ export const hipoteseRepository = {
     },
 
     async listarPorInvestigacao(tx: ClientePrisma, investigacaoId: string) {
-        return tx.hipotese.findMany({ where: { investigacaoId } });
+        // O id é um uuid v7: a ordem dele é a da criação
+        return tx.hipotese.findMany({ where: { investigacaoId }, orderBy: { id: "asc" } });
     },
 
     async excluir(tx: ClientePrisma, id: string) {

@@ -5,8 +5,11 @@ import { cicloVidaService } from "../../../compartilhado/registro/ciclo-vida.ser
 import {
     chamar,
     classificarNC,
+    concluirVerificacao,
     daquiA,
     diaDaquiA,
+    executarAcao,
+    fecharNC,
     ncProntaParaFechar,
     ncPublicada,
     pausarNoMeio,
@@ -635,5 +638,147 @@ describe("POST /nc/:id/retirar", () => {
 
         // Chama e confere
         expect(await chamar(editor, "POST", `/api/nc/${nc.id}/retirar`, 200)).toMatchObject({ estado: "ABERTO" });
+    });
+});
+
+// T08: a etapa e os indicadores (fluxo-app.md §4) na lista e no detalhe; os filhos no detalhe (a T-06 numa chamada)
+describe("GET /nc e GET /nc/:id: a etapa e os indicadores", () => {
+    it("a lista traz a etapa de cada NC: o rascunho e a publicada sem classificação", async () => {
+        // Prepara
+        const { editor, nc } = await ncPublicada();
+        const rascunho = await chamar(editor, "POST", "/api/nc", 201, { titulo: "NC que fica em rascunho" });
+
+        // Chama
+        const resposta = await chamar(editor, "GET", "/api/nc", 200);
+
+        // Confere
+        const porId = Object.fromEntries(resposta.itensDaPagina.map((item: { id: string }) => [item.id, item]));
+        expect(porId[nc.id]).toMatchObject({
+            etapa: "AGUARDANDO_CLASSIFICACAO",
+            indicadores: { contencaoEmAndamento: false, prazoVencido: false, reaberta: false },
+        });
+        expect(porId[rascunho.id]).toMatchObject({ etapa: "RASCUNHO" });
+    });
+
+    it("a NC pronta para fechar: a etapa no detalhe", async () => {
+        const { editor, nc } = await ncProntaParaFechar();
+
+        const resposta = await chamar(editor, "GET", `/api/nc/${nc.id}`, 200);
+
+        expect(resposta).toMatchObject({ etapa: "PRONTA_PARA_FECHAMENTO" });
+    });
+
+    it("fechada com a ação executada: em verificação; com o prazo da verificação vencido, o indicador", async () => {
+        // Prepara: a NC fecha, a ação é executada e a verificação nasce; o prazo dela passa para ontem no banco
+        const cenario = await fecharNC();
+        const { verificacao } = await executarAcao(cenario);
+        await prisma.verificacao.update({
+            where: { id: verificacao.id },
+            data: { prazo: new Date(`${diaDaquiA(-1)}T00:00:00.000Z`) },
+        });
+
+        // Chama
+        const detalhe = await chamar(cenario.editor, "GET", `/api/nc/${cenario.nc.id}`, 200);
+        const lista = await chamar(cenario.editor, "GET", "/api/nc", 200);
+
+        // Confere: o detalhe e a lista dizem o mesmo
+        const esperado = {
+            etapa: "FECHADA_EM_VERIFICACAO",
+            indicadores: { contencaoEmAndamento: false, prazoVencido: true, reaberta: false },
+        };
+        expect(detalhe).toMatchObject(esperado);
+        expect(lista.itensDaPagina[0]).toMatchObject(esperado);
+    });
+
+    it("fechada com a ação ainda por executar: ação em execução", async () => {
+        const { editor, nc } = await fecharNC();
+
+        const resposta = await chamar(editor, "GET", `/api/nc/${nc.id}`, 200);
+
+        expect(resposta).toMatchObject({ estado: "FECHADO", etapa: "FECHADA_ACAO_EM_EXECUCAO" });
+    });
+
+    it("a verificação não eficaz reabre a NC: o indicador de reaberta e a etapa volta à investigação", async () => {
+        const cenario = await fecharNC();
+        const { verificacao } = await executarAcao(cenario);
+        await concluirVerificacao(cenario, verificacao.id, "NAO_EFICAZ");
+
+        const resposta = await chamar(cenario.editor, "GET", `/api/nc/${cenario.nc.id}`, 200);
+
+        expect(resposta).toMatchObject({
+            estado: "ABERTO",
+            etapa: "EM_INVESTIGACAO",
+            indicadores: { reaberta: true },
+        });
+    });
+
+    it("contenção publicada: contenção em andamento", async () => {
+        const { editor, nc } = await ncPublicada();
+        const contencao = await chamar(editor, "POST", `/api/nc/${nc.id}/contencoes`, 201, {
+            descricao: "Separar as peças da linha 2 para inspeção.",
+        });
+        await chamar(editor, "POST", `/api/contencoes/${contencao.id}/publicar`, 200);
+
+        const resposta = await chamar(editor, "GET", `/api/nc/${nc.id}`, 200);
+
+        expect(resposta).toMatchObject({ indicadores: { contencaoEmAndamento: true } });
+    });
+});
+
+describe("GET /nc/:id: os filhos", () => {
+    it("traz os filhos de cada tipo, com o que a tela mostra de cada um", async () => {
+        // Prepara: a NC fechada, com a ação executada e a verificação nascida
+        const cenario = await fecharNC();
+        const { verificacao } = await executarAcao(cenario);
+
+        // Chama
+        const { filhos } = await chamar(cenario.editor, "GET", `/api/nc/${cenario.nc.id}`, 200);
+
+        // Confere
+        expect(filhos.classificacoes).toEqual([
+            expect.objectContaining({ estado: "FECHADO", valor: "MAIOR", codigo: expect.any(String) }),
+        ]);
+        expect(filhos.contencoes).toEqual([
+            expect.objectContaining({ estado: "FECHADO", descricao: expect.stringContaining("Retrabalho") }),
+        ]);
+        expect(filhos.investigacoes).toEqual([
+            expect.objectContaining({
+                id: cenario.investigacao.id,
+                estado: "FECHADO",
+                realProblema: expect.any(String),
+            }),
+        ]);
+        expect(filhos.acoesCorretivas).toEqual([
+            expect.objectContaining({
+                id: cenario.acao.id,
+                estado: "FECHADO",
+                investigacaoId: cenario.investigacao.id,
+                planoAprovado: true,
+                prazo: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
+            }),
+        ]);
+        const acao = await chamar(cenario.editor, "GET", `/api/acoes-corretivas/${cenario.acao.id}`, 200);
+        expect(filhos.verificacoes).toEqual([
+            expect.objectContaining({
+                id: verificacao.id,
+                estado: "ABERTO",
+                acaoCorretivaId: cenario.acao.id,
+                codigoDaAcao: acao.codigo,
+            }),
+        ]);
+    });
+
+    it("a NC sem filhos: as listas vazias", async () => {
+        const { editor, nc } = await ncPublicada();
+
+        const { filhos } = await chamar(editor, "GET", `/api/nc/${nc.id}`, 200);
+
+        expect(filhos).toEqual({
+            classificacoes: [],
+            contencoes: [],
+            investigacoes: [],
+            acoesCorretivas: [],
+            verificacoes: [],
+        });
     });
 });

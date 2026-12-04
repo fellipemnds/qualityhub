@@ -322,6 +322,7 @@ describe("Documentação da API (OpenAPI)", () => {
             reabrir: { motivo: "Trava do B23." },
             "finalizar-execucao": { diasParaVerificar: 30 },
             papeis: { papel: "EDITOR" },
+            hipoteses: {},
         };
 
         // O "id de outro tipo" de cada rota: a de NC recebe o da contenção; a de setor, que tem id numérico, um número que

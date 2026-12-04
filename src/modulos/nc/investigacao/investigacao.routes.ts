@@ -6,6 +6,8 @@ import { decisaoSchema } from "../../../compartilhado/registro/decidir.schema.js
 import { motivoSchema } from "../../../compartilhado/registro/motivo.schema.js";
 import { paginaSchema } from "../../../compartilhado/registro/paginacao-cursor.js";
 import { autenticar } from "../../../middlewares/autenticar.js";
+import { hipoteseController } from "./hipotese.controller.js";
+import { hipoteseRascunhoSchema, hipoteseRespostaSchema } from "./hipotese.schema.js";
 import { investigacaoController } from "./investigacao.controller.js";
 import {
     investigacaoDetalheRespostaSchema,
@@ -137,5 +139,44 @@ export async function investigacaoRoutes(app: FastifyInstance) {
             response: { 200: paginaSchema(investigacaoRespostaSchema), "4xx": erroSchema },
         },
         handler: investigacaoController.listarInvestigacoes,
+    });
+
+    // As hipóteses (L1): sem ciclo de vida, editadas como parte da investigação
+    app.withTypeProvider<ZodTypeProvider>().route({
+        method: "POST",
+        url: "/investigacoes/:id/hipoteses",
+        onRequest: [autenticar],
+        schema: {
+            operationId: "criarHipotese",
+            params: z.object({ id: z.uuid() }),
+            body: hipoteseRascunhoSchema,
+            response: { 201: hipoteseRespostaSchema, "4xx": erroSchema },
+        },
+        handler: hipoteseController.criar,
+    });
+
+    app.withTypeProvider<ZodTypeProvider>().route({
+        method: "PATCH",
+        url: "/hipoteses/:id",
+        onRequest: [autenticar],
+        schema: {
+            operationId: "atualizarHipotese",
+            params: z.object({ id: z.uuid() }),
+            body: hipoteseRascunhoSchema,
+            response: { 200: hipoteseRespostaSchema, "4xx": erroSchema },
+        },
+        handler: hipoteseController.atualizar,
+    });
+
+    app.withTypeProvider<ZodTypeProvider>().route({
+        method: "DELETE",
+        url: "/hipoteses/:id",
+        onRequest: [autenticar],
+        schema: {
+            operationId: "excluirHipotese",
+            params: z.object({ id: z.uuid() }),
+            response: { 204: z.null(), "4xx": erroSchema },
+        },
+        handler: hipoteseController.excluir,
     });
 }

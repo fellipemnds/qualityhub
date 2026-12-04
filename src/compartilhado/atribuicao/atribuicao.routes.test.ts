@@ -14,7 +14,7 @@ import { atribuicaoRepository } from "./atribuicao.repository.js";
 
 const ID_INEXISTENTE = "00000000-0000-0000-0000-000000000000";
 
-// Não há rota que liste as atribuições: a conferência lê a tabela (o cenário continua montado pela API)
+// A conferência lê a tabela direto, sem depender da rota de listar (T09) que ela própria testa
 async function aprovadoresDe(registroId: string) {
     const atribuicoes = await prisma.atribuicao.findMany({ where: { registroId, funcao: "APROVADOR" } });
     return atribuicoes.map((atribuicao) => atribuicao.usuarioId);
@@ -537,5 +537,103 @@ describe("Atribuições conforme o estado do item (RN-47)", () => {
 
         // Confere
         expect(await aprovadoresDe(contencao.id)).toEqual([qa.usuario.id]);
+    });
+});
+
+// T09: quem está no item, com o nome, para a T-06 e a página do item mostrarem
+describe("GET /registros/:id/atribuicoes", () => {
+    it("lista as pessoas do item, com o nome e as funções; o visualizador também vê", async () => {
+        // Prepara: o editor criou (colaborador) e o gerente definiu o aprovador
+        const { editor, aprovador, nc } = await ncPublicada();
+        const { visualizador } = await perfisDeFora();
+
+        // Chama
+        const resposta = await chamar(visualizador, "GET", `/api/registros/${nc.id}/atribuicoes`, 200);
+
+        // Confere
+        expect(resposta.proximoCursor).toBeNull();
+        expect(resposta.itensDaPagina).toHaveLength(2);
+        expect(resposta.itensDaPagina).toEqual(
+            expect.arrayContaining([
+                expect.objectContaining({
+                    id: editor.usuario.id,
+                    nome: "editor",
+                    ativo: true,
+                    funcoes: [expect.objectContaining({ funcao: "COLABORADOR" })],
+                }),
+                expect.objectContaining({
+                    id: aprovador.usuario.id,
+                    funcoes: [expect.objectContaining({ funcao: "APROVADOR" })],
+                }),
+            ]),
+        );
+    });
+
+    it("quem é colaborador e aprovador aparece uma vez, com as duas funções", async () => {
+        const cenario = await ncPublicada();
+        const { gerente, aprovador, nc } = cenario;
+        await chamar(gerente, "POST", `/api/registros/${nc.id}/colaboradores`, 200, {
+            colaboradores: [aprovador.usuario.id],
+        });
+
+        const resposta = await chamar(gerente, "GET", `/api/registros/${nc.id}/atribuicoes`, 200);
+
+        const doAprovador = resposta.itensDaPagina.filter((p: { id: string }) => p.id === aprovador.usuario.id);
+        expect(doAprovador).toHaveLength(1);
+        expect(doAprovador[0].funcoes.map((f: { funcao: string }) => f.funcao).sort()).toEqual([
+            "APROVADOR",
+            "COLABORADOR",
+        ]);
+    });
+
+    it("pagina pelo id da pessoa: a segunda página continua de onde a primeira parou", async () => {
+        const { editor, nc } = await ncPublicada();
+
+        const primeira = await chamar(editor, "GET", `/api/registros/${nc.id}/atribuicoes?limit=1`, 200);
+        const segunda = await chamar(
+            editor,
+            "GET",
+            `/api/registros/${nc.id}/atribuicoes?limit=1&cursor=${primeira.proximoCursor}`,
+            200,
+        );
+
+        expect(primeira.itensDaPagina).toHaveLength(1);
+        expect(segunda.itensDaPagina).toHaveLength(1);
+        expect(segunda.proximoCursor).toBeNull();
+        expect(segunda.itensDaPagina[0].id).not.toBe(primeira.itensDaPagina[0].id);
+    });
+
+    it("a pessoa inativa continua na lista, marcada como inativa (é histórico)", async () => {
+        const { editor, nc } = await ncPublicada();
+        await prisma.usuario.update({ where: { id: editor.usuario.id }, data: { desativadoEm: new Date() } });
+        const { visualizador } = await perfisDeFora();
+
+        const resposta = await chamar(visualizador, "GET", `/api/registros/${nc.id}/atribuicoes`, 200);
+
+        expect(resposta.itensDaPagina).toContainEqual(expect.objectContaining({ id: editor.usuario.id, ativo: false }));
+    });
+
+    it("vale para qualquer tipo de item: a contenção", async () => {
+        const { editor, contencao } = await levarContencaoAte("ABERTO");
+
+        const resposta = await chamar(editor, "GET", `/api/registros/${contencao.id}/atribuicoes`, 200);
+
+        expect(resposta.itensDaPagina).toContainEqual(expect.objectContaining({ id: editor.usuario.id }));
+    });
+
+    it("responde 404 quando o item não existe", async () => {
+        const { visualizador } = await perfisDeFora();
+
+        // A mensagem do service (sem a rota, o Fastify também daria 404, com outra mensagem)
+        const resposta = await chamar(visualizador, "GET", `/api/registros/${ID_INEXISTENTE}/atribuicoes`, 404);
+
+        expect(resposta).toEqual({ mensagem: "Item não encontrado." });
+    });
+
+    it("responde 403 a quem não tem papel", async () => {
+        const { nc } = await ncPublicada();
+        const { semPapel } = await perfisDeFora();
+
+        expect(await statusDe(semPapel, "GET", `/api/registros/${nc.id}/atribuicoes`)).toBe(403);
     });
 });

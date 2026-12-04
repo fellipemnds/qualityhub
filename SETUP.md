@@ -681,15 +681,16 @@ Um **terceiro lugar** de trabalho, além dos dois PCs: o Claude Code roda num co
 O computador vem com o Node 22 e com o Docker **desligado**. O projeto pede o **Node 24** (o mesmo dos PCs, §12.4) e o Docker ligado (Testcontainers):
 
 ```bash
-# Node 24.20.0, na frente do Node 22 no PATH (o ~/.local/bin vem antes)
-curl -fsSL https://nodejs.org/dist/v24.20.0/node-v24.20.0-linux-x64.tar.xz | tar -xJ -C /opt
-mkdir -p "$HOME/.local/bin" && ln -sf /opt/node-v24.20.0-linux-x64/bin/{node,npm,npx} "$HOME/.local/bin/"
+# Node 24.23.0 e npm 12.2.3 (os do PC do trabalho), na frente do Node 22 no PATH (o ~/.local/bin vem antes)
+curl -fsSL https://nodejs.org/dist/v24.23.0/node-v24.23.0-linux-x64.tar.xz | tar -xJ -C /opt
+mkdir -p "$HOME/.local/bin" && ln -sf /opt/node-v24.23.0-linux-x64/bin/{node,npm,npx} "$HOME/.local/bin/"
+npm install -g npm@12.2.3 && ln -sf /opt/node-v24.23.0-linux-x64/bin/{npm,npx} "$HOME/.local/bin/"
 # Docker: o programa já vem instalado, só precisa ser ligado
 (dockerd > /tmp/dockerd.log 2>&1 &)
-# Conferir: v24.20.0 e o Docker respondendo
+# Conferir: v24.23.0 e o Docker respondendo
 node -v && docker info > /dev/null && echo DOCKER_OK
 # O projeto: dependências e o client do Prisma (sem migrate: não há banco de desenvolvimento)
-npm ci && npx --no-install prisma generate
+npm ci && npx --no-install prisma generate && npm ci --prefix web
 ```
 
 **Os plugins do Claude Code** (os 4 do §12.4): a nuvem nasce sem eles. O `.claude/settings.json` do projeto já diz de onde vêm (`extraKnownMarketplaces`, desde 2026-10-21), mas sem a confirmação de uma pessoa o CLI não cadastra as marketplaces sozinho; o `claude plugin marketplace add` direto funciona (instalados assim em 2026-10-21):
@@ -710,7 +711,11 @@ Instalados no meio da sessão, provavelmente só valem na próxima. Por isso o l
 
 **O Docker pode cair sozinho** entre uma rodada e outra (aconteceu em 2026-10-09: a suíte seguinte falhou com `Could not find a working container runtime strategy`). Antes de cada suíte, `docker info`; se falhar, ligar o `dockerd` de novo.
 
-Com o ambiente pronto, vale tudo do §4 do `CONSTRAINTS.md` e da `/verificar`, igual aos PCs: a suíte inteira rodou aqui pela primeira vez em 2026-10-09 (os mesmos 472 testes do trabalho). O npm é o que vem com o Node 24.20.0 (11.x), e não o 12 dos PCs: o `npm ci` não reescreve o `package-lock.json`, então não muda nada; o que **não** se faz na nuvem é `npm install` de dependência nova (o lockfile sairia de outra versão do npm), que fica para o PC.
+Com o ambiente pronto, vale tudo do §4 do `CONSTRAINTS.md` e da `/verificar`, igual aos PCs: a suíte inteira rodou aqui pela primeira vez em 2026-10-09 (os mesmos 472 testes do trabalho). Desde 2026-12-04, o Node e o npm são os mesmos do PC do trabalho (24.23.0 e 12.2.3), e o script de configuração do ambiente "QualityHub on Cloud" já os instala, com o `npm ci --prefix web`. Quando o PC atualizar, atualizar aqui e no script também.
+
+**O Docker Hub responde 429** (limite de downloads anônimos, o endereço da nuvem é compartilhado; 2026-12-04). A mesma imagem oficial vem do espelho do Google: `docker pull mirror.gcr.io/library/postgres:17-alpine && docker tag mirror.gcr.io/library/postgres:17-alpine postgres:17-alpine` (serve para o `docker compose up -d` e para o Testcontainers).
+
+**Ver o front na nuvem:** Matthew não alcança o servidor daqui. O banco de desenvolvimento sobe pelo `docker compose up -d`, com um `.env` copiado do `.env.example` (um `JWT_SECRET` gerado), o `prisma migrate deploy` e os usuários do `testes/setup-usuarios-teste.sql` (`docker exec -i qualityhub_db psql -U qualityhub -d qualityhub < testes/setup-usuarios-teste.sql`; a senha de todos é `SenhaDeTeste123!`); depois, o `npm run dev` e o `npm run dev --prefix web`, e o Claude percorre as telas pelo Playwright e manda as capturas (o checkpoint da sexta, 2026-12-04). O cookie da sessão é `Secure`: as chamadas da API no roteiro vão pelo `fetch` da própria página, não pelo `page.request`.
 
 ### No fim da sessão e na volta ao PC
 

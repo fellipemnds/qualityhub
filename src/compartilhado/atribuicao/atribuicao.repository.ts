@@ -2,6 +2,30 @@ import type { FuncaoAtribuicao } from "../entidades/funcoes-atribuicao.js";
 import type { ClientePrisma } from "../prisma/tipos.js";
 
 export const atribuicaoRepository = {
+    // As pessoas do item, cada uma com as funções dela nele (T09): uma linha por pessoa, paginada pelo id dela
+    async listarPessoasDoRegistro(
+        cliente: ClientePrisma,
+        registroId: string,
+        cursor: string | undefined,
+        limit: number,
+    ) {
+        return cliente.usuario.findMany({
+            where: { atribuicoesRecebidas: { some: { registroId } }, id: { gt: cursor } },
+            select: {
+                id: true,
+                nome: true,
+                desativadoEm: true,
+                atribuicoesRecebidas: {
+                    where: { registroId },
+                    select: { funcao: true, atribuidoEm: true },
+                    orderBy: { funcao: "asc" },
+                },
+            },
+            orderBy: { id: "asc" },
+            take: limit + 1,
+        });
+    },
+
     async ehColaborador(cliente: ClientePrisma, registroId: string, usuarioId: string) {
         const atribuicao = await cliente.atribuicao.findFirst({
             where: {

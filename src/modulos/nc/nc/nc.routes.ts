@@ -11,6 +11,7 @@ import {
     checklistFechamentoRespostaSchema,
     ncDetalheRespostaSchema,
     ncFiltrosListagemSchema,
+    ncItemDaListaSchema,
     ncRascunhoSchema,
     ncRespostaSchema,
 } from "./nc.schema.js";
@@ -159,7 +160,7 @@ export async function ncRoutes(app: FastifyInstance) {
         schema: {
             operationId: "listarNC",
             querystring: ncFiltrosListagemSchema,
-            response: { 200: paginaSchema(ncRespostaSchema), "4xx": erroSchema },
+            response: { 200: paginaSchema(ncItemDaListaSchema), "4xx": erroSchema },
         },
         handler: ncController.listarNC,
     });

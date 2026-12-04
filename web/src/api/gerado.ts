@@ -924,6 +924,27 @@ export const ListarNC200ItensDaPaginaItemOrigem = {
   RECLAMACAO_CLIENTE: 'RECLAMACAO_CLIENTE',
 } as const;
 
+export type ListarNC200ItensDaPaginaItemEtapa = typeof ListarNC200ItensDaPaginaItemEtapa[keyof typeof ListarNC200ItensDaPaginaItemEtapa];
+
+
+export const ListarNC200ItensDaPaginaItemEtapa = {
+  RASCUNHO: 'RASCUNHO',
+  AGUARDANDO_APROVACAO_FECHAMENTO: 'AGUARDANDO_APROVACAO_FECHAMENTO',
+  AGUARDANDO_CLASSIFICACAO: 'AGUARDANDO_CLASSIFICACAO',
+  EM_INVESTIGACAO: 'EM_INVESTIGACAO',
+  AGUARDANDO_CONTENCAO: 'AGUARDANDO_CONTENCAO',
+  PRONTA_PARA_FECHAMENTO: 'PRONTA_PARA_FECHAMENTO',
+  FECHADA_ACAO_EM_EXECUCAO: 'FECHADA_ACAO_EM_EXECUCAO',
+  FECHADA_EM_VERIFICACAO: 'FECHADA_EM_VERIFICACAO',
+  CONCLUIDA: 'CONCLUIDA',
+} as const;
+
+export type ListarNC200ItensDaPaginaItemIndicadores = {
+  contencaoEmAndamento: boolean;
+  prazoVencido: boolean;
+  reaberta: boolean;
+};
+
 export type ListarNC200ItensDaPaginaItem = {
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   id: string;
@@ -952,6 +973,8 @@ export type ListarNC200ItensDaPaginaItem = {
   setorId: number | null;
   origem: ListarNC200ItensDaPaginaItemOrigem;
   detectadoEm: string | null;
+  etapa: ListarNC200ItensDaPaginaItemEtapa;
+  indicadores: ListarNC200ItensDaPaginaItemIndicadores;
 };
 
 export type ListarNC200 = {
@@ -1113,6 +1136,159 @@ export const BuscarPorIdNC200Origem = {
   RECLAMACAO_CLIENTE: 'RECLAMACAO_CLIENTE',
 } as const;
 
+export type BuscarPorIdNC200Etapa = typeof BuscarPorIdNC200Etapa[keyof typeof BuscarPorIdNC200Etapa];
+
+
+export const BuscarPorIdNC200Etapa = {
+  RASCUNHO: 'RASCUNHO',
+  AGUARDANDO_APROVACAO_FECHAMENTO: 'AGUARDANDO_APROVACAO_FECHAMENTO',
+  AGUARDANDO_CLASSIFICACAO: 'AGUARDANDO_CLASSIFICACAO',
+  EM_INVESTIGACAO: 'EM_INVESTIGACAO',
+  AGUARDANDO_CONTENCAO: 'AGUARDANDO_CONTENCAO',
+  PRONTA_PARA_FECHAMENTO: 'PRONTA_PARA_FECHAMENTO',
+  FECHADA_ACAO_EM_EXECUCAO: 'FECHADA_ACAO_EM_EXECUCAO',
+  FECHADA_EM_VERIFICACAO: 'FECHADA_EM_VERIFICACAO',
+  CONCLUIDA: 'CONCLUIDA',
+} as const;
+
+export type BuscarPorIdNC200Indicadores = {
+  contencaoEmAndamento: boolean;
+  prazoVencido: boolean;
+  reaberta: boolean;
+};
+
+export type BuscarPorIdNC200FilhosClassificacoesItemEstado = typeof BuscarPorIdNC200FilhosClassificacoesItemEstado[keyof typeof BuscarPorIdNC200FilhosClassificacoesItemEstado];
+
+
+export const BuscarPorIdNC200FilhosClassificacoesItemEstado = {
+  RASCUNHO: 'RASCUNHO',
+  ABERTO: 'ABERTO',
+  EM_APROVACAO: 'EM_APROVACAO',
+  FECHADO: 'FECHADO',
+  CANCELADO: 'CANCELADO',
+} as const;
+
+export type BuscarPorIdNC200FilhosClassificacoesItemValor = typeof BuscarPorIdNC200FilhosClassificacoesItemValor[keyof typeof BuscarPorIdNC200FilhosClassificacoesItemValor] | null;
+
+
+export const BuscarPorIdNC200FilhosClassificacoesItemValor = {
+  MAIOR: 'MAIOR',
+  MENOR: 'MENOR',
+} as const;
+
+export type BuscarPorIdNC200FilhosClassificacoesItem = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  /** @nullable */
+  codigo: string | null;
+  estado: BuscarPorIdNC200FilhosClassificacoesItemEstado;
+  criadoEm: string;
+  valor: BuscarPorIdNC200FilhosClassificacoesItemValor;
+};
+
+export type BuscarPorIdNC200FilhosContencoesItemEstado = typeof BuscarPorIdNC200FilhosContencoesItemEstado[keyof typeof BuscarPorIdNC200FilhosContencoesItemEstado];
+
+
+export const BuscarPorIdNC200FilhosContencoesItemEstado = {
+  RASCUNHO: 'RASCUNHO',
+  ABERTO: 'ABERTO',
+  EM_APROVACAO: 'EM_APROVACAO',
+  FECHADO: 'FECHADO',
+  CANCELADO: 'CANCELADO',
+} as const;
+
+export type BuscarPorIdNC200FilhosContencoesItem = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  /** @nullable */
+  codigo: string | null;
+  estado: BuscarPorIdNC200FilhosContencoesItemEstado;
+  criadoEm: string;
+  /** @nullable */
+  descricao: string | null;
+};
+
+export type BuscarPorIdNC200FilhosInvestigacoesItemEstado = typeof BuscarPorIdNC200FilhosInvestigacoesItemEstado[keyof typeof BuscarPorIdNC200FilhosInvestigacoesItemEstado];
+
+
+export const BuscarPorIdNC200FilhosInvestigacoesItemEstado = {
+  RASCUNHO: 'RASCUNHO',
+  ABERTO: 'ABERTO',
+  EM_APROVACAO: 'EM_APROVACAO',
+  FECHADO: 'FECHADO',
+  CANCELADO: 'CANCELADO',
+} as const;
+
+export type BuscarPorIdNC200FilhosInvestigacoesItem = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  /** @nullable */
+  codigo: string | null;
+  estado: BuscarPorIdNC200FilhosInvestigacoesItemEstado;
+  criadoEm: string;
+  /** @nullable */
+  realProblema: string | null;
+};
+
+export type BuscarPorIdNC200FilhosAcoesCorretivasItemEstado = typeof BuscarPorIdNC200FilhosAcoesCorretivasItemEstado[keyof typeof BuscarPorIdNC200FilhosAcoesCorretivasItemEstado];
+
+
+export const BuscarPorIdNC200FilhosAcoesCorretivasItemEstado = {
+  RASCUNHO: 'RASCUNHO',
+  ABERTO: 'ABERTO',
+  EM_APROVACAO: 'EM_APROVACAO',
+  FECHADO: 'FECHADO',
+  CANCELADO: 'CANCELADO',
+} as const;
+
+export type BuscarPorIdNC200FilhosAcoesCorretivasItem = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  /** @nullable */
+  codigo: string | null;
+  estado: BuscarPorIdNC200FilhosAcoesCorretivasItemEstado;
+  criadoEm: string;
+  /** @nullable */
+  descricao: string | null;
+  prazo: string | null;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  investigacaoId: string;
+  planoAprovado: boolean;
+};
+
+export type BuscarPorIdNC200FilhosVerificacoesItemEstado = typeof BuscarPorIdNC200FilhosVerificacoesItemEstado[keyof typeof BuscarPorIdNC200FilhosVerificacoesItemEstado];
+
+
+export const BuscarPorIdNC200FilhosVerificacoesItemEstado = {
+  RASCUNHO: 'RASCUNHO',
+  ABERTO: 'ABERTO',
+  EM_APROVACAO: 'EM_APROVACAO',
+  FECHADO: 'FECHADO',
+  CANCELADO: 'CANCELADO',
+} as const;
+
+export type BuscarPorIdNC200FilhosVerificacoesItem = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  /** @nullable */
+  codigo: string | null;
+  estado: BuscarPorIdNC200FilhosVerificacoesItemEstado;
+  criadoEm: string;
+  prazo: string | null;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  acaoCorretivaId: string;
+  /** @nullable */
+  codigoDaAcao: string | null;
+};
+
+export type BuscarPorIdNC200Filhos = {
+  classificacoes: BuscarPorIdNC200FilhosClassificacoesItem[];
+  contencoes: BuscarPorIdNC200FilhosContencoesItem[];
+  investigacoes: BuscarPorIdNC200FilhosInvestigacoesItem[];
+  acoesCorretivas: BuscarPorIdNC200FilhosAcoesCorretivasItem[];
+  verificacoes: BuscarPorIdNC200FilhosVerificacoesItem[];
+};
+
 export type BuscarPorIdNC200 = {
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   id: string;
@@ -1143,6 +1319,9 @@ export type BuscarPorIdNC200 = {
   detectadoEm: string | null;
   /** @nullable */
   ultimoMotivoReprovacao: string | null;
+  etapa: BuscarPorIdNC200Etapa;
+  indicadores: BuscarPorIdNC200Indicadores;
+  filhos: BuscarPorIdNC200Filhos;
 };
 
 export type BuscarPorIdNC4xx = {
@@ -1624,6 +1803,47 @@ export type CancelarNC200 = {
 };
 
 export type CancelarNC4xx = {
+  mensagem: string;
+  error?: unknown;
+};
+
+export type ListarAtribuicoesParams = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  cursor?: string;
+  /**
+   * @maximum 100
+   * @exclusiveMinimum 0
+   */
+  limit?: number;
+};
+
+export type ListarAtribuicoes200ItensDaPaginaItemFuncoesItemFuncao = typeof ListarAtribuicoes200ItensDaPaginaItemFuncoesItemFuncao[keyof typeof ListarAtribuicoes200ItensDaPaginaItemFuncoesItemFuncao];
+
+
+export const ListarAtribuicoes200ItensDaPaginaItemFuncoesItemFuncao = {
+  COLABORADOR: 'COLABORADOR',
+  APROVADOR: 'APROVADOR',
+} as const;
+
+export type ListarAtribuicoes200ItensDaPaginaItemFuncoesItem = {
+  funcao: ListarAtribuicoes200ItensDaPaginaItemFuncoesItemFuncao;
+  atribuidoEm: string;
+};
+
+export type ListarAtribuicoes200ItensDaPaginaItem = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  nome: string;
+  ativo: boolean;
+  funcoes: ListarAtribuicoes200ItensDaPaginaItemFuncoesItem[];
+};
+
+export type ListarAtribuicoes200 = {
+  itensDaPagina: ListarAtribuicoes200ItensDaPaginaItem[];
+  proximoCursor: string | null;
+};
+
+export type ListarAtribuicoes4xx = {
   mensagem: string;
   error?: unknown;
 };
@@ -3053,6 +3273,49 @@ export const BuscarPorIdInvestigacao200Metodo = {
 
 export type BuscarPorIdInvestigacao200Conteudo = {[key: string]: unknown} | null;
 
+export type BuscarPorIdInvestigacao200HipotesesItemClassificacao = typeof BuscarPorIdInvestigacao200HipotesesItemClassificacao[keyof typeof BuscarPorIdInvestigacao200HipotesesItemClassificacao] | null;
+
+
+export const BuscarPorIdInvestigacao200HipotesesItemClassificacao = {
+  CAUSA_DIRETA: 'CAUSA_DIRETA',
+  FATOR_CONTRIBUINTE: 'FATOR_CONTRIBUINTE',
+  SEM_RELACAO: 'SEM_RELACAO',
+} as const;
+
+export type BuscarPorIdInvestigacao200HipotesesItem = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  investigacaoId: string;
+  /** @nullable */
+  descricao: string | null;
+  numeroIshikawa: number | null;
+  classificacao: BuscarPorIdInvestigacao200HipotesesItemClassificacao;
+};
+
+export type BuscarPorIdInvestigacao200AcoesCorretivasItemEstado = typeof BuscarPorIdInvestigacao200AcoesCorretivasItemEstado[keyof typeof BuscarPorIdInvestigacao200AcoesCorretivasItemEstado];
+
+
+export const BuscarPorIdInvestigacao200AcoesCorretivasItemEstado = {
+  RASCUNHO: 'RASCUNHO',
+  ABERTO: 'ABERTO',
+  EM_APROVACAO: 'EM_APROVACAO',
+  FECHADO: 'FECHADO',
+  CANCELADO: 'CANCELADO',
+} as const;
+
+export type BuscarPorIdInvestigacao200AcoesCorretivasItem = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  /** @nullable */
+  codigo: string | null;
+  estado: BuscarPorIdInvestigacao200AcoesCorretivasItemEstado;
+  /** @nullable */
+  descricao: string | null;
+  prazo: string | null;
+  planoAprovado: boolean;
+};
+
 export type BuscarPorIdInvestigacao200 = {
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   id: string;
@@ -3076,6 +3339,8 @@ export type BuscarPorIdInvestigacao200 = {
   causaRaiz: string | null;
   /** @nullable */
   ultimoMotivoReprovacao: string | null;
+  hipoteses: BuscarPorIdInvestigacao200HipotesesItem[];
+  acoesCorretivas: BuscarPorIdInvestigacao200AcoesCorretivasItem[];
 };
 
 export type BuscarPorIdInvestigacao4xx = {
@@ -3490,6 +3755,91 @@ export type ListarInvestigacoes200 = {
 };
 
 export type ListarInvestigacoes4xx = {
+  mensagem: string;
+  error?: unknown;
+};
+
+export type CriarHipoteseBodyClassificacao = typeof CriarHipoteseBodyClassificacao[keyof typeof CriarHipoteseBodyClassificacao] | null;
+
+
+export const CriarHipoteseBodyClassificacao = {
+  CAUSA_DIRETA: 'CAUSA_DIRETA',
+  FATOR_CONTRIBUINTE: 'FATOR_CONTRIBUINTE',
+  SEM_RELACAO: 'SEM_RELACAO',
+} as const;
+
+export type CriarHipoteseBody = {
+  descricao?: string | null;
+  numeroIshikawa?: number | null;
+  classificacao?: CriarHipoteseBodyClassificacao;
+};
+
+export type CriarHipotese201Classificacao = typeof CriarHipotese201Classificacao[keyof typeof CriarHipotese201Classificacao] | null;
+
+
+export const CriarHipotese201Classificacao = {
+  CAUSA_DIRETA: 'CAUSA_DIRETA',
+  FATOR_CONTRIBUINTE: 'FATOR_CONTRIBUINTE',
+  SEM_RELACAO: 'SEM_RELACAO',
+} as const;
+
+export type CriarHipotese201 = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  investigacaoId: string;
+  /** @nullable */
+  descricao: string | null;
+  numeroIshikawa: number | null;
+  classificacao: CriarHipotese201Classificacao;
+};
+
+export type CriarHipotese4xx = {
+  mensagem: string;
+  error?: unknown;
+};
+
+export type AtualizarHipoteseBodyClassificacao = typeof AtualizarHipoteseBodyClassificacao[keyof typeof AtualizarHipoteseBodyClassificacao] | null;
+
+
+export const AtualizarHipoteseBodyClassificacao = {
+  CAUSA_DIRETA: 'CAUSA_DIRETA',
+  FATOR_CONTRIBUINTE: 'FATOR_CONTRIBUINTE',
+  SEM_RELACAO: 'SEM_RELACAO',
+} as const;
+
+export type AtualizarHipoteseBody = {
+  descricao?: string | null;
+  numeroIshikawa?: number | null;
+  classificacao?: AtualizarHipoteseBodyClassificacao;
+};
+
+export type AtualizarHipotese200Classificacao = typeof AtualizarHipotese200Classificacao[keyof typeof AtualizarHipotese200Classificacao] | null;
+
+
+export const AtualizarHipotese200Classificacao = {
+  CAUSA_DIRETA: 'CAUSA_DIRETA',
+  FATOR_CONTRIBUINTE: 'FATOR_CONTRIBUINTE',
+  SEM_RELACAO: 'SEM_RELACAO',
+} as const;
+
+export type AtualizarHipotese200 = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  investigacaoId: string;
+  /** @nullable */
+  descricao: string | null;
+  numeroIshikawa: number | null;
+  classificacao: AtualizarHipotese200Classificacao;
+};
+
+export type AtualizarHipotese4xx = {
+  mensagem: string;
+  error?: unknown;
+};
+
+export type ExcluirHipotese4xx = {
   mensagem: string;
   error?: unknown;
 };
@@ -8036,6 +8386,141 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       return useMutation(getCancelarNCMutationOptions(options), queryClient);
     }
 
+export type listarAtribuicoesResponse200 = {
+  data: ListarAtribuicoes200
+  status: 200
+}
+
+export type listarAtribuicoesResponse4xx = {
+  data: ListarAtribuicoes4xx
+  status: HTTPStatusCode4xx
+}
+
+export type listarAtribuicoesResponseSuccess = (listarAtribuicoesResponse200) & {
+  headers: Headers;
+};
+export type listarAtribuicoesResponseError = (listarAtribuicoesResponse4xx) & {
+  headers: Headers;
+};
+
+export type listarAtribuicoesResponse = (listarAtribuicoesResponseSuccess | listarAtribuicoesResponseError)
+
+export const getListarAtribuicoesUrl = (id: string,
+    params?: ListarAtribuicoesParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/registros/${id}/atribuicoes?${stringifiedParams}` : `/api/registros/${id}/atribuicoes`
+}
+
+export const listarAtribuicoes = async (id: string,
+    params?: ListarAtribuicoesParams, options?: RequestInit): Promise<listarAtribuicoesResponse> => {
+
+  const res = await fetch(getListarAtribuicoesUrl(id,params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: listarAtribuicoesResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as listarAtribuicoesResponse
+}
+
+
+
+
+
+export const getListarAtribuicoesQueryKey = (id: string,
+    params?: ListarAtribuicoesParams,) => {
+    return [
+    `/api/registros/${id}/atribuicoes`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getListarAtribuicoesQueryOptions = <TData = Awaited<ReturnType<typeof listarAtribuicoes>>, TError = ListarAtribuicoes4xx>(id: string,
+    params?: ListarAtribuicoesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listarAtribuicoes>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListarAtribuicoesQueryKey(id,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listarAtribuicoes>>> = ({ signal }) => listarAtribuicoes(id,params, { signal, ...fetchOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listarAtribuicoes>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListarAtribuicoesQueryResult = NonNullable<Awaited<ReturnType<typeof listarAtribuicoes>>>
+export type ListarAtribuicoesQueryError = ListarAtribuicoes4xx
+
+
+export function useListarAtribuicoes<TData = Awaited<ReturnType<typeof listarAtribuicoes>>, TError = ListarAtribuicoes4xx>(
+ id: string,
+    params: undefined |  ListarAtribuicoesParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listarAtribuicoes>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listarAtribuicoes>>,
+          TError,
+          Awaited<ReturnType<typeof listarAtribuicoes>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListarAtribuicoes<TData = Awaited<ReturnType<typeof listarAtribuicoes>>, TError = ListarAtribuicoes4xx>(
+ id: string,
+    params?: ListarAtribuicoesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listarAtribuicoes>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listarAtribuicoes>>,
+          TError,
+          Awaited<ReturnType<typeof listarAtribuicoes>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListarAtribuicoes<TData = Awaited<ReturnType<typeof listarAtribuicoes>>, TError = ListarAtribuicoes4xx>(
+ id: string,
+    params?: ListarAtribuicoesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listarAtribuicoes>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListarAtribuicoes<TData = Awaited<ReturnType<typeof listarAtribuicoes>>, TError = ListarAtribuicoes4xx>(
+ id: string,
+    params?: ListarAtribuicoesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listarAtribuicoes>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListarAtribuicoesQueryOptions(id,params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
 export type definirAprovadorResponse200 = {
   data: DefinirAprovador200
   status: 200
@@ -11234,6 +11719,290 @@ export function useListarInvestigacoes<TData = Awaited<ReturnType<typeof listarI
 
 
 
+
+export type criarHipoteseResponse201 = {
+  data: CriarHipotese201
+  status: 201
+}
+
+export type criarHipoteseResponse4xx = {
+  data: CriarHipotese4xx
+  status: HTTPStatusCode4xx
+}
+
+export type criarHipoteseResponseSuccess = (criarHipoteseResponse201) & {
+  headers: Headers;
+};
+export type criarHipoteseResponseError = (criarHipoteseResponse4xx) & {
+  headers: Headers;
+};
+
+export type criarHipoteseResponse = (criarHipoteseResponseSuccess | criarHipoteseResponseError)
+
+export const getCriarHipoteseUrl = (id: string,) => {
+
+
+
+
+  return `/api/investigacoes/${id}/hipoteses`
+}
+
+export const criarHipotese = async (id: string,
+    criarHipoteseBody: CriarHipoteseBody, options?: RequestInit): Promise<criarHipoteseResponse> => {
+
+  const res = await fetch(getCriarHipoteseUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(criarHipoteseBody)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: criarHipoteseResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as criarHipoteseResponse
+}
+
+
+
+
+
+export const getCriarHipoteseMutationKey = () => ['criarHipotese'] as const;
+
+export const getCriarHipoteseMutationOptions = <TError = CriarHipotese4xx,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof criarHipotese>>, TError,CriarHipoteseMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof criarHipotese>>, TError,CriarHipoteseMutationVariables, TContext> => {
+
+const mutationKey = getCriarHipoteseMutationKey();
+const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, fetch: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof criarHipotese>>, CriarHipoteseMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  criarHipotese(id,data,fetchOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CriarHipoteseMutationResult = NonNullable<Awaited<ReturnType<typeof criarHipotese>>>
+    export type CriarHipoteseMutationBody = CriarHipoteseBody
+    export type CriarHipoteseMutationError = CriarHipotese4xx
+    export type CriarHipoteseMutationVariables = {id: string;data: CriarHipoteseBody}
+
+    export const useCriarHipotese = <TError = CriarHipotese4xx,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof criarHipotese>>, TError,CriarHipoteseMutationVariables, TContext>, fetch?: RequestInit}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof criarHipotese>>,
+        TError,
+        CriarHipoteseMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCriarHipoteseMutationOptions(options), queryClient);
+    }
+
+export type atualizarHipoteseResponse200 = {
+  data: AtualizarHipotese200
+  status: 200
+}
+
+export type atualizarHipoteseResponse4xx = {
+  data: AtualizarHipotese4xx
+  status: HTTPStatusCode4xx
+}
+
+export type atualizarHipoteseResponseSuccess = (atualizarHipoteseResponse200) & {
+  headers: Headers;
+};
+export type atualizarHipoteseResponseError = (atualizarHipoteseResponse4xx) & {
+  headers: Headers;
+};
+
+export type atualizarHipoteseResponse = (atualizarHipoteseResponseSuccess | atualizarHipoteseResponseError)
+
+export const getAtualizarHipoteseUrl = (id: string,) => {
+
+
+
+
+  return `/api/hipoteses/${id}`
+}
+
+export const atualizarHipotese = async (id: string,
+    atualizarHipoteseBody: AtualizarHipoteseBody, options?: RequestInit): Promise<atualizarHipoteseResponse> => {
+
+  const res = await fetch(getAtualizarHipoteseUrl(id),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(atualizarHipoteseBody)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: atualizarHipoteseResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as atualizarHipoteseResponse
+}
+
+
+
+
+
+export const getAtualizarHipoteseMutationKey = () => ['atualizarHipotese'] as const;
+
+export const getAtualizarHipoteseMutationOptions = <TError = AtualizarHipotese4xx,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof atualizarHipotese>>, TError,AtualizarHipoteseMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof atualizarHipotese>>, TError,AtualizarHipoteseMutationVariables, TContext> => {
+
+const mutationKey = getAtualizarHipoteseMutationKey();
+const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, fetch: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof atualizarHipotese>>, AtualizarHipoteseMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  atualizarHipotese(id,data,fetchOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AtualizarHipoteseMutationResult = NonNullable<Awaited<ReturnType<typeof atualizarHipotese>>>
+    export type AtualizarHipoteseMutationBody = AtualizarHipoteseBody
+    export type AtualizarHipoteseMutationError = AtualizarHipotese4xx
+    export type AtualizarHipoteseMutationVariables = {id: string;data: AtualizarHipoteseBody}
+
+    export const useAtualizarHipotese = <TError = AtualizarHipotese4xx,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof atualizarHipotese>>, TError,AtualizarHipoteseMutationVariables, TContext>, fetch?: RequestInit}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof atualizarHipotese>>,
+        TError,
+        AtualizarHipoteseMutationVariables,
+        TContext
+      > => {
+      return useMutation(getAtualizarHipoteseMutationOptions(options), queryClient);
+    }
+
+export type excluirHipoteseResponse204 = {
+  data: void
+  status: 204
+}
+
+export type excluirHipoteseResponse4xx = {
+  data: ExcluirHipotese4xx
+  status: HTTPStatusCode4xx
+}
+
+export type excluirHipoteseResponseSuccess = (excluirHipoteseResponse204) & {
+  headers: Headers;
+};
+export type excluirHipoteseResponseError = (excluirHipoteseResponse4xx) & {
+  headers: Headers;
+};
+
+export type excluirHipoteseResponse = (excluirHipoteseResponseSuccess | excluirHipoteseResponseError)
+
+export const getExcluirHipoteseUrl = (id: string,) => {
+
+
+
+
+  return `/api/hipoteses/${id}`
+}
+
+export const excluirHipotese = async (id: string, options?: RequestInit): Promise<excluirHipoteseResponse> => {
+
+  const res = await fetch(getExcluirHipoteseUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: excluirHipoteseResponse['data'] = body ? JSON.parse(body) : undefined
+  return { data, status: res.status, headers: res.headers } as excluirHipoteseResponse
+}
+
+
+
+
+
+export const getExcluirHipoteseMutationKey = () => ['excluirHipotese'] as const;
+
+export const getExcluirHipoteseMutationOptions = <TError = ExcluirHipotese4xx,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof excluirHipotese>>, TError,ExcluirHipoteseMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof excluirHipotese>>, TError,ExcluirHipoteseMutationVariables, TContext> => {
+
+const mutationKey = getExcluirHipoteseMutationKey();
+const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, fetch: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof excluirHipotese>>, ExcluirHipoteseMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  excluirHipotese(id,fetchOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ExcluirHipoteseMutationResult = NonNullable<Awaited<ReturnType<typeof excluirHipotese>>>
+
+    export type ExcluirHipoteseMutationError = ExcluirHipotese4xx
+    export type ExcluirHipoteseMutationVariables = {id: string}
+
+    export const useExcluirHipotese = <TError = ExcluirHipotese4xx,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof excluirHipotese>>, TError,ExcluirHipoteseMutationVariables, TContext>, fetch?: RequestInit}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof excluirHipotese>>,
+        TError,
+        ExcluirHipoteseMutationVariables,
+        TContext
+      > => {
+      return useMutation(getExcluirHipoteseMutationOptions(options), queryClient);
+    }
 
 export type criarRascunhoAcaoCorretivaResponse201 = {
   data: CriarRascunhoAcaoCorretiva201

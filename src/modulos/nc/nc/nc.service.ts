@@ -2,6 +2,7 @@ import { aprovacaoRepository } from "../../../compartilhado/aprovacao/aprovacao.
 import { atribuicaoRepository } from "../../../compartilhado/atribuicao/atribuicao.repository.js";
 import { auditoriaRepository } from "../../../compartilhado/auditoria/auditoria.repository.js";
 import { EntidadeAuditada } from "../../../compartilhado/auditoria/entidades-auditadas.js";
+import { hojeEmSaoPaulo } from "../../../compartilhado/datas/hoje-em-sao-paulo.js";
 import type { Ator } from "../../../compartilhado/entidades/ator.js";
 import type { EstadoRegistro } from "../../../compartilhado/entidades/estados.js";
 import { NaoEncontradoError, SemPermissaoError, TransicaoInvalidaError } from "../../../compartilhado/errors/errors.js";
@@ -26,6 +27,7 @@ import {
     ncFechamentoSchema,
     ncPublicacaoSchema,
 } from "./nc.schema.js";
+import { resumoDaNC } from "./resumo-da-nc.js";
 
 // Carrega do banco o que a guarda de fechamento precisa (RN-21): a decisão fica com a função pura
 async function carregarDadosFechamento(
@@ -219,17 +221,19 @@ export const ncService = {
     async buscarPorIdNC(registroId: string, ator: Ator) {
         const registro = await buscarRegistroDoTipoOuFalhar(prisma, registroId, "NAO_CONFORMIDADE");
 
-        const nc = await ncRepository.buscarPorId(prisma, registroId);
-
         const papel = temPapel(ator, "VISUALIZAR");
 
         if (!papel) {
             throw new SemPermissaoError("Você não tem permissões suficientes para visualizar.");
         }
 
+        // O registro já foi conferido acima (404 se não existe): a linha da NC existe com ele (chave compartilhada)
+        const ncComFilhos = await ncRepository.buscarComFilhos(prisma, registroId);
+        const { registro: _registro, classificacoes, contencoes, investigacoes, acoesCorretivas, ...nc } = ncComFilhos;
+
         const ultimoMotivoReprovacao = await aprovacaoRepository.ultimoMotivoReprovacao(prisma, registroId);
 
-        return { ...registro, ...nc, ultimoMotivoReprovacao };
+        return { ...registro, ...nc, ultimoMotivoReprovacao, ...resumoDaNC(ncComFilhos, hojeEmSaoPaulo()) };
     },
 
     async listarNC(ator: Ator, filtros: NCFiltrosListagemInput) {
@@ -241,9 +245,13 @@ export const ncService = {
 
         const ncs = await ncRepository.listar(prisma, ator.id, filtros);
 
+        // Na lista, a etapa e os indicadores; os filhos ficam para o detalhe
+        const hoje = hojeEmSaoPaulo();
         const registros = ncs.map((item) => {
-            const { registro, ...resto } = item;
-            return { ...registro, ...resto };
+            const { registro, classificacoes, contencoes, investigacoes, acoesCorretivas, ...resto } = item;
+            const { _count, ...dadosDoRegistro } = registro;
+            const { etapa, indicadores } = resumoDaNC(item, hoje);
+            return { ...dadosDoRegistro, ...resto, etapa, indicadores };
         });
 
         const resultadosPagina = paginar(registros, filtros.limit ?? LIMITE_PADRAO_PAGINACAO);

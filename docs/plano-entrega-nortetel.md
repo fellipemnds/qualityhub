@@ -135,20 +135,43 @@ Antes: Matthew manda o e-mail (com o corte) e faz o merge do PR #16.
 - **Checkpoint (~18h):** merge; Matthew revisa no navegador; **deploy 1** pelo T01. O ADMIN da Nortetel cria
   os **setores**; as pessoas só a partir de domingo à noite (o convite vale 72 h). Sem VPS: o ensaio no PC.
 - **T07 · `calcularEtapa`** (M, se couber; senão abre a sexta): as 10 regras e os 3 indicadores do
-  `fluxo-app.md` §4, função pura com teste de tabela. Matthew revisa a tabela.
+  `fluxo-app.md` §4, função pura com teste de tabela. Matthew revisa a tabela. **Feito** (2026-12-03, `324641c`, na branch da sexta): `src/modulos/nc/nc/calcular-etapa.ts`, com as regras 4 a 6 tiradas da `avaliarFechamentoNC` (uma definição só) e o "hoje" recebido de fora; 36 casos na tabela. A revisão da tabela foi dispensada (até a entrega, só entregar).
 
 ### Sexta 04/12 (`entrega/2026-12-04-sexta`): "registrar e ver uma NC"
 
-- **T08 · `GET /nc/:id` e `GET /nc` com etapa, indicadores e o resumo dos filhos** (M), só acrescentando.
-- **T09 · `GET /registros/:id/atribuicoes`** (S).
+- **T08 · `GET /nc/:id` e `GET /nc` com etapa, indicadores e o resumo dos filhos** (M), só acrescentando. **Feito** (2026-12-03, `334ae27`): `etapa` e `indicadores` na lista e no detalhe; `filhos` no detalhe (os cinco tipos, com o texto do `rotuloDoItem`, os prazos, o `planoAprovado` e o código da ação de cada verificação), de uma consulta só (`INCLUIR_FILHOS`). 8 testes de rota; 549 na suíte, cobertura 97,74%, diff-cover 100%. O `openapi.json` e o cliente do front regerados.
+- **T09 · `GET /registros/:id/atribuicoes`** (S). **Feito** (2026-12-03, `56a3e58`): uma linha por pessoa, com o nome, `ativo` e as funções dela no item; paginada pelo id da pessoa (a trava L4 do `app.test` cobra paginação em toda lista, e o item não tem teto de colaboradores). 7 testes; 556 na suíte, diff-cover 100%.
 - **T10 · Hipóteses (L1): criar, editar, apagar, e o detalhe da investigação com hipóteses e ações** (M),
-  com a trava do B19 e a auditoria.
-- **T11 · T-04 Lista de NCs** (M).
-- **T12 · T-05 Nova NC** (M); colaboradores em duas chamadas; confirmação ao sair sem salvar.
+  com a trava do B19 e a auditoria. **Feito** (2026-12-03, `3ea9200`): `POST /investigacoes/:id/hipoteses`,
+  `PATCH` e `DELETE /hipoteses/:id`, com as regras da edição da investigação (colaborador, rascunho ou aberta); cada
+  mudança toca o registro dela pela trava do B19 (a hipótese criada no meio do envio recebe 409, com prova de quebra)
+  e entra na auditoria dela como `EDITAR`. O `GET /investigacoes/:id` traz `hipoteses` e `acoesCorretivas` (com o
+  `planoAprovado`). O `comoVerificar` (M6) continua para a T21. 22 testes; 578 na suíte, cobertura 98,04%,
+  diff-cover 100%.
+- **T11 · T-04 Lista de NCs** (M). **Feito** (2026-12-03, `6690740`): a tabela no computador e o cartão no celular,
+  com as visões Todas e Minhas, o `EstadoBadge`, a `EtapaNC` com os indicadores e o "Carregar mais" (25 por vez); a
+  Nova NC só para `EDITOR` e `GERENTE`. Conferida no navegador (1280 e 375 px). Fora, para o nível B (B4): a busca,
+  os filtros, a Vencidas, o Com quem e as contagens. A lista sai na ordem da criação (a mais antiga primeiro), a ordem
+  do cursor da API.
+- **T12 · T-05 Nova NC** (M); colaboradores em duas chamadas; confirmação ao sair sem salvar. **Feito** (2026-12-03, `7c261dc`): os
+  campos em três grupos com a ajuda fixa; os responsáveis pela busca no nome (`GET /pessoas`), numa segunda chamada; o
+  Publicar na terceira (se uma falha, a NC já é rascunho e o próximo clique a atualiza). O que falta para publicar é
+  conferido na tela antes de gravar (`faltaParaPublicar`, com teste). Sair com algo preenchido pede confirmação.
+  Conferida no navegador (1280 e 375 px). Sem anexos (nível B, B1).
 - **T13 · T-06: cabeçalho, dados e ações** (M), com a função pura `acoesDisponiveis` (testada, reaproveitada
-  pela T18) e o `DialogoMotivo`. Matthew revisa a `acoesDisponiveis`.
+  pela T18) e o `DialogoMotivo`. Matthew revisa a `acoesDisponiveis`. **Feito** (2026-12-03, `85c2644`): a capa (código, título, estado, etapa,
+  indicadores e as ações, com o Mais), os Dados editáveis por quem colabora (só leitura para o resto) e o último
+  motivo de reprovação. A `acoesDisponiveis` cobre os seis tipos (18 casos de teste); a revisão de Matthew fica para a
+  volta, como as outras do modo entrega. Conferida no navegador: salvar, publicar, o envio recusado com o motivo,
+  cancelar com motivo, excluir rascunho e a NC excluída (404). Aprovar, reprovar, retirar e reabrir não foram
+  clicados no navegador (falta um aprovador no banco de dev): a regra está nos testes, e a chamada é a mesma das
+  outras.
 - **Checkpoint:** merge (sem deploy); criar, publicar, reprovar e cancelar uma NC no navegador; Matthew
-  decide os itens do B que ainda valem.
+  decide os itens do B que ainda valem. **Feito em parte** (2026-12-04, na nuvem): criar, publicar, enviar,
+  reprovar com motivo e cancelar com motivo, percorridos pelo Playwright com o editor e o aprovador de teste, em 9
+  capturas mandadas a Matthew (a Classificação e a Investigação fechadas pela API, como no `cenarios.ts`); tudo
+  respondeu como esperado. A passada de Matthew com as próprias mãos fica para o deploy; o merge e os itens do B,
+  com ele.
 
 ### Sábado 05/12 (`entrega/2026-12-05-sabado`): "tratar a NC até o fechamento"
 

@@ -11,6 +11,7 @@ import {
     useRevogarPapel,
 } from "@/api/gerado";
 import { CaixaDoConvite } from "@/components/caixa-do-convite";
+import { CampoSetor } from "@/components/campo-setor";
 import { Confirmar, type PedidoDeConfirmacao } from "@/components/confirmar";
 import { Esqueleto, TelaDaConsulta } from "@/components/estado-da-tela";
 import { ListaDoQueFalta } from "@/components/lista-do-que-falta";
@@ -20,7 +21,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useAcao } from "@/lib/acao";
 import { ROTULO } from "@/lib/rotulos";
-import { CampoSetor, InterruptoresDePapel, type Papel, useRecarregarUsuarios, VoltarParaALista } from "./comum";
+import { InterruptoresDePapel, type Papel, useRecarregarUsuarios, VoltarParaALista } from "./comum";
 
 // T-10 Pessoa, no painel (ui-ux.md §7.13): os dados, os papéis, o convite e a situação
 export function Pessoa() {

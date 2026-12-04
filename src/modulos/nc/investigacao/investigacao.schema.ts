@@ -1,9 +1,11 @@
 import z from "zod";
+import { diaDeCalendario } from "../../../compartilhado/datas/dia-de-calendario.js";
 import { EstadoRegistro } from "../../../compartilhado/entidades/estados.js";
 import { MetodoInvestigacao } from "../../../compartilhado/entidades/metodo-investigacao.js";
 import { TipoRegistro } from "../../../compartilhado/entidades/tipos-registro.js";
 import { paginacaoCursorSchema } from "../../../compartilhado/registro/paginacao-cursor.js";
 import { TEXTO_LONGO } from "../../../compartilhado/validacao/tetos.js";
+import { hipoteseRespostaSchema } from "./hipotese.schema.js";
 
 // O conteúdo do método (A3 SPS): um objeto de chaves livres (percepção inicial, descrição, ishikawa...). Não o z.json(): ele é
 // recursivo, e a definição recursiva saía no OpenAPI como um $ref para o nada, que o Orval não segue (B37)
@@ -32,7 +34,7 @@ export type InvestigacaoPublicacaoInput = z.infer<typeof investigacaoPublicacaoS
 export type InvestigacaoFechamentoInput = z.infer<typeof investigacaoFechamentoSchema>;
 
 // O formato de saída, o mesmo em criar, detalhe, lista, edição e transições (D1): os campos do Registro, sem o
-// portaoAtual (D2), e os da investigação, nulos onde o rascunho permite. As hipóteses não saem aqui (L1, na C2)
+// portaoAtual (D2), e os da investigação, nulos onde o rascunho permite. As hipóteses saem só no detalhe (L1)
 export const investigacaoRespostaSchema = z.object({
     id: z.uuid(),
     criadoPorId: z.uuid(),
@@ -49,9 +51,20 @@ export const investigacaoRespostaSchema = z.object({
     causaRaiz: z.string().nullable(),
 });
 
-// O detalhe traz também o motivo da última reprovação (L7, D5)
+// O detalhe traz também o motivo da última reprovação (L7, D5), as hipóteses e as ações ligadas (L1, T10)
 export const investigacaoDetalheRespostaSchema = investigacaoRespostaSchema.extend({
     ultimoMotivoReprovacao: z.string().nullable(),
+    hipoteses: z.array(hipoteseRespostaSchema),
+    acoesCorretivas: z.array(
+        z.object({
+            id: z.uuid(),
+            codigo: z.string().nullable(),
+            estado: z.enum(EstadoRegistro),
+            descricao: z.string().nullable(),
+            prazo: diaDeCalendario().nullable(),
+            planoAprovado: z.boolean(),
+        }),
+    ),
 });
 
 // Os filtros da lista, com a paginação por cursor (L4): a mesma da lista de NCs

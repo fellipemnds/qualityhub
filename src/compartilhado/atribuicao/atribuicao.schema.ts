@@ -33,5 +33,14 @@ export const colaboradoresRemovidosRespostaSchema = z.object({
     naoEramColaboradores: z.array(z.uuid()),
 });
 
+// Quem está no item (T09): uma pessoa por linha, com o nome e as funções dela no item; a inativa continua, marcada
+// (é histórico)
+export const pessoaDoRegistroSchema = z.object({
+    id: z.uuid(),
+    nome: z.string(),
+    ativo: z.boolean(),
+    funcoes: z.array(z.object({ funcao: z.enum(FuncaoAtribuicao), atribuidoEm: z.date() })),
+});
+
 export type AprovadorInput = z.infer<typeof definirAprovadorSchema>;
 export type ColaboradoresInput = z.infer<typeof colaboradoresSchema>;

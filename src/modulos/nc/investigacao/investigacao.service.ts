@@ -223,7 +223,20 @@ export const investigacaoService = {
         const investigacao = await investigacaoRepository.buscarPorId(prisma, registroId);
 
         const ultimoMotivoReprovacao = await aprovacaoRepository.ultimoMotivoReprovacao(prisma, registroId);
-        return { ...registro, ...investigacao, ultimoMotivoReprovacao };
+        const hipoteses = await hipoteseRepository.listarPorInvestigacao(prisma, registroId);
+        const acoesCorretivas = [];
+        for (const acao of await acaoCorretivaRepository.listarPorInvestigacao(prisma, registroId)) {
+            acoesCorretivas.push({
+                id: acao.id,
+                codigo: acao.registro.codigo,
+                estado: acao.registro.estado,
+                descricao: acao.descricao,
+                prazo: acao.prazo,
+                planoAprovado: await acaoCorretivaRepository.planoAprovado(prisma, acao.id),
+            });
+        }
+
+        return { ...registro, ...investigacao, ultimoMotivoReprovacao, hipoteses, acoesCorretivas };
     },
 
     async listarInvestigacoes(ator: Ator, filtros: InvestigacaoFiltrosListagemInput) {

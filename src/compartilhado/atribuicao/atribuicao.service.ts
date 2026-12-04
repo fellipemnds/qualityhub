@@ -6,6 +6,7 @@ import type { EstadoRegistro } from "../entidades/estados.js";
 import { NaoEncontradoError, SemPermissaoError, TransicaoInvalidaError, ValidacaoError } from "../errors/errors.js";
 import { temPapel } from "../permissoes/pode-executar.js";
 import { prisma } from "../prisma/cliente.js";
+import { LIMITE_PADRAO_PAGINACAO, type PaginacaoCursorInput, paginar } from "../registro/paginacao-cursor.js";
 import { registroRepository } from "../registro/registro.repository.js";
 import { atribuicaoRepository } from "./atribuicao.repository.js";
 
@@ -20,6 +21,31 @@ function conferirEstadoDasAtribuicoes(estado: EstadoRegistro) {
 }
 
 export const atribuicaoService = {
+    async listarDoRegistro(registroId: string, ator: Ator, paginacao: PaginacaoCursorInput) {
+        const registro = await registroRepository.buscarPorId(prisma, registroId);
+
+        if (registro === null) {
+            throw new NaoEncontradoError("Item não encontrado.");
+        }
+
+        if (!temPapel(ator, "VISUALIZAR")) {
+            throw new SemPermissaoError("Você não tem permissões suficientes para visualizar.");
+        }
+
+        const limit = paginacao.limit ?? LIMITE_PADRAO_PAGINACAO;
+        const pessoas = await atribuicaoRepository.listarPessoasDoRegistro(prisma, registroId, paginacao.cursor, limit);
+
+        return paginar(
+            pessoas.map(({ id, nome, desativadoEm, atribuicoesRecebidas }) => ({
+                id,
+                nome,
+                ativo: desativadoEm === null,
+                funcoes: atribuicoesRecebidas,
+            })),
+            limit,
+        );
+    },
+
     async adicionarColaboradores(registroId: string, colaboradoresId: string[], ator: Ator) {
         return prisma.$transaction(async (tx) => {
             // Trava o item antes de ler as atribuições dele (B34, B36)

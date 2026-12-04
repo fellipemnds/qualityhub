@@ -2676,6 +2676,40 @@
                                 "type": "null"
                               }
                             ]
+                          },
+                          "etapa": {
+                            "type": "string",
+                            "enum": [
+                              "RASCUNHO",
+                              "AGUARDANDO_APROVACAO_FECHAMENTO",
+                              "AGUARDANDO_CLASSIFICACAO",
+                              "EM_INVESTIGACAO",
+                              "AGUARDANDO_CONTENCAO",
+                              "PRONTA_PARA_FECHAMENTO",
+                              "FECHADA_ACAO_EM_EXECUCAO",
+                              "FECHADA_EM_VERIFICACAO",
+                              "CONCLUIDA"
+                            ]
+                          },
+                          "indicadores": {
+                            "type": "object",
+                            "properties": {
+                              "contencaoEmAndamento": {
+                                "type": "boolean"
+                              },
+                              "prazoVencido": {
+                                "type": "boolean"
+                              },
+                              "reaberta": {
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "contencaoEmAndamento",
+                              "prazoVencido",
+                              "reaberta"
+                            ],
+                            "additionalProperties": false
                           }
                         },
                         "required": [
@@ -2695,7 +2729,9 @@
                           "mudancasSGQ",
                           "setorId",
                           "origem",
-                          "detectadoEm"
+                          "detectadoEm",
+                          "etapa",
+                          "indicadores"
                         ],
                         "additionalProperties": false
                       }
@@ -3228,6 +3264,336 @@
                         "string",
                         "null"
                       ]
+                    },
+                    "etapa": {
+                      "type": "string",
+                      "enum": [
+                        "RASCUNHO",
+                        "AGUARDANDO_APROVACAO_FECHAMENTO",
+                        "AGUARDANDO_CLASSIFICACAO",
+                        "EM_INVESTIGACAO",
+                        "AGUARDANDO_CONTENCAO",
+                        "PRONTA_PARA_FECHAMENTO",
+                        "FECHADA_ACAO_EM_EXECUCAO",
+                        "FECHADA_EM_VERIFICACAO",
+                        "CONCLUIDA"
+                      ]
+                    },
+                    "indicadores": {
+                      "type": "object",
+                      "properties": {
+                        "contencaoEmAndamento": {
+                          "type": "boolean"
+                        },
+                        "prazoVencido": {
+                          "type": "boolean"
+                        },
+                        "reaberta": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "contencaoEmAndamento",
+                        "prazoVencido",
+                        "reaberta"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "filhos": {
+                      "type": "object",
+                      "properties": {
+                        "classificacoes": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              "codigo": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "estado": {
+                                "type": "string",
+                                "enum": [
+                                  "RASCUNHO",
+                                  "ABERTO",
+                                  "EM_APROVACAO",
+                                  "FECHADO",
+                                  "CANCELADO"
+                                ]
+                              },
+                              "criadoEm": {
+                                "type": "string",
+                                "format": "date-time"
+                              },
+                              "valor": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "MAIOR",
+                                      "MENOR"
+                                    ]
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "codigo",
+                              "estado",
+                              "criadoEm",
+                              "valor"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "contencoes": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              "codigo": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "estado": {
+                                "type": "string",
+                                "enum": [
+                                  "RASCUNHO",
+                                  "ABERTO",
+                                  "EM_APROVACAO",
+                                  "FECHADO",
+                                  "CANCELADO"
+                                ]
+                              },
+                              "criadoEm": {
+                                "type": "string",
+                                "format": "date-time"
+                              },
+                              "descricao": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "codigo",
+                              "estado",
+                              "criadoEm",
+                              "descricao"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "investigacoes": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              "codigo": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "estado": {
+                                "type": "string",
+                                "enum": [
+                                  "RASCUNHO",
+                                  "ABERTO",
+                                  "EM_APROVACAO",
+                                  "FECHADO",
+                                  "CANCELADO"
+                                ]
+                              },
+                              "criadoEm": {
+                                "type": "string",
+                                "format": "date-time"
+                              },
+                              "realProblema": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "codigo",
+                              "estado",
+                              "criadoEm",
+                              "realProblema"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "acoesCorretivas": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              "codigo": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "estado": {
+                                "type": "string",
+                                "enum": [
+                                  "RASCUNHO",
+                                  "ABERTO",
+                                  "EM_APROVACAO",
+                                  "FECHADO",
+                                  "CANCELADO"
+                                ]
+                              },
+                              "criadoEm": {
+                                "type": "string",
+                                "format": "date-time"
+                              },
+                              "descricao": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "prazo": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "format": "date"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "investigacaoId": {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              "planoAprovado": {
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "codigo",
+                              "estado",
+                              "criadoEm",
+                              "descricao",
+                              "prazo",
+                              "investigacaoId",
+                              "planoAprovado"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "verificacoes": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              "codigo": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "estado": {
+                                "type": "string",
+                                "enum": [
+                                  "RASCUNHO",
+                                  "ABERTO",
+                                  "EM_APROVACAO",
+                                  "FECHADO",
+                                  "CANCELADO"
+                                ]
+                              },
+                              "criadoEm": {
+                                "type": "string",
+                                "format": "date-time"
+                              },
+                              "prazo": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "format": "date"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "acaoCorretivaId": {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              "codigoDaAcao": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "codigo",
+                              "estado",
+                              "criadoEm",
+                              "prazo",
+                              "acaoCorretivaId",
+                              "codigoDaAcao"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "classificacoes",
+                        "contencoes",
+                        "investigacoes",
+                        "acoesCorretivas",
+                        "verificacoes"
+                      ],
+                      "additionalProperties": false
                     }
                   },
                   "required": [
@@ -3248,7 +3614,10 @@
                     "setorId",
                     "origem",
                     "detectadoEm",
-                    "ultimoMotivoReprovacao"
+                    "ultimoMotivoReprovacao",
+                    "etapa",
+                    "indicadores",
+                    "filhos"
                   ],
                   "additionalProperties": false
                 }
@@ -4610,6 +4979,144 @@
                     "setorId",
                     "origem",
                     "detectadoEm"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "mensagem": {
+                      "type": "string"
+                    },
+                    "error": {}
+                  },
+                  "required": [
+                    "mensagem"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/registros/{id}/atribuicoes": {
+      "get": {
+        "operationId": "listarAtribuicoes",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "query",
+            "name": "cursor",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 100
+            },
+            "in": "query",
+            "name": "limit",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "itensDaPagina": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "nome": {
+                            "type": "string"
+                          },
+                          "ativo": {
+                            "type": "boolean"
+                          },
+                          "funcoes": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "funcao": {
+                                  "type": "string",
+                                  "enum": [
+                                    "COLABORADOR",
+                                    "APROVADOR"
+                                  ]
+                                },
+                                "atribuidoEm": {
+                                  "type": "string",
+                                  "format": "date-time"
+                                }
+                              },
+                              "required": [
+                                "funcao",
+                                "atribuidoEm"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "nome",
+                          "ativo",
+                          "funcoes"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "proximoCursor": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "itensDaPagina",
+                    "proximoCursor"
                   ],
                   "additionalProperties": false
                 }
@@ -8489,6 +8996,123 @@
                         "string",
                         "null"
                       ]
+                    },
+                    "hipoteses": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "investigacaoId": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "descricao": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "numeroIshikawa": {
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "classificacao": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "CAUSA_DIRETA",
+                                  "FATOR_CONTRIBUINTE",
+                                  "SEM_RELACAO"
+                                ]
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "investigacaoId",
+                          "descricao",
+                          "numeroIshikawa",
+                          "classificacao"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "acoesCorretivas": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "codigo": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "estado": {
+                            "type": "string",
+                            "enum": [
+                              "RASCUNHO",
+                              "ABERTO",
+                              "EM_APROVACAO",
+                              "FECHADO",
+                              "CANCELADO"
+                            ]
+                          },
+                          "descricao": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "prazo": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "format": "date"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "planoAprovado": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "codigo",
+                          "estado",
+                          "descricao",
+                          "prazo",
+                          "planoAprovado"
+                        ],
+                        "additionalProperties": false
+                      }
                     }
                   },
                   "required": [
@@ -8505,7 +9129,9 @@
                     "conteudo",
                     "causaDireta",
                     "causaRaiz",
-                    "ultimoMotivoReprovacao"
+                    "ultimoMotivoReprovacao",
+                    "hipoteses",
+                    "acoesCorretivas"
                   ],
                   "additionalProperties": false
                 }
@@ -9591,6 +10217,354 @@
                 }
               }
             }
+          },
+          "4XX": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "mensagem": {
+                      "type": "string"
+                    },
+                    "error": {}
+                  },
+                  "required": [
+                    "mensagem"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/investigacoes/{id}/hipoteses": {
+      "post": {
+        "operationId": "criarHipotese",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "descricao": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 5000
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "numeroIshikawa": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "classificacao": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "enum": [
+                          "CAUSA_DIRETA",
+                          "FATOR_CONTRIBUINTE",
+                          "SEM_RELACAO"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "investigacaoId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "descricao": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "numeroIshikawa": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "classificacao": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "CAUSA_DIRETA",
+                            "FATOR_CONTRIBUINTE",
+                            "SEM_RELACAO"
+                          ]
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "investigacaoId",
+                    "descricao",
+                    "numeroIshikawa",
+                    "classificacao"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "mensagem": {
+                      "type": "string"
+                    },
+                    "error": {}
+                  },
+                  "required": [
+                    "mensagem"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/hipoteses/{id}": {
+      "patch": {
+        "operationId": "atualizarHipotese",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "descricao": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 5000
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "numeroIshikawa": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "classificacao": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "enum": [
+                          "CAUSA_DIRETA",
+                          "FATOR_CONTRIBUINTE",
+                          "SEM_RELACAO"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "investigacaoId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "descricao": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "numeroIshikawa": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "classificacao": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "CAUSA_DIRETA",
+                            "FATOR_CONTRIBUINTE",
+                            "SEM_RELACAO"
+                          ]
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "investigacaoId",
+                    "descricao",
+                    "numeroIshikawa",
+                    "classificacao"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "mensagem": {
+                      "type": "string"
+                    },
+                    "error": {}
+                  },
+                  "required": [
+                    "mensagem"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "excluirHipotese",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Default Response"
           },
           "4XX": {
             "description": "Default Response",

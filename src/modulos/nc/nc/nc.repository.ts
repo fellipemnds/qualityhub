@@ -2,6 +2,31 @@ import type { ClientePrisma } from "../../../compartilhado/prisma/tipos.js";
 import { LIMITE_PADRAO_PAGINACAO } from "../../../compartilhado/registro/paginacao-cursor.js";
 import type { NCFiltrosListagemInput, NCRascunhoInput } from "./nc.schema.js";
 
+const comRegistro = { include: { registro: { select: { id: true, codigo: true, estado: true, criadoEm: true } } } };
+
+// Os filhos da NC, com o que a etapa (calcularEtapa) e o resumo do detalhe precisam, numa consulta só (T08). As
+// verificações pendem das ações; a aprovação do plano vem junto, para o planoAprovado sair daqui (esquema §4.2)
+export const INCLUIR_FILHOS = {
+    registro: { include: { _count: { select: { reaberturas: true } } } },
+    classificacoes: comRegistro,
+    contencoes: comRegistro,
+    investigacoes: comRegistro,
+    acoesCorretivas: {
+        include: {
+            registro: {
+                select: {
+                    id: true,
+                    codigo: true,
+                    estado: true,
+                    criadoEm: true,
+                    aprovacoes: { where: { portao: "PLANO", decisao: "APROVADO" }, select: { id: true }, take: 1 },
+                },
+            },
+            verificacoes: comRegistro,
+        },
+    },
+} as const;
+
 export const ncRepository = {
     async criar(tx: ClientePrisma, dados: NCRascunhoInput & { id: string }) {
         return tx.naoConformidade.create({ data: dados });
@@ -11,6 +36,10 @@ export const ncRepository = {
         return tx.naoConformidade.findUnique({
             where: { id },
         });
+    },
+
+    async buscarComFilhos(tx: ClientePrisma, id: string) {
+        return tx.naoConformidade.findUniqueOrThrow({ where: { id }, include: INCLUIR_FILHOS });
     },
 
     async atualizar(tx: ClientePrisma, id: string, dados: NCRascunhoInput) {
@@ -34,7 +63,7 @@ export const ncRepository = {
                 detectadoEm: { gte: filtros.de, lte: filtros.ate },
                 id: { gt: filtros.cursor },
             },
-            include: { registro: true },
+            include: INCLUIR_FILHOS,
             orderBy: { id: "asc" },
             take: (filtros.limit ?? LIMITE_PADRAO_PAGINACAO) + 1,
         });

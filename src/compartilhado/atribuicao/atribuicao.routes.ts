@@ -3,6 +3,7 @@ import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import z from "zod";
 import { autenticar } from "../../middlewares/autenticar.js";
 import { erroSchema } from "../errors/erro.schema.js";
+import { paginacaoCursorSchema, paginaSchema } from "../registro/paginacao-cursor.js";
 import { atribuicaoController } from "./atribuicao.controller.js";
 import {
     atribuicaoRespostaSchema,
@@ -10,9 +11,23 @@ import {
     colaboradoresRemovidosRespostaSchema,
     colaboradoresSchema,
     definirAprovadorSchema,
+    pessoaDoRegistroSchema,
 } from "./atribuicao.schema.js";
 
 export async function atribuicaoRoutes(app: FastifyInstance) {
+    app.withTypeProvider<ZodTypeProvider>().route({
+        method: "GET",
+        url: "/registros/:id/atribuicoes",
+        onRequest: [autenticar],
+        schema: {
+            operationId: "listarAtribuicoes",
+            params: z.object({ id: z.uuid() }),
+            querystring: paginacaoCursorSchema,
+            response: { 200: paginaSchema(pessoaDoRegistroSchema), "4xx": erroSchema },
+        },
+        handler: atribuicaoController.listarDoRegistro,
+    });
+
     app.withTypeProvider<ZodTypeProvider>().route({
         method: "PUT",
         url: "/registros/:id/aprovador",
