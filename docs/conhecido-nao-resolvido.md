@@ -6,25 +6,21 @@ nem deixa alguém fazer o que o papel não permite: são limites, não falhas. A
 
 ## 1. No tratamento da NC
 
-| O que falta                                                                                   | No lugar                                                                          |
-| --------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| A descrição, a causa e o "como verificar" da hipótese não se editam depois de criados         | Apagar a hipótese e criar de novo                                                 |
-| O número da causa da hipótese é o de hoje no Ishikawa: tirar uma causa renumera as seguintes  | Tirar causas antes de criar as hipóteses; a linha avisa quando a causa não existe |
-| O "Check de efetividade" da A3 (o resumo das verificações)                                    | Abrir cada ação e a verificação dela pela seção Contramedidas                     |
-| A lista do que falta aparece **depois** do clique nos itens (na NC, já aparece antes)         | Clicar e ler a lista; nada é gravado quando falta algo                            |
-| O colaborador não define o aprovador do item (Q23)                                            | Um APROVADOR ou GERENTE define, pela Triagem                                      |
-| A classificação passa por aprovação, e a verificação pode ter o mesmo aprovador da ação (Q22) | O fluxo de hoje; escrito para o auditor                                           |
-| O histórico da NC na tela                                                                     | Matthew consulta pelo suporte                                                     |
-| Link clicável nas descrições                                                                  | Copiar o endereço do texto                                                        |
+| O que falta                                                                                   | No lugar                                                      |
+| --------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| O número da causa da hipótese é o de hoje no Ishikawa: tirar uma causa renumera as seguintes  | A linha avisa; Editar a hipótese e escolher a causa de novo   |
+| O "Check de efetividade" da A3 (o resumo das verificações)                                    | Abrir cada ação e a verificação dela pela seção Contramedidas |
+| A lista do que falta aparece **depois** do clique nos itens (na NC, já aparece antes)         | Clicar e ler a lista; nada é gravado quando falta algo        |
+| O colaborador não define o aprovador do item (Q23)                                            | Um APROVADOR ou GERENTE define, pela Triagem                  |
+| A classificação passa por aprovação, e a verificação pode ter o mesmo aprovador da ação (Q22) | O fluxo de hoje; escrito para o auditor                       |
+| O histórico da NC na tela                                                                     | Matthew consulta pelo suporte                                 |
 
 ## 2. Nas Pendências
 
 | O que falta                                                                     | No lugar                                                    |
 | ------------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| O **Assumir** da Triagem (definir a si mesmo como aprovador sem abrir)          | Abrir a NC e definir no painel de Atribuições               |
 | O rascunho sem código aparece só como "Rascunho · Contenção", sem o texto       | A NC de cada um aparece embaixo; abrir para ver             |
-| O número da aba pode ficar atrasado até a pessoa abrir as Pendências            | Abrir as Pendências atualiza                                |
-| As gavetas abrem todas, também no celular; sem a coluna "Suas NCs"              | A lista de NCs, visão Minhas                                |
+| Sem a coluna "Suas NCs"                                                         | A lista de NCs, visão Minhas                                |
 | Quem perdeu o papel e continua atribuído ainda vê o item em Aprovar ou Corrigir | Ao agir, recebe "sem permissão"; o ADMIN troca a atribuição |
 
 ## 3. Fora desta entrega
@@ -45,3 +41,4 @@ nem deixa alguém fazer o que o papel não permite: são limites, não falhas. A
 | ---------- | -------------------------------------------------------------------------------------------------------- |
 | 2026-12-04 | v1 — a lista da entrega (T24): os níveis B e C e o que a T20 a T23 deixaram                              |
 | 2026-12-04 | v1.1 — a M6 entrou (o "como verificar" e a causa direta); o Ishikawa com uma causa virou regra (Matthew) |
+| 2026-12-04 | v1.2 — o nível B da sexta: o link clicável, editar a hipótese, o Assumir, o número da aba e as gavetas   |

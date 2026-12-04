@@ -278,11 +278,11 @@ estiver verde até lá fica fora do deploy.
 
 | Ordem | Item                                                                                   | Tamanho | Backend                                                  |
 | ----- | -------------------------------------------------------------------------------------- | ------- | -------------------------------------------------------- |
-| 1     | B8 · link clicável nas descrições (só `http` e `https`)                                | S       | —                                                        |
-| 2     | Editar a hipótese depois de criada (descrição, causa, como verificar)                  | S       | — (o `PATCH /hipoteses/:id` já aceita)                   |
-| 3     | O **Assumir** da Triagem                                                               | S       | — (o `PUT /registros/:id/aprovador` já existe)           |
-| 4     | O contador da aba se atualiza sozinho; as gavetas fechadas no celular                  | S       | —                                                        |
-| 5     | O texto do Gerente na tela de usuários, igual ao guia (sem "relatórios")               | S       | —                                                        |
+| 1     | B8 · link clicável nas descrições (só `http` e `https`) ✅                             | S       | —                                                        |
+| 2     | Editar a hipótese depois de criada (descrição, causa, como verificar) ✅               | S       | — (o `PATCH /hipoteses/:id` já aceita)                   |
+| 3     | O **Assumir** da Triagem ✅                                                            | S       | — (o `PUT /registros/:id/aprovador` já existe)           |
+| 4     | O contador da aba se atualiza sozinho; as gavetas fechadas no celular ✅               | S       | —                                                        |
+| 5     | O texto do Gerente na tela de usuários, igual ao guia (sem "relatórios") ✅            | S       | —                                                        |
 | 6     | B6 · a lista do que falta **antes** do clique, nos filhos                              | M + S   | Um checklist de envio por tipo, como o da NC             |
 | 7     | B7 · o histórico da NC, só leitura                                                     | M + S   | Uma rota que lê a `Auditoria` da NC e dos filhos         |
 | 8     | B4 · os filtros da lista de NCs (busca, setor, sem aprovador, vencido)                 | M + S   | Quatro filtros novos no `GET /nc`                        |

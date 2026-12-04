@@ -3,7 +3,7 @@
 Para aprovadores. Pelo celular ou pelo computador.
 
 1. Abra **Pendências**. O número na aba diz quantas coisas esperam por você.
-2. Na gaveta **Aprovar**, toque no item.
+2. Toque na gaveta **Aprovar** para abrir (no celular, as gavetas começam fechadas) e toque no item.
 
     ![A gaveta Aprovar](capturas/aprovar-1-gaveta.png)
 3. Leia o item. Concordou? **Aprovar**.
@@ -12,5 +12,5 @@ Para aprovadores. Pelo celular ou pelo computador.
 
     ![O diálogo de reprovar](capturas/aprovar-2-reprovar.png)
 
-**Itens em Triagem** são NCs sem aprovador: abra a NC e, em **Atribuições**, **Definir aprovador** (você ou outra
-pessoa). Os itens criados depois herdam o mesmo aprovador.
+**Itens em Triagem** são NCs sem aprovador. Para ficar com uma, toque em **Assumir** na linha dela. Para pôr outra
+pessoa: abra a NC e, em **Atribuições**, **Definir aprovador**. Os itens criados depois herdam o mesmo aprovador.

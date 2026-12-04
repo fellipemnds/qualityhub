@@ -6,7 +6,7 @@ Para o ADMIN. Leva 1 minuto.
 2. Preencha o nome, o e-mail e o setor, e marque os papéis:
     - **Editor**: registra NCs e trabalha nos itens (contenção, investigação, ações).
     - **Aprovador**: classifica, aprova ou reprova e verifica a eficácia.
-    - **Gerente**: tudo do editor e do aprovador, e troca aprovadores.
+    - **Gerente**: faz o do editor, cancela, reabre e troca aprovadores (para aprovar, ligue também Aprovador).
     - **Visualizador**: só consulta.
     - **Administrador**: cuida das pessoas e dos setores (quem faz este guia).
 
