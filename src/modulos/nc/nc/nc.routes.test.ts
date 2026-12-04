@@ -18,6 +18,7 @@ import {
     statusDe,
 } from "../../../testes/cenarios.js";
 import { loginComo } from "../../../testes/fabricas.js";
+import { levarAcaoCorretivaAte } from "../../../testes/levar-ate/acao-corretiva.js";
 import { levarInvestigacaoAte } from "../../../testes/levar-ate/investigacao.js";
 import { levarNCAte } from "../../../testes/levar-ate/nc.js";
 import { levarVerificacaoAte } from "../../../testes/levar-ate/verificacao.js";
@@ -469,6 +470,88 @@ describe("PATCH /nc/:id", () => {
             estado: "ABERTO",
             codigo: expect.any(String),
         });
+    });
+});
+
+describe("GET /nc, os filtros da T-04 (B4)", () => {
+    const codigos = (resposta: { itensDaPagina: { codigo: string | null }[] }) =>
+        resposta.itensDaPagina.map((nc) => nc.codigo);
+
+    it("busca por palavra do título, sem diferença de maiúsculas, e por pedaço do código", async () => {
+        // Prepara: "Vazamento de óleo na linha 2" e uma segunda NC
+        const { editor, nc } = await ncPublicada();
+        const outra = await ncAbertaSemAprovador(editor, "Rebarba na peça usinada");
+        const { codigo } = await chamar(editor, "GET", `/api/nc/${nc.id}`, 200);
+
+        // Chama e confere
+        expect(codigos(await chamar(editor, "GET", "/api/nc?busca=VAZAMENTO", 200))).toEqual([codigo]);
+        expect(codigos(await chamar(editor, "GET", `/api/nc?busca=${outra.codigo.slice(-4)}`, 200))).toEqual([
+            outra.codigo,
+        ]);
+        expect(codigos(await chamar(editor, "GET", "/api/nc?busca=inexistente", 200))).toEqual([]);
+    });
+
+    it("filtra pelo setor", async () => {
+        // Prepara: a segunda NC passa para outro setor
+        const { editor, nc } = await ncPublicada();
+        const outra = await ncAbertaSemAprovador(editor, "Rebarba na peça usinada");
+        const setor = await prisma.setor.create({ data: { nome: "Usinagem" } });
+        await prisma.naoConformidade.update({ where: { id: outra.id }, data: { setorId: setor.id } });
+
+        // Chama
+        const resposta = await chamar(editor, "GET", `/api/nc?setorId=${setor.id}`, 200);
+
+        // Confere
+        expect(codigos(resposta)).toEqual([outra.codigo]);
+        expect(resposta.itensDaPagina.map((item: { id: string }) => item.id)).not.toContain(nc.id);
+    });
+
+    it("sem aprovador: só a NC publicada que ainda não tem um, a regra da triagem", async () => {
+        // Prepara: a do ncPublicada tem aprovador; a segunda, não; o rascunho também não, mas não é triagem
+        const { editor } = await ncPublicada();
+        const outra = await ncAbertaSemAprovador(editor, "Rebarba na peça usinada");
+        await chamar(editor, "POST", "/api/nc", 201, { titulo: "NC que fica em rascunho" });
+
+        // Chama e confere
+        expect(codigos(await chamar(editor, "GET", "/api/nc?semAprovador=true", 200))).toEqual([outra.codigo]);
+    });
+
+    it("vencido: a NC com uma ação em aberto de prazo passado, a mesma regra do indicador", async () => {
+        // Prepara: a ação aberta, com o prazo de ontem; e uma NC sem ação
+        const { editor, nc, acao } = await levarAcaoCorretivaAte("ABERTO");
+        await prisma.acaoCorretiva.update({
+            where: { id: acao.id },
+            data: { prazo: new Date(`${diaDaquiA(-1)}T00:00:00.000Z`) },
+        });
+        await ncAbertaSemAprovador(editor, "Rebarba na peça usinada");
+
+        // Chama
+        const resposta = await chamar(editor, "GET", "/api/nc?vencido=true", 200);
+
+        // Confere
+        expect(resposta.itensDaPagina.map((item: { id: string }) => item.id)).toEqual([nc.id]);
+        expect(resposta.itensDaPagina[0]).toMatchObject({ indicadores: { prazoVencido: true } });
+    });
+
+    it("vencido: também pela verificação, e o prazo de hoje ainda não venceu", async () => {
+        // Prepara: a verificação nasce com prazo; primeiro hoje, depois ontem
+        const cenario = await fecharNC();
+        const { verificacao } = await executarAcao(cenario);
+        const prazo = (dias: number) =>
+            prisma.verificacao.update({
+                where: { id: verificacao.id },
+                data: { prazo: new Date(`${diaDaquiA(dias)}T00:00:00.000Z`) },
+            });
+
+        // Chama e confere
+        await prazo(0);
+        expect(codigos(await chamar(cenario.editor, "GET", "/api/nc?vencido=true", 200))).toEqual([]);
+        await prazo(-1);
+        expect(
+            (await chamar(cenario.editor, "GET", "/api/nc?vencido=true", 200)).itensDaPagina.map(
+                (item: { id: string }) => item.id,
+            ),
+        ).toEqual([cenario.nc.id]);
     });
 });
 

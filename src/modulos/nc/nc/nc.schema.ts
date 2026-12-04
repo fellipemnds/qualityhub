@@ -52,6 +52,11 @@ export const ncFiltrosListagemSchema = z
         ate: diaDeCalendario().optional(),
         minhas: z.stringbool().optional(),
         classificacao: z.enum(ClassificacaoNC).optional(),
+        // Os filtros da T-04 (B4): a busca olha o título e o código; o vencido é a regra do indicador prazoVencido
+        busca: z.string().trim().min(1).max(TEXTO_CURTO).optional(),
+        setorId: z.coerce.number().int().positive().optional(),
+        semAprovador: z.stringbool().optional(),
+        vencido: z.stringbool().optional(),
     })
     .extend(paginacaoCursorSchema.shape);
 

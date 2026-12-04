@@ -287,10 +287,11 @@ export const ncService = {
             throw new SemPermissaoError("Você não tem permissões suficientes para visualizar.");
         }
 
-        const ncs = await ncRepository.listar(prisma, ator.id, filtros);
+        // Um "hoje" só, para o filtro do vencido e o indicador dizerem o mesmo
+        const hoje = hojeEmSaoPaulo();
+        const ncs = await ncRepository.listar(prisma, ator.id, filtros, new Date(`${hoje}T00:00:00.000Z`));
 
         // Na lista, a etapa e os indicadores; os filhos ficam para o detalhe
-        const hoje = hojeEmSaoPaulo();
         const registros = ncs.map((item) => {
             const { registro, classificacoes, contencoes, investigacoes, acoesCorretivas, ...resto } = item;
             const { _count, ...dadosDoRegistro } = registro;

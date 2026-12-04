@@ -1,3 +1,4 @@
+import type { EstadoRegistro } from "../../../compartilhado/entidades/estados.js";
 import type { ClientePrisma } from "../../../compartilhado/prisma/tipos.js";
 import { LIMITE_PADRAO_PAGINACAO } from "../../../compartilhado/registro/paginacao-cursor.js";
 import type { NCFiltrosListagemInput, NCRascunhoInput } from "./nc.schema.js";
@@ -49,13 +50,41 @@ export const ncRepository = {
         });
     },
 
-    async listar(tx: ClientePrisma, atorId: string, filtros: NCFiltrosListagemInput) {
+    // `hoje` é a meia-noite UTC do dia de São Paulo, como o @db.Date guarda o prazo: vencido é o prazo antes dele
+    async listar(tx: ClientePrisma, atorId: string, filtros: NCFiltrosListagemInput, hoje: Date) {
+        const terminados: EstadoRegistro[] = ["FECHADO", "CANCELADO"];
+        const vencida = { prazo: { lt: hoje }, registro: { estado: { notIn: terminados } } };
         return tx.naoConformidade.findMany({
             where: {
                 registro: {
                     estado: filtros.estado,
                     ...(filtros.minhas ? { atribuicoes: { some: { usuarioId: atorId } } } : {}),
+                    // A mesma regra da triagem (pendencia.repository.ts): publicada e ainda sem aprovador
+                    ...(filtros.semAprovador
+                        ? {
+                              AND: [
+                                  { estado: { in: ["ABERTO", "EM_APROVACAO"] } },
+                                  { atribuicoes: { none: { funcao: "APROVADOR" } } },
+                              ],
+                          }
+                        : {}),
                 },
+                ...(filtros.busca
+                    ? {
+                          OR: [
+                              { titulo: { contains: filtros.busca, mode: "insensitive" } },
+                              { registro: { codigo: { contains: filtros.busca, mode: "insensitive" } } },
+                          ],
+                      }
+                    : {}),
+                ...(filtros.vencido
+                    ? {
+                          acoesCorretivas: {
+                              some: { OR: [vencida, { verificacoes: { some: vencida } }] },
+                          },
+                      }
+                    : {}),
+                setorId: filtros.setorId,
                 ...(filtros.classificacao
                     ? { classificacoes: { some: { valor: filtros.classificacao, registro: { estado: "FECHADO" } } } }
                     : {}),
