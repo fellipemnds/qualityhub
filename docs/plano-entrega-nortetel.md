@@ -73,6 +73,7 @@ Capacidade ≈ 8 h/dia, ~32 h em 4 dias.
 | B5  | Relatórios mínimos (abertas e atrasados, em tabela)                            | 2M + S                          | A lista e a planilha                                                    |
 | B6  | Lista do que falta **antes** do clique, nos filhos                             | M + S                           | A lista aparece **depois** do clique                                    |
 | B7  | Histórico da NC, só leitura, da `Auditoria`                                    | M + S                           | Consulta só pelo suporte                                                |
+| B8  | Link clicável nas descrições (só `http` e `https`; Matthew, 04/12)             | S                               | Copiar o endereço do texto                                              |
 
 ### Nível C: a lista de "conhecido e não resolvido" (a planilha cobre)
 
@@ -175,14 +176,46 @@ Antes: Matthew manda o e-mail (com o corte) e faz o merge do PR #16.
 
 ### Sábado 05/12 (`entrega/2026-12-05-sabado`): "tratar a NC até o fechamento"
 
+- **B1 · Anexos** (sem a M7). **Feito** (2026-12-04, na nuvem; `f504374`, `fc9a600`, `3fd4ad7` e a restauração): a M3, a
+  API (enviar com o arquivo cru, listar, baixar e remover; changelog, "Anexos: o arquivo cru no lugar do
+  multipart"), o volume no Compose e no `Dockerfile` e a seção Anexos no detalhe da NC (câmera no celular, vários
+  arquivos, 3 novas tentativas). Conferida no navegador (1280 e 375 px). O backup: o `testar-restauracao.sh` confere
+  que todo anexo do banco tem o arquivo no backup, e o `restaurar.sh --substituir-producao` devolve os arquivos antes
+  do banco (`SETUP.md` §14.8); ensaiados na nuvem com a imagem real (o backup bom, a linha sem arquivo pega, o arquivo
+  perdido de volta com o dono do app). A seção nas páginas dos filhos vem com a T18. Fora:
+  a limpeza de órfãos (nível C) e a foto HEIC do iPhone, não conferida num aparelho.
+
 - **T14 · `GET /pendencias`: Aprovar, Corrigir, Continuar rascunho, Triagem** (M). Matthew revisa as regras
-  contra o `esquema-backend.md` §4.4.
-- **T15 · `GET /pendencias`: Executar, Verificar, Submeter para fechamento e o prazo** (M).
-- **T16 · Painel de atribuições** (M).
-- **T17 · T-06: checklist de fechamento e itens da NC** (S).
+  contra o `esquema-backend.md` §4.4. **Feito** (2026-12-04, na nuvem, `72411c1`): `src/modulos/pendencia/`, a lista
+  inteira na ordem da urgência, com a NC de cada item e o motivo no Corrigir; teto de 200 com o `cortada`. A
+  Triagem só traz os tipos com aprovação (a Verificação fica de fora) e só para quem define aprovador. Fora: o
+  papel não é conferido no Aprovar, no Corrigir e no Continuar rascunho (quem perdeu o papel e continua atribuído
+  vê o item e recebe 403 ao agir). A revisão de Matthew fica para a volta.
+- **T15 · `GET /pendencias`: Executar, Verificar, Submeter para fechamento e o prazo** (M). **Feito** (2026-12-04, na
+  nuvem, `a2e8245`): o Submeter usa a etapa da lista de NCs (`resumoDaNC`), uma regra só; o prazo vem com a
+  `situacaoDoPrazo` (vencido, vencendo até 7 dias, em dia), pelo dia de São Paulo. A verificação aparece para o
+  colaborador dela, que é quem aprovou a ação. A revisão de Matthew fica para a volta.
+- **T16 · Painel de atribuições** (M). **Feito** (2026-12-04, na nuvem, `f5f1b1f`): o `PainelAtribuicoes` no detalhe da NC
+  (adicionar e tirar responsáveis, definir e trocar o aprovador, com a regra na `podeNoPainel`, testada) e a
+  `BuscaDePessoa`, que a Nova NC passou a usar. Conferido no navegador (1280 e 375 px). Nas páginas dos filhos, entra
+  com a T18.
+- **T17 · T-06: checklist de fechamento e itens da NC** (S). **Feito** (2026-12-04, na nuvem, `d939b1a`): o cartão
+  "Itens da NC" (os filhos na ordem do processo, com o "+ Nova" pela `podeCriar`, testada; com duas investigações
+  abertas, a ação pergunta de qual nasce) e o checklist de fechamento com a NC aberta, com o caminho do que falta. As
+  páginas dos itens respondem "Esta tela está chegando" até a T18. Sem o responsável de cada item (o `filhos` da API
+  não o traz) e sem o medidor do checklist. Conferido no navegador (1280 e 375 px).
 - **T18 · A página do item (T-07): Classificação, Contenção e Investigação básica** (M); uma tabela de
-  configuração por tipo; o ciclo fecha já no sábado.
-- **T19 · Ação Corretiva e Verificação** (M), com o `DialogoEfeito`. **Nunca se corta.**
+  configuração por tipo; o ciclo fecha já no sábado. **Feito** (2026-12-04, na nuvem, `4688b10`): a `PaginaDoItem`
+  comum com a tabela `paginas/itens/config.ts` (testada) e a capa comum `CapaDoItem` (a da NC também). A
+  investigação guarda o A3 em texto livre em `conteudo.textoLivre` (a T20 precisa ler esse formato), com as ações
+  ligadas e a "Nova ação corretiva"; sem as hipóteses (T21). O ciclo fechou no navegador: classificação, contenção
+  reprovada e reenviada, investigação, envio e aprovação da NC.
+- **T19 · Ação Corretiva e Verificação** (M), com o `DialogoEfeito`. **Nunca se corta.** **Feito** (2026-12-04, na
+  nuvem, `56d1389`): as duas na tabela dos itens (a ação com o plano e a execução em blocos, travados pelo
+  `planoAprovado`; a verificação com o "Sobre a ação") e o `DialogoEfeito` (os dias no Finalizar; o efeito do
+  resultado no Concluir). No caminho, um bug da tela consertado (`c076e81`): o Salvar da verificação era do EDITOR, e
+  o backend o dá ao colaborador com papel de aprovador. O resultado ficou num seletor, sem as três colunas com o
+  efeito de cada um (o diálogo explica). Conferido no navegador até o Não eficaz reabrir a investigação.
 - **Checkpoint (noite, PC de casa):** merge; `backup.sh agora`; **deploy 2**; Matthew roda as jornadas J1 a
   J8 no celular, em produção, até "Concluída"; decide zerar o banco no domingo (pergunta 4).
 

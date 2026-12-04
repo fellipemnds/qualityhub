@@ -1,0 +1,367 @@
+import { useQueryClient } from "@tanstack/react-query";
+import { ChevronLeft, CircleAlert } from "lucide-react";
+import { type FormEvent, type ReactNode, useState } from "react";
+import { Link, useNavigate } from "react-router";
+import { useBuscarPorIdNC, useListarAtribuicoes } from "@/api/gerado";
+import { CapaDoItem } from "@/components/capa-do-item";
+import { Confirmar, type PedidoDeConfirmacao } from "@/components/confirmar";
+import { DialogoEfeito, type PedidoDeEfeito } from "@/components/dialogo-efeito";
+import { DialogoMotivo, type PedidoDeMotivo } from "@/components/dialogo-motivo";
+import { Campo, Grupo } from "@/components/formulario";
+import { ListaDoQueFalta } from "@/components/lista-do-que-falta";
+import { PainelAtribuicoes } from "@/components/painel-atribuicoes";
+import { SecaoAnexos } from "@/components/secao-anexos";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
+import { type RespostaDaApi, useAcao } from "@/lib/acao";
+import { type AcaoDoItem, acoesDisponiveis } from "@/lib/acoes-disponiveis";
+import { diaNaTela, hojeEmSaoPaulo } from "@/lib/datas";
+import { ROTULO } from "@/lib/rotulos";
+import { useEu } from "@/lib/sessao";
+import { type CampoDoItem, type ConfigDoItem, efeitoDaConclusao, type Valores } from "./config";
+
+// O que a página usa de todo item filho, além dos campos do tipo
+type ItemBase = {
+    id: string;
+    estado: keyof typeof ROTULO.estado;
+    codigo: string | null;
+    naoConformidadeId: string;
+    ultimoMotivoReprovacao: string | null;
+    // Só a Ação Corretiva
+    planoAprovado?: boolean;
+};
+
+// T-07 Detalhe do item filho (fluxo-app.md): a mesma página para os tipos, pela tabela do config.ts. O caminho de
+// volta para a NC, a capa com a barra de ações, o formulário (ou a leitura), as atribuições e os anexos. `extra` é o
+// que só um tipo tem (as ações da investigação, o "Sobre a ação" da verificação), e `aoLadoDoEstado`, o selo do tipo
+// (o "Plano aprovado"). shortcut: sem o atalho "Atividade deste item", que espera o feed
+export function PaginaDoItem<Item extends ItemBase, Corpo>({
+    item,
+    config,
+    extra,
+    aoLadoDoEstado,
+}: {
+    item: Item;
+    config: ConfigDoItem<Item, Corpo>;
+    extra?: ReactNode;
+    aoLadoDoEstado?: ReactNode;
+}) {
+    const eu = useEu();
+    const navegar = useNavigate();
+    const cache = useQueryClient();
+    const nc = useBuscarPorIdNC(item.naoConformidadeId);
+    const atribuicoes = useListarAtribuicoes(item.id, { limit: 100 });
+    const [valores, setValores] = useState(config.valores(item));
+    const [sujo, setSujo] = useState(false);
+    const [salvo, setSalvo] = useState(false);
+    const [motivo, setMotivo] = useState<PedidoDeMotivo | null>(null);
+    const [efeito, setEfeito] = useState<PedidoDeEfeito | null>(null);
+    const [confirmacao, setConfirmacao] = useState<PedidoDeConfirmacao | null>(null);
+
+    // Uma transição do item muda a NC (a etapa, os itens, o checklist), as atribuições e as pendências: recarrega tudo
+    const { recusa, executar } = useAcao(() => cache.invalidateQueries());
+
+    const minhas =
+        atribuicoes.data?.status === 200
+            ? (atribuicoes.data.data.itensDaPagina.find((p) => p.id === eu?.id)?.funcoes.map((f) => f.funcao) ?? [])
+            : [];
+    const acoes = acoesDisponiveis({
+        tipo: config.tipo,
+        estado: item.estado,
+        papeis: eu?.papeis ?? [],
+        colaborador: minhas.includes("COLABORADOR"),
+        aprovador: minhas.includes("APROVADOR"),
+        planoAprovado: item.planoAprovado,
+    }).filter((a) => temChamada(config, a));
+    const edita = acoes.includes("SALVAR");
+    const editaveis = config.editaveis?.(item) ?? config.campos.map((c) => c.id);
+    const codigo = item.codigo ?? "Rascunho";
+    const ncNaTela = nc.data?.status === 200 ? nc.data.data : null;
+
+    function mudar(campo: string, valor: string) {
+        setValores((atuais) => ({ ...atuais, [campo]: valor }));
+        setSujo(true);
+        setSalvo(false);
+    }
+
+    async function salvar() {
+        const deu = await executar(() => config.atualizar(item.id, config.corpo(valores, item)));
+        if (deu) {
+            setSujo(false);
+            setSalvo(true);
+        }
+        return deu;
+    }
+
+    // Publicar e enviar levam o que está na tela: com algo por salvar, salva antes
+    async function comOQueEstaNaTela(chamada: () => Promise<RespostaDaApi>) {
+        if (sujo && edita && !(await salvar())) return false;
+        return executar(chamada);
+    }
+
+    // O diálogo fecha também na recusa: o erro aparece no topo da página, e não atrás do véu
+    const comMotivo = (chamada: (motivo: string) => Promise<RespostaDaApi>) => async (m: string) => {
+        await executar(() => chamada(m));
+        return true;
+    };
+
+    // A barra só mostra o que tem chamada (temChamada), então cada caso confere a sua só para o TypeScript
+    function fazer(acao: AcaoDoItem) {
+        const { publicar, submeter, decidir, retirar, cancelar, excluirRascunho, finalizarExecucao, concluir } = config;
+        switch (acao) {
+            case "PUBLICAR":
+                return publicar && void comOQueEstaNaTela(() => publicar(item.id));
+            case "SUBMETER":
+                return submeter && void comOQueEstaNaTela(() => submeter(item.id));
+            case "APROVAR":
+                return decidir && void executar(() => decidir(item.id, { decisao: "APROVADO" }));
+            case "RETIRAR":
+                return retirar && void executar(() => retirar(item.id));
+            case "REPROVAR":
+                return (
+                    decidir &&
+                    setMotivo({
+                        titulo: `Reprovar ${config.nome}?`,
+                        texto: "Volta para aberto, para quem preenche corrigir. O seu motivo aparece no topo até o próximo envio.",
+                        botao: "Reprovar",
+                        fazer: comMotivo((m) => decidir(item.id, { decisao: "REPROVADO", motivo: m })),
+                    })
+                );
+            case "FINALIZAR_EXECUCAO":
+                return (
+                    finalizarExecucao &&
+                    setEfeito({
+                        titulo: "Finalizar a execução?",
+                        texto: "A ação fecha, e a verificação da eficácia nasce aberta, para quem aprovou o plano, com o prazo nos dias abaixo.",
+                        botao: "Finalizar execução",
+                        pedeDias: true,
+                        fazer: (dias = 0) =>
+                            comOQueEstaNaTela(() => finalizarExecucao(item.id, { diasParaVerificar: dias })),
+                    })
+                );
+            case "CONCLUIR": {
+                if (!concluir) return;
+                const { titulo, texto, destrutivo } = efeitoDaConclusao(
+                    valores.resultado ?? "",
+                    ncNaTela?.codigo ?? "NC",
+                );
+                return setEfeito({
+                    titulo,
+                    texto,
+                    destrutivo,
+                    botao: "Concluir",
+                    fazer: () => comOQueEstaNaTela(() => concluir(item.id)),
+                });
+            }
+            case "CANCELAR":
+                return (
+                    cancelar &&
+                    setMotivo({
+                        titulo: `Cancelar ${config.nome}?`,
+                        texto: "Fica no histórico como cancelado e não pode ser reaberto.",
+                        botao: "Cancelar",
+                        destrutivo: true,
+                        fazer: comMotivo((m) => cancelar(item.id, { motivo: m })),
+                    })
+                );
+            case "EXCLUIR_RASCUNHO":
+                return (
+                    excluirRascunho &&
+                    setConfirmacao({
+                        titulo: "Excluir o rascunho?",
+                        texto: "Não dá para desfazer.",
+                        botao: "Excluir rascunho",
+                        fazer: async () => {
+                            await executar(
+                                () => excluirRascunho(item.id),
+                                () => void navegar(`/ncs/${item.naoConformidadeId}`, { replace: true }),
+                            );
+                        },
+                    })
+                );
+            default:
+                return;
+        }
+    }
+
+    function enviar(evento: FormEvent) {
+        evento.preventDefault();
+        void salvar();
+    }
+
+    return (
+        <article className="mx-auto flex max-w-4xl flex-col gap-6">
+            <Link
+                to={`/ncs/${item.naoConformidadeId}`}
+                className="inline-flex w-fit max-w-full items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
+            >
+                <ChevronLeft className="size-4 shrink-0" aria-hidden />
+                <span className="truncate">
+                    {ncNaTela ? `${ncNaTela.codigo ?? "NC"} · ${ncNaTela.titulo ?? ""}` : "A NC"}
+                </span>
+            </Link>
+
+            <CapaDoItem
+                codigo={codigo}
+                titulo={ROTULO.tipo[config.tipo]}
+                estado={item.estado}
+                acoes={acoes}
+                aoFazer={fazer}
+                nomes={config.tipo === "ACAO_CORRETIVA" ? { SUBMETER: "Enviar o plano para aprovação" } : {}}
+                aoLadoDoEstado={aoLadoDoEstado}
+            />
+
+            {recusa && <ListaDoQueFalta status={recusa.status} corpo={recusa.corpo} />}
+
+            {item.estado === "ABERTO" && item.ultimoMotivoReprovacao && (
+                <div className="flex gap-3 rounded-lg border px-4 py-3 text-sm">
+                    <CircleAlert className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
+                    <p>
+                        <span className="font-semibold">Reprovado: </span>
+                        {item.ultimoMotivoReprovacao}
+                    </p>
+                </div>
+            )}
+
+            <section aria-labelledby="titulo-dados" className="rounded-xl border bg-card p-5 sm:p-6">
+                <h2 id="titulo-dados" className="text-lg font-semibold">
+                    Dados
+                </h2>
+                {edita ? (
+                    <form onSubmit={enviar} className="mt-6 flex flex-col gap-8" noValidate>
+                        {grupos(config.campos).map(([grupo, campos]) => {
+                            const lista = campos.map((campo) =>
+                                editaveis.includes(campo.id) ? (
+                                    <CampoEditavel
+                                        key={campo.id}
+                                        campo={campo}
+                                        valor={valores[campo.id] ?? ""}
+                                        aoMudar={(v) => mudar(campo.id, v)}
+                                    />
+                                ) : (
+                                    <div key={campo.id} className="flex flex-col gap-1">
+                                        <p className="text-sm font-medium">{campo.rotulo}</p>
+                                        <p className="text-sm break-words whitespace-pre-line text-muted-foreground">
+                                            {naLeitura(campo, valores[campo.id] ?? "")}
+                                        </p>
+                                    </div>
+                                ),
+                            );
+                            return grupo ? (
+                                <Grupo key={grupo} titulo={grupo}>
+                                    {lista}
+                                </Grupo>
+                            ) : (
+                                <div key="campos" className="flex flex-col gap-5">
+                                    {lista}
+                                </div>
+                            );
+                        })}
+                        <div className="flex items-center gap-3">
+                            <Button type="submit" variant="outline" disabled={!sujo}>
+                                Salvar
+                            </Button>
+                            {salvo && !sujo && (
+                                <span role="status" className="text-sm text-muted-foreground">
+                                    Salvo.
+                                </span>
+                            )}
+                        </div>
+                    </form>
+                ) : (
+                    <dl className="mt-4 grid gap-x-6 gap-y-4 sm:grid-cols-[12rem_minmax(0,1fr)]">
+                        {config.campos.map((campo) => (
+                            <div key={campo.id} className="contents">
+                                <dt className="text-sm text-muted-foreground">{campo.rotulo}</dt>
+                                <dd className="text-sm break-words whitespace-pre-line">
+                                    {naLeitura(campo, valores[campo.id] ?? "")}
+                                </dd>
+                            </div>
+                        ))}
+                    </dl>
+                )}
+            </section>
+
+            {extra}
+            <PainelAtribuicoes registroId={item.id} estado={item.estado} />
+            <SecaoAnexos registroId={item.id} edita={edita} />
+
+            <DialogoMotivo pedido={motivo} aoFechar={() => setMotivo(null)} />
+            <DialogoEfeito pedido={efeito} aoFechar={() => setEfeito(null)} />
+            <Confirmar pedido={confirmacao} aoFechar={() => setConfirmacao(null)} />
+        </article>
+    );
+}
+
+// Que ação da barra o tipo tem: a que não tem chamada na tabela não aparece
+function temChamada<I, C>(config: ConfigDoItem<I, C>, acao: AcaoDoItem): boolean {
+    const chamada: Partial<Record<AcaoDoItem, unknown>> = {
+        SALVAR: config.atualizar,
+        PUBLICAR: config.publicar,
+        EXCLUIR_RASCUNHO: config.excluirRascunho,
+        SUBMETER: config.submeter,
+        FINALIZAR_EXECUCAO: config.finalizarExecucao,
+        CONCLUIR: config.concluir,
+        RETIRAR: config.retirar,
+        APROVAR: config.decidir,
+        REPROVAR: config.decidir,
+        CANCELAR: config.cancelar,
+    };
+    return chamada[acao] !== undefined;
+}
+
+// Os campos em blocos, na ordem em que aparecem; sem bloco, um grupo só, sem título
+function grupos(campos: CampoDoItem[]): [string | undefined, CampoDoItem[]][] {
+    const blocos = new Map<string | undefined, CampoDoItem[]>();
+    for (const campo of campos) blocos.set(campo.grupo, [...(blocos.get(campo.grupo) ?? []), campo]);
+    return [...blocos];
+}
+
+function naLeitura(campo: CampoDoItem, valor: string) {
+    if (!valor) return "—";
+    if (campo.tipo === "data") return diaNaTela(valor);
+    if (campo.tipo === "opcao") return campo.opcoes?.[valor] ?? valor;
+    return valor;
+}
+
+function CampoEditavel({
+    campo,
+    valor,
+    aoMudar,
+}: {
+    campo: CampoDoItem;
+    valor: Valores[string];
+    aoMudar: (valor: string) => void;
+}) {
+    return (
+        <Campo id={campo.id} rotulo={campo.rotulo} ajuda={campo.ajuda}>
+            {campo.tipo === "texto-longo" ? (
+                <Textarea id={campo.id} rows={4} value={valor} onChange={(e) => aoMudar(e.target.value)} />
+            ) : campo.tipo === "data" ? (
+                <Input
+                    id={campo.id}
+                    type="date"
+                    className="w-fit"
+                    max={campo.futuro ? undefined : hojeEmSaoPaulo()}
+                    value={valor}
+                    onChange={(e) => aoMudar(e.target.value)}
+                />
+            ) : (
+                <Select value={valor} onValueChange={aoMudar}>
+                    <SelectTrigger id={campo.id} className="w-full sm:w-72">
+                        <SelectValue placeholder="Escolha" />
+                    </SelectTrigger>
+                    <SelectContent>
+                        {Object.entries(campo.opcoes ?? {}).map(([chave, rotulo]) => (
+                            <SelectItem key={chave} value={chave}>
+                                {rotulo}
+                            </SelectItem>
+                        ))}
+                    </SelectContent>
+                </Select>
+            )}
+        </Campo>
+    );
+}

@@ -46,6 +46,9 @@ services:
             DATABASE_URL: postgresql://qualityhub:${POSTGRES_PASSWORD:?defina o POSTGRES_PASSWORD no deploy/.env}@postgres:5432/qualityhub?schema=public
             JWT_SECRET: ${JWT_SECRET:?defina o JWT_SECRET no deploy/.env}
             URL_DO_SISTEMA: https://${DOMINIO}
+        # Os anexos (TRD §8.1): a pasta da ANEXO_PASTA da imagem; o backup lê o mesmo volume
+        volumes:
+            - anexos:/anexos
         networks:
             - interna
         depends_on:
@@ -86,7 +89,7 @@ services:
             PGDATABASE: qualityhub
             PGPASSWORD: ${POSTGRES_PASSWORD}
         volumes:
-            - anexos:/anexos:ro # os anexos do app (entram na C5); só leitura
+            - anexos:/anexos:ro # os anexos do app; só leitura
         networks:
             - interna
         depends_on:

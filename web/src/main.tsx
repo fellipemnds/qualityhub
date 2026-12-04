@@ -9,6 +9,13 @@ import { Casca } from "@/components/shell/casca";
 import { seguirTemaDoAparelho } from "@/lib/tema";
 import { DefinirSenha } from "@/paginas/definir-senha";
 import { Eu } from "@/paginas/eu";
+import {
+    PaginaAcaoCorretiva,
+    PaginaClassificacao,
+    PaginaContencao,
+    PaginaInvestigacao,
+    PaginaVerificacao,
+} from "@/paginas/itens/paginas";
 import { Login } from "@/paginas/login";
 import { DetalheNC } from "@/paginas/ncs/detalhe-nc";
 import { NovaNC } from "@/paginas/ncs/nova-nc";
@@ -59,6 +66,19 @@ const rotas = createBrowserRouter([
                     </ExigirTela>
                 ),
             },
+            // As páginas dos itens da NC (T-07)
+            ...(
+                [
+                    ["/classificacoes", <PaginaClassificacao key="cl" />],
+                    ["/contencoes", <PaginaContencao key="ct" />],
+                    ["/investigacoes", <PaginaInvestigacao key="iv" />],
+                    ["/acoes-corretivas", <PaginaAcaoCorretiva key="ac" />],
+                    ["/verificacoes", <PaginaVerificacao key="ve" />],
+                ] as const
+            ).map(([caminho, pagina]) => ({
+                path: `${caminho}/:id`,
+                element: <ExigirTela tela="NCS">{pagina}</ExigirTela>,
+            })),
             {
                 path: "/usuarios",
                 element: (

@@ -1,5 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { ChevronDown, ChevronLeft, CircleAlert } from "lucide-react";
+import { ChevronLeft, CircleAlert } from "lucide-react";
 import { type FormEvent, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import {
@@ -17,20 +17,18 @@ import {
     useListarAtribuicoes,
 } from "@/api/gerado";
 import { CampoSetor } from "@/components/campo-setor";
+import { CapaDoItem } from "@/components/capa-do-item";
+import { ChecklistFechamento } from "@/components/checklist-fechamento";
 import { Confirmar, type PedidoDeConfirmacao } from "@/components/confirmar";
 import { DialogoMotivo, type PedidoDeMotivo } from "@/components/dialogo-motivo";
-import { EstadoBadge } from "@/components/estado-badge";
 import { TelaDaConsulta } from "@/components/estado-da-tela";
 import { EtapaNC, IndicadoresDaNC } from "@/components/etapa-nc";
 import { Campo, CampoOrigem, Grupo, type Origem } from "@/components/formulario";
+import { ItensDaNC } from "@/components/itens-da-nc";
 import { ListaDoQueFalta } from "@/components/lista-do-que-falta";
+import { PainelAtribuicoes } from "@/components/painel-atribuicoes";
+import { SecaoAnexos } from "@/components/secao-anexos";
 import { Button } from "@/components/ui/button";
-import {
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuItem,
-    DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { type RespostaDaApi, useAcao } from "@/lib/acao";
@@ -42,8 +40,8 @@ import { useEu } from "@/lib/sessao";
 type NC = BuscarPorIdNC200;
 
 // T-06 Detalhe da NC (ui-ux.md §7.3), na T13 da entrega: a capa (código, título, estado, etapa, indicadores e as
-// ações) e os Dados, editáveis por quem colabora enquanto ela está em rascunho ou aberta. Os itens (T17), as
-// atribuições (T16), o checklist e o feed vêm depois
+// ações) e os Dados, editáveis por quem colabora enquanto ela está em rascunho ou aberta; o checklist e os itens
+// (T17), as atribuições (T16) e os anexos. O feed vem depois
 export function DetalheNC() {
     const { id = "" } = useParams();
     const nc = useBuscarPorIdNC(id);
@@ -99,10 +97,10 @@ function PaginaDaNC({ nc }: { nc: NC }) {
     const [motivo, setMotivo] = useState<PedidoDeMotivo | null>(null);
     const [confirmacao, setConfirmacao] = useState<PedidoDeConfirmacao | null>(null);
 
+    // Tudo o que começa por /api/nc: a lista, esta NC e o checklist dela
     const recarregar = () =>
         Promise.all([
-            cache.invalidateQueries({ queryKey: ["/api/nc"] }),
-            cache.invalidateQueries({ queryKey: [`/api/nc/${nc.id}`] }),
+            cache.invalidateQueries({ predicate: (q) => String(q.queryKey[0]).startsWith("/api/nc") }),
             cache.invalidateQueries({ queryKey: [`/api/registros/${nc.id}/atribuicoes`] }),
         ]);
     const { recusa, executar } = useAcao(recarregar);
@@ -234,7 +232,17 @@ function PaginaDaNC({ nc }: { nc: NC }) {
                 NCs
             </Link>
 
-            <Capa nc={nc} codigo={codigo} acoes={acoes} aoFazer={fazer} />
+            <CapaDoItem
+                codigo={codigo}
+                titulo={nc.titulo?.trim() || "Sem título"}
+                estado={nc.estado}
+                acoes={acoes}
+                aoFazer={fazer}
+                nomes={{ SUBMETER: "Enviar para fechamento", CANCELAR: "Cancelar a NC…" }}
+                aoLadoDoEstado={<EtapaNC etapa={nc.etapa} />}
+            >
+                <IndicadoresDaNC indicadores={nc.indicadores} />
+            </CapaDoItem>
 
             {recusa && <ListaDoQueFalta status={recusa.status} corpo={recusa.corpo} />}
 
@@ -365,83 +373,14 @@ function PaginaDaNC({ nc }: { nc: NC }) {
                 )}
             </section>
 
+            {nc.estado === "ABERTO" && <ChecklistFechamento ncId={nc.id} />}
+            <ItensDaNC nc={nc} />
+            <PainelAtribuicoes registroId={nc.id} estado={nc.estado} />
+            <SecaoAnexos registroId={nc.id} edita={edita} />
+
             <DialogoMotivo pedido={motivo} aoFechar={() => setMotivo(null)} />
             <Confirmar pedido={confirmacao} aoFechar={() => setConfirmacao(null)} />
         </article>
-    );
-}
-
-// O nome de cada ação na barra (ui-ux.md §10.2). O que abre diálogo termina em "…"
-const NA_BARRA: Partial<Record<AcaoDoItem, string>> = {
-    PUBLICAR: "Publicar",
-    SUBMETER: "Enviar para fechamento",
-    APROVAR: "Aprovar",
-    REPROVAR: "Reprovar…",
-    REABRIR: "Reabrir…",
-};
-// O "Mais": o que não é o caminho principal (ui-ux.md §8.2)
-const NO_MAIS: Partial<Record<AcaoDoItem, { rotulo: string; dica: string }>> = {
-    RETIRAR: { rotulo: "Retirar da aprovação", dica: "Volta para aberta, sem decisão" },
-    CANCELAR: { rotulo: "Cancelar a NC…", dica: "Pede o motivo; não se desfaz" },
-    EXCLUIR_RASCUNHO: { rotulo: "Excluir rascunho…", dica: "Apaga de vez" },
-};
-
-function Capa({
-    nc,
-    codigo,
-    acoes,
-    aoFazer,
-}: {
-    nc: NC;
-    codigo: string;
-    acoes: AcaoDoItem[];
-    aoFazer: (acao: AcaoDoItem) => void;
-}) {
-    const naBarra = acoes.filter((a) => NA_BARRA[a]);
-    const noMais = acoes.filter((a) => NO_MAIS[a]);
-    return (
-        <header className="flex flex-col gap-4 rounded-xl border bg-card p-5 sm:p-6 md:flex-row md:items-start md:justify-between">
-            <div className="flex min-w-0 flex-col gap-2">
-                <p className="text-sm text-muted-foreground tabular-nums">{codigo}</p>
-                <h1 className="text-2xl font-semibold break-words">{nc.titulo?.trim() || "Sem título"}</h1>
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                    <EstadoBadge estado={nc.estado} />
-                    <EtapaNC etapa={nc.etapa} />
-                </div>
-                <IndicadoresDaNC indicadores={nc.indicadores} />
-            </div>
-            {acoes.some((a) => NA_BARRA[a] || NO_MAIS[a]) && (
-                <div className="flex shrink-0 flex-wrap gap-2">
-                    {naBarra.map((acao, i) => (
-                        <Button key={acao} variant={i === 0 ? "default" : "outline"} onClick={() => aoFazer(acao)}>
-                            {NA_BARRA[acao]}
-                        </Button>
-                    ))}
-                    {noMais.length > 0 && (
-                        <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                                <Button variant="outline">
-                                    Mais
-                                    <ChevronDown aria-hidden />
-                                </Button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent align="end" className="w-64">
-                                {noMais.map((acao) => (
-                                    <DropdownMenuItem
-                                        key={acao}
-                                        className="flex flex-col items-start gap-0.5"
-                                        onSelect={() => aoFazer(acao)}
-                                    >
-                                        <span>{NO_MAIS[acao]?.rotulo}</span>
-                                        <span className="text-xs text-muted-foreground">{NO_MAIS[acao]?.dica}</span>
-                                    </DropdownMenuItem>
-                                ))}
-                            </DropdownMenuContent>
-                        </DropdownMenu>
-                    )}
-                </div>
-            )}
-        </header>
     );
 }
 

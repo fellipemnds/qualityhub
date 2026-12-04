@@ -35,9 +35,12 @@ const tem = (papeis: readonly Papel[], ...algum: Papel[]) => papeis.some((papel)
 // checagens do backend (catalogo.ts e ciclo-vida.service.ts), para o botão não aparecer só para receber 403 ou 409; quem
 // decide continua sendo a API. A ordem é a da barra: o caminho principal primeiro, o "Mais" depois
 export function acoesDisponiveis(c: ContextoDaAcao): AcaoDoItem[] {
-    // Na Classificação, criar, editar, publicar, submeter e excluir são do APROVADOR e do GERENTE (RN-20)
+    // Na Classificação, criar, editar, publicar, submeter e excluir são do APROVADOR e do GERENTE (RN-20); na
+    // Verificação, editar também (CONCLUIR_VERIFICACAO, verificacao.service.ts)
     const preenche =
-        c.tipo === "CLASSIFICACAO" ? tem(c.papeis, "APROVADOR", "GERENTE") : tem(c.papeis, "EDITOR", "GERENTE");
+        c.tipo === "CLASSIFICACAO" || c.tipo === "VERIFICACAO"
+            ? tem(c.papeis, "APROVADOR", "GERENTE")
+            : tem(c.papeis, "EDITOR", "GERENTE");
     const noItem = c.colaborador || c.aprovador;
     const temPortao = c.tipo !== "VERIFICACAO";
     const acoes: AcaoDoItem[] = [];

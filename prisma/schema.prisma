@@ -56,6 +56,7 @@ model Registro {
   aprovacoes      Aprovacao[]
   reaberturas     Reabertura[]
   cancelamentos   Cancelamento[]
+  anexos          Anexo[]
 }
 
 // Não Conformidade
@@ -172,6 +173,7 @@ model Usuario {
   aprovacoes            Aprovacao[]
   reaberturas           Reabertura[]
   cancelamentos         Cancelamento[]
+  anexosEnviados        Anexo[]
 }
 
 enum TipoTokenAcesso {
@@ -390,4 +392,22 @@ model Verificacao {
   resultado             ResultadoVerificacao?
   conclusao             String?
   verificadoEm          DateTime?             @db.Date
+}
+
+// Anexo (M3, TRD §8): o arquivo fica no disco, com a chave como nome; aqui, só os metadados
+model Anexo {
+  id           String   @id @default(uuid(7))
+  registroId   String
+  registro     Registro @relation(fields: [registroId], references: [id], onDelete: Cascade)
+  nomeOriginal String
+  // O tipo detectado pelos primeiros bytes, não o declarado (TRD §8.2)
+  tipoMime     String
+  tamanhoBytes Int
+  // O nome do arquivo no disco: um UUID, nunca o nome original
+  chave        String   @unique
+  enviadoPorId String
+  enviadoPor   Usuario  @relation(fields: [enviadoPorId], references: [id])
+  enviadoEm    DateTime @default(now())
+
+  @@index([registroId])
 }

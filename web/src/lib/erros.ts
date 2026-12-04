@@ -44,6 +44,7 @@ const STATUS: Record<number, string> = {
     401: "Sua sessão terminou. Entre de novo.",
     403: "Você não tem permissão para isso.",
     404: "Não encontramos este item. Ele pode ter sido excluído.",
+    413: "O arquivo passa do tamanho permitido.",
     429: "Muitas tentativas. Espere um minuto e tente de novo.",
 };
 

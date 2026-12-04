@@ -21,6 +21,9 @@ export type AcaoAuditada =
     | "ADICIONAR_COLABORADORES"
     | "REMOVER_COLABORADORES"
     | "DEFINIR_APROVADOR"
+    // Anexos (TRD §8): na trilha do item
+    | "ADICIONAR_ANEXO"
+    | "REMOVER_ANEXO"
     // Usuários e sessão
     | "CRIAR_USUARIO"
     | "GERAR_CONVITE"

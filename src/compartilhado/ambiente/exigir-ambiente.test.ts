@@ -7,9 +7,19 @@ describe("exigirAmbienteDeProducao", () => {
         expect(() => exigirAmbienteDeProducao({ NODE_ENV: "production" })).toThrow(/PROXY_CONFIAVEL/);
     });
 
-    it("em produção, com a PROXY_CONFIAVEL, sobe", () => {
+    it("em produção, sem a ANEXO_PASTA, o servidor não sobe (os anexos iriam para fora do volume, TRD §8.1)", () => {
+        expect(() => exigirAmbienteDeProducao({ NODE_ENV: "production", PROXY_CONFIAVEL: "172.30.0.10" })).toThrow(
+            /ANEXO_PASTA/,
+        );
+    });
+
+    it("em produção, com a PROXY_CONFIAVEL e a ANEXO_PASTA, sobe", () => {
         expect(() =>
-            exigirAmbienteDeProducao({ NODE_ENV: "production", PROXY_CONFIAVEL: "172.30.0.10" }),
+            exigirAmbienteDeProducao({
+                NODE_ENV: "production",
+                PROXY_CONFIAVEL: "172.30.0.10",
+                ANEXO_PASTA: "/anexos",
+            }),
         ).not.toThrow();
     });
 
