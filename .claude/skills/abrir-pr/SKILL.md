@@ -6,7 +6,7 @@ description: Abre (ou atualiza) o Pull Request da branch atual com título e des
 
 # Abrir o Pull Request
 
-Nunca dê merge nem `gh pr merge`: o merge é de Matthew. O push, Claude dá (`CLAUDE.md`, "Ambiente"): depois da `/verificar`, só na branch de trabalho, nunca na `main` e nunca com `--force`.
+Merge só com o CI verde e o `mergeable_state` limpo, pela API (`gh api -X PUT repos/<dono>/<repo>/pulls/<n>/merge -f merge_method=merge`, com o título e a mensagem do passo 8); Claude mescla desde 2026-12-04, por autorização de Matthew (`CLAUDE.md`, "Ambiente"). O push, Claude dá (`CLAUDE.md`, "Ambiente"): depois da `/verificar`, só na branch de trabalho, nunca na `main` e nunca com `--force`.
 Publicar no GitHub é ação externa: **mostre o título e a descrição e espere o ok** antes de
 criar ou editar o PR.
 
