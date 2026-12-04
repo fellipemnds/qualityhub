@@ -4238,6 +4238,107 @@
         }
       }
     },
+    "/api/nc/{id}/historico": {
+      "get": {
+        "operationId": "historicoNC",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                      },
+                      "registradoEm": {
+                        "type": "string",
+                        "format": "date-time"
+                      },
+                      "acao": {
+                        "type": "string"
+                      },
+                      "tipo": {
+                        "type": "string",
+                        "enum": [
+                          "NAO_CONFORMIDADE",
+                          "CLASSIFICACAO",
+                          "CONTENCAO",
+                          "INVESTIGACAO",
+                          "ACAO_CORRETIVA",
+                          "VERIFICACAO"
+                        ]
+                      },
+                      "registroId": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                      },
+                      "codigo": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "pessoa": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "registradoEm",
+                      "acao",
+                      "tipo",
+                      "registroId",
+                      "codigo",
+                      "pessoa"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "mensagem": {
+                      "type": "string"
+                    },
+                    "error": {}
+                  },
+                  "required": [
+                    "mensagem"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/nc/{id}/checklist-fechamento": {
       "get": {
         "operationId": "checklistFechamentoNC",

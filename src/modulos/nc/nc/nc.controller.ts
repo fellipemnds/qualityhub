@@ -87,6 +87,12 @@ export const ncController = {
         return reply.status(200).send(ncCancelada);
     },
 
+    async historicoNC(request: FastifyRequest<{ Params: { id: string } }>, reply: FastifyReply) {
+        const historico = await ncService.historicoNC(request.params.id, request.user);
+
+        return reply.status(200).send(historico);
+    },
+
     async checklistFechamentoNC(request: FastifyRequest<{ Params: { id: string } }>, reply: FastifyReply) {
         const checklist = await ncService.checklistFechamentoNC(request.params.id, request.user);
 

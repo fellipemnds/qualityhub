@@ -9,6 +9,7 @@ import { autenticar } from "../../../middlewares/autenticar.js";
 import { ncController } from "./nc.controller.js";
 import {
     checklistFechamentoRespostaSchema,
+    historicoNCRespostaSchema,
     ncDetalheRespostaSchema,
     ncFiltrosListagemSchema,
     ncItemDaListaSchema,
@@ -88,6 +89,18 @@ export async function ncRoutes(app: FastifyInstance) {
             response: { 200: ncRespostaSchema, "4xx": erroSchema },
         },
         handler: ncController.retirarNC,
+    });
+
+    app.withTypeProvider<ZodTypeProvider>().route({
+        method: "GET",
+        url: "/nc/:id/historico",
+        onRequest: [autenticar],
+        schema: {
+            operationId: "historicoNC",
+            params: z.object({ id: z.uuid() }),
+            response: { 200: historicoNCRespostaSchema, "4xx": erroSchema },
+        },
+        handler: ncController.historicoNC,
     });
 
     app.withTypeProvider<ZodTypeProvider>().route({

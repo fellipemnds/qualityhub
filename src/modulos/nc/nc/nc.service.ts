@@ -5,6 +5,7 @@ import { EntidadeAuditada } from "../../../compartilhado/auditoria/entidades-aud
 import { hojeEmSaoPaulo } from "../../../compartilhado/datas/hoje-em-sao-paulo.js";
 import type { Ator } from "../../../compartilhado/entidades/ator.js";
 import type { EstadoRegistro } from "../../../compartilhado/entidades/estados.js";
+import type { TipoRegistro } from "../../../compartilhado/entidades/tipos-registro.js";
 import { NaoEncontradoError, SemPermissaoError, TransicaoInvalidaError } from "../../../compartilhado/errors/errors.js";
 import { temPapel } from "../../../compartilhado/permissoes/pode-executar.js";
 import { prisma } from "../../../compartilhado/prisma/cliente.js";
@@ -179,6 +180,40 @@ export const ncService = {
         }
 
         return avaliarFechamentoNC(await carregarDadosFechamento(prisma, registroId, nc));
+    },
+
+    // O que aconteceu na NC e nos filhos, pela auditoria (B7). Só os filhos que existem: o rascunho excluído some com o
+    // registro, e a linha dele fica fora
+    async historicoNC(registroId: string, ator: Ator) {
+        await buscarRegistroDoTipoOuFalhar(prisma, registroId, "NAO_CONFORMIDADE");
+
+        if (!temPapel(ator, "VISUALIZAR")) {
+            throw new SemPermissaoError("Você não tem permissões suficientes para visualizar.");
+        }
+
+        const nc = await ncRepository.buscarComFilhos(prisma, registroId);
+        const filhos = [
+            ...nc.classificacoes,
+            ...nc.contencoes,
+            ...nc.investigacoes,
+            ...nc.acoesCorretivas,
+            ...nc.acoesCorretivas.flatMap((acao) => acao.verificacoes),
+        ];
+        const codigos = new Map<string, string | null>([
+            [nc.id, nc.registro.codigo],
+            ...filhos.map((f): [string, string | null] => [f.id, f.registro.codigo]),
+        ]);
+        const linhas = await auditoriaRepository.listarDosRegistros(prisma, [...codigos.keys()]);
+
+        return linhas.map((linha) => ({
+            id: linha.id,
+            registradoEm: linha.registradoEm,
+            acao: linha.acao,
+            tipo: linha.entidade as TipoRegistro,
+            registroId: linha.entidadeId,
+            codigo: codigos.get(linha.entidadeId) ?? null,
+            pessoa: linha.usuario.nome,
+        }));
     },
 
     // O colaborador desiste do envio: volta a ABERTO, sem decisão registrada (RN-48)

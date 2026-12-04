@@ -10,6 +10,7 @@ import {
     diaDaquiA,
     executarAcao,
     fecharNC,
+    ncAbertaSemAprovador,
     ncProntaParaFechar,
     ncPublicada,
     pausarNoMeio,
@@ -314,6 +315,51 @@ describe("GET /nc/:id/checklist-fechamento", () => {
 
         // Chama e confere
         await chamar(semPapel, "GET", `/api/nc/${nc.id}/checklist-fechamento`, 403);
+    });
+});
+
+describe("GET /nc/:id/historico", () => {
+    it("o que aconteceu na NC e nos filhos, do mais novo ao mais antigo, com quem fez", async () => {
+        // Prepara: a NC publicada com aprovador, uma contenção ainda rascunho e outra NC, que não entra
+        const { editor, gerente, nc } = await ncPublicada();
+        const contencao = await chamar(editor, "POST", `/api/nc/${nc.id}/contencoes`, 201, {
+            descricao: "Linha 2 parada e peças segregadas para inspeção.",
+        });
+        await ncAbertaSemAprovador(editor, "Outra NC, que não entra no histórico");
+
+        // Chama
+        const resposta = await chamar(editor, "GET", `/api/nc/${nc.id}/historico`, 200);
+
+        // Confere: a contenção primeiro (a mais nova), sem código porque é rascunho; a NC desde o rascunho
+        expect(resposta[0]).toMatchObject({
+            acao: "CRIAR_RASCUNHO",
+            tipo: "CONTENCAO",
+            registroId: contencao.id,
+            codigo: null,
+            pessoa: editor.usuario.nome,
+        });
+        const daNC = resposta.filter((linha: { registroId: string }) => linha.registroId === nc.id);
+        expect(daNC.map((linha: { acao: string }) => linha.acao)).toEqual([
+            "DEFINIR_APROVADOR",
+            "PUBLICAR",
+            "EDITAR",
+            "CRIAR_RASCUNHO",
+        ]);
+        expect(daNC[0]).toMatchObject({
+            tipo: "NAO_CONFORMIDADE",
+            codigo: expect.stringMatching(/^NC-/),
+            pessoa: gerente.usuario.nome,
+        });
+        expect(resposta).toHaveLength(daNC.length + 1);
+    });
+
+    it("recusa quem não tem papel de leitura", async () => {
+        // Prepara
+        const { nc } = await ncPublicada();
+        const { semPapel } = await perfisDeFora();
+
+        // Chama e confere
+        await chamar(semPapel, "GET", `/api/nc/${nc.id}/historico`, 403);
     });
 });
 

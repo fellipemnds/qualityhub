@@ -1533,6 +1533,36 @@ export type RetirarNC4xx = {
   error?: unknown;
 };
 
+export type HistoricoNC200ItemTipo = typeof HistoricoNC200ItemTipo[keyof typeof HistoricoNC200ItemTipo];
+
+
+export const HistoricoNC200ItemTipo = {
+  NAO_CONFORMIDADE: 'NAO_CONFORMIDADE',
+  CLASSIFICACAO: 'CLASSIFICACAO',
+  CONTENCAO: 'CONTENCAO',
+  INVESTIGACAO: 'INVESTIGACAO',
+  ACAO_CORRETIVA: 'ACAO_CORRETIVA',
+  VERIFICACAO: 'VERIFICACAO',
+} as const;
+
+export type HistoricoNC200Item = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  registradoEm: string;
+  acao: string;
+  tipo: HistoricoNC200ItemTipo;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  registroId: string;
+  /** @nullable */
+  codigo: string | null;
+  pessoa: string;
+};
+
+export type HistoricoNC4xx = {
+  mensagem: string;
+  error?: unknown;
+};
+
 export type ChecklistFechamentoNC200ItemRequisito = typeof ChecklistFechamentoNC200ItemRequisito[keyof typeof ChecklistFechamentoNC200ItemRequisito];
 
 
@@ -8210,6 +8240,126 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       > => {
       return useMutation(getRetirarNCMutationOptions(options), queryClient);
     }
+
+export type historicoNCResponse200 = {
+  data: HistoricoNC200Item[]
+  status: 200
+}
+
+export type historicoNCResponse4xx = {
+  data: HistoricoNC4xx
+  status: HTTPStatusCode4xx
+}
+
+export type historicoNCResponseSuccess = (historicoNCResponse200) & {
+  headers: Headers;
+};
+export type historicoNCResponseError = (historicoNCResponse4xx) & {
+  headers: Headers;
+};
+
+export type historicoNCResponse = (historicoNCResponseSuccess | historicoNCResponseError)
+
+export const getHistoricoNCUrl = (id: string,) => {
+
+
+
+
+  return `/api/nc/${id}/historico`
+}
+
+export const historicoNC = async (id: string, options?: RequestInit): Promise<historicoNCResponse> => {
+
+  const res = await fetch(getHistoricoNCUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: historicoNCResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as historicoNCResponse
+}
+
+
+
+
+
+export const getHistoricoNCQueryKey = (id: string,) => {
+    return [
+    `/api/nc/${id}/historico`
+    ] as const;
+    }
+
+
+export const getHistoricoNCQueryOptions = <TData = Awaited<ReturnType<typeof historicoNC>>, TError = HistoricoNC4xx>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof historicoNC>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getHistoricoNCQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof historicoNC>>> = ({ signal }) => historicoNC(id, { signal, ...fetchOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof historicoNC>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type HistoricoNCQueryResult = NonNullable<Awaited<ReturnType<typeof historicoNC>>>
+export type HistoricoNCQueryError = HistoricoNC4xx
+
+
+export function useHistoricoNC<TData = Awaited<ReturnType<typeof historicoNC>>, TError = HistoricoNC4xx>(
+ id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof historicoNC>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof historicoNC>>,
+          TError,
+          Awaited<ReturnType<typeof historicoNC>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useHistoricoNC<TData = Awaited<ReturnType<typeof historicoNC>>, TError = HistoricoNC4xx>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof historicoNC>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof historicoNC>>,
+          TError,
+          Awaited<ReturnType<typeof historicoNC>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useHistoricoNC<TData = Awaited<ReturnType<typeof historicoNC>>, TError = HistoricoNC4xx>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof historicoNC>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useHistoricoNC<TData = Awaited<ReturnType<typeof historicoNC>>, TError = HistoricoNC4xx>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof historicoNC>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getHistoricoNCQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export type checklistFechamentoNCResponse200 = {
   data: ChecklistFechamentoNC200Item[]

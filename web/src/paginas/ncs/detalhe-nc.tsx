@@ -24,6 +24,7 @@ import { DialogoMotivo, type PedidoDeMotivo } from "@/components/dialogo-motivo"
 import { TelaDaConsulta } from "@/components/estado-da-tela";
 import { EtapaNC, IndicadoresDaNC } from "@/components/etapa-nc";
 import { Campo, CampoOrigem, Grupo, type Origem } from "@/components/formulario";
+import { HistoricoNC } from "@/components/historico-nc";
 import { ItensDaNC } from "@/components/itens-da-nc";
 import { ListaDoQueFalta } from "@/components/lista-do-que-falta";
 import { PainelAtribuicoes } from "@/components/painel-atribuicoes";
@@ -378,6 +379,7 @@ function PaginaDaNC({ nc }: { nc: NC }) {
             <ItensDaNC nc={nc} />
             <PainelAtribuicoes registroId={nc.id} estado={nc.estado} />
             <SecaoAnexos registroId={nc.id} edita={edita} />
+            <HistoricoNC ncId={nc.id} />
 
             <DialogoMotivo pedido={motivo} aoFechar={() => setMotivo(null)} />
             <Confirmar pedido={confirmacao} aoFechar={() => setConfirmacao(null)} />

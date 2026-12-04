@@ -138,3 +138,17 @@ export const checklistFechamentoRespostaSchema = z.array(
         pendentes: z.array(z.object({ id: z.uuid(), codigo: z.string().nullable() })),
     }),
 );
+
+// O histórico da NC (B7): uma linha por registro da auditoria da NC e dos filhos, do mais novo ao mais antigo. O código
+// é o de hoje (o rascunho não tem), e a pessoa vai pelo nome
+export const historicoNCRespostaSchema = z.array(
+    z.object({
+        id: z.uuid(),
+        registradoEm: z.date(),
+        acao: z.string(),
+        tipo: z.enum(TipoRegistro),
+        registroId: z.uuid(),
+        codigo: z.string().nullable(),
+        pessoa: z.string(),
+    }),
+);
