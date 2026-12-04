@@ -1,6 +1,7 @@
 import { ChevronDown, ChevronRight, MoreHorizontal } from "lucide-react";
 import type { ReactNode } from "react";
 import { Link } from "react-router";
+import { BotaoBloqueado } from "@/components/botao-bloqueado";
 import { EstadoBadge } from "@/components/estado-badge";
 import { AvatarDaPessoa } from "@/components/shell/avatar-da-pessoa";
 import { Button } from "@/components/ui/button";
@@ -42,6 +43,8 @@ type Acoes = {
     nomes?: Partial<Record<AcaoDoItem, string>>;
     // Só para quem edita
     salvar?: SalvarNaCapa;
+    // O próximo passo que ainda não dá para dar, com o que falta (B6): vira o BotaoBloqueado
+    bloqueio?: { acao: AcaoDoItem; titulo: string; falta: string[] };
 };
 
 // A capa de um item (a NC e os filhos, T-06 e T-07; Figma 503:63847 e 516:71589): o caminho até o item (nos filhos), o
@@ -111,20 +114,30 @@ export function AcoesNoCelular(acoes: Acoes) {
     if (!acoes.acoes.some((a) => NA_BARRA[a]) && !acoes.salvar) return null;
     return (
         <div className="sticky bottom-24 z-30 flex flex-wrap gap-2 rounded-xl border bg-card p-2 shadow-sm md:hidden [&>*]:flex-1">
-            <Principais {...acoes} />
+            <Principais {...acoes} noPe />
         </div>
     );
 }
 
-function Principais({ acoes, aoFazer, nomes = {}, salvar }: Acoes) {
+function Principais({ acoes, aoFazer, nomes = {}, salvar, bloqueio, noPe = false }: Acoes & { noPe?: boolean }) {
     const naBarra = acoes.filter((a) => NA_BARRA[a]);
     return (
         <>
-            {naBarra.map((acao, i) => (
-                <Button key={acao} variant={i === 0 ? "default" : "outline"} onClick={() => aoFazer(acao)}>
-                    {nomes[acao] ?? NA_BARRA[acao]}
-                </Button>
-            ))}
+            {naBarra.map((acao, i) =>
+                bloqueio?.acao === acao && bloqueio.falta.length > 0 ? (
+                    <BotaoBloqueado
+                        key={acao}
+                        rotulo={nomes[acao] ?? NA_BARRA[acao] ?? acao}
+                        titulo={bloqueio.titulo}
+                        falta={bloqueio.falta}
+                        acima={noPe}
+                    />
+                ) : (
+                    <Button key={acao} variant={i === 0 ? "default" : "outline"} onClick={() => aoFazer(acao)}>
+                        {nomes[acao] ?? NA_BARRA[acao]}
+                    </Button>
+                ),
+            )}
             {salvar && (
                 <Button type="submit" form={salvar.form} variant="outline" disabled={!salvar.sujo}>
                     {salvar.salvo && !salvar.sujo ? "Salvo" : "Salvar"}

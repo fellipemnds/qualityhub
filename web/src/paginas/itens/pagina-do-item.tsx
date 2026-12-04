@@ -1,5 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { CircleAlert, Clock, ListChecks, TriangleAlert } from "lucide-react";
+import { CircleAlert, Clock, TriangleAlert } from "lucide-react";
 import { type FormEvent, type ReactNode, useState } from "react";
 import { useNavigate } from "react-router";
 import { useBuscarPorIdNC, useListarAtribuicoes, useOQueFalta } from "@/api/gerado";
@@ -227,6 +227,8 @@ export function PaginaDoItem<Item extends ItemBase, Corpo>({
         aoFazer: fazer,
         nomes: NOMES_NA_BARRA[config.tipo] ?? {},
         salvar: edita ? { form: FORMULARIO, sujo, salvo } : undefined,
+        // Com algo por salvar, o botão fica livre: o clique salva antes, e o que falta é conferido pelo que foi salvo
+        bloqueio: proxima && !sujo ? { acao: proxima, titulo: `Para ${PARA[proxima]}, falta:`, falta } : undefined,
     };
 
     return (
@@ -262,24 +264,6 @@ export function PaginaDoItem<Item extends ItemBase, Corpo>({
                 }
             >
                 {recusa && <ListaDoQueFalta status={recusa.status} corpo={recusa.corpo} rotulos={rotulos} />}
-
-                {proxima && falta.length > 0 && (
-                    <section
-                        aria-labelledby="titulo-o-que-falta"
-                        className="flex gap-3 rounded-lg border px-4 py-3 text-sm"
-                    >
-                        <ListChecks className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
-                        <div>
-                            <h2 id="titulo-o-que-falta">Para {PARA[proxima]}, falta:</h2>
-                            <ul className="mt-1 list-disc pl-4 text-muted-foreground">
-                                {falta.map((f) => (
-                                    <li key={f}>{f}</li>
-                                ))}
-                            </ul>
-                            {sujo && <p className="mt-1 text-muted-foreground">Pelo que está salvo.</p>}
-                        </div>
-                    </section>
-                )}
 
                 {item.estado === "ABERTO" && item.ultimoMotivoReprovacao && (
                     <div className="flex gap-3 rounded-lg border px-4 py-3 text-sm">
