@@ -28,6 +28,27 @@ export const comentarioRepository = {
         return comConteudo(await tx.comentario.create({ data: dados, select: COMO_RESPOSTA }));
     },
 
+    // A trava do comentário antes de editar ou excluir (A7): FOR NO KEY UPDATE, nunca FOR UPDATE. O FOR UPDATE seguraria
+    // a chave estrangeira, e a resposta que chega no meio da exclusão esperaria e daria 404, em vez de entrar e a
+    // exclusão dar 409 (RN-33)
+    async travar(tx: ClientePrisma, id: string) {
+        await tx.$queryRaw`SELECT "id" FROM "Comentario" WHERE "id" = ${id} FOR NO KEY UPDATE`;
+    },
+
+    async atualizar(tx: ClientePrisma, id: string, conteudo: Conteudo) {
+        return comConteudo(
+            await tx.comentario.update({
+                where: { id },
+                data: { conteudo, editadoEm: new Date() },
+                select: COMO_RESPOSTA,
+            }),
+        );
+    },
+
+    async excluir(tx: ClientePrisma, id: string) {
+        await tx.comentario.delete({ where: { id } });
+    },
+
     async buscarPorId(cliente: ClientePrisma, id: string) {
         const linha = await cliente.comentario.findUnique({ where: { id }, select: COMO_RESPOSTA });
         return linha === null ? null : comConteudo(linha);

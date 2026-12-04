@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { prisma } from "../../../compartilhado/prisma/cliente.js";
 import {
+    abrirDuasConexoes,
     chamar,
+    fecharNC,
     ncAbertaSemAprovador,
     ncPublicada,
     pausarNoMeio,
@@ -197,5 +199,162 @@ describe("POST /nc/:id/comentarios", () => {
         // Confere
         expect(await pausa.outra()).toBe(204);
         expect(await prisma.comentario.count()).toBe(0);
+    });
+});
+
+// Um comentário do editor numa NC publicada, com os perfis do fluxo
+async function comentarioDoEditor() {
+    const cenario = await ncPublicada();
+    const comentario = await chamar(cenario.editor, "POST", `/api/nc/${cenario.nc.id}/comentarios`, 201, {
+        conteudo: doc("Antes"),
+    });
+    return { ...cenario, comentario, url: `/api/comentarios/${comentario.id}` };
+}
+
+describe("PATCH /comentarios/:id", () => {
+    it("só o autor edita: outra pessoa, mesmo o gerente, recebe 403 (RN-31)", async () => {
+        // Prepara
+        const { gerente, aprovador, url } = await comentarioDoEditor();
+
+        // Chama e confere
+        for (const quem of [gerente, aprovador]) {
+            expect(await statusDe(quem, "PATCH", url, { conteudo: doc("Outro") })).toBe(403);
+        }
+        expect((await prisma.comentario.findFirstOrThrow()).conteudo).toEqual(doc("Antes"));
+    });
+
+    it("o autor edita: 200 com o conteúdo novo e o editadoEm; o criadoEm não muda (RN-31, RN-36)", async () => {
+        // Prepara
+        const { editor, comentario, url } = await comentarioDoEditor();
+
+        // Chama
+        const editado = await chamar(editor, "PATCH", url, 200, { conteudo: doc("Depois") });
+
+        // Confere
+        expect(editado).toMatchObject({ id: comentario.id, conteudo: doc("Depois"), criadoEm: comentario.criadoEm });
+        expect(editado.editadoEm).not.toBeNull();
+    });
+
+    it("com a NC fechada, ainda se comenta e se edita (RN-37)", async () => {
+        // Prepara
+        const { editor, nc } = await fecharNC();
+
+        // Chama e confere
+        const comentario = await chamar(editor, "POST", `/api/nc/${nc.id}/comentarios`, 201, {
+            conteudo: doc("Fechou"),
+        });
+        await chamar(editor, "PATCH", `/api/comentarios/${comentario.id}`, 200, { conteudo: doc("Fechou mesmo") });
+    });
+
+    it("o autor que ficou só visualizador não edita mais: 403", async () => {
+        // Prepara: o editor perde o papel de escrita depois de comentar
+        const { editor, url } = await comentarioDoEditor();
+        await prisma.usuarioPapel.deleteMany({ where: { usuarioId: editor.usuario.id } });
+        await prisma.usuarioPapel.create({
+            data: { usuarioId: editor.usuario.id, papel: "VISUALIZADOR", concedidoPorId: editor.usuario.id },
+        });
+
+        // Chama e confere
+        await chamar(editor, "PATCH", url, 403, { conteudo: doc("Depois") });
+    });
+
+    it("o comentário que não existe responde 404", async () => {
+        // Prepara
+        const { editor, nc } = await comentarioDoEditor();
+
+        // Chama e confere: o id da NC não é de comentário
+        await chamar(editor, "PATCH", `/api/comentarios/${nc.id}`, 404, { conteudo: doc("Depois") });
+    });
+});
+
+describe("DELETE /comentarios/:id", () => {
+    it("o autor exclui: 204, e a auditoria da NC guarda o comentário inteiro", async () => {
+        // Prepara
+        const { editor, nc, comentario, url } = await comentarioDoEditor();
+
+        // Chama
+        await chamar(editor, "DELETE", url, 204);
+
+        // Confere
+        expect(await prisma.comentario.count()).toBe(0);
+        const auditoria = await prisma.auditoria.findFirstOrThrow({ where: { acao: "EXCLUIR_COMENTARIO" } });
+        expect(auditoria).toMatchObject({
+            entidade: "NAO_CONFORMIDADE",
+            entidadeId: nc.id,
+            usuarioId: editor.usuario.id,
+        });
+        expect(auditoria.antes).toMatchObject({ id: comentario.id, conteudo: doc("Antes") });
+    });
+
+    it("o gerente exclui o comentário de outra pessoa: 204 (RN-32)", async () => {
+        // Prepara
+        const { gerente, url } = await comentarioDoEditor();
+
+        // Chama e confere
+        await chamar(gerente, "DELETE", url, 204);
+        expect(await prisma.comentario.count()).toBe(0);
+    });
+
+    it("o aprovador que não é o autor não exclui: 403", async () => {
+        // Prepara
+        const { aprovador, url } = await comentarioDoEditor();
+
+        // Chama e confere
+        await chamar(aprovador, "DELETE", url, 403);
+        expect(await prisma.comentario.count()).toBe(1);
+    });
+
+    it("o comentário com resposta não é excluído: 409 (RN-33)", async () => {
+        // Prepara
+        const { editor, aprovador, nc, comentario, url } = await comentarioDoEditor();
+        await chamar(aprovador, "POST", `/api/nc/${nc.id}/comentarios`, 201, {
+            conteudo: doc("Resposta"),
+            respostaAId: comentario.id,
+        });
+
+        // Chama e confere
+        await chamar(editor, "DELETE", url, 409);
+        expect(await prisma.comentario.count()).toBe(2);
+        expect(await prisma.auditoria.count({ where: { acao: "EXCLUIR_COMENTARIO" } })).toBe(0);
+    });
+
+    it("a resposta que chega no meio da exclusão entra, e a exclusão dá 409 (corrida, RN-33)", async () => {
+        // Prepara
+        const { editor, aprovador, nc, comentario, url } = await comentarioDoEditor();
+
+        // Chama: a exclusão já conferiu o comentário; a resposta chega antes de ela apagar
+        const pausa = pausarNoMeio(comentarioRepository, "excluir", () =>
+            statusDe(aprovador, "POST", `/api/nc/${nc.id}/comentarios`, {
+                conteudo: doc("Resposta"),
+                respostaAId: comentario.id,
+            }),
+        );
+        await chamar(editor, "DELETE", url, 409);
+
+        // Confere
+        expect(await pausa.outra()).toBe(201);
+        expect(await prisma.comentario.count()).toBe(2);
+    });
+
+    it("editar e excluir ao mesmo tempo: a exclusão espera a edição, 200 e 204, sem 500", async () => {
+        // Prepara
+        const { editor, url } = await comentarioDoEditor();
+        await abrirDuasConexoes();
+
+        // Chama: a edição já leu o comentário; a exclusão chega antes de ela gravar
+        const pausa = pausarNoMeio(comentarioRepository, "atualizar", () => statusDe(editor, "DELETE", url));
+        await chamar(editor, "PATCH", url, 200, { conteudo: doc("Depois") });
+
+        // Confere
+        expect(await pausa.outra()).toBe(204);
+        expect(await prisma.comentario.count()).toBe(0);
+    });
+
+    it("o comentário que não existe responde 404", async () => {
+        // Prepara
+        const { gerente, nc } = await comentarioDoEditor();
+
+        // Chama e confere
+        await chamar(gerente, "DELETE", `/api/comentarios/${nc.id}`, 404);
     });
 });

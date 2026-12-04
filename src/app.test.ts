@@ -313,6 +313,7 @@ describe("Documentação da API (OpenAPI)", () => {
                     operacao,
                 })),
             );
+        const DOC_B23 = { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "B23" }] }] };
         // Um corpo válido por ação, para a requisição passar da validação (400) e chegar ao service. Rota com corpo
         // obrigatório que não estiver aqui falha a trava, em vez de passar sem ser testada
         const corpos: Record<string, object> = {
@@ -323,9 +324,9 @@ describe("Documentação da API (OpenAPI)", () => {
             "finalizar-execucao": { diasParaVerificar: 30 },
             papeis: { papel: "EDITOR" },
             hipoteses: {},
-            comentarios: {
-                conteudo: { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "B23" }] }] },
-            },
+            comentarios: { conteudo: DOC_B23 },
+            // O PATCH que não é o genérico vai pela rota inteira
+            "PATCH /api/comentarios/{id}": { conteudo: DOC_B23 },
         };
 
         // O "id de outro tipo" de cada rota: a de NC recebe o da contenção; a de setor, que tem id numérico, um número que
@@ -340,7 +341,8 @@ describe("Documentação da API (OpenAPI)", () => {
         const fora404: string[] = [];
         for (const { metodo, caminho, operacao } of rotas) {
             const outroTipo = idDeOutroTipo(caminho);
-            const acao = metodo === "PATCH" ? "PATCH" : caminho.split("/").at(-1);
+            const rotaInteira = `${metodo} ${caminho}`;
+            const acao = rotaInteira in corpos ? rotaInteira : metodo === "PATCH" ? "PATCH" : caminho.split("/").at(-1);
             const comCorpo = (operacao as { requestBody?: { required?: boolean } }).requestBody?.required === true;
             const resposta = await app.inject({
                 method: metodo as Metodo,

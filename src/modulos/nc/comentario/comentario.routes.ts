@@ -4,7 +4,7 @@ import z from "zod";
 import { erroSchema } from "../../../compartilhado/errors/erro.schema.js";
 import { autenticar } from "../../../middlewares/autenticar.js";
 import { comentarioController } from "./comentario.controller.js";
-import { comentarioRespostaSchema, comentarSchema } from "./comentario.schema.js";
+import { comentarioRespostaSchema, comentarSchema, editarComentarioSchema } from "./comentario.schema.js";
 
 // O :id é o da NC, e não :naoConformidadeId, para a rota entrar na trava do B23 do app.test.ts
 export async function comentarioRoutes(app: FastifyInstance) {
@@ -19,5 +19,30 @@ export async function comentarioRoutes(app: FastifyInstance) {
             response: { 201: comentarioRespostaSchema, "4xx": erroSchema },
         },
         handler: comentarioController.comentar,
+    });
+
+    app.withTypeProvider<ZodTypeProvider>().route({
+        method: "PATCH",
+        url: "/comentarios/:id",
+        onRequest: [autenticar],
+        schema: {
+            operationId: "editarComentario",
+            params: z.object({ id: z.uuid() }),
+            body: editarComentarioSchema,
+            response: { 200: comentarioRespostaSchema, "4xx": erroSchema },
+        },
+        handler: comentarioController.editar,
+    });
+
+    app.withTypeProvider<ZodTypeProvider>().route({
+        method: "DELETE",
+        url: "/comentarios/:id",
+        onRequest: [autenticar],
+        schema: {
+            operationId: "excluirComentario",
+            params: z.object({ id: z.uuid() }),
+            response: { 204: z.null(), "4xx": erroSchema },
+        },
+        handler: comentarioController.excluir,
     });
 }
