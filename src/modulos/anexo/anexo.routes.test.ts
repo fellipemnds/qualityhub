@@ -173,11 +173,13 @@ describe("GET /registros/:id/anexos", () => {
         expect(pagina.proximoCursor).toBeNull();
     });
 
-    it("item que não existe responde 404", async () => {
+    it("sem papel de leitura responde 403; item que não existe, 404", async () => {
         // Prepara
-        const editor = await loginComo("editor");
+        const { editor, nc } = await ncPublicada();
+        const { semPapel } = await perfisDeFora();
 
         // Chama e confere
+        await chamar(semPapel, "GET", `/api/registros/${nc.id}/anexos`, 403);
         await chamar(editor, "GET", `/api/registros/${ID_INEXISTENTE}/anexos`, 404);
     });
 });
