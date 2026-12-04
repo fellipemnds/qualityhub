@@ -8985,6 +8985,92 @@
                           },
                           "planoAprovado": {
                             "type": "boolean"
+                          },
+                          "instrucoesVerificacao": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "aprovador": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "format": "uuid",
+                                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                  },
+                                  "nome": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "nome"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "verificacao": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "format": "uuid",
+                                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                  },
+                                  "codigo": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ]
+                                  },
+                                  "estado": {
+                                    "type": "string",
+                                    "enum": [
+                                      "RASCUNHO",
+                                      "ABERTO",
+                                      "EM_APROVACAO",
+                                      "FECHADO",
+                                      "CANCELADO"
+                                    ]
+                                  },
+                                  "resultado": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string",
+                                        "enum": [
+                                          "EFICAZ",
+                                          "PARCIALMENTE_EFICAZ",
+                                          "NAO_EFICAZ"
+                                        ]
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "codigo",
+                                  "estado",
+                                  "resultado"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
                           }
                         },
                         "required": [
@@ -8993,7 +9079,10 @@
                           "estado",
                           "descricao",
                           "prazo",
-                          "planoAprovado"
+                          "planoAprovado",
+                          "instrucoesVerificacao",
+                          "aprovador",
+                          "verificacao"
                         ],
                         "additionalProperties": false
                       }

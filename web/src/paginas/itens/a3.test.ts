@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { causasNumeradas, conteudoDaA3, estadoDasHipoteses, etapasDaA3, PORQUES, telaDaA3 } from "./a3";
+import {
+    andamentoDaAcao,
+    causasNumeradas,
+    conteudoDaA3,
+    estadoDasHipoteses,
+    estadoDoCheck,
+    etapasDaA3,
+    PORQUES,
+    telaDaA3,
+} from "./a3";
 
 const vazia = { realProblema: null, conteudo: null, causaDireta: null, causaRaiz: null };
 
@@ -54,7 +63,7 @@ describe("a A3 no conteudo da investigação", () => {
         a.causaRaiz = "Não havia troca programada de ferramenta.";
         a.porques = ["1", "2", "", "", ""];
         const estado = Object.fromEntries(
-            etapasDaA3(a, { contramedidas: 0, hipoteses: "vazia" }).map((e) => [e.id, e.estado]),
+            etapasDaA3(a, { contramedidas: 0, hipoteses: "vazia", check: "vazia" }).map((e) => [e.id, e.estado]),
         );
         expect(estado).toEqual({
             percepcaoInicial: "cheia",
@@ -66,12 +75,13 @@ describe("a A3 no conteudo da investigação", () => {
             porques: "parcial",
             causaRaiz: "cheia",
             contramedidas: "vazia",
+            check: "vazia",
         });
         a.porques = ["1", "2", "3", "4", "5"];
         a.ishikawa.medicao = ["Paquímetro descalibrado"];
         a.causaRaiz = "Sem troca";
         const depois = Object.fromEntries(
-            etapasDaA3(a, { contramedidas: 1, hipoteses: "parcial" }).map((e) => [e.id, e.estado]),
+            etapasDaA3(a, { contramedidas: 1, hipoteses: "parcial", check: "parcial" }).map((e) => [e.id, e.estado]),
         );
         expect([depois.porques, depois.ishikawa, depois.contramedidas]).toEqual(["cheia", "cheia", "cheia"]);
         expect(depois.causaRaiz).toBe("parcial");
@@ -92,5 +102,49 @@ describe("a A3 no conteudo da investigação", () => {
         expect(estadoDasHipoteses([{ ...completa, numeroIshikawa: null }])).toBe("parcial");
         expect(estadoDasHipoteses([{ ...completa, comoVerificar: " " }])).toBe("parcial");
         expect(estadoDasHipoteses([{ ...completa, classificacao: "FATOR_CONTRIBUINTE" }])).toBe("parcial");
+    });
+
+    // O Check de efetividade (516:71890): cada ação passa por Plano, Execução e Verificação, e o resumo da linha curta é
+    // o último passo dado (ou o primeiro, se nenhum foi)
+    it("o andamento de uma ação, passo a passo", () => {
+        const acao = { estado: "ABERTO", planoAprovado: false, verificacao: null } as const;
+        const passos = (a: Parameters<typeof andamentoDaAcao>[0]) =>
+            andamentoDaAcao(a).passos.map((p) => `${p.nome}: ${p.situacao} (${p.texto})`);
+
+        expect(passos(acao)).toEqual([
+            "Plano: edita (em edição)",
+            "Execução: fazer (a fazer)",
+            "Verificação: fazer (nasce ao finalizar a execução)",
+        ]);
+        expect(andamentoDaAcao(acao).resumo).toBe("Plano em edição");
+        expect(andamentoDaAcao({ ...acao, estado: "EM_APROVACAO" }).resumo).toBe("Plano em aprovação");
+        expect(andamentoDaAcao({ ...acao, planoAprovado: true }).resumo).toBe("Plano aprovado");
+
+        const verificada = {
+            estado: "FECHADO",
+            planoAprovado: true,
+            verificacao: { estado: "FECHADO", resultado: "PARCIALMENTE_EFICAZ" },
+        } as const;
+        expect(passos(verificada)).toEqual([
+            "Plano: feito (aprovado)",
+            "Execução: feito (feita)",
+            "Verificação: feito (parcialmente eficaz)",
+        ]);
+        expect(andamentoDaAcao({ ...verificada, verificacao: { estado: "ABERTO", resultado: null } }).resumo).toBe(
+            "Execução feita",
+        );
+        expect(andamentoDaAcao({ ...acao, estado: "CANCELADO" }).resumo).toBe("Cancelada");
+    });
+
+    it("a etapa do Check: cheia quando toda ação não cancelada já foi verificada", () => {
+        const verificada = { estado: "FECHADO", verificacao: { estado: "FECHADO" } } as const;
+        const emCurso = { estado: "ABERTO", verificacao: null } as const;
+        const cancelada = { estado: "CANCELADO", verificacao: null } as const;
+
+        expect(estadoDoCheck([])).toBe("vazia");
+        expect(estadoDoCheck([cancelada])).toBe("vazia");
+        expect(estadoDoCheck([emCurso])).toBe("parcial");
+        expect(estadoDoCheck([verificada, emCurso])).toBe("parcial");
+        expect(estadoDoCheck([verificada, cancelada])).toBe("cheia");
     });
 });

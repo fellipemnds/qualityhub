@@ -245,6 +245,15 @@ export const investigacaoService = {
                 descricao: acao.descricao,
                 prazo: acao.prazo,
                 planoAprovado: await acaoCorretivaRepository.planoAprovado(prisma, acao.id),
+                instrucoesVerificacao: acao.instrucoesVerificacao,
+                aprovador: acao.registro.atribuicoes[0]?.usuario ?? null,
+                verificacao:
+                    acao.verificacoes.map((v) => ({
+                        id: v.id,
+                        codigo: v.registro.codigo,
+                        estado: v.registro.estado,
+                        resultado: v.resultado,
+                    }))[0] ?? null,
             });
         }
 

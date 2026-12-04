@@ -3239,6 +3239,41 @@ export const BuscarPorIdInvestigacao200AcoesCorretivasItemEstado = {
   CANCELADO: 'CANCELADO',
 } as const;
 
+export type BuscarPorIdInvestigacao200AcoesCorretivasItemAprovador = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  nome: string;
+} | null;
+
+export type BuscarPorIdInvestigacao200AcoesCorretivasItemVerificacaoEstado = typeof BuscarPorIdInvestigacao200AcoesCorretivasItemVerificacaoEstado[keyof typeof BuscarPorIdInvestigacao200AcoesCorretivasItemVerificacaoEstado];
+
+
+export const BuscarPorIdInvestigacao200AcoesCorretivasItemVerificacaoEstado = {
+  RASCUNHO: 'RASCUNHO',
+  ABERTO: 'ABERTO',
+  EM_APROVACAO: 'EM_APROVACAO',
+  FECHADO: 'FECHADO',
+  CANCELADO: 'CANCELADO',
+} as const;
+
+export type BuscarPorIdInvestigacao200AcoesCorretivasItemVerificacaoResultado = typeof BuscarPorIdInvestigacao200AcoesCorretivasItemVerificacaoResultado[keyof typeof BuscarPorIdInvestigacao200AcoesCorretivasItemVerificacaoResultado] | null;
+
+
+export const BuscarPorIdInvestigacao200AcoesCorretivasItemVerificacaoResultado = {
+  EFICAZ: 'EFICAZ',
+  PARCIALMENTE_EFICAZ: 'PARCIALMENTE_EFICAZ',
+  NAO_EFICAZ: 'NAO_EFICAZ',
+} as const;
+
+export type BuscarPorIdInvestigacao200AcoesCorretivasItemVerificacao = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  /** @nullable */
+  codigo: string | null;
+  estado: BuscarPorIdInvestigacao200AcoesCorretivasItemVerificacaoEstado;
+  resultado: BuscarPorIdInvestigacao200AcoesCorretivasItemVerificacaoResultado;
+} | null;
+
 export type BuscarPorIdInvestigacao200AcoesCorretivasItem = {
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   id: string;
@@ -3249,6 +3284,10 @@ export type BuscarPorIdInvestigacao200AcoesCorretivasItem = {
   descricao: string | null;
   prazo: string | null;
   planoAprovado: boolean;
+  /** @nullable */
+  instrucoesVerificacao: string | null;
+  aprovador: BuscarPorIdInvestigacao200AcoesCorretivasItemAprovador;
+  verificacao: BuscarPorIdInvestigacao200AcoesCorretivasItemVerificacao;
 };
 
 export type BuscarPorIdInvestigacao200 = {

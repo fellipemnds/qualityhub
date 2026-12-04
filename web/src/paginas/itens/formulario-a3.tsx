@@ -11,11 +11,13 @@ import {
     corpoDaA3,
     type EstadoDaEtapa,
     estadoDasHipoteses,
+    estadoDoCheck,
     etapasDaA3,
     PORQUES,
     type TelaDaA3,
     telaDaA3,
 } from "./a3";
+import { CheckDeEfetividade } from "./check-de-efetividade";
 import { Hipoteses } from "./hipoteses";
 
 type Corpo = ReturnType<typeof corpoDaA3>;
@@ -43,8 +45,7 @@ const SIMBOLO: Record<EstadoDaEtapa, { sinal: string; nome: string }> = {
 
 // A A3 numa página (fluxo-app.md J4, ui-ux.md §7.5; no celular empilhada, decisão 7 do plano da entrega): o índice
 // com o estado de cada etapa, fixo ao rolar no computador, e uma seção por etapa. Quem não edita lê a mesma página.
-// As contramedidas são o cartão das ações, logo abaixo. shortcut: sem o Check de efetividade, que espera o andamento
-// das verificações
+// Depois da causa raiz, as contramedidas (o cartão das ações) e o Check de efetividade, que só resume
 export function FormularioA3({
     investigacao,
     edita,
@@ -64,6 +65,7 @@ export function FormularioA3({
     const etapas = etapasDaA3(tela, {
         contramedidas: investigacao.acoesCorretivas.length,
         hipoteses: estadoDasHipoteses(investigacao.hipoteses),
+        check: estadoDoCheck(investigacao.acoesCorretivas),
     });
     const completas = etapas.filter((e) => e.estado === "cheia").length;
 
@@ -187,6 +189,7 @@ export function FormularioA3({
                     </section>
                 )}
                 {contramedidas}
+                <CheckDeEfetividade acoes={investigacao.acoesCorretivas} className={CARTAO} />
             </div>
         </div>
     );
