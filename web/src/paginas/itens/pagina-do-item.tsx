@@ -11,6 +11,7 @@ import { Campo, Grupo } from "@/components/formulario";
 import { ListaDoQueFalta } from "@/components/lista-do-que-falta";
 import { PainelAtribuicoes } from "@/components/painel-atribuicoes";
 import { SecaoAnexos } from "@/components/secao-anexos";
+import { TextoComLinks } from "@/components/texto-com-links";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -261,7 +262,7 @@ export function PaginaDoItem<Item extends ItemBase, Corpo>({
                                     <div key={campo.id} className="flex flex-col gap-1">
                                         <p className="text-sm font-medium">{campo.rotulo}</p>
                                         <p className="text-sm break-words whitespace-pre-line text-muted-foreground">
-                                            {naLeitura(campo, valores[campo.id] ?? "")}
+                                            <TextoComLinks texto={naLeitura(campo, valores[campo.id] ?? "")} />
                                         </p>
                                     </div>
                                 ),
@@ -284,7 +285,7 @@ export function PaginaDoItem<Item extends ItemBase, Corpo>({
                             <div key={campo.id} className="contents">
                                 <dt className="text-sm text-muted-foreground">{campo.rotulo}</dt>
                                 <dd className="text-sm break-words whitespace-pre-line">
-                                    {naLeitura(campo, valores[campo.id] ?? "")}
+                                    <TextoComLinks texto={naLeitura(campo, valores[campo.id] ?? "")} />
                                 </dd>
                             </div>
                         ))}

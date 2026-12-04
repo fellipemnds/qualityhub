@@ -28,6 +28,7 @@ import { ItensDaNC } from "@/components/itens-da-nc";
 import { ListaDoQueFalta } from "@/components/lista-do-que-falta";
 import { PainelAtribuicoes } from "@/components/painel-atribuicoes";
 import { SecaoAnexos } from "@/components/secao-anexos";
+import { TextoComLinks } from "@/components/texto-com-links";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -400,7 +401,9 @@ function DadosParaLer({ nc }: { nc: NC }) {
             {linhas.map(([rotulo, valor]) => (
                 <div key={rotulo} className="contents">
                     <dt className="text-sm text-muted-foreground">{rotulo}</dt>
-                    <dd className="text-sm break-words whitespace-pre-line">{valor}</dd>
+                    <dd className="text-sm break-words whitespace-pre-line">
+                        <TextoComLinks texto={valor} />
+                    </dd>
                 </div>
             ))}
         </dl>

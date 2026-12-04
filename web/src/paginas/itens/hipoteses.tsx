@@ -3,6 +3,7 @@ import { Plus, X } from "lucide-react";
 import { useState } from "react";
 import { atualizarHipotese, type BuscarPorIdInvestigacao200, criarHipotese, excluirHipotese } from "@/api/gerado";
 import { ListaDoQueFalta } from "@/components/lista-do-que-falta";
+import { TextoComLinks } from "@/components/texto-com-links";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
@@ -72,10 +73,12 @@ export function Hipoteses({
                             <div className="flex min-w-0 flex-1 gap-3">
                                 <span className="text-sm font-medium tabular-nums">H{i + 1}</span>
                                 <div className="flex min-w-0 flex-col gap-0.5">
-                                    <p className="text-sm break-words whitespace-pre-line">{h.descricao ?? "—"}</p>
+                                    <p className="text-sm break-words whitespace-pre-line">
+                                        <TextoComLinks texto={h.descricao ?? "—"} />
+                                    </p>
                                     <p className="text-xs text-muted-foreground">{daCausa(h.numeroIshikawa)}</p>
                                     <p className="text-xs break-words whitespace-pre-line text-muted-foreground">
-                                        Como verificar: {h.comoVerificar ?? "—"}
+                                        Como verificar: <TextoComLinks texto={h.comoVerificar ?? "—"} />
                                     </p>
                                 </div>
                             </div>

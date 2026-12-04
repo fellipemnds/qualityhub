@@ -16,6 +16,7 @@ import {
 import { EstadoBadge } from "@/components/estado-badge";
 import { EsqueletoDeLista, TelaDaConsulta } from "@/components/estado-da-tela";
 import { ListaDoQueFalta } from "@/components/lista-do-que-falta";
+import { TextoComLinks } from "@/components/texto-com-links";
 import { Button } from "@/components/ui/button";
 import { useAcao } from "@/lib/acao";
 import { diaNaTela } from "@/lib/datas";
@@ -150,7 +151,9 @@ function SobreAAcao({ acao }: { acao: BuscarPorIdAcaoCorretiva200 }) {
                 {linhas.map(([rotulo, valor]) => (
                     <div key={rotulo} className="contents">
                         <dt className="text-sm text-muted-foreground">{rotulo}</dt>
-                        <dd className="text-sm break-words whitespace-pre-line">{valor}</dd>
+                        <dd className="text-sm break-words whitespace-pre-line">
+                            <TextoComLinks texto={valor} />
+                        </dd>
                     </div>
                 ))}
             </dl>
