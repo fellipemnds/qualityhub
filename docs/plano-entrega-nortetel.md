@@ -210,7 +210,12 @@ Antes: Matthew manda o e-mail (com o corte) e faz o merge do PR #16.
   investigação guarda o A3 em texto livre em `conteudo.textoLivre` (a T20 precisa ler esse formato), com as ações
   ligadas e a "Nova ação corretiva"; sem as hipóteses (T21). O ciclo fechou no navegador: classificação, contenção
   reprovada e reenviada, investigação, envio e aprovação da NC.
-- **T19 · Ação Corretiva e Verificação** (M), com o `DialogoEfeito`. **Nunca se corta.**
+- **T19 · Ação Corretiva e Verificação** (M), com o `DialogoEfeito`. **Nunca se corta.** **Feito** (2026-12-04, na
+  nuvem, `56d1389`): as duas na tabela dos itens (a ação com o plano e a execução em blocos, travados pelo
+  `planoAprovado`; a verificação com o "Sobre a ação") e o `DialogoEfeito` (os dias no Finalizar; o efeito do
+  resultado no Concluir). No caminho, um bug da tela consertado (`c076e81`): o Salvar da verificação era do EDITOR, e
+  o backend o dá ao colaborador com papel de aprovador. O resultado ficou num seletor, sem as três colunas com o
+  efeito de cada um (o diálogo explica). Conferido no navegador até o Não eficaz reabrir a investigação.
 - **Checkpoint (noite, PC de casa):** merge; `backup.sh agora`; **deploy 2**; Matthew roda as jornadas J1 a
   J8 no celular, em produção, até "Concluída"; decide zerar o banco no domingo (pergunta 4).
 
