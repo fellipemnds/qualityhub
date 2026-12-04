@@ -73,6 +73,7 @@ Capacidade ≈ 8 h/dia, ~32 h em 4 dias.
 | B5  | Relatórios mínimos (abertas e atrasados, em tabela)                            | 2M + S                          | A lista e a planilha                                                    |
 | B6  | Lista do que falta **antes** do clique, nos filhos                             | M + S                           | A lista aparece **depois** do clique                                    |
 | B7  | Histórico da NC, só leitura, da `Auditoria`                                    | M + S                           | Consulta só pelo suporte                                                |
+| B8  | Link clicável nas descrições (só `http` e `https`; Matthew, 04/12)             | S                               | Copiar o endereço do texto                                              |
 
 ### Nível C: a lista de "conhecido e não resolvido" (a planilha cobre)
 
@@ -174,6 +175,13 @@ Antes: Matthew manda o e-mail (com o corte) e faz o merge do PR #16.
   com ele.
 
 ### Sábado 05/12 (`entrega/2026-12-05-sabado`): "tratar a NC até o fechamento"
+
+- **B1 · Anexos** (sem a M7). **Feito em parte** (2026-12-04, na nuvem; `f504374`, `fc9a600`, `3fd4ad7`): a M3, a
+  API (enviar com o arquivo cru, listar, baixar e remover; changelog, "Anexos: o arquivo cru no lugar do
+  multipart"), o volume no Compose e no `Dockerfile` e a seção Anexos no detalhe da NC (câmera no celular, vários
+  arquivos, 3 novas tentativas). Conferida no navegador (1280 e 375 px). **Falta:** restaurar os anexos no
+  `restaurar.sh` e no `testar-restauracao.sh`, com ensaio, e a seção nas páginas dos filhos (vem com a T18). Fora:
+  a limpeza de órfãos (nível C) e a foto HEIC do iPhone, não conferida num aparelho.
 
 - **T14 · `GET /pendencias`: Aprovar, Corrigir, Continuar rascunho, Triagem** (M). Matthew revisa as regras
   contra o `esquema-backend.md` §4.4.

@@ -134,6 +134,27 @@ abaixo são **exceções de prazo**, de Matthew, e valem para esta entrega.
   capturas, em PDF. A Investigação no celular como uma página empilhada (revê a decisão (i) só para a entrega).
 - **Deploy no fim de semana pelo PC de casa**, se a VPS sair a tempo; o
   primeiro deploy é do PC do trabalho, quinta à noite ou sexta.
+- **Anexos: o arquivo cru no lugar do multipart** (Matthew, 2026-12-04;
+  diverge do TRD §8.2 e do ADR-34). O corpo do `POST
+  /api/registros/:id/anexos` é o próprio arquivo
+  (`application/octet-stream`), e o nome vai na URL (`?nome=`). Cada
+  requisição leva um arquivo, e o front manda os vários em requisições
+  separadas, cada uma com a sua nova tentativa. O que isso tira: o
+  `@fastify/multipart` (uma dependência a menos) e o parser do envelope.
+  O arquivo chega inteiro na memória (até 10 MB, o `bodyLimit` da rota)
+  em vez do streaming do §8.2 item 4. Com um envio por vez de uma equipe
+  pequena, isso é aceitável. Se vier o S3 ou um limite maior, o streaming
+  volta. A conferência pelos primeiros bytes, o 413, a remoção do arquivo
+  órfão e a auditoria são os do §8.2.
+- **`GET /pendencias`: a lista inteira, com teto de 200** (Matthew,
+  2026-12-04), em vez da paginação por cursor. As pendências de uma
+  pessoa são poucas, e a tela agrupa por tipo; cortar no meio de um
+  grupo confundiria. A trava L4 do `app.test.ts` (toda lista paginada)
+  ganha a exceção dela num commit próprio, aprovado por Matthew
+  (`CONSTRAINTS.md` §6), como já têm o checklist e os setores.
+- **Link clicável nas descrições vai para o nível B** (Matthew,
+  2026-12-04). Até lá, o endereço colado num texto aparece como texto.
+  Quando entrar, só `http` e `https` viram link (nada de `javascript:`).
 
 ### Antes da C0 — o Andon como SaaS (sessão de `idea-refine`, 2026-11-03)
 

@@ -368,6 +368,11 @@ Vale para qualquer das opções:
 
 ### 8.2 Envio
 
+> **Divergência (2026-12-04, changelog "Anexos: o arquivo cru no lugar do
+> multipart"):** o corpo é o arquivo cru (`application/octet-stream`), um
+> por requisição, com o nome em `?nome=`; sem o `@fastify/multipart`. O
+> arquivo chega inteiro na memória (até 10 MB), não em streaming.
+
 1. `POST /api/registros/:id/anexos` (multipart). Exige ser colaborador
    do item e o item estar editável (`RASCUNHO`/`ABERTO`).
 2. **Limite: 10 MB por arquivo** (variável `ANEXO_TAMANHO_MAXIMO`).
