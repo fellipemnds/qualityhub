@@ -195,7 +195,10 @@ Antes: Matthew manda o e-mail (com o corte) e faz o merge do PR #16.
   nuvem, `a2e8245`): o Submeter usa a etapa da lista de NCs (`resumoDaNC`), uma regra só; o prazo vem com a
   `situacaoDoPrazo` (vencido, vencendo até 7 dias, em dia), pelo dia de São Paulo. A verificação aparece para o
   colaborador dela, que é quem aprovou a ação. A revisão de Matthew fica para a volta.
-- **T16 · Painel de atribuições** (M).
+- **T16 · Painel de atribuições** (M). **Feito** (2026-12-04, na nuvem, `f5f1b1f`): o `PainelAtribuicoes` no detalhe da NC
+  (adicionar e tirar responsáveis, definir e trocar o aprovador, com a regra na `podeNoPainel`, testada) e a
+  `BuscaDePessoa`, que a Nova NC passou a usar. Conferido no navegador (1280 e 375 px). Nas páginas dos filhos, entra
+  com a T18.
 - **T17 · T-06: checklist de fechamento e itens da NC** (S).
 - **T18 · A página do item (T-07): Classificação, Contenção e Investigação básica** (M); uma tabela de
   configuração por tipo; o ciclo fecha já no sábado.
