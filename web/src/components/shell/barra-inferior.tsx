@@ -1,5 +1,6 @@
 import { UserRound } from "lucide-react";
 import { NavLink } from "react-router";
+import { ContadorDePendencias } from "@/components/shell/contador-pendencias";
 import { ICONE_DA_TELA } from "@/components/shell/icones";
 import { destinosDoPapel } from "@/lib/destinos";
 import { useEu } from "@/lib/sessao";
@@ -36,7 +37,14 @@ export function BarraInferior() {
                         )
                     }
                 >
-                    <Icone className="size-5" aria-hidden />
+                    <span className="relative">
+                        <Icone className="size-5" aria-hidden />
+                        {chave === "PENDENCIAS" && (
+                            <span className="absolute -top-1.5 left-3.5 flex">
+                                <ContadorDePendencias />
+                            </span>
+                        )}
+                    </span>
                     {rotulo}
                 </NavLink>
             ))}

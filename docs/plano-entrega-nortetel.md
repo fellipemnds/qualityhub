@@ -236,7 +236,14 @@ Congelamento: nenhuma migration; a partir das 15h, só consertos; deploy final �
   contramedidas são o cartão das ações (T18/T19). **Sem o `comoVerificar`** (M6, L13: pede migration, e o domingo
   congela) e sem editar a descrição depois de criada (corte do domingo). No caminho, um bug da tela antes de sair:
   o "Adicionar" num `form` dentro do form da página disparava o Salvar da A3. Conferido no navegador (1280 e 375 px).
-- **T22 · T-03 Minhas pendências e o contador** (M), com a formatação do prazo testada.
+- **T22 · T-03 Minhas pendências e o contador** (M), com a formatação do prazo testada. **Feito**
+  (2026-12-04, madrugada, na nuvem): a T-03 em `/pendencias` (a saudação, o mais urgente e as gavetas na ordem do
+  `ui-ux.md` §7.1, com o "em dia"), as funções puras em `lib/pendencias.ts` (o prazo em palavras pelo dia de São
+  Paulo, testado na virada do ano) e o selo na doca e na barra. As Pendências viram a tela inicial de quem tem
+  EDITOR, APROVADOR ou GERENTE. Fora (no código, com `shortcut:`): o brilho da porta, Suas NCs, o Assumir da Triagem
+  e as gavetas fechadas no celular. O rascunho sem código aparece só como "Rascunho · Contenção" (a API não manda o
+  texto). Conferido no navegador com os 4 papéis (1280 e 375 px); o vencido, só no teste (nenhuma ação aberta com
+  prazo no banco local).
 - **T23 · Teste de ponta a ponta e consertos** (M; **nunca se corta**): `docs/teste-manual.md` (QH-10).
 - **T24 · Guia de operação e a lista "conhecido e não resolvido"** (S).
 - **T25 · Guias de uso por jornada (D1a)** (M; se faltar tempo, só o do ADMIN e o de registrar a NC).

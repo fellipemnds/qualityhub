@@ -20,6 +20,7 @@ import { Login } from "@/paginas/login";
 import { DetalheNC } from "@/paginas/ncs/detalhe-nc";
 import { NovaNC } from "@/paginas/ncs/nova-nc";
 import { PaginaNCs } from "@/paginas/ncs/pagina-ncs";
+import { Pendencias } from "@/paginas/pendencias";
 import { Raiz } from "@/paginas/raiz";
 import { NenhumSetorEscolhido, PaginaSetores } from "@/paginas/setores/pagina-setores";
 import { NovoSetor, Setor } from "@/paginas/setores/setor";
@@ -42,6 +43,14 @@ const rotas = createBrowserRouter([
         children: [
             { path: "/", element: <Raiz /> },
             { path: "/eu", element: <Eu /> },
+            {
+                path: "/pendencias",
+                element: (
+                    <ExigirTela tela="PENDENCIAS">
+                        <Pendencias />
+                    </ExigirTela>
+                ),
+            },
             {
                 path: "/ncs",
                 element: (

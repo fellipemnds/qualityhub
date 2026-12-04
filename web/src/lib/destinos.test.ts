@@ -4,8 +4,8 @@ import { caminhoInicial, destinosDoPapel, podeAbrir } from "./destinos";
 const telas = (papeis: Parameters<typeof destinosDoPapel>[0]) => destinosDoPapel(papeis).map((d) => d.tela);
 
 describe("destinosDoPapel", () => {
-    it("o EDITOR vê as NCs, e não a administração", () => {
-        expect(telas(["EDITOR"])).toEqual(["NCS"]);
+    it("o EDITOR vê as Pendências e as NCs, e não a administração", () => {
+        expect(telas(["EDITOR"])).toEqual(["PENDENCIAS", "NCS"]);
     });
 
     it("o ADMIN sem papel de negócio vê só Usuários e Setores", () => {
@@ -13,12 +13,12 @@ describe("destinosDoPapel", () => {
     });
 
     it("os papéis se somam, na ordem da doca, sem repetir", () => {
-        expect(telas(["ADMIN", "VISUALIZADOR", "GERENTE"])).toEqual(["NCS", "USUARIOS", "SETORES"]);
+        expect(telas(["ADMIN", "VISUALIZADOR", "GERENTE"])).toEqual(["PENDENCIAS", "NCS", "USUARIOS", "SETORES"]);
     });
 
-    it("a tela que ainda não existe não aparece (Pendências e Relatórios)", () => {
-        expect(telas(["EDITOR", "APROVADOR", "GERENTE"])).not.toContain("PENDENCIAS");
+    it("a tela que ainda não existe não aparece (Relatórios); as Pendências não são do VISUALIZADOR", () => {
         expect(telas(["GERENTE"])).not.toContain("RELATORIOS");
+        expect(telas(["VISUALIZADOR"])).toEqual(["NCS"]);
     });
 
     it("sem papel nenhum, nenhum destino", () => {
@@ -26,7 +26,7 @@ describe("destinosDoPapel", () => {
     });
 
     it("os da administração vêm marcados, para a divisória da doca", () => {
-        expect(destinosDoPapel(["ADMIN", "EDITOR"]).map((d) => d.admin)).toEqual([false, true, true]);
+        expect(destinosDoPapel(["ADMIN", "EDITOR"]).map((d) => d.admin)).toEqual([false, false, true, true]);
     });
 });
 
@@ -48,9 +48,9 @@ describe("caminhoInicial", () => {
         expect(caminhoInicial("NCS", ["VISUALIZADOR"])).toBe("/ncs");
     });
 
-    it("tela inicial que ainda não existe: o primeiro destino que a pessoa pode abrir", () => {
-        expect(caminhoInicial("PENDENCIAS", ["EDITOR"])).toBe("/ncs");
-        expect(caminhoInicial("RELATORIOS", ["GERENTE", "ADMIN"])).toBe("/ncs");
+    it("as Pendências, que agora existem, e a tela que ainda não existe: o primeiro destino que a pessoa pode abrir", () => {
+        expect(caminhoInicial("PENDENCIAS", ["EDITOR"])).toBe("/pendencias");
+        expect(caminhoInicial("RELATORIOS", ["GERENTE", "ADMIN"])).toBe("/pendencias");
     });
 
     it("sem tela inicial e sem destino: a tela Eu", () => {
