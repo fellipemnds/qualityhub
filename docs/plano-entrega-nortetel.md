@@ -77,6 +77,8 @@ Capacidade ≈ 8 h/dia, ~32 h em 4 dias.
 
 ### Nível C: a lista de "conhecido e não resolvido" (a planilha cobre)
 
+O plano de cada item, depois do deploy, em fases e tarefas, com a comparação com o Figma: `docs/plano-nivel-c.md`.
+
 | Item                                                                                                  | No lugar                                               |
 | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
 | C4 inteira (feed, comentários, menções, Ctrl K, Tiptap)                                               | A conversa no canal de hoje, citando o código da NC    |
