@@ -173,6 +173,15 @@ describe("POST /nc/:id/comentarios", () => {
         expect(await prisma.comentario.count({ where: { naoConformidadeId: nc.id } })).toBe(0);
     });
 
+    it("a metade de um emoji (surrogate solto) responde 400, não 500: o jsonb a recusaria", async () => {
+        // Prepara
+        const { editor, nc } = await ncPublicada();
+
+        // Chama e confere
+        await chamar(editor, "POST", `/api/nc/${nc.id}/comentarios`, 400, { conteudo: doc("a\ud800") });
+        expect(await prisma.comentario.count()).toBe(0);
+    });
+
     it("o conteúdo acima do teto responde 400 e não grava (spec D-3)", async () => {
         // Prepara
         const { editor, nc } = await ncPublicada();
@@ -301,6 +310,19 @@ describe("DELETE /comentarios/:id", () => {
 
         // Chama e confere
         await chamar(aprovador, "DELETE", url, 403);
+        expect(await prisma.comentario.count()).toBe(1);
+    });
+
+    it("o autor que ficou só visualizador não exclui mais: 403 (resposta 1 do plano)", async () => {
+        // Prepara: o editor perde o papel de escrita depois de comentar
+        const { editor, url } = await comentarioDoEditor();
+        await prisma.usuarioPapel.deleteMany({ where: { usuarioId: editor.usuario.id } });
+        await prisma.usuarioPapel.create({
+            data: { usuarioId: editor.usuario.id, papel: "VISUALIZADOR", concedidoPorId: editor.usuario.id },
+        });
+
+        // Chama e confere
+        await chamar(editor, "DELETE", url, 403);
         expect(await prisma.comentario.count()).toBe(1);
     });
 
@@ -447,6 +469,8 @@ describe("GET /nc/:id/feed", () => {
         expect(linhas.length).toBeGreaterThan(0);
         expect(linhas.every((l) => l.tipo === "EVENTO" && l.evento?.registroId === contencao.id)).toBe(true);
         await chamar(editor, "GET", `/api/nc/${nc.id}/feed?item=${outra.id}`, 404);
+        await chamar(editor, "GET", `/api/nc/${nc.id}/feed?item=${outra.id}&tipo=COMENTARIOS`, 404);
+        expect(await feed(editor, nc.id, `&item=${contencao.id}&tipo=COMENTARIOS`)).toEqual([]);
     });
 
     it("tipo= separa os comentários dos eventos", async () => {

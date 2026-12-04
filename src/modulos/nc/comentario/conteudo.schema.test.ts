@@ -47,7 +47,11 @@ describe("conteudoSchema (o JSON do comentário, spec D-1 a D-3)", () => {
         expect(valido(conteudo)).toBe(false);
     });
 
-    it("recusa o caractere nulo, que o Postgres não grava", () => {
+    it("recusa o que o jsonb do Postgres não grava: o caractere nulo e a metade de um emoji (surrogate solto)", () => {
         expect(valido(doc(paragrafo("a\u0000b")))).toBe(false);
+        expect(valido(doc(paragrafo("a\ud800")))).toBe(false);
+        expect(valido(doc(paragrafo("fim\udc00")))).toBe(false);
+        // O emoji inteiro (os dois surrogates juntos) passa
+        expect(valido(doc(paragrafo("ok 👍")))).toBe(true);
     });
 });

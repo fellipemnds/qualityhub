@@ -108,7 +108,9 @@ export const comentarioService = {
 
         const limit = pedido ?? LIMITE_PADRAO_PAGINACAO;
         const pagina = { cursor, limit };
-        const eventos = tipo === "COMENTARIOS" ? [] : await eventosDaNC(prisma, ncId, pagina, item);
+        // Com o item, o eventosDaNC também o confere (404 se de fora da NC), mesmo pedindo só os comentários
+        const eventos =
+            tipo === "COMENTARIOS" && item === undefined ? [] : await eventosDaNC(prisma, ncId, pagina, item);
         // O comentário é da NC, não do item: com o filtro por item, só os eventos
         const comentarios =
             tipo === "EVENTOS" || item !== undefined
@@ -116,10 +118,14 @@ export const comentarioService = {
                 : await comentarioRepository.listarRaizesDaNC(prisma, ncId, pagina);
 
         const linhas = [
-            ...eventos.map((evento) => ({ tipo: "EVENTO" as const, id: evento.id, evento })),
+            ...(tipo === "COMENTARIOS" ? [] : eventos).map((evento) => ({
+                tipo: "EVENTO" as const,
+                id: evento.id,
+                evento,
+            })),
             ...comentarios.map((comentario) => ({ tipo: "COMENTARIO" as const, ...comentario })),
         ];
-        // A comparação simples do texto, a mesma do banco (C); o localeCompare ordenaria diferente e repetiria linha
+        // O < do JS, e nunca o localeCompare: para UUID minúsculo com os hífens no mesmo lugar, ele ordena como o banco
         linhas.sort((a, b) => (a.id < b.id ? 1 : -1));
 
         return paginar(linhas, limit);

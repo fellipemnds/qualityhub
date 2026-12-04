@@ -11,12 +11,13 @@ const NOS_POR_LISTA = 2000;
 
 const texto = z.strictObject({
     type: z.literal("text"),
-    // O caractere nulo não cabe num texto do Postgres (daria 500)
+    // O jsonb do Postgres recusa o caractere nulo e a metade de um emoji (o surrogate solto, que o JSON.stringify
+    // escreve como \ud800): os dois dariam 500 na gravação
     text: z
         .string()
         .min(1)
         .max(TEXTO_LONGO)
-        .refine((t) => !t.includes("\u0000"), "O texto tem um caractere inválido."),
+        .refine((t) => !t.includes("\u0000") && !/\p{Cs}/u.test(t), "O texto tem um caractere inválido."),
 });
 
 const paragrafo = z.strictObject({
