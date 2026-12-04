@@ -2,6 +2,7 @@ import type { EstadoRegistro } from "../../../compartilhado/entidades/estados.js
 import type { ClientePrisma } from "../../../compartilhado/prisma/tipos.js";
 import { LIMITE_PADRAO_PAGINACAO } from "../../../compartilhado/registro/paginacao-cursor.js";
 import type { Prisma } from "../../../generated/prisma/client.js";
+import type { EtapaNC } from "./calcular-etapa.js";
 import type { NCFiltrosListagemInput, NCRascunhoInput } from "./nc.schema.js";
 
 type FiltrosDaLista = Omit<NCFiltrosListagemInput, "cursor" | "limit">;
@@ -129,5 +130,38 @@ function ondeDaLista(atorId: string, filtros: FiltrosDaLista, hoje: Date): Prism
             : {}),
         origem: filtros.origem,
         detectadoEm: { gte: filtros.de, lte: filtros.ate },
+        ...(filtros.etapa ? { AND: [ONDE_DA_ETAPA[filtros.etapa]] } : {}),
     };
 }
+
+// A etapa como filtro do banco: a mesma regra do calcularEtapa (a guarda RN-21 só nos filhos, e o andamento das ações
+// depois de fechada), escrita de novo porque a etapa não é guardada. A trava é o teste "GET /nc?etapa" do
+// nc.routes.test.ts, que confere as nove contra a etapa calculada
+type Onde = Prisma.NaoConformidadeWhereInput;
+const naoTerminado = { notIn: ["FECHADO", "CANCELADO"] as EstadoRegistro[] };
+const classificada: Onde = { classificacoes: { some: { registro: { estado: "FECHADO" } } } };
+const investigada: Onde = {
+    AND: [
+        { investigacoes: { some: { registro: { estado: "FECHADO" } } } },
+        { investigacoes: { none: { registro: { estado: naoTerminado } } } },
+    ],
+};
+const semContencaoPendente: Onde = { contencoes: { none: { registro: { estado: naoTerminado } } } };
+const acaoEmAberto: Onde = { acoesCorretivas: { some: { registro: { estado: naoTerminado } } } };
+const verificacaoEmAberto: Onde = {
+    acoesCorretivas: { some: { verificacoes: { some: { registro: { estado: naoTerminado } } } } },
+};
+const pelosFilhos: Onde = { registro: { estado: { in: ["ABERTO", "CANCELADO"] as EstadoRegistro[] } } };
+const fechada: Onde = { registro: { estado: "FECHADO" } };
+
+const ONDE_DA_ETAPA: Record<EtapaNC, Onde> = {
+    RASCUNHO: { registro: { estado: "RASCUNHO" } },
+    AGUARDANDO_APROVACAO_FECHAMENTO: { registro: { estado: "EM_APROVACAO" } },
+    AGUARDANDO_CLASSIFICACAO: { ...pelosFilhos, NOT: classificada },
+    EM_INVESTIGACAO: { AND: [pelosFilhos, classificada, { NOT: investigada }] },
+    AGUARDANDO_CONTENCAO: { AND: [pelosFilhos, classificada, investigada, { NOT: semContencaoPendente }] },
+    PRONTA_PARA_FECHAMENTO: { AND: [pelosFilhos, classificada, investigada, semContencaoPendente] },
+    FECHADA_ACAO_EM_EXECUCAO: { AND: [fechada, acaoEmAberto] },
+    FECHADA_EM_VERIFICACAO: { AND: [fechada, { NOT: acaoEmAberto }, verificacaoEmAberto] },
+    CONCLUIDA: { AND: [fechada, { NOT: acaoEmAberto }, { NOT: verificacaoEmAberto }] },
+};

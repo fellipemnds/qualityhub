@@ -2,7 +2,6 @@ import { Plus, Search, TriangleAlert } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router";
 import {
-    type ContarNCParams,
     type ListarNC200ItensDaPaginaItem,
     type ListarNCParams,
     useContarNC,
@@ -14,44 +13,30 @@ import { EstadoDaTela, TelaDaConsulta } from "@/components/estado-da-tela";
 import { EtapaNC, IndicadoresDaNC } from "@/components/etapa-nc";
 import { AvatarDaPessoa } from "@/components/shell/avatar-da-pessoa";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { diaNaTela } from "@/lib/datas";
+import {
+    filtrado as algumFiltro,
+    type Filtros,
+    maisFiltrosLigados,
+    PERIODOS,
+    type Periodo,
+    parametros,
+    SEM_FILTRO,
+    semVisao,
+    type Visao,
+} from "@/lib/filtros-da-lista";
+import { ROTULO } from "@/lib/rotulos";
 import { useEu } from "@/lib/sessao";
 import { cn } from "@/lib/utils";
+import { type Opcao, PilulaDeEscolha, PilulaDeMaisFiltros } from "./pilulas-de-filtro";
 
 type NC = ListarNC200ItensDaPaginaItem;
-type Visao = "todas" | "minhas" | "vencidas";
-type Filtros = { busca: string; setorId: string; semAprovador: boolean };
-
-const SEM_FILTRO: Filtros = { busca: "", setorId: "", semAprovador: false };
-
 const VISOES: { valor: Visao; rotulo: string }[] = [
     { valor: "todas", rotulo: "Todas" },
     { valor: "minhas", rotulo: "Minhas" },
     { valor: "vencidas", rotulo: "Vencidas" },
 ];
-
-// Os filtros, os mesmos no GET /nc e no GET /nc/contagens; o filtro vazio não vai
-function semVisao(filtros: Filtros): ContarNCParams {
-    return {
-        busca: filtros.busca || undefined,
-        setorId: filtros.setorId ? Number(filtros.setorId) : undefined,
-        semAprovador: filtros.semAprovador ? "true" : undefined,
-    };
-}
-
-// O que vai para o GET /nc, sem o cursor: a visão vira o minhas ou o vencido
-function parametros(visao: Visao, filtros: Filtros): ListarNCParams {
-    return {
-        ...semVisao(filtros),
-        minhas: visao === "minhas" ? "true" : undefined,
-        vencido: visao === "vencidas" ? "true" : undefined,
-        limit: POR_PAGINA,
-    };
-}
 
 const POR_PAGINA = 25;
 
@@ -60,10 +45,10 @@ const COLUNAS =
     "md:grid md:grid-cols-[8.5rem_minmax(10rem,1fr)_8rem_minmax(0,15rem)_minmax(0,9rem)_5.5rem_6rem] md:gap-4";
 
 // T-04 Lista de NCs (ui-ux.md §7.2, decisão (f) da B2): as visões Todas, Minhas e Vencidas, a busca por código ou
-// título, o setor e o "sem aprovador" (B4), e o "Carregar mais". Trocar a visão ou um filtro volta à primeira página.
-// O setor e os responsáveis (o "Com quem") vêm no item (3.1, B39); as contagens, do GET /nc/contagens (3.2).
-// shortcut: sem os filtros de estado, origem, classificação, período e etapa (C-3, 3.3); a API já filtra estado, origem,
-// classificação e período, falta só a tela
+// título, as pílulas (Estado, Etapa, Setor e Mais filtros: origem, período e "sem aprovador"; 3.3) e o "Carregar
+// mais". Trocar a visão ou um filtro volta à primeira página. O setor e os responsáveis (o "Com quem") vêm no item
+// (3.1, B39); as contagens, do GET /nc/contagens (3.2). shortcut: sem o filtro de classificação, que a API já aceita;
+// entra se a analista pedir
 export function PaginaNCs() {
     const eu = useEu();
     const [visao, setVisao] = useState<Visao>("todas");
@@ -85,10 +70,10 @@ export function PaginaNCs() {
         setCursores([undefined]);
     }
 
-    const params = parametros(visao, filtros);
+    const params = parametros(visao, filtros, POR_PAGINA);
     const consultaDasContagens = useContarNC(semVisao(filtros));
     const contagens = consultaDasContagens.data?.status === 200 ? consultaDasContagens.data.data : undefined;
-    const filtrado = filtros.busca !== "" || filtros.setorId !== "" || filtros.semAprovador;
+    const filtrado = algumFiltro(filtros);
 
     return (
         <section aria-labelledby="titulo-ncs">
@@ -156,30 +141,54 @@ export function PaginaNCs() {
                         />
                     </form>
                 </search>
-                <Select
-                    value={filtros.setorId || "todos"}
-                    onValueChange={(valor) => filtrar({ setorId: valor === "todos" ? "" : valor })}
-                >
-                    <SelectTrigger className="w-full sm:w-56" aria-label="Setor">
-                        <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                        <SelectItem value="todos">Todos os setores</SelectItem>
-                        {setores.data?.status === 200 &&
-                            setores.data.data.map((setor) => (
-                                <SelectItem key={setor.id} value={String(setor.id)}>
-                                    {setor.nome}
-                                </SelectItem>
-                            ))}
-                    </SelectContent>
-                </Select>
-                <div className="flex min-h-11 items-center gap-2">
-                    <Checkbox
-                        id="sem-aprovador"
-                        checked={filtros.semAprovador}
-                        onCheckedChange={(marcado) => filtrar({ semAprovador: marcado === true })}
+                <div className="-mx-4 flex gap-2 overflow-x-auto px-4 py-1.5 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
+                    <PilulaDeEscolha
+                        nome="Estado"
+                        tudo="Todos os estados"
+                        valor={filtros.estado}
+                        opcoes={opcoesDe(ROTULO.estado)}
+                        aoMudar={(estado) => filtrar({ estado })}
                     />
-                    <Label htmlFor="sem-aprovador">Sem aprovador</Label>
+                    <PilulaDeEscolha
+                        nome="Etapa"
+                        tudo="Todas as etapas"
+                        valor={filtros.etapa}
+                        opcoes={opcoesDe(ROTULO.etapa)}
+                        aoMudar={(etapa) => filtrar({ etapa })}
+                    />
+                    <PilulaDeEscolha
+                        nome="Setor"
+                        tudo="Todos os setores"
+                        valor={filtros.setorId}
+                        opcoes={
+                            setores.data?.status === 200
+                                ? setores.data.data.map((setor) => ({ valor: String(setor.id), rotulo: setor.nome }))
+                                : []
+                        }
+                        aoMudar={(setorId) => filtrar({ setorId })}
+                    />
+                    <PilulaDeMaisFiltros
+                        ligados={maisFiltrosLigados(filtros)}
+                        aoLimpar={() => filtrar({ origem: "", periodo: "", semAprovador: false })}
+                        secoes={[
+                            {
+                                nome: "Origem",
+                                tudo: "Todas as origens",
+                                valor: filtros.origem,
+                                opcoes: opcoesDe(ROTULO.origem),
+                                aoMudar: (origem) => filtrar({ origem: origem as Filtros["origem"] }),
+                            },
+                            {
+                                nome: "Detectada nos",
+                                tudo: "Qualquer data",
+                                valor: filtros.periodo,
+                                opcoes: opcoesDe(PERIODOS),
+                                aoMudar: (periodo) => filtrar({ periodo: periodo as Periodo | "" }),
+                            },
+                        ]}
+                        semAprovador={filtros.semAprovador}
+                        aoMudarSemAprovador={(semAprovador) => filtrar({ semAprovador })}
+                    />
                 </div>
             </div>
             <div className="mt-4" role="tabpanel">
@@ -296,6 +305,11 @@ function PaginaDaLista({
             }}
         </TelaDaConsulta>
     );
+}
+
+// As opções de uma pílula a partir do mapa de rótulos, na ordem dele
+function opcoesDe<V extends string>(rotulos: Record<V, string>): Opcao<V>[] {
+    return (Object.entries(rotulos) as [V, string][]).map(([valor, rotulo]) => ({ valor, rotulo }));
 }
 
 // "38 abertas · ⚠ 3 com prazo vencido": o estado da fila, sem os filtros (ui-ux.md §7.2)

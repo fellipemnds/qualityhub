@@ -853,6 +853,7 @@ export type ListarNCParams = {
   ate?: string;
   minhas?: string;
   classificacao?: ListarNCClassificacao;
+  etapa?: ListarNCEtapa;
   /**
    * @minLength 1
    * @maxLength 200
@@ -901,6 +902,21 @@ export type ListarNCClassificacao = typeof ListarNCClassificacao[keyof typeof Li
 export const ListarNCClassificacao = {
   MAIOR: 'MAIOR',
   MENOR: 'MENOR',
+} as const;
+
+export type ListarNCEtapa = typeof ListarNCEtapa[keyof typeof ListarNCEtapa];
+
+
+export const ListarNCEtapa = {
+  RASCUNHO: 'RASCUNHO',
+  AGUARDANDO_APROVACAO_FECHAMENTO: 'AGUARDANDO_APROVACAO_FECHAMENTO',
+  AGUARDANDO_CLASSIFICACAO: 'AGUARDANDO_CLASSIFICACAO',
+  EM_INVESTIGACAO: 'EM_INVESTIGACAO',
+  AGUARDANDO_CONTENCAO: 'AGUARDANDO_CONTENCAO',
+  PRONTA_PARA_FECHAMENTO: 'PRONTA_PARA_FECHAMENTO',
+  FECHADA_ACAO_EM_EXECUCAO: 'FECHADA_ACAO_EM_EXECUCAO',
+  FECHADA_EM_VERIFICACAO: 'FECHADA_EM_VERIFICACAO',
+  CONCLUIDA: 'CONCLUIDA',
 } as const;
 
 export type ListarNC200ItensDaPaginaItemTipo = typeof ListarNC200ItensDaPaginaItemTipo[keyof typeof ListarNC200ItensDaPaginaItemTipo];
@@ -1889,6 +1905,7 @@ export type ContarNCParams = {
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$ */
   ate?: string;
   classificacao?: ContarNCClassificacao;
+  etapa?: ContarNCEtapa;
   /**
    * @minLength 1
    * @maxLength 200
@@ -1929,6 +1946,21 @@ export type ContarNCClassificacao = typeof ContarNCClassificacao[keyof typeof Co
 export const ContarNCClassificacao = {
   MAIOR: 'MAIOR',
   MENOR: 'MENOR',
+} as const;
+
+export type ContarNCEtapa = typeof ContarNCEtapa[keyof typeof ContarNCEtapa];
+
+
+export const ContarNCEtapa = {
+  RASCUNHO: 'RASCUNHO',
+  AGUARDANDO_APROVACAO_FECHAMENTO: 'AGUARDANDO_APROVACAO_FECHAMENTO',
+  AGUARDANDO_CLASSIFICACAO: 'AGUARDANDO_CLASSIFICACAO',
+  EM_INVESTIGACAO: 'EM_INVESTIGACAO',
+  AGUARDANDO_CONTENCAO: 'AGUARDANDO_CONTENCAO',
+  PRONTA_PARA_FECHAMENTO: 'PRONTA_PARA_FECHAMENTO',
+  FECHADA_ACAO_EM_EXECUCAO: 'FECHADA_ACAO_EM_EXECUCAO',
+  FECHADA_EM_VERIFICACAO: 'FECHADA_EM_VERIFICACAO',
+  CONCLUIDA: 'CONCLUIDA',
 } as const;
 
 export type ContarNC200Visoes = {

@@ -10,6 +10,7 @@ import {
     diaDaquiA,
     executarAcao,
     fecharNC,
+    investigacaoAberta,
     ncAbertaSemAprovador,
     ncProntaParaFechar,
     ncPublicada,
@@ -22,6 +23,7 @@ import { levarAcaoCorretivaAte } from "../../../testes/levar-ate/acao-corretiva.
 import { levarInvestigacaoAte } from "../../../testes/levar-ate/investigacao.js";
 import { levarNCAte } from "../../../testes/levar-ate/nc.js";
 import { levarVerificacaoAte } from "../../../testes/levar-ate/verificacao.js";
+import { EtapaNC } from "./calcular-etapa.js";
 
 const ID_INEXISTENTE = "00000000-0000-0000-0000-000000000000";
 
@@ -589,6 +591,66 @@ describe("GET /nc/contagens", () => {
 
         // Chama e confere
         await chamar(semPapel, "GET", "/api/nc/contagens", 403);
+    });
+});
+
+describe("GET /nc?etapa: o filtro diz o mesmo que a etapa calculada (3.3)", () => {
+    // A regra da etapa está em dois lugares: no calcularEtapa e, para o filtro, no banco. Esta conferência é a trava:
+    // para cada uma das nove etapas, o filtro devolve exatamente as NCs em que a lista calcula aquela etapa. E as
+    // etapas do cenário são as esperadas, para provar que ele chegou aonde devia
+    async function conferirFiltroDeEtapa(quem: Awaited<ReturnType<typeof loginComo>>, esperadas: string[]) {
+        const todas: { id: string; etapa: string }[] = (await chamar(quem, "GET", "/api/nc?limit=100", 200))
+            .itensDaPagina;
+        expect([...new Set(todas.map((nc) => nc.etapa))].sort()).toEqual([...esperadas].sort());
+        for (const etapa of Object.values(EtapaNC)) {
+            const filtradas = (await chamar(quem, "GET", `/api/nc?etapa=${etapa}&limit=100`, 200)).itensDaPagina;
+            expect(
+                filtradas.map((nc: { id: string }) => nc.id),
+                etapa,
+            ).toEqual(todas.filter((nc) => nc.etapa === etapa).map((nc) => nc.id));
+        }
+    }
+
+    it("o rascunho e a publicada sem classificação", async () => {
+        const { editor } = await ncPublicada();
+        await chamar(editor, "POST", "/api/nc", 201, { titulo: "NC que fica em rascunho" });
+
+        await conferirFiltroDeEtapa(editor, ["RASCUNHO", "AGUARDANDO_CLASSIFICACAO"]);
+    });
+
+    it("em investigação", async () => {
+        const cenario = await investigacaoAberta();
+        await classificarNC(cenario);
+
+        await conferirFiltroDeEtapa(cenario.editor, ["EM_INVESTIGACAO"]);
+    });
+
+    it("pronta, depois aguardando contenção", async () => {
+        const { editor, nc } = await ncProntaParaFechar();
+        await conferirFiltroDeEtapa(editor, ["PRONTA_PARA_FECHAMENTO"]);
+
+        const contencao = await chamar(editor, "POST", `/api/nc/${nc.id}/contencoes`, 201, {
+            descricao: "Separar as peças da linha 2 para inspeção.",
+        });
+        await chamar(editor, "POST", `/api/contencoes/${contencao.id}/publicar`, 200);
+        await conferirFiltroDeEtapa(editor, ["AGUARDANDO_CONTENCAO"]);
+    });
+
+    it("do envio à conclusão: aguardando aprovação, ação em execução, em verificação e concluída", async () => {
+        const cenario = await ncProntaParaFechar();
+        const { editor, aprovador, nc } = cenario;
+        await chamar(editor, "PATCH", `/api/nc/${nc.id}`, 200, CAMPOS_DO_ENVIO);
+        await chamar(editor, "POST", `/api/nc/${nc.id}/submeter`, 200);
+        await conferirFiltroDeEtapa(editor, ["AGUARDANDO_APROVACAO_FECHAMENTO"]);
+
+        await chamar(aprovador, "POST", `/api/nc/${nc.id}/decidir`, 200, { decisao: "APROVADO" });
+        await conferirFiltroDeEtapa(editor, ["FECHADA_ACAO_EM_EXECUCAO"]);
+
+        const { verificacao } = await executarAcao(cenario);
+        await conferirFiltroDeEtapa(editor, ["FECHADA_EM_VERIFICACAO"]);
+
+        await concluirVerificacao(cenario, verificacao.id, "EFICAZ");
+        await conferirFiltroDeEtapa(editor, ["CONCLUIDA"]);
     });
 });
 

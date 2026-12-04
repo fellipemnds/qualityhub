@@ -2520,6 +2520,25 @@
           {
             "schema": {
               "type": "string",
+              "enum": [
+                "RASCUNHO",
+                "AGUARDANDO_APROVACAO_FECHAMENTO",
+                "AGUARDANDO_CLASSIFICACAO",
+                "EM_INVESTIGACAO",
+                "AGUARDANDO_CONTENCAO",
+                "PRONTA_PARA_FECHAMENTO",
+                "FECHADA_ACAO_EM_EXECUCAO",
+                "FECHADA_EM_VERIFICACAO",
+                "CONCLUIDA"
+              ]
+            },
+            "in": "query",
+            "name": "etapa",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
               "minLength": 1,
               "maxLength": 200
             },
@@ -5298,6 +5317,25 @@
             },
             "in": "query",
             "name": "classificacao",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "RASCUNHO",
+                "AGUARDANDO_APROVACAO_FECHAMENTO",
+                "AGUARDANDO_CLASSIFICACAO",
+                "EM_INVESTIGACAO",
+                "AGUARDANDO_CONTENCAO",
+                "PRONTA_PARA_FECHAMENTO",
+                "FECHADA_ACAO_EM_EXECUCAO",
+                "FECHADA_EM_VERIFICACAO",
+                "CONCLUIDA"
+              ]
+            },
+            "in": "query",
+            "name": "etapa",
             "required": false
           },
           {

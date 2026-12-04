@@ -52,6 +52,8 @@ export const ncFiltrosListagemSchema = z
         ate: diaDeCalendario().optional(),
         minhas: z.stringbool().optional(),
         classificacao: z.enum(ClassificacaoNC).optional(),
+        // A etapa calculada (fluxo-app.md §4), no banco pela mesma regra (ONDE_DA_ETAPA, com a trava no teste)
+        etapa: z.enum(EtapaNC).optional(),
         // Os filtros da T-04 (B4): a busca olha o título e o código; o vencido é a regra do indicador prazoVencido
         busca: z.string().trim().min(1).max(TEXTO_CURTO).optional(),
         setorId: z.coerce.number().int().positive().optional(),
