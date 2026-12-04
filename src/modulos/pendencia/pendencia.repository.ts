@@ -7,7 +7,7 @@ const NC = { select: { id: true, titulo: true, registro: { select: { codigo: tru
 
 // O item e a NC dele, por qualquer um dos seis tipos (a Verificação chega à NC pela ação corretiva), e o prazo de quem
 // tem um (a ação corretiva e a verificação)
-const COMO_ITEM = {
+export const COMO_ITEM = {
     id: true,
     tipo: true,
     codigo: true,

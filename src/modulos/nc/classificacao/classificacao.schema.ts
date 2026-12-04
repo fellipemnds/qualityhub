@@ -37,11 +37,6 @@ export const classificacaoRespostaSchema = z.object({
     justificativa: z.string().nullable(),
 });
 
-// O detalhe traz também o motivo da última reprovação (L7, D5)
-export const classificacaoDetalheRespostaSchema = classificacaoRespostaSchema.extend({
-    ultimoMotivoReprovacao: z.string().nullable(),
-});
-
 // Os filtros da lista, com a paginação por cursor (L4): a mesma da lista de NCs
 export const classificacaoFiltrosListagemSchema = z
     .object({

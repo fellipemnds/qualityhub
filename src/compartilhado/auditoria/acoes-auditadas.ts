@@ -16,7 +16,8 @@ export type AcaoAuditada =
     | "REABRIR"
     | "FINALIZAR_EXECUCAO"
     | "GERAR_VERIFICACAO"
-    | "CONCLUIR_VERIFICACAO"
+    // O fechamento de um item sem portão (a Verificação, a Classificação, Q22)
+    | "CONCLUIR"
     // Atribuições
     | "ADICIONAR_COLABORADORES"
     | "REMOVER_COLABORADORES"

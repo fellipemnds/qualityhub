@@ -114,21 +114,6 @@ describe("GET /classificacoes", () => {
 });
 
 describe("GET /classificacoes/:id", () => {
-    it("traz o motivo da última reprovação, para o colaborador saber o que corrigir (L7)", async () => {
-        // Prepara
-        const { aprovador, qa, classificacao } = await levarClassificacaoAte("EM_APROVACAO");
-        await chamar(qa, "POST", `/api/classificacoes/${classificacao.id}/decidir`, 200, {
-            decisao: "REPROVADO",
-            motivo: "Faltou detalhar o que foi feito.",
-        });
-
-        // Chama
-        const resposta = await chamar(aprovador, "GET", `/api/classificacoes/${classificacao.id}`, 200);
-
-        // Confere
-        expect(resposta).toMatchObject({ ultimoMotivoReprovacao: "Faltou detalhar o que foi feito." });
-    });
-
     it("não expõe o portaoAtual, detalhe interno do ciclo de vida (D2)", async () => {
         // Prepara
         const { aprovador, classificacao } = await levarClassificacaoAte("RASCUNHO");
@@ -153,14 +138,53 @@ describe("GET /classificacoes/:id", () => {
     });
 });
 
-describe("POST /classificacoes/:id/retirar", () => {
-    it("quem classificou retira da aprovação (RN-48, RN-20)", async () => {
+// Sem portão (Q22): quem classificou conclui direto, e a classificação nasce e fica sem aprovador
+describe("POST /classificacoes/:id/concluir", () => {
+    it("quem classificou conclui, sem aprovação, e o histórico registra quem concluiu", async () => {
         // Prepara
-        const { aprovador, classificacao } = await levarClassificacaoAte("EM_APROVACAO");
+        const { aprovador, classificacao } = await levarClassificacaoAte("ABERTO");
 
-        // Chama e confere
-        expect(await chamar(aprovador, "POST", `/api/classificacoes/${classificacao.id}/retirar`, 200)).toMatchObject({
+        // Chama
+        const resposta = await chamar(aprovador, "POST", `/api/classificacoes/${classificacao.id}/concluir`, 200);
+
+        // Confere
+        expect(resposta).toMatchObject({ estado: "FECHADO", valor: "MAIOR" });
+        expect(
+            await prisma.auditoria.findFirst({ where: { entidadeId: classificacao.id, acao: "CONCLUIR" } }),
+        ).toMatchObject({ usuarioId: aprovador.usuario.id });
+        expect(await prisma.aprovacao.count({ where: { registroId: classificacao.id } })).toBe(0);
+    });
+
+    it("recusa concluir sem o valor, que a NC precisa para fechar (400)", async () => {
+        // Prepara
+        const { aprovador, classificacao } = await levarClassificacaoAte("ABERTO");
+        await chamar(aprovador, "PATCH", `/api/classificacoes/${classificacao.id}`, 200, { valor: null });
+
+        // Chama
+        const resposta = await chamar(aprovador, "POST", `/api/classificacoes/${classificacao.id}/concluir`, 400);
+
+        // Confere
+        expect(resposta).toMatchObject({ mensagem: "Dados inválidos" });
+        expect(await chamar(aprovador, "GET", `/api/classificacoes/${classificacao.id}`, 200)).toMatchObject({
             estado: "ABERTO",
         });
+    });
+
+    it("nasce sem aprovador, mesmo com a NC tendo um, e não aceita um depois", async () => {
+        // Prepara: a NC do cenário tem o aprovador; quem classifica é o gerente
+        const { gerente, aprovador, nc } = await ncPublicada();
+
+        // Chama
+        const classificacao = await chamar(gerente, "POST", `/api/nc/${nc.id}/classificacoes`, 201, {
+            valor: "MAIOR",
+            justificativa: "Vazamento afeta a segurança operacional da linha 2.",
+        });
+        const recusa = await chamar(gerente, "PUT", `/api/registros/${classificacao.id}/aprovador`, 409, {
+            usuarioId: aprovador.usuario.id,
+        });
+
+        // Confere
+        expect(await prisma.atribuicao.count({ where: { registroId: classificacao.id, funcao: "APROVADOR" } })).toBe(0);
+        expect(recusa).toEqual({ mensagem: "Este item não passa por aprovação: não tem aprovador." });
     });
 });

@@ -853,6 +853,18 @@ export type ListarNCParams = {
   ate?: string;
   minhas?: string;
   classificacao?: ListarNCClassificacao;
+  /**
+   * @minLength 1
+   * @maxLength 200
+   */
+  busca?: string;
+  /**
+   * @maximum 9007199254740991
+   * @exclusiveMinimum 0
+   */
+  setorId?: number;
+  semAprovador?: string;
+  vencido?: string;
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   cursor?: string;
   /**
@@ -1529,6 +1541,51 @@ export type RetirarNC200 = {
 };
 
 export type RetirarNC4xx = {
+  mensagem: string;
+  error?: unknown;
+};
+
+export type HistoricoNCParams = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  cursor?: string;
+  /**
+   * @maximum 100
+   * @exclusiveMinimum 0
+   */
+  limit?: number;
+};
+
+export type HistoricoNC200ItensDaPaginaItemTipo = typeof HistoricoNC200ItensDaPaginaItemTipo[keyof typeof HistoricoNC200ItensDaPaginaItemTipo];
+
+
+export const HistoricoNC200ItensDaPaginaItemTipo = {
+  NAO_CONFORMIDADE: 'NAO_CONFORMIDADE',
+  CLASSIFICACAO: 'CLASSIFICACAO',
+  CONTENCAO: 'CONTENCAO',
+  INVESTIGACAO: 'INVESTIGACAO',
+  ACAO_CORRETIVA: 'ACAO_CORRETIVA',
+  VERIFICACAO: 'VERIFICACAO',
+} as const;
+
+export type HistoricoNC200ItensDaPaginaItem = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  registradoEm: string;
+  acao: string;
+  tipo: HistoricoNC200ItensDaPaginaItemTipo;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  registroId: string;
+  /** @nullable */
+  codigo: string | null;
+  pessoa: string;
+};
+
+export type HistoricoNC200 = {
+  itensDaPagina: HistoricoNC200ItensDaPaginaItem[];
+  proximoCursor: string | null;
+};
+
+export type HistoricoNC4xx = {
   mensagem: string;
   error?: unknown;
 };
@@ -2752,8 +2809,6 @@ export type BuscarPorIdClassificacao200 = {
   valor: BuscarPorIdClassificacao200Valor;
   /** @nullable */
   justificativa: string | null;
-  /** @nullable */
-  ultimoMotivoReprovacao: string | null;
 };
 
 export type BuscarPorIdClassificacao4xx = {
@@ -2815,10 +2870,10 @@ export type PublicarClassificacao4xx = {
   error?: unknown;
 };
 
-export type SubmeterClassificacao200Tipo = typeof SubmeterClassificacao200Tipo[keyof typeof SubmeterClassificacao200Tipo];
+export type ConcluirClassificacao200Tipo = typeof ConcluirClassificacao200Tipo[keyof typeof ConcluirClassificacao200Tipo];
 
 
-export const SubmeterClassificacao200Tipo = {
+export const ConcluirClassificacao200Tipo = {
   NAO_CONFORMIDADE: 'NAO_CONFORMIDADE',
   CLASSIFICACAO: 'CLASSIFICACAO',
   CONTENCAO: 'CONTENCAO',
@@ -2827,10 +2882,10 @@ export const SubmeterClassificacao200Tipo = {
   VERIFICACAO: 'VERIFICACAO',
 } as const;
 
-export type SubmeterClassificacao200Estado = typeof SubmeterClassificacao200Estado[keyof typeof SubmeterClassificacao200Estado];
+export type ConcluirClassificacao200Estado = typeof ConcluirClassificacao200Estado[keyof typeof ConcluirClassificacao200Estado];
 
 
-export const SubmeterClassificacao200Estado = {
+export const ConcluirClassificacao200Estado = {
   RASCUNHO: 'RASCUNHO',
   ABERTO: 'ABERTO',
   EM_APROVACAO: 'EM_APROVACAO',
@@ -2838,155 +2893,33 @@ export const SubmeterClassificacao200Estado = {
   CANCELADO: 'CANCELADO',
 } as const;
 
-export type SubmeterClassificacao200Valor = typeof SubmeterClassificacao200Valor[keyof typeof SubmeterClassificacao200Valor] | null;
+export type ConcluirClassificacao200Valor = typeof ConcluirClassificacao200Valor[keyof typeof ConcluirClassificacao200Valor] | null;
 
 
-export const SubmeterClassificacao200Valor = {
+export const ConcluirClassificacao200Valor = {
   MAIOR: 'MAIOR',
   MENOR: 'MENOR',
 } as const;
 
-export type SubmeterClassificacao200 = {
+export type ConcluirClassificacao200 = {
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   id: string;
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   criadoPorId: string;
-  tipo: SubmeterClassificacao200Tipo;
-  estado: SubmeterClassificacao200Estado;
+  tipo: ConcluirClassificacao200Tipo;
+  estado: ConcluirClassificacao200Estado;
   /** @nullable */
   codigo: string | null;
   criadoEm: string;
   atualizadoEm: string;
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   naoConformidadeId: string;
-  valor: SubmeterClassificacao200Valor;
+  valor: ConcluirClassificacao200Valor;
   /** @nullable */
   justificativa: string | null;
 };
 
-export type SubmeterClassificacao4xx = {
-  mensagem: string;
-  error?: unknown;
-};
-
-export type RetirarClassificacao200Tipo = typeof RetirarClassificacao200Tipo[keyof typeof RetirarClassificacao200Tipo];
-
-
-export const RetirarClassificacao200Tipo = {
-  NAO_CONFORMIDADE: 'NAO_CONFORMIDADE',
-  CLASSIFICACAO: 'CLASSIFICACAO',
-  CONTENCAO: 'CONTENCAO',
-  INVESTIGACAO: 'INVESTIGACAO',
-  ACAO_CORRETIVA: 'ACAO_CORRETIVA',
-  VERIFICACAO: 'VERIFICACAO',
-} as const;
-
-export type RetirarClassificacao200Estado = typeof RetirarClassificacao200Estado[keyof typeof RetirarClassificacao200Estado];
-
-
-export const RetirarClassificacao200Estado = {
-  RASCUNHO: 'RASCUNHO',
-  ABERTO: 'ABERTO',
-  EM_APROVACAO: 'EM_APROVACAO',
-  FECHADO: 'FECHADO',
-  CANCELADO: 'CANCELADO',
-} as const;
-
-export type RetirarClassificacao200Valor = typeof RetirarClassificacao200Valor[keyof typeof RetirarClassificacao200Valor] | null;
-
-
-export const RetirarClassificacao200Valor = {
-  MAIOR: 'MAIOR',
-  MENOR: 'MENOR',
-} as const;
-
-export type RetirarClassificacao200 = {
-  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  id: string;
-  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  criadoPorId: string;
-  tipo: RetirarClassificacao200Tipo;
-  estado: RetirarClassificacao200Estado;
-  /** @nullable */
-  codigo: string | null;
-  criadoEm: string;
-  atualizadoEm: string;
-  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  naoConformidadeId: string;
-  valor: RetirarClassificacao200Valor;
-  /** @nullable */
-  justificativa: string | null;
-};
-
-export type RetirarClassificacao4xx = {
-  mensagem: string;
-  error?: unknown;
-};
-
-export type DecidirClassificacaoBodyDecisao = typeof DecidirClassificacaoBodyDecisao[keyof typeof DecidirClassificacaoBodyDecisao];
-
-
-export const DecidirClassificacaoBodyDecisao = {
-  APROVADO: 'APROVADO',
-  REPROVADO: 'REPROVADO',
-} as const;
-
-export type DecidirClassificacaoBody = {
-  decisao: DecidirClassificacaoBodyDecisao;
-  /** @maxLength 5000 */
-  motivo?: string;
-};
-
-export type DecidirClassificacao200Tipo = typeof DecidirClassificacao200Tipo[keyof typeof DecidirClassificacao200Tipo];
-
-
-export const DecidirClassificacao200Tipo = {
-  NAO_CONFORMIDADE: 'NAO_CONFORMIDADE',
-  CLASSIFICACAO: 'CLASSIFICACAO',
-  CONTENCAO: 'CONTENCAO',
-  INVESTIGACAO: 'INVESTIGACAO',
-  ACAO_CORRETIVA: 'ACAO_CORRETIVA',
-  VERIFICACAO: 'VERIFICACAO',
-} as const;
-
-export type DecidirClassificacao200Estado = typeof DecidirClassificacao200Estado[keyof typeof DecidirClassificacao200Estado];
-
-
-export const DecidirClassificacao200Estado = {
-  RASCUNHO: 'RASCUNHO',
-  ABERTO: 'ABERTO',
-  EM_APROVACAO: 'EM_APROVACAO',
-  FECHADO: 'FECHADO',
-  CANCELADO: 'CANCELADO',
-} as const;
-
-export type DecidirClassificacao200Valor = typeof DecidirClassificacao200Valor[keyof typeof DecidirClassificacao200Valor] | null;
-
-
-export const DecidirClassificacao200Valor = {
-  MAIOR: 'MAIOR',
-  MENOR: 'MENOR',
-} as const;
-
-export type DecidirClassificacao200 = {
-  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  id: string;
-  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  criadoPorId: string;
-  tipo: DecidirClassificacao200Tipo;
-  estado: DecidirClassificacao200Estado;
-  /** @nullable */
-  codigo: string | null;
-  criadoEm: string;
-  atualizadoEm: string;
-  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  naoConformidadeId: string;
-  valor: DecidirClassificacao200Valor;
-  /** @nullable */
-  justificativa: string | null;
-};
-
-export type DecidirClassificacao4xx = {
+export type ConcluirClassificacao4xx = {
   mensagem: string;
   error?: unknown;
 };
@@ -4969,6 +4902,58 @@ export type RemoverAnexo4xx = {
   error?: unknown;
 };
 
+export type OQueFalta200Acao = typeof OQueFalta200Acao[keyof typeof OQueFalta200Acao] | null;
+
+
+export const OQueFalta200Acao = {
+  PUBLICAR: 'PUBLICAR',
+  SUBMETER: 'SUBMETER',
+  FINALIZAR_EXECUCAO: 'FINALIZAR_EXECUCAO',
+  CONCLUIR: 'CONCLUIR',
+} as const;
+
+export type OQueFalta200GuardaItemRequisito = typeof OQueFalta200GuardaItemRequisito[keyof typeof OQueFalta200GuardaItemRequisito];
+
+
+export const OQueFalta200GuardaItemRequisito = {
+  PLANOS_APROVADOS: 'PLANOS_APROVADOS',
+  HIPOTESES_COMPLETAS: 'HIPOTESES_COMPLETAS',
+  CAUSA_DIRETA_DEFINIDA: 'CAUSA_DIRETA_DEFINIDA',
+} as const;
+
+export type OQueFalta200GuardaItemPendentesItem = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  /** @nullable */
+  codigo: string | null;
+};
+
+export type OQueFalta200GuardaItem = {
+  requisito: OQueFalta200GuardaItemRequisito;
+  atendido: boolean;
+  mensagem: string;
+  pendentes: OQueFalta200GuardaItemPendentesItem[];
+};
+
+export type OQueFalta200CamposItem = {
+  code: string;
+  path: (string | number)[];
+  message: string;
+  [key: string]: unknown;
+};
+
+export type OQueFalta200 = {
+  acao: OQueFalta200Acao;
+  semAprovador: boolean;
+  guarda: OQueFalta200GuardaItem[];
+  campos: OQueFalta200CamposItem[];
+};
+
+export type OQueFalta4xx = {
+  mensagem: string;
+  error?: unknown;
+};
+
 export type ListarPendencias200ItensItemTipo = typeof ListarPendencias200ItensItemTipo[keyof typeof ListarPendencias200ItensItemTipo];
 
 
@@ -5048,6 +5033,120 @@ export type ListarPendencias200 = {
 };
 
 export type ListarPendencias4xx = {
+  mensagem: string;
+  error?: unknown;
+};
+
+export type RelatorioNcsAbertas200PorSetorItem = {
+  setorId: number | null;
+  /** @nullable */
+  setor: string | null;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  quantidade: number;
+};
+
+export type RelatorioNcsAbertas200PorOrigemItemOrigem = typeof RelatorioNcsAbertas200PorOrigemItemOrigem[keyof typeof RelatorioNcsAbertas200PorOrigemItemOrigem] | null;
+
+
+export const RelatorioNcsAbertas200PorOrigemItemOrigem = {
+  AUDITORIA_INTERNA: 'AUDITORIA_INTERNA',
+  AUDITORIA_EXTERNA: 'AUDITORIA_EXTERNA',
+  OPERACAO: 'OPERACAO',
+  RECLAMACAO_CLIENTE: 'RECLAMACAO_CLIENTE',
+} as const;
+
+export type RelatorioNcsAbertas200PorOrigemItem = {
+  origem: RelatorioNcsAbertas200PorOrigemItemOrigem;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  quantidade: number;
+};
+
+export type RelatorioNcsAbertas200 = {
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  total: number;
+  porSetor: RelatorioNcsAbertas200PorSetorItem[];
+  porOrigem: RelatorioNcsAbertas200PorOrigemItem[];
+};
+
+export type RelatorioNcsAbertas4xx = {
+  mensagem: string;
+  error?: unknown;
+};
+
+export type RelatorioAtrasados200ItensItemRegistroTipo = typeof RelatorioAtrasados200ItensItemRegistroTipo[keyof typeof RelatorioAtrasados200ItensItemRegistroTipo];
+
+
+export const RelatorioAtrasados200ItensItemRegistroTipo = {
+  NAO_CONFORMIDADE: 'NAO_CONFORMIDADE',
+  CLASSIFICACAO: 'CLASSIFICACAO',
+  CONTENCAO: 'CONTENCAO',
+  INVESTIGACAO: 'INVESTIGACAO',
+  ACAO_CORRETIVA: 'ACAO_CORRETIVA',
+  VERIFICACAO: 'VERIFICACAO',
+} as const;
+
+export type RelatorioAtrasados200ItensItemRegistroEstado = typeof RelatorioAtrasados200ItensItemRegistroEstado[keyof typeof RelatorioAtrasados200ItensItemRegistroEstado];
+
+
+export const RelatorioAtrasados200ItensItemRegistroEstado = {
+  RASCUNHO: 'RASCUNHO',
+  ABERTO: 'ABERTO',
+  EM_APROVACAO: 'EM_APROVACAO',
+  FECHADO: 'FECHADO',
+  CANCELADO: 'CANCELADO',
+} as const;
+
+export type RelatorioAtrasados200ItensItemRegistro = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  tipo: RelatorioAtrasados200ItensItemRegistroTipo;
+  /** @nullable */
+  codigo: string | null;
+  estado: RelatorioAtrasados200ItensItemRegistroEstado;
+};
+
+export type RelatorioAtrasados200ItensItemNc = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  /** @nullable */
+  codigo: string | null;
+  /** @nullable */
+  titulo: string | null;
+};
+
+export type RelatorioAtrasados200ItensItemResponsaveisItem = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  nome: string;
+};
+
+export type RelatorioAtrasados200ItensItem = {
+  registro: RelatorioAtrasados200ItensItemRegistro;
+  nc: RelatorioAtrasados200ItensItemNc;
+  prazo: string;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  diasDeAtraso: number;
+  responsaveis: RelatorioAtrasados200ItensItemResponsaveisItem[];
+};
+
+export type RelatorioAtrasados200 = {
+  itens: RelatorioAtrasados200ItensItem[];
+  cortada: boolean;
+};
+
+export type RelatorioAtrasados4xx = {
   mensagem: string;
   error?: unknown;
 };
@@ -8159,6 +8258,141 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       return useMutation(getRetirarNCMutationOptions(options), queryClient);
     }
 
+export type historicoNCResponse200 = {
+  data: HistoricoNC200
+  status: 200
+}
+
+export type historicoNCResponse4xx = {
+  data: HistoricoNC4xx
+  status: HTTPStatusCode4xx
+}
+
+export type historicoNCResponseSuccess = (historicoNCResponse200) & {
+  headers: Headers;
+};
+export type historicoNCResponseError = (historicoNCResponse4xx) & {
+  headers: Headers;
+};
+
+export type historicoNCResponse = (historicoNCResponseSuccess | historicoNCResponseError)
+
+export const getHistoricoNCUrl = (id: string,
+    params?: HistoricoNCParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/nc/${id}/historico?${stringifiedParams}` : `/api/nc/${id}/historico`
+}
+
+export const historicoNC = async (id: string,
+    params?: HistoricoNCParams, options?: RequestInit): Promise<historicoNCResponse> => {
+
+  const res = await fetch(getHistoricoNCUrl(id,params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: historicoNCResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as historicoNCResponse
+}
+
+
+
+
+
+export const getHistoricoNCQueryKey = (id: string,
+    params?: HistoricoNCParams,) => {
+    return [
+    `/api/nc/${id}/historico`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getHistoricoNCQueryOptions = <TData = Awaited<ReturnType<typeof historicoNC>>, TError = HistoricoNC4xx>(id: string,
+    params?: HistoricoNCParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof historicoNC>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getHistoricoNCQueryKey(id,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof historicoNC>>> = ({ signal }) => historicoNC(id,params, { signal, ...fetchOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof historicoNC>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type HistoricoNCQueryResult = NonNullable<Awaited<ReturnType<typeof historicoNC>>>
+export type HistoricoNCQueryError = HistoricoNC4xx
+
+
+export function useHistoricoNC<TData = Awaited<ReturnType<typeof historicoNC>>, TError = HistoricoNC4xx>(
+ id: string,
+    params: undefined |  HistoricoNCParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof historicoNC>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof historicoNC>>,
+          TError,
+          Awaited<ReturnType<typeof historicoNC>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useHistoricoNC<TData = Awaited<ReturnType<typeof historicoNC>>, TError = HistoricoNC4xx>(
+ id: string,
+    params?: HistoricoNCParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof historicoNC>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof historicoNC>>,
+          TError,
+          Awaited<ReturnType<typeof historicoNC>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useHistoricoNC<TData = Awaited<ReturnType<typeof historicoNC>>, TError = HistoricoNC4xx>(
+ id: string,
+    params?: HistoricoNCParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof historicoNC>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useHistoricoNC<TData = Awaited<ReturnType<typeof historicoNC>>, TError = HistoricoNC4xx>(
+ id: string,
+    params?: HistoricoNCParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof historicoNC>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getHistoricoNCQueryOptions(id,params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
 export type checklistFechamentoNCResponse200 = {
   data: ChecklistFechamentoNC200Item[]
   status: 200
@@ -10485,36 +10719,36 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       return useMutation(getPublicarClassificacaoMutationOptions(options), queryClient);
     }
 
-export type submeterClassificacaoResponse200 = {
-  data: SubmeterClassificacao200
+export type concluirClassificacaoResponse200 = {
+  data: ConcluirClassificacao200
   status: 200
 }
 
-export type submeterClassificacaoResponse4xx = {
-  data: SubmeterClassificacao4xx
+export type concluirClassificacaoResponse4xx = {
+  data: ConcluirClassificacao4xx
   status: HTTPStatusCode4xx
 }
 
-export type submeterClassificacaoResponseSuccess = (submeterClassificacaoResponse200) & {
+export type concluirClassificacaoResponseSuccess = (concluirClassificacaoResponse200) & {
   headers: Headers;
 };
-export type submeterClassificacaoResponseError = (submeterClassificacaoResponse4xx) & {
+export type concluirClassificacaoResponseError = (concluirClassificacaoResponse4xx) & {
   headers: Headers;
 };
 
-export type submeterClassificacaoResponse = (submeterClassificacaoResponseSuccess | submeterClassificacaoResponseError)
+export type concluirClassificacaoResponse = (concluirClassificacaoResponseSuccess | concluirClassificacaoResponseError)
 
-export const getSubmeterClassificacaoUrl = (id: string,) => {
-
-
+export const getConcluirClassificacaoUrl = (id: string,) => {
 
 
-  return `/api/classificacoes/${id}/submeter`
+
+
+  return `/api/classificacoes/${id}/concluir`
 }
 
-export const submeterClassificacao = async (id: string, options?: RequestInit): Promise<submeterClassificacaoResponse> => {
+export const concluirClassificacao = async (id: string, options?: RequestInit): Promise<concluirClassificacaoResponse> => {
 
-  const res = await fetch(getSubmeterClassificacaoUrl(id),
+  const res = await fetch(getConcluirClassificacaoUrl(id),
   {
     ...options,
     method: 'POST'
@@ -10526,21 +10760,21 @@ export const submeterClassificacao = async (id: string, options?: RequestInit): 
 
   const body = [204, 205, 304].includes(res.status) ? null : await res.text();
 
-  const data: submeterClassificacaoResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as submeterClassificacaoResponse
+  const data: concluirClassificacaoResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as concluirClassificacaoResponse
 }
 
 
 
 
 
-export const getSubmeterClassificacaoMutationKey = () => ['submeterClassificacao'] as const;
+export const getConcluirClassificacaoMutationKey = () => ['concluirClassificacao'] as const;
 
-export const getSubmeterClassificacaoMutationOptions = <TError = SubmeterClassificacao4xx,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof submeterClassificacao>>, TError,SubmeterClassificacaoMutationVariables, TContext>, fetch?: RequestInit}
-): UseMutationOptions<Awaited<ReturnType<typeof submeterClassificacao>>, TError,SubmeterClassificacaoMutationVariables, TContext> => {
+export const getConcluirClassificacaoMutationOptions = <TError = ConcluirClassificacao4xx,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof concluirClassificacao>>, TError,ConcluirClassificacaoMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof concluirClassificacao>>, TError,ConcluirClassificacaoMutationVariables, TContext> => {
 
-const mutationKey = getSubmeterClassificacaoMutationKey();
+const mutationKey = getConcluirClassificacaoMutationKey();
 const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -10550,10 +10784,10 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof submeterClassificacao>>, SubmeterClassificacaoMutationVariables> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof concluirClassificacao>>, ConcluirClassificacaoMutationVariables> = (props) => {
           const {id} = props ?? {};
 
-          return  submeterClassificacao(id,fetchOptions)
+          return  concluirClassificacao(id,fetchOptions)
         }
 
 
@@ -10563,209 +10797,20 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type SubmeterClassificacaoMutationResult = NonNullable<Awaited<ReturnType<typeof submeterClassificacao>>>
+    export type ConcluirClassificacaoMutationResult = NonNullable<Awaited<ReturnType<typeof concluirClassificacao>>>
 
-    export type SubmeterClassificacaoMutationError = SubmeterClassificacao4xx
-    export type SubmeterClassificacaoMutationVariables = {id: string}
+    export type ConcluirClassificacaoMutationError = ConcluirClassificacao4xx
+    export type ConcluirClassificacaoMutationVariables = {id: string}
 
-    export const useSubmeterClassificacao = <TError = SubmeterClassificacao4xx,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof submeterClassificacao>>, TError,SubmeterClassificacaoMutationVariables, TContext>, fetch?: RequestInit}
+    export const useConcluirClassificacao = <TError = ConcluirClassificacao4xx,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof concluirClassificacao>>, TError,ConcluirClassificacaoMutationVariables, TContext>, fetch?: RequestInit}
  , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof submeterClassificacao>>,
+        Awaited<ReturnType<typeof concluirClassificacao>>,
         TError,
-        SubmeterClassificacaoMutationVariables,
+        ConcluirClassificacaoMutationVariables,
         TContext
       > => {
-      return useMutation(getSubmeterClassificacaoMutationOptions(options), queryClient);
-    }
-
-export type retirarClassificacaoResponse200 = {
-  data: RetirarClassificacao200
-  status: 200
-}
-
-export type retirarClassificacaoResponse4xx = {
-  data: RetirarClassificacao4xx
-  status: HTTPStatusCode4xx
-}
-
-export type retirarClassificacaoResponseSuccess = (retirarClassificacaoResponse200) & {
-  headers: Headers;
-};
-export type retirarClassificacaoResponseError = (retirarClassificacaoResponse4xx) & {
-  headers: Headers;
-};
-
-export type retirarClassificacaoResponse = (retirarClassificacaoResponseSuccess | retirarClassificacaoResponseError)
-
-export const getRetirarClassificacaoUrl = (id: string,) => {
-
-
-
-
-  return `/api/classificacoes/${id}/retirar`
-}
-
-export const retirarClassificacao = async (id: string, options?: RequestInit): Promise<retirarClassificacaoResponse> => {
-
-  const res = await fetch(getRetirarClassificacaoUrl(id),
-  {
-    ...options,
-    method: 'POST'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: retirarClassificacaoResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as retirarClassificacaoResponse
-}
-
-
-
-
-
-export const getRetirarClassificacaoMutationKey = () => ['retirarClassificacao'] as const;
-
-export const getRetirarClassificacaoMutationOptions = <TError = RetirarClassificacao4xx,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof retirarClassificacao>>, TError,RetirarClassificacaoMutationVariables, TContext>, fetch?: RequestInit}
-): UseMutationOptions<Awaited<ReturnType<typeof retirarClassificacao>>, TError,RetirarClassificacaoMutationVariables, TContext> => {
-
-const mutationKey = getRetirarClassificacaoMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof retirarClassificacao>>, RetirarClassificacaoMutationVariables> = (props) => {
-          const {id} = props ?? {};
-
-          return  retirarClassificacao(id,fetchOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type RetirarClassificacaoMutationResult = NonNullable<Awaited<ReturnType<typeof retirarClassificacao>>>
-
-    export type RetirarClassificacaoMutationError = RetirarClassificacao4xx
-    export type RetirarClassificacaoMutationVariables = {id: string}
-
-    export const useRetirarClassificacao = <TError = RetirarClassificacao4xx,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof retirarClassificacao>>, TError,RetirarClassificacaoMutationVariables, TContext>, fetch?: RequestInit}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof retirarClassificacao>>,
-        TError,
-        RetirarClassificacaoMutationVariables,
-        TContext
-      > => {
-      return useMutation(getRetirarClassificacaoMutationOptions(options), queryClient);
-    }
-
-export type decidirClassificacaoResponse200 = {
-  data: DecidirClassificacao200
-  status: 200
-}
-
-export type decidirClassificacaoResponse4xx = {
-  data: DecidirClassificacao4xx
-  status: HTTPStatusCode4xx
-}
-
-export type decidirClassificacaoResponseSuccess = (decidirClassificacaoResponse200) & {
-  headers: Headers;
-};
-export type decidirClassificacaoResponseError = (decidirClassificacaoResponse4xx) & {
-  headers: Headers;
-};
-
-export type decidirClassificacaoResponse = (decidirClassificacaoResponseSuccess | decidirClassificacaoResponseError)
-
-export const getDecidirClassificacaoUrl = (id: string,) => {
-
-
-
-
-  return `/api/classificacoes/${id}/decidir`
-}
-
-export const decidirClassificacao = async (id: string,
-    decidirClassificacaoBody: DecidirClassificacaoBody, options?: RequestInit): Promise<decidirClassificacaoResponse> => {
-
-  const res = await fetch(getDecidirClassificacaoUrl(id),
-  {
-    ...options,
-    method: 'POST',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(decidirClassificacaoBody)
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: decidirClassificacaoResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as decidirClassificacaoResponse
-}
-
-
-
-
-
-export const getDecidirClassificacaoMutationKey = () => ['decidirClassificacao'] as const;
-
-export const getDecidirClassificacaoMutationOptions = <TError = DecidirClassificacao4xx,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof decidirClassificacao>>, TError,DecidirClassificacaoMutationVariables, TContext>, fetch?: RequestInit}
-): UseMutationOptions<Awaited<ReturnType<typeof decidirClassificacao>>, TError,DecidirClassificacaoMutationVariables, TContext> => {
-
-const mutationKey = getDecidirClassificacaoMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof decidirClassificacao>>, DecidirClassificacaoMutationVariables> = (props) => {
-          const {id,data} = props ?? {};
-
-          return  decidirClassificacao(id,data,fetchOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type DecidirClassificacaoMutationResult = NonNullable<Awaited<ReturnType<typeof decidirClassificacao>>>
-    export type DecidirClassificacaoMutationBody = DecidirClassificacaoBody
-    export type DecidirClassificacaoMutationError = DecidirClassificacao4xx
-    export type DecidirClassificacaoMutationVariables = {id: string;data: DecidirClassificacaoBody}
-
-    export const useDecidirClassificacao = <TError = DecidirClassificacao4xx,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof decidirClassificacao>>, TError,DecidirClassificacaoMutationVariables, TContext>, fetch?: RequestInit}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof decidirClassificacao>>,
-        TError,
-        DecidirClassificacaoMutationVariables,
-        TContext
-      > => {
-      return useMutation(getDecidirClassificacaoMutationOptions(options), queryClient);
+      return useMutation(getConcluirClassificacaoMutationOptions(options), queryClient);
     }
 
 export type listarClassificacoesResponse200 = {
@@ -14263,6 +14308,126 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       return useMutation(getRemoverAnexoMutationOptions(options), queryClient);
     }
 
+export type oQueFaltaResponse200 = {
+  data: OQueFalta200
+  status: 200
+}
+
+export type oQueFaltaResponse4xx = {
+  data: OQueFalta4xx
+  status: HTTPStatusCode4xx
+}
+
+export type oQueFaltaResponseSuccess = (oQueFaltaResponse200) & {
+  headers: Headers;
+};
+export type oQueFaltaResponseError = (oQueFaltaResponse4xx) & {
+  headers: Headers;
+};
+
+export type oQueFaltaResponse = (oQueFaltaResponseSuccess | oQueFaltaResponseError)
+
+export const getOQueFaltaUrl = (id: string,) => {
+
+
+
+
+  return `/api/registros/${id}/o-que-falta`
+}
+
+export const oQueFalta = async (id: string, options?: RequestInit): Promise<oQueFaltaResponse> => {
+
+  const res = await fetch(getOQueFaltaUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: oQueFaltaResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as oQueFaltaResponse
+}
+
+
+
+
+
+export const getOQueFaltaQueryKey = (id: string,) => {
+    return [
+    `/api/registros/${id}/o-que-falta`
+    ] as const;
+    }
+
+
+export const getOQueFaltaQueryOptions = <TData = Awaited<ReturnType<typeof oQueFalta>>, TError = OQueFalta4xx>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof oQueFalta>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getOQueFaltaQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof oQueFalta>>> = ({ signal }) => oQueFalta(id, { signal, ...fetchOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof oQueFalta>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type OQueFaltaQueryResult = NonNullable<Awaited<ReturnType<typeof oQueFalta>>>
+export type OQueFaltaQueryError = OQueFalta4xx
+
+
+export function useOQueFalta<TData = Awaited<ReturnType<typeof oQueFalta>>, TError = OQueFalta4xx>(
+ id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof oQueFalta>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof oQueFalta>>,
+          TError,
+          Awaited<ReturnType<typeof oQueFalta>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useOQueFalta<TData = Awaited<ReturnType<typeof oQueFalta>>, TError = OQueFalta4xx>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof oQueFalta>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof oQueFalta>>,
+          TError,
+          Awaited<ReturnType<typeof oQueFalta>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useOQueFalta<TData = Awaited<ReturnType<typeof oQueFalta>>, TError = OQueFalta4xx>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof oQueFalta>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useOQueFalta<TData = Awaited<ReturnType<typeof oQueFalta>>, TError = OQueFalta4xx>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof oQueFalta>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getOQueFaltaQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
 export type listarPendenciasResponse200 = {
   data: ListarPendencias200
   status: 200
@@ -14371,6 +14536,246 @@ export function useListarPendencias<TData = Awaited<ReturnType<typeof listarPend
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getListarPendenciasQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export type relatorioNcsAbertasResponse200 = {
+  data: RelatorioNcsAbertas200
+  status: 200
+}
+
+export type relatorioNcsAbertasResponse4xx = {
+  data: RelatorioNcsAbertas4xx
+  status: HTTPStatusCode4xx
+}
+
+export type relatorioNcsAbertasResponseSuccess = (relatorioNcsAbertasResponse200) & {
+  headers: Headers;
+};
+export type relatorioNcsAbertasResponseError = (relatorioNcsAbertasResponse4xx) & {
+  headers: Headers;
+};
+
+export type relatorioNcsAbertasResponse = (relatorioNcsAbertasResponseSuccess | relatorioNcsAbertasResponseError)
+
+export const getRelatorioNcsAbertasUrl = () => {
+
+
+
+
+  return `/api/relatorios/ncs-abertas`
+}
+
+export const relatorioNcsAbertas = async ( options?: RequestInit): Promise<relatorioNcsAbertasResponse> => {
+
+  const res = await fetch(getRelatorioNcsAbertasUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: relatorioNcsAbertasResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as relatorioNcsAbertasResponse
+}
+
+
+
+
+
+export const getRelatorioNcsAbertasQueryKey = () => {
+    return [
+    `/api/relatorios/ncs-abertas`
+    ] as const;
+    }
+
+
+export const getRelatorioNcsAbertasQueryOptions = <TData = Awaited<ReturnType<typeof relatorioNcsAbertas>>, TError = RelatorioNcsAbertas4xx>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof relatorioNcsAbertas>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getRelatorioNcsAbertasQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof relatorioNcsAbertas>>> = ({ signal }) => relatorioNcsAbertas({ signal, ...fetchOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof relatorioNcsAbertas>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type RelatorioNcsAbertasQueryResult = NonNullable<Awaited<ReturnType<typeof relatorioNcsAbertas>>>
+export type RelatorioNcsAbertasQueryError = RelatorioNcsAbertas4xx
+
+
+export function useRelatorioNcsAbertas<TData = Awaited<ReturnType<typeof relatorioNcsAbertas>>, TError = RelatorioNcsAbertas4xx>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof relatorioNcsAbertas>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof relatorioNcsAbertas>>,
+          TError,
+          Awaited<ReturnType<typeof relatorioNcsAbertas>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useRelatorioNcsAbertas<TData = Awaited<ReturnType<typeof relatorioNcsAbertas>>, TError = RelatorioNcsAbertas4xx>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof relatorioNcsAbertas>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof relatorioNcsAbertas>>,
+          TError,
+          Awaited<ReturnType<typeof relatorioNcsAbertas>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useRelatorioNcsAbertas<TData = Awaited<ReturnType<typeof relatorioNcsAbertas>>, TError = RelatorioNcsAbertas4xx>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof relatorioNcsAbertas>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useRelatorioNcsAbertas<TData = Awaited<ReturnType<typeof relatorioNcsAbertas>>, TError = RelatorioNcsAbertas4xx>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof relatorioNcsAbertas>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getRelatorioNcsAbertasQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export type relatorioAtrasadosResponse200 = {
+  data: RelatorioAtrasados200
+  status: 200
+}
+
+export type relatorioAtrasadosResponse4xx = {
+  data: RelatorioAtrasados4xx
+  status: HTTPStatusCode4xx
+}
+
+export type relatorioAtrasadosResponseSuccess = (relatorioAtrasadosResponse200) & {
+  headers: Headers;
+};
+export type relatorioAtrasadosResponseError = (relatorioAtrasadosResponse4xx) & {
+  headers: Headers;
+};
+
+export type relatorioAtrasadosResponse = (relatorioAtrasadosResponseSuccess | relatorioAtrasadosResponseError)
+
+export const getRelatorioAtrasadosUrl = () => {
+
+
+
+
+  return `/api/relatorios/atrasados`
+}
+
+export const relatorioAtrasados = async ( options?: RequestInit): Promise<relatorioAtrasadosResponse> => {
+
+  const res = await fetch(getRelatorioAtrasadosUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: relatorioAtrasadosResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as relatorioAtrasadosResponse
+}
+
+
+
+
+
+export const getRelatorioAtrasadosQueryKey = () => {
+    return [
+    `/api/relatorios/atrasados`
+    ] as const;
+    }
+
+
+export const getRelatorioAtrasadosQueryOptions = <TData = Awaited<ReturnType<typeof relatorioAtrasados>>, TError = RelatorioAtrasados4xx>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof relatorioAtrasados>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getRelatorioAtrasadosQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof relatorioAtrasados>>> = ({ signal }) => relatorioAtrasados({ signal, ...fetchOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof relatorioAtrasados>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type RelatorioAtrasadosQueryResult = NonNullable<Awaited<ReturnType<typeof relatorioAtrasados>>>
+export type RelatorioAtrasadosQueryError = RelatorioAtrasados4xx
+
+
+export function useRelatorioAtrasados<TData = Awaited<ReturnType<typeof relatorioAtrasados>>, TError = RelatorioAtrasados4xx>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof relatorioAtrasados>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof relatorioAtrasados>>,
+          TError,
+          Awaited<ReturnType<typeof relatorioAtrasados>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useRelatorioAtrasados<TData = Awaited<ReturnType<typeof relatorioAtrasados>>, TError = RelatorioAtrasados4xx>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof relatorioAtrasados>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof relatorioAtrasados>>,
+          TError,
+          Awaited<ReturnType<typeof relatorioAtrasados>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useRelatorioAtrasados<TData = Awaited<ReturnType<typeof relatorioAtrasados>>, TError = RelatorioAtrasados4xx>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof relatorioAtrasados>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useRelatorioAtrasados<TData = Awaited<ReturnType<typeof relatorioAtrasados>>, TError = RelatorioAtrasados4xx>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof relatorioAtrasados>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getRelatorioAtrasadosQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

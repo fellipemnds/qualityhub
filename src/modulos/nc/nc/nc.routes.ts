@@ -4,11 +4,12 @@ import z from "zod";
 import { erroSchema } from "../../../compartilhado/errors/erro.schema.js";
 import { decisaoSchema } from "../../../compartilhado/registro/decidir.schema.js";
 import { motivoSchema } from "../../../compartilhado/registro/motivo.schema.js";
-import { paginaSchema } from "../../../compartilhado/registro/paginacao-cursor.js";
+import { paginacaoCursorSchema, paginaSchema } from "../../../compartilhado/registro/paginacao-cursor.js";
 import { autenticar } from "../../../middlewares/autenticar.js";
 import { ncController } from "./nc.controller.js";
 import {
     checklistFechamentoRespostaSchema,
+    historicoNCItemSchema,
     ncDetalheRespostaSchema,
     ncFiltrosListagemSchema,
     ncItemDaListaSchema,
@@ -88,6 +89,19 @@ export async function ncRoutes(app: FastifyInstance) {
             response: { 200: ncRespostaSchema, "4xx": erroSchema },
         },
         handler: ncController.retirarNC,
+    });
+
+    app.withTypeProvider<ZodTypeProvider>().route({
+        method: "GET",
+        url: "/nc/:id/historico",
+        onRequest: [autenticar],
+        schema: {
+            operationId: "historicoNC",
+            params: z.object({ id: z.uuid() }),
+            querystring: paginacaoCursorSchema,
+            response: { 200: paginaSchema(historicoNCItemSchema), "4xx": erroSchema },
+        },
+        handler: ncController.historicoNC,
     });
 
     app.withTypeProvider<ZodTypeProvider>().route({

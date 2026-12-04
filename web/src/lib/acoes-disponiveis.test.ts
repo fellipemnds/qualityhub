@@ -42,15 +42,19 @@ describe("acoesDisponiveis: a NC", () => {
 });
 
 describe("acoesDisponiveis: os filhos", () => {
-    it("a Classificação é do aprovador (RN-20) e não se cancela", () => {
+    // Sem portão (Q22): quem classificou conclui, como na Verificação; não há o que aprovar nem retirar
+    it("a Classificação é de quem classifica (RN-20), conclui sem portão e não se cancela", () => {
         const contexto: ContextoDaAcao = {
             tipo: "CLASSIFICACAO",
             estado: "ABERTO",
-            ...aprovador,
             papeis: ["APROVADOR"],
+            colaborador: true,
+            aprovador: false,
         };
-        expect(acoesDisponiveis(contexto)).toEqual(["SUBMETER"]);
-        expect(acoesDisponiveis({ ...contexto, papeis: ["EDITOR"], colaborador: true, aprovador: false })).toEqual([]);
+        expect(acoesDisponiveis(contexto)).toEqual(["CONCLUIR", "SALVAR"]);
+        expect(acoesDisponiveis({ ...contexto, papeis: ["EDITOR"] })).toEqual([]);
+        expect(acoesDisponiveis({ ...contexto, colaborador: false })).toEqual([]);
+        expect(acoesDisponiveis({ ...contexto, estado: "EM_APROVACAO", papeis: ["GERENTE"] })).toEqual([]);
     });
 
     it("a Ação Corretiva troca o Submeter pelo Finalizar quando o plano está aprovado", () => {

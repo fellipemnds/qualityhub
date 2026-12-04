@@ -1,6 +1,7 @@
 import { Plus, X } from "lucide-react";
 import { useRef, useState } from "react";
 import type { BuscarPorIdInvestigacao200 } from "@/api/gerado";
+import { TextoComLinks } from "@/components/texto-com-links";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -203,7 +204,9 @@ function Secao({ id, titulo, children }: { id: string; titulo: string; children:
 
 function Leitura({ texto }: { texto: string }) {
     return texto.trim() ? (
-        <p className="text-sm break-words whitespace-pre-line">{texto}</p>
+        <p className="text-sm break-words whitespace-pre-line">
+            <TextoComLinks texto={texto} />
+        </p>
     ) : (
         <p className="text-sm text-muted-foreground">—</p>
     );

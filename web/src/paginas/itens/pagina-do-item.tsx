@@ -1,8 +1,8 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { ChevronLeft, CircleAlert } from "lucide-react";
+import { ChevronLeft, CircleAlert, ListChecks } from "lucide-react";
 import { type FormEvent, type ReactNode, useState } from "react";
 import { Link, useNavigate } from "react-router";
-import { useBuscarPorIdNC, useListarAtribuicoes } from "@/api/gerado";
+import { useBuscarPorIdNC, useListarAtribuicoes, useOQueFalta } from "@/api/gerado";
 import { CapaDoItem } from "@/components/capa-do-item";
 import { Confirmar, type PedidoDeConfirmacao } from "@/components/confirmar";
 import { DialogoEfeito, type PedidoDeEfeito } from "@/components/dialogo-efeito";
@@ -11,6 +11,7 @@ import { Campo, Grupo } from "@/components/formulario";
 import { ListaDoQueFalta } from "@/components/lista-do-que-falta";
 import { PainelAtribuicoes } from "@/components/painel-atribuicoes";
 import { SecaoAnexos } from "@/components/secao-anexos";
+import { TextoComLinks } from "@/components/texto-com-links";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -18,9 +19,18 @@ import { Textarea } from "@/components/ui/textarea";
 import { type RespostaDaApi, useAcao } from "@/lib/acao";
 import { type AcaoDoItem, acoesDisponiveis } from "@/lib/acoes-disponiveis";
 import { diaNaTela, hojeEmSaoPaulo } from "@/lib/datas";
+import { itensDoQueFalta } from "@/lib/o-que-falta";
 import { ROTULO } from "@/lib/rotulos";
 import { useEu } from "@/lib/sessao";
 import { type CampoDoItem, type ConfigDoItem, efeitoDaConclusao, type Valores } from "./config";
+
+// O próximo passo de quem preenche e como a lista do "o que falta" o chama (B6)
+const PARA: Partial<Record<AcaoDoItem, string>> = {
+    PUBLICAR: "publicar",
+    SUBMETER: "enviar para aprovação",
+    FINALIZAR_EXECUCAO: "finalizar a execução",
+    CONCLUIR: "concluir",
+};
 
 // O que a página usa de todo item filho, além dos campos do tipo
 type ItemBase = {
@@ -81,6 +91,14 @@ export function PaginaDoItem<Item extends ItemBase, Corpo>({
         planoAprovado: item.planoAprovado,
     }).filter((a) => temChamada(config, a));
     const edita = acoes.includes("SALVAR");
+    // A lista do que falta só para quem pode dar o próximo passo: para quem só lê, ela não diz nada que ele possa fazer
+    const proxima = acoes.find((a) => PARA[a]);
+    const oQueFalta = useOQueFalta(item.id, { query: { enabled: proxima !== undefined } });
+    const rotulos = Object.fromEntries(config.campos.map((c) => [c.id, c.rotulo]));
+    const falta =
+        proxima && oQueFalta.data?.status === 200 && oQueFalta.data.data.acao === proxima
+            ? itensDoQueFalta(oQueFalta.data.data, rotulos)
+            : [];
     const editaveis = config.editaveis?.(item) ?? config.campos.map((c) => c.id);
     const codigo = item.codigo ?? "Rascunho";
     const ncNaTela = nc.data?.status === 200 ? nc.data.data : null;
@@ -148,10 +166,15 @@ export function PaginaDoItem<Item extends ItemBase, Corpo>({
                 );
             case "CONCLUIR": {
                 if (!concluir) return;
-                const { titulo, texto, destrutivo } = efeitoDaConclusao(
-                    valores.resultado ?? "",
-                    ncNaTela?.codigo ?? "NC",
-                );
+                // A Verificação explica o efeito do resultado; a Classificação só fecha (Q22)
+                const { titulo, texto, destrutivo } =
+                    config.tipo === "VERIFICACAO"
+                        ? efeitoDaConclusao(valores.resultado ?? "", ncNaTela?.codigo ?? "NC")
+                        : {
+                              titulo: `Concluir ${config.nome}?`,
+                              texto: "Fecha sem passar por aprovação e conta para o fechamento da NC. Depois, não se edita mais.",
+                              destrutivo: false,
+                          };
                 return setEfeito({
                     titulo,
                     texto,
@@ -214,11 +237,29 @@ export function PaginaDoItem<Item extends ItemBase, Corpo>({
                 estado={item.estado}
                 acoes={acoes}
                 aoFazer={fazer}
-                nomes={config.tipo === "ACAO_CORRETIVA" ? { SUBMETER: "Enviar o plano para aprovação" } : {}}
+                nomes={NOMES_NA_BARRA[config.tipo] ?? {}}
                 aoLadoDoEstado={aoLadoDoEstado}
             />
 
-            {recusa && <ListaDoQueFalta status={recusa.status} corpo={recusa.corpo} />}
+            {recusa && <ListaDoQueFalta status={recusa.status} corpo={recusa.corpo} rotulos={rotulos} />}
+
+            {proxima && falta.length > 0 && (
+                <section
+                    aria-labelledby="titulo-o-que-falta"
+                    className="flex gap-3 rounded-lg border px-4 py-3 text-sm"
+                >
+                    <ListChecks className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
+                    <div>
+                        <h2 id="titulo-o-que-falta">Para {PARA[proxima]}, falta:</h2>
+                        <ul className="mt-1 list-disc pl-4 text-muted-foreground">
+                            {falta.map((f) => (
+                                <li key={f}>{f}</li>
+                            ))}
+                        </ul>
+                        {sujo && <p className="mt-1 text-muted-foreground">Pelo que está salvo.</p>}
+                    </div>
+                </section>
+            )}
 
             {item.estado === "ABERTO" && item.ultimoMotivoReprovacao && (
                 <div className="flex gap-3 rounded-lg border px-4 py-3 text-sm">
@@ -261,7 +302,7 @@ export function PaginaDoItem<Item extends ItemBase, Corpo>({
                                     <div key={campo.id} className="flex flex-col gap-1">
                                         <p className="text-sm font-medium">{campo.rotulo}</p>
                                         <p className="text-sm break-words whitespace-pre-line text-muted-foreground">
-                                            {naLeitura(campo, valores[campo.id] ?? "")}
+                                            <TextoComLinks texto={naLeitura(campo, valores[campo.id] ?? "")} />
                                         </p>
                                     </div>
                                 ),
@@ -284,7 +325,7 @@ export function PaginaDoItem<Item extends ItemBase, Corpo>({
                             <div key={campo.id} className="contents">
                                 <dt className="text-sm text-muted-foreground">{campo.rotulo}</dt>
                                 <dd className="text-sm break-words whitespace-pre-line">
-                                    {naLeitura(campo, valores[campo.id] ?? "")}
+                                    <TextoComLinks texto={naLeitura(campo, valores[campo.id] ?? "")} />
                                 </dd>
                             </div>
                         ))}
@@ -293,7 +334,7 @@ export function PaginaDoItem<Item extends ItemBase, Corpo>({
             </section>
 
             {extra}
-            <PainelAtribuicoes registroId={item.id} estado={item.estado} />
+            <PainelAtribuicoes registroId={item.id} estado={item.estado} comAprovador={config.decidir !== undefined} />
             <SecaoAnexos registroId={item.id} edita={edita} />
 
             <DialogoMotivo pedido={motivo} aoFechar={() => setMotivo(null)} />
@@ -317,6 +358,12 @@ function BotaoSalvar({ sujo, salvo }: { sujo: boolean; salvo: boolean }) {
         </div>
     );
 }
+
+// O nome de uma ação no tipo, quando o da capa não serve (o "Concluir verificação…" é o padrão)
+const NOMES_NA_BARRA: Partial<Record<string, Partial<Record<AcaoDoItem, string>>>> = {
+    ACAO_CORRETIVA: { SUBMETER: "Enviar o plano para aprovação" },
+    CLASSIFICACAO: { CONCLUIR: "Concluir classificação…" },
+};
 
 // Que ação da barra o tipo tem: a que não tem chamada na tabela não aparece
 function temChamada<I, C>(config: ConfigDoItem<I, C>, acao: AcaoDoItem): boolean {

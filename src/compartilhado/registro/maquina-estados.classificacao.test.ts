@@ -13,29 +13,17 @@ const acoes = {
         chamar(aprovador, "POST", `/api/classificacoes/${classificacao.id}/publicar`, 409),
     excluir: ({ aprovador, classificacao }: Contexto) =>
         chamar(aprovador, "DELETE", `/api/classificacoes/${classificacao.id}`, 409),
-    submeter: ({ aprovador, classificacao }: Contexto) =>
-        chamar(aprovador, "POST", `/api/classificacoes/${classificacao.id}/submeter`, 409),
-    aprovar: ({ qa, classificacao }: Contexto) =>
-        chamar(qa, "POST", `/api/classificacoes/${classificacao.id}/decidir`, 409, {
-            decisao: "APROVADO",
-        }),
-    reprovar: ({ qa, classificacao }: Contexto) =>
-        chamar(qa, "POST", `/api/classificacoes/${classificacao.id}/decidir`, 409, {
-            decisao: "REPROVADO",
-            motivo: "Tentativa de reprovar fora do estado permitido",
-        }),
-    // Retirar da aprovação (RN-48): só sai de EM_APROVACAO
-    retirar: ({ aprovador, classificacao }: Contexto) =>
-        chamar(aprovador, "POST", `/api/classificacoes/${classificacao.id}/retirar`, 409),
+    // Sem portão (Q22): concluir é o passo de ABERTO para FECHADO
+    concluir: ({ aprovador, classificacao }: Contexto) =>
+        chamar(aprovador, "POST", `/api/classificacoes/${classificacao.id}/concluir`, 409),
 };
 
 type NomeAcao = keyof typeof acoes;
 
 const tabela: { estado: EstadoAlcancavel; proibidas: NomeAcao[] }[] = [
-    { estado: "RASCUNHO", proibidas: ["submeter", "aprovar", "reprovar", "retirar"] },
-    { estado: "ABERTO", proibidas: ["excluir", "publicar", "aprovar", "reprovar", "retirar"] },
-    { estado: "EM_APROVACAO", proibidas: ["editar", "excluir", "publicar", "submeter"] },
-    { estado: "FECHADO", proibidas: ["editar", "excluir", "publicar", "submeter", "aprovar", "reprovar", "retirar"] },
+    { estado: "RASCUNHO", proibidas: ["concluir"] },
+    { estado: "ABERTO", proibidas: ["excluir", "publicar"] },
+    { estado: "FECHADO", proibidas: ["editar", "excluir", "publicar", "concluir"] },
 ];
 
 describe("Máquina de estados: Classificação", () => {
@@ -44,5 +32,13 @@ describe("Máquina de estados: Classificação", () => {
         for (const acao of proibidas) {
             await acoes[acao](contexto);
         }
+    });
+
+    // As rotas do portão saíram com ele (Q22): nenhuma responde
+    it.each(["submeter", "retirar", "decidir"])("não tem mais a rota %s", async (rota) => {
+        const { aprovador, classificacao } = await levarClassificacaoAte("ABERTO");
+        await chamar(aprovador, "POST", `/api/classificacoes/${classificacao.id}/${rota}`, 404, {
+            decisao: "APROVADO",
+        });
     });
 });

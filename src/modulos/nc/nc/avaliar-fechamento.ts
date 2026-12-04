@@ -63,7 +63,7 @@ export function avaliarFechamentoNC(dados: DadosFechamentoNC): ItemFechamentoNC[
             requisito: RequisitoFechamento.CLASSIFICACAO_FECHADA,
             grupo: GrupoFechamento.FILHOS,
             atendido: temClassificacaoFechada,
-            mensagem: temClassificacaoFechada ? "Classificação aprovada" : "Falta aprovar classificação",
+            mensagem: temClassificacaoFechada ? "Classificação concluída" : "Falta concluir a classificação",
             pendentes: [],
         },
         {

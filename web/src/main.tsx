@@ -22,6 +22,7 @@ import { NovaNC } from "@/paginas/ncs/nova-nc";
 import { PaginaNCs } from "@/paginas/ncs/pagina-ncs";
 import { Pendencias } from "@/paginas/pendencias";
 import { Raiz } from "@/paginas/raiz";
+import { Relatorios } from "@/paginas/relatorios";
 import { NenhumSetorEscolhido, PaginaSetores } from "@/paginas/setores/pagina-setores";
 import { NovoSetor, Setor } from "@/paginas/setores/setor";
 import { NovoUsuario } from "@/paginas/usuarios/novo-usuario";
@@ -48,6 +49,14 @@ const rotas = createBrowserRouter([
                 element: (
                     <ExigirTela tela="PENDENCIAS">
                         <Pendencias />
+                    </ExigirTela>
+                ),
+            },
+            {
+                path: "/relatorios",
+                element: (
+                    <ExigirTela tela="RELATORIOS">
+                        <Relatorios />
                     </ExigirTela>
                 ),
             },

@@ -14,7 +14,7 @@ const O_QUE_FAZ: Record<Papel, string> = {
     VISUALIZADOR: "Vê as NCs, sem editar",
     EDITOR: "Registra NCs e trata os itens",
     APROVADOR: "Classifica, aprova e verifica",
-    GERENTE: "Vê os relatórios e cancela itens",
+    GERENTE: "Faz o do editor, cancela, reabre, troca aprovadores e vê os relatórios",
     ADMIN: "Cuida das pessoas e dos setores",
 };
 

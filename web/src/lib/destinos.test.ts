@@ -13,11 +13,18 @@ describe("destinosDoPapel", () => {
     });
 
     it("os papéis se somam, na ordem da doca, sem repetir", () => {
-        expect(telas(["ADMIN", "VISUALIZADOR", "GERENTE"])).toEqual(["PENDENCIAS", "NCS", "USUARIOS", "SETORES"]);
+        expect(telas(["ADMIN", "VISUALIZADOR", "GERENTE"])).toEqual([
+            "PENDENCIAS",
+            "NCS",
+            "RELATORIOS",
+            "USUARIOS",
+            "SETORES",
+        ]);
     });
 
-    it("a tela que ainda não existe não aparece (Relatórios); as Pendências não são do VISUALIZADOR", () => {
-        expect(telas(["GERENTE"])).not.toContain("RELATORIOS");
+    it("os Relatórios são só do GERENTE (B5); as Pendências não são do VISUALIZADOR", () => {
+        expect(telas(["GERENTE"])).toContain("RELATORIOS");
+        expect(telas(["EDITOR", "APROVADOR"])).not.toContain("RELATORIOS");
         expect(telas(["VISUALIZADOR"])).toEqual(["NCS"]);
     });
 
@@ -48,9 +55,10 @@ describe("caminhoInicial", () => {
         expect(caminhoInicial("NCS", ["VISUALIZADOR"])).toBe("/ncs");
     });
 
-    it("as Pendências, que agora existem, e a tela que ainda não existe: o primeiro destino que a pessoa pode abrir", () => {
+    it("a tela inicial que a pessoa não pode abrir: o primeiro destino que ela pode", () => {
         expect(caminhoInicial("PENDENCIAS", ["EDITOR"])).toBe("/pendencias");
-        expect(caminhoInicial("RELATORIOS", ["GERENTE", "ADMIN"])).toBe("/pendencias");
+        expect(caminhoInicial("RELATORIOS", ["GERENTE", "ADMIN"])).toBe("/relatorios");
+        expect(caminhoInicial("RELATORIOS", ["EDITOR"])).toBe("/pendencias");
     });
 
     it("sem tela inicial e sem destino: a tela Eu", () => {

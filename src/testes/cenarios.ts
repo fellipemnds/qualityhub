@@ -202,16 +202,14 @@ export async function ncProntaParaFechar() {
 
 export type CenarioProntoParaFechar = Awaited<ReturnType<typeof ncProntaParaFechar>>;
 
-// Classificação (RN-20: só APROVADOR/GERENTE), aprovada pelo aprovador designado — o QA, não quem criou
-export async function classificarNC({ gerente, aprovador, qa, nc }: Cenario) {
+// Classificação (RN-20: só APROVADOR/GERENTE), concluída por quem classificou: sem portão (Q22)
+export async function classificarNC({ aprovador, nc }: Cenario) {
     const classificacao = await chamar(aprovador, "POST", `/api/nc/${nc.id}/classificacoes`, 201, {
         valor: "MAIOR",
         justificativa: "Vazamento afeta a segurança operacional e a qualidade do produto entregue ao cliente.",
     });
     await chamar(aprovador, "POST", `/api/classificacoes/${classificacao.id}/publicar`, 200);
-    await chamar(gerente, "PUT", `/api/registros/${classificacao.id}/aprovador`, 200, { usuarioId: qa.usuario.id });
-    await chamar(aprovador, "POST", `/api/classificacoes/${classificacao.id}/submeter`, 200);
-    await chamar(qa, "POST", `/api/classificacoes/${classificacao.id}/decidir`, 200, { decisao: "APROVADO" });
+    await chamar(aprovador, "POST", `/api/classificacoes/${classificacao.id}/concluir`, 200);
     expect(await chamar(aprovador, "GET", `/api/classificacoes/${classificacao.id}`, 200)).toMatchObject({
         estado: "FECHADO",
     });
@@ -273,16 +271,8 @@ export async function executarAcao(cenario: CenarioProntoParaFechar) {
     return { acao, verificacao: acaoFinalizada.verificacaoGerada };
 }
 
-// Conclui a verificação com o resultado pedido. Concluir exige ser colaborador, e o aprovador nasce atribuído
-// só como APROVADOR.
-export async function concluirVerificacao(
-    { gerente, aprovador }: Cenario,
-    verificacaoId: string,
-    resultado: Resultado,
-) {
-    await chamar(gerente, "POST", `/api/registros/${verificacaoId}/colaboradores`, 200, {
-        colaboradores: [aprovador.usuario.id],
-    });
+// Conclui a verificação com o resultado pedido, pelo aprovador da ação, que nasce como o colaborador dela (Q22)
+export async function concluirVerificacao({ aprovador }: Cenario, verificacaoId: string, resultado: Resultado) {
     await chamar(aprovador, "PATCH", `/api/verificacoes/${verificacaoId}`, 200, {
         resultado,
         conclusao: "Verificação feita na linha 2 depois do prazo, conforme as instruções do plano.",

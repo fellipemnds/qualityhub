@@ -5,7 +5,7 @@
 > computador". Aqui fica só o que muda de sessão para sessão; o que é
 > estável mora nos documentos apontados.
 
-**Última atualização:** 2026-12-04, manhã (na **nuvem**, com Matthew). Na `entrega/2026-12-06-domingo` (**PR #20 em rascunho, não mesclado**): T20 a T24 feitas, o rascunho da T25 e a **M6** (migration `hipotese_como_verificar`). Backend 635 testes com a cobertura e o diff-cover 100%; front 120. **O que falta está no "Agora" do §6.** Antes:
+**Última atualização:** 2026-12-04, tarde (na **nuvem**, com Matthew). Na `entrega/2026-12-04-nivel-b` (**PR #21 em rascunho**, sobre o PR #20 não mesclado): o nível B inteiro (itens 1 a 10) e a **Q22**, puxada do nível C. Backend 688 testes com a cobertura e o diff-cover 100%; front 134. **O que falta está no primeiro "Agora" do §6.** Antes:
 
 ## 1. Objetivo
 
@@ -402,6 +402,10 @@ com a coleção "Tema" (19 cores, 4 modos) e as páginas "Marca", "Fonte" e
   configurações do trabalho.
 
 ## 6. Próximo passo
+
+**Agora (2026-12-04, sexta, tarde, na nuvem):** feitos o **B2** (Q23, `18c1053`), o **B5** (relatórios mínimos, `5e21581`) e a **Q22** inteira (`c967076`, `a9b8750`, `028acee`, `6e53b44`): colaborador e aprovador excludentes; o filho não herda o aprovador que já é colaborador; a Verificação só com o colaborador; a **Classificação sem portão** (`POST /classificacoes/:id/concluir`; submeter, retirar e decidir saíram); a ação auditada `CONCLUIR`. Documentos em dia (PRD v1.14, esquema v1.71, changelog, conhecido, guia de aprovar e o PDF, J2 do teste manual). O plano do nível C fica para a volta das férias (`docs/plano-nivel-c.md`). O índice único (item, pessoa) na `Atribuicao` entrou (migration `20261204130000`, com a limpeza da regra antiga antes; provada numa cópia do banco local: 5 linhas duplicadas, nenhuma depois). **No PC, depois do `git pull`: `npm run preparar`** (aplica a migration; tira o aprovador de quem também é responsável no banco local). **De Matthew:** revisar e mesclar o PR #20 e depois o #21; o `backup.sh agora`; o deploy; **o banco zerado antes do uso real** (a Q22 conta com isso); a revisão dos guias com a analista.
+
+**Agora (2026-12-04, sexta, meio-dia, na nuvem):** o nível B que sobrou, na `entrega/2026-12-04-nivel-b` (**PR #21, rascunho**; o plano na seção "Sexta 04/12 e sábado 05/12" do plano da entrega). Feitos os itens 1 a 8: o link clicável, editar a hipótese, o Assumir da Triagem, o número da aba e as gavetas, o texto do Gerente, o **B6** (`GET /registros/:id/o-que-falta` e a lista discreta na página do item), o **B7** (`GET /nc/:id/historico`, em páginas, e a seção Histórico na NC) e o **B4** (os filtros `busca`, `setorId`, `semAprovador` e `vencido` no `GET /nc`, a aba Vencidas). **Sem migration.** Tropeço: o primeiro commit do B7 (`f0fcc84`) subiu com a trava L4 vermelha (o histórico num array solto); o `87abc29` o paginou. Falta: o **plano do B2** (Q23, permissão) para Matthew aprovar antes do código, depois o B2 e o B5 no sábado, com o código congelado às 15h.
 
 **Agora (2026-12-04, manhã, na nuvem):** Matthew respondeu as seis decisões: (a) o Ishikawa conta completo com **uma** causa; (b) a hipótese guarda o **número** da causa; (c) a vencida só em Vencidas; (d) as Pendências como tela inicial de EDITOR, APROVADOR e GERENTE; (e) os guias em **PDF com capturas**; (f) a **M6 entrou agora**, com a causa do Ishikawa **exigida** na hipótese. A M6 está feita (o detalhe no `esquema-backend.md` M6 e no plano da entrega, T21). **A migration entra no primeiro deploy da VPS, com o `backup.sh agora` antes.** Os três guias em PDF também (T25, `docs/guias/pdf/`). Falta, de Matthew: a revisão dos guias com a analista, revisar e mesclar o PR #20, e os itens da VPS abaixo (3).
 

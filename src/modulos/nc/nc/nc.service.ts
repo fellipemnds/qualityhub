@@ -5,6 +5,7 @@ import { EntidadeAuditada } from "../../../compartilhado/auditoria/entidades-aud
 import { hojeEmSaoPaulo } from "../../../compartilhado/datas/hoje-em-sao-paulo.js";
 import type { Ator } from "../../../compartilhado/entidades/ator.js";
 import type { EstadoRegistro } from "../../../compartilhado/entidades/estados.js";
+import type { TipoRegistro } from "../../../compartilhado/entidades/tipos-registro.js";
 import { NaoEncontradoError, SemPermissaoError, TransicaoInvalidaError } from "../../../compartilhado/errors/errors.js";
 import { temPapel } from "../../../compartilhado/permissoes/pode-executar.js";
 import { prisma } from "../../../compartilhado/prisma/cliente.js";
@@ -13,7 +14,11 @@ import { buscarRegistroDoTipoOuFalhar } from "../../../compartilhado/registro/bu
 import { cicloVidaService } from "../../../compartilhado/registro/ciclo-vida.service.js";
 import type { DecisaoInput } from "../../../compartilhado/registro/decidir.schema.js";
 import { ESTADOS_EDITAVEIS } from "../../../compartilhado/registro/estados-editaveis.js";
-import { LIMITE_PADRAO_PAGINACAO, paginar } from "../../../compartilhado/registro/paginacao-cursor.js";
+import {
+    LIMITE_PADRAO_PAGINACAO,
+    type PaginacaoCursorInput,
+    paginar,
+} from "../../../compartilhado/registro/paginacao-cursor.js";
 import { registroRepository } from "../../../compartilhado/registro/registro.repository.js";
 import { conferirSetor } from "../../setor/conferir-setor.js";
 import { classificacaoRepository } from "../classificacao/classificacao.repository.js";
@@ -181,6 +186,45 @@ export const ncService = {
         return avaliarFechamentoNC(await carregarDadosFechamento(prisma, registroId, nc));
     },
 
+    // O que aconteceu na NC e nos filhos, pela auditoria (B7). Só os filhos que existem: o rascunho excluído some com o
+    // registro, e a linha dele fica fora
+    async historicoNC(registroId: string, ator: Ator, pagina: PaginacaoCursorInput) {
+        await buscarRegistroDoTipoOuFalhar(prisma, registroId, "NAO_CONFORMIDADE");
+
+        if (!temPapel(ator, "VISUALIZAR")) {
+            throw new SemPermissaoError("Você não tem permissões suficientes para visualizar.");
+        }
+
+        const nc = await ncRepository.buscarComFilhos(prisma, registroId);
+        const filhos = [
+            ...nc.classificacoes,
+            ...nc.contencoes,
+            ...nc.investigacoes,
+            ...nc.acoesCorretivas,
+            ...nc.acoesCorretivas.flatMap((acao) => acao.verificacoes),
+        ];
+        const codigos = new Map<string, string | null>([
+            [nc.id, nc.registro.codigo],
+            ...filhos.map((f): [string, string | null] => [f.id, f.registro.codigo]),
+        ]);
+        const limit = pagina.limit ?? LIMITE_PADRAO_PAGINACAO;
+        const linhas = await auditoriaRepository.listarDosRegistros(prisma, [...codigos.keys()], {
+            cursor: pagina.cursor,
+            limit,
+        });
+
+        const historico = linhas.map((linha) => ({
+            id: linha.id,
+            registradoEm: linha.registradoEm,
+            acao: linha.acao,
+            tipo: linha.entidade as TipoRegistro,
+            registroId: linha.entidadeId,
+            codigo: codigos.get(linha.entidadeId) ?? null,
+            pessoa: linha.usuario.nome,
+        }));
+        return paginar(historico, limit);
+    },
+
     // O colaborador desiste do envio: volta a ABERTO, sem decisão registrada (RN-48)
     async retirarNC(registroId: string, ator: Ator) {
         return prisma.$transaction(async (tx) => {
@@ -243,10 +287,11 @@ export const ncService = {
             throw new SemPermissaoError("Você não tem permissões suficientes para visualizar.");
         }
 
-        const ncs = await ncRepository.listar(prisma, ator.id, filtros);
+        // Um "hoje" só, para o filtro do vencido e o indicador dizerem o mesmo
+        const hoje = hojeEmSaoPaulo();
+        const ncs = await ncRepository.listar(prisma, ator.id, filtros, new Date(`${hoje}T00:00:00.000Z`));
 
         // Na lista, a etapa e os indicadores; os filhos ficam para o detalhe
-        const hoje = hojeEmSaoPaulo();
         const registros = ncs.map((item) => {
             const { registro, classificacoes, contencoes, investigacoes, acoesCorretivas, ...resto } = item;
             const { _count, ...dadosDoRegistro } = registro;

@@ -372,17 +372,25 @@ describe("POST /contencoes/:id/decidir", () => {
         ]);
     });
 
-    it("a auto-aprovação passa e fica registrada como tal (RN-27)", async () => {
-        // Prepara (o qa cria a contenção e é o aprovador dela)
-        const { gerente, qa, nc } = await ncPublicada();
+    // Q22: quem criou só aprova saindo dos responsáveis; a aprovação continua marcada como do autor (RN-28)
+    it("quem criou, fora dos responsáveis, aprova, e a aprovação fica marcada como do autor (Q22)", async () => {
+        // Prepara (o qa cria a contenção: é responsável; inclui o editor e sai antes de ser o aprovador)
+        const { editor, gerente, qa, nc } = await ncPublicada();
         const contencao = await chamar(qa, "POST", `/api/nc/${nc.id}/contencoes`, 201, {
             descricao: "Retrabalho realizado na peça com defeito.",
             executadaEm: diaDaquiA(-1),
             disposicao: "CORRIGIDO",
         });
         await chamar(qa, "POST", `/api/contencoes/${contencao.id}/publicar`, 200);
+        await chamar(gerente, "PUT", `/api/registros/${contencao.id}/aprovador`, 409, { usuarioId: qa.usuario.id });
+        await chamar(qa, "POST", `/api/registros/${contencao.id}/colaboradores`, 200, {
+            colaboradores: [editor.usuario.id],
+        });
+        await chamar(qa, "DELETE", `/api/registros/${contencao.id}/colaboradores`, 200, {
+            colaboradores: [qa.usuario.id],
+        });
         await chamar(gerente, "PUT", `/api/registros/${contencao.id}/aprovador`, 200, { usuarioId: qa.usuario.id });
-        await chamar(qa, "POST", `/api/contencoes/${contencao.id}/submeter`, 200);
+        await chamar(editor, "POST", `/api/contencoes/${contencao.id}/submeter`, 200);
 
         // Chama
         const resposta = await chamar(qa, "POST", `/api/contencoes/${contencao.id}/decidir`, 200, {
@@ -463,21 +471,20 @@ describe("POST /contencoes/:id/retirar", () => {
         await chamar(editor, "POST", `/api/contencoes/${contencao.id}/submeter`, 200);
     });
 
-    it("recusa com 404 o id de uma classificação, que continua em aprovação (B23, RN-20)", async () => {
-        // Prepara (o editor entra como colaborador com a classificação aberta, RN-47; pela rota dela, retirar exige
-        // CLASSIFICAR, que ele não tem)
+    it("recusa com 404 o id de uma classificação, que continua aberta (B23, RN-20)", async () => {
+        // Prepara (o editor entra como colaborador com a classificação aberta, RN-47; sem a conferência do tipo, a rota
+        // da contenção responderia 409 pelo estado, e não 404)
         const { editor, aprovador, classificacao } = await levarClassificacaoAte("ABERTO");
         await chamar(editor, "POST", `/api/registros/${classificacao.id}/colaboradores`, 200, {
             colaboradores: [editor.usuario.id],
         });
-        await chamar(aprovador, "POST", `/api/classificacoes/${classificacao.id}/submeter`, 200);
 
         // Chama
         await chamar(editor, "POST", `/api/contencoes/${classificacao.id}/retirar`, 404);
 
         // Confere
         expect(await chamar(aprovador, "GET", `/api/classificacoes/${classificacao.id}`, 200)).toMatchObject({
-            estado: "EM_APROVACAO",
+            estado: "ABERTO",
         });
     });
 });

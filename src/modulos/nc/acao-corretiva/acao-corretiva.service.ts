@@ -55,7 +55,8 @@ async function conferirInvestigacao(tx: ClientePrisma, naoConformidadeId: string
 
 // A Verificação que nasce da execução finalizada, na mesma transação. Nasce já ABERTA, com código (nunca passa por
 // rascunho: o sistema garante as instruções e o prazo), com as instruções do plano, prazo = hoje +
-// diasParaVerificar, e o aprovador da ação como colaborador e aprovador dela
+// diasParaVerificar, e o aprovador da ação como o colaborador dela: só colaborador, porque a Verificação não passa por
+// aprovação e quem trabalha no item não o aprova (Q22)
 async function gerarVerificacao(
     tx: ClientePrisma,
     acaoCorretiva: { id: string; instrucoesVerificacao: string | null },
@@ -80,7 +81,6 @@ async function gerarVerificacao(
         prazo,
     });
     await atribuicaoRepository.inserirAtribuicao(tx, rascunho.id, aprovadorId, ator.id, "COLABORADOR");
-    await atribuicaoRepository.inserirAtribuicao(tx, rascunho.id, aprovadorId, ator.id, "APROVADOR");
 
     const verificacaoGerada = { ...registro, ...verificacao };
 

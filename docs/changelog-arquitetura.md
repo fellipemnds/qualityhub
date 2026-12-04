@@ -157,6 +157,19 @@ abaixo são **exceções de prazo**, de Matthew, e valem para esta entrega.
 - **Link clicável nas descrições vai para o nível B** (Matthew,
   2026-12-04). Até lá, o endereço colado num texto aparece como texto.
   Quando entrar, só `http` e `https` viram link (nada de `javascript:`).
+- **A Q22 entra na entrega** (Matthew, 2026-12-04; revê o corte de 02/12).
+  A equipe só usa o sistema na volta das férias e o banco é zerado antes,
+  então este é o momento mais barato de mudar a regra de aprovação: não há
+  dado real para migrar. Colaborador e aprovador excludentes por item, sem
+  exceção e sem segundo aprovador por ora (a analista gere o caminho de
+  três passos: incluir outro responsável, sair, aprovar); a Classificação e
+  a Verificação sem portão; o filho não herda o aprovador que já é
+  colaborador dele. O `cicloVidaService.concluir` passou a receber a ação
+  de permissão, e a ação auditada virou `CONCLUIR` (era
+  `CONCLUIR_VERIFICACAO`). No banco, o índice único (item, pessoa) na
+  `Atribuicao`, com a limpeza antes: a produção entra vazia (só o ADMIN do
+  deploy), mas os bancos de desenvolvimento tinham a regra antiga, e o
+  `npm run preparar` falharia neles.
 
 ### Antes da C0 — o Andon como SaaS (sessão de `idea-refine`, 2026-11-03)
 
@@ -1516,7 +1529,11 @@ EFETIVIDADE`. A "causa raiz" identificada ao final do processo é a
   `ADICIONAR_COLABORADOR` (qualquer `EDITOR`/`GERENTE`, sem exigir
   atribuição prévia) e `DEFINIR_APROVADOR` (só `APROVADOR`/`GERENTE`).
   Motivo: colaboradores precisam de liberdade para se auto-organizar; QA
-  precisa de controle mais rígido sobre quem aprova.
+  precisa de controle mais rígido sobre quem aprova. **Revista em
+  2026-12-04 (Q23, B2 da entrega):** o `EDITOR` também define o aprovador,
+  só nos itens em que é colaborador (a ação `DEFINIR_APROVADOR_COMO_COLABORADOR`);
+  o escolhido continua precisando do papel `APROVADOR`, e a Triagem continua
+  só de `APROVADOR`/`GERENTE` (Matthew).
 - **`Verificacao`**: `concluir` exige colaborador atribuído com papel
   `APROVADOR` (não `EDITOR`) — regra específica do service, análoga à
   RN-20 (Classificação). O Effectiveness Check do ETQ Reliance exigia QA.

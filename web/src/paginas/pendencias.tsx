@@ -1,3 +1,4 @@
+import { useQueryClient } from "@tanstack/react-query";
 import {
     ChevronRight,
     CircleCheck,
@@ -13,9 +14,11 @@ import {
     Wrench,
 } from "lucide-react";
 import { Link } from "react-router";
-import { useListarPendencias } from "@/api/gerado";
+import { definirAprovador, useListarPendencias } from "@/api/gerado";
 import { EsqueletoDeLista, EstadoDaTela, TelaDaConsulta } from "@/components/estado-da-tela";
+import { ListaDoQueFalta } from "@/components/lista-do-que-falta";
 import { Button } from "@/components/ui/button";
+import { useAcao } from "@/lib/acao";
 import { hojeEmSaoPaulo } from "@/lib/datas";
 import {
     agruparPendencias,
@@ -45,12 +48,21 @@ const ICONE: Record<IdDoGrupo, LucideIcon> = {
 const rotulo = (p: Pendencia) => `${p.registro.codigo ?? "Rascunho"} · ${ROTULO.tipo[p.registro.tipo]}`;
 
 // A T-03 (ui-ux.md §7.1), no tamanho da entrega (plano da entrega, linha das pendências): a saudação, o mais urgente
-// e as gavetas com o "em dia". shortcut: sem o brilho da porta, sem a coluna Suas NCs, sem o Assumir da Triagem (a
-// linha abre o item) e com as gavetas abertas também no celular; volta com a C3 do plano de implementação
+// e as gavetas com o "em dia". shortcut: sem o brilho da porta e sem a coluna Suas NCs; volta com a C3 do plano de
+// implementação
 export function Pendencias() {
     const eu = useEu();
     const consulta = useListarPendencias();
     const hoje = hojeEmSaoPaulo();
+    const cache = useQueryClient();
+    // O Assumir da Triagem: quem aprova se define aprovador da NC sem abrir (o backend confere o papel de novo)
+    const { recusa, executar } = useAcao(() =>
+        cache.invalidateQueries({ predicate: (q) => String(q.queryKey[0]).startsWith("/api/pendencias") }),
+    );
+    const podeAssumir = (p: Pendencia) =>
+        p.tipo === "TRIAGEM" && eu?.papeis.includes("APROVADOR") === true
+            ? () => void executar(() => definirAprovador(p.registro.id, { usuarioId: eu.id }))
+            : undefined;
 
     return (
         <section aria-labelledby="titulo-pendencias" className="flex flex-col gap-6">
@@ -59,6 +71,8 @@ export function Pendencias() {
                     const grupos = agruparPendencias(data.itens);
                     const emDia = tiposEmDia(data.itens, eu?.papeis ?? []);
                     const urgente = data.itens[0];
+                    // No celular as gavetas começam fechadas, menos quando só há uma (ui-ux.md §7.1)
+                    const abertas = grupos.length === 1 || !window.matchMedia("(max-width: 639px)").matches;
                     return (
                         <>
                             <header>
@@ -102,11 +116,16 @@ export function Pendencias() {
                                     <h2 id="titulo-hoje" className="text-lg font-semibold">
                                         Para você hoje
                                     </h2>
+                                    {recusa && <ListaDoQueFalta status={recusa.status} corpo={recusa.corpo} />}
                                     <div className="flex flex-col overflow-hidden rounded-xl border bg-card">
                                         {grupos.map((grupo) => {
                                             const Icone = ICONE[grupo.id];
                                             return (
-                                                <details key={grupo.id} open className="group border-b last:border-b-0">
+                                                <details
+                                                    key={grupo.id}
+                                                    open={abertas}
+                                                    className="group border-b last:border-b-0"
+                                                >
                                                     <summary className="flex min-h-12 cursor-pointer list-none items-center gap-3 bg-muted/50 px-4 font-medium [&::-webkit-details-marker]:hidden">
                                                         <Icone
                                                             aria-hidden
@@ -127,7 +146,11 @@ export function Pendencias() {
                                                     <ul className="flex flex-col py-2">
                                                         {grupo.itens.map((p) => (
                                                             <li key={`${p.tipo}-${p.registro.id}`}>
-                                                                <Linha pendencia={p} hoje={hoje} />
+                                                                <Linha
+                                                                    pendencia={p}
+                                                                    hoje={hoje}
+                                                                    assumir={podeAssumir(p)}
+                                                                />
                                                             </li>
                                                         ))}
                                                     </ul>
@@ -179,8 +202,8 @@ function Contexto({ pendencia }: { pendencia: Pendencia }) {
     return <span className="min-w-0 truncate text-xs text-muted-foreground">{texto}</span>;
 }
 
-function Linha({ pendencia, hoje }: { pendencia: Pendencia; hoje: string }) {
-    return (
+function Linha({ pendencia, hoje, assumir }: { pendencia: Pendencia; hoje: string; assumir?: () => void }) {
+    const link = (
         <Link
             to={caminhoDaPendencia(pendencia)}
             className="flex min-h-11 items-center gap-3 px-4 py-2 hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
@@ -192,6 +215,22 @@ function Linha({ pendencia, hoje }: { pendencia: Pendencia; hoje: string }) {
             <Prazo pendencia={pendencia} hoje={hoje} />
             <ChevronRight aria-hidden className="size-4 shrink-0 text-muted-foreground" />
         </Link>
+    );
+    if (!assumir) return link;
+    // O botão ao lado do link, não dentro: um controle dentro do outro confunde o leitor de tela
+    return (
+        <div className="flex items-center pr-4">
+            <div className="min-w-0 flex-1">{link}</div>
+            <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                aria-label={`Assumir ${pendencia.registro.codigo ?? "a NC"} como aprovador`}
+                onClick={assumir}
+            >
+                Assumir
+            </Button>
+        </div>
     );
 }
 

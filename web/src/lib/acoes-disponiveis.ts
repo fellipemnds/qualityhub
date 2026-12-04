@@ -35,14 +35,15 @@ const tem = (papeis: readonly Papel[], ...algum: Papel[]) => papeis.some((papel)
 // checagens do backend (catalogo.ts e ciclo-vida.service.ts), para o botão não aparecer só para receber 403 ou 409; quem
 // decide continua sendo a API. A ordem é a da barra: o caminho principal primeiro, o "Mais" depois
 export function acoesDisponiveis(c: ContextoDaAcao): AcaoDoItem[] {
-    // Na Classificação, criar, editar, publicar, submeter e excluir são do APROVADOR e do GERENTE (RN-20); na
-    // Verificação, editar também (CONCLUIR_VERIFICACAO, verificacao.service.ts)
+    // Na Classificação, criar, editar, publicar, concluir e excluir são do APROVADOR e do GERENTE (RN-20); na
+    // Verificação, editar e concluir também (CONCLUIR_VERIFICACAO, verificacao.service.ts)
     const preenche =
         c.tipo === "CLASSIFICACAO" || c.tipo === "VERIFICACAO"
             ? tem(c.papeis, "APROVADOR", "GERENTE")
             : tem(c.papeis, "EDITOR", "GERENTE");
     const noItem = c.colaborador || c.aprovador;
-    const temPortao = c.tipo !== "VERIFICACAO";
+    // Sem portão (Q22), o item aberto conclui direto, pelo colaborador: espelha o portoes.ts
+    const temPortao = c.tipo !== "VERIFICACAO" && c.tipo !== "CLASSIFICACAO";
     const acoes: AcaoDoItem[] = [];
 
     switch (c.estado) {
@@ -54,8 +55,8 @@ export function acoesDisponiveis(c: ContextoDaAcao): AcaoDoItem[] {
         case "ABERTO":
             if (c.tipo === "ACAO_CORRETIVA" && c.planoAprovado) {
                 if (tem(c.papeis, "EDITOR", "GERENTE") && c.colaborador) acoes.push("FINALIZAR_EXECUCAO");
-            } else if (c.tipo === "VERIFICACAO") {
-                if (tem(c.papeis, "APROVADOR", "GERENTE") && c.colaborador) acoes.push("CONCLUIR");
+            } else if (!temPortao) {
+                if (preenche && c.colaborador) acoes.push("CONCLUIR");
             } else if (preenche && noItem) {
                 acoes.push("SUBMETER");
             }

@@ -1,33 +1,57 @@
-import { Plus } from "lucide-react";
+import { Plus, Search } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router";
-import { type ListarNC200ItensDaPaginaItem, useListarNC, useListarSetores } from "@/api/gerado";
+import { type ListarNC200ItensDaPaginaItem, type ListarNCParams, useListarNC, useListarSetores } from "@/api/gerado";
 import { EstadoBadge } from "@/components/estado-badge";
 import { EstadoDaTela, TelaDaConsulta } from "@/components/estado-da-tela";
 import { EtapaNC, IndicadoresDaNC } from "@/components/etapa-nc";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { diaNaTela } from "@/lib/datas";
 import { useEu } from "@/lib/sessao";
 import { cn } from "@/lib/utils";
 
 type NC = ListarNC200ItensDaPaginaItem;
-type Visao = "todas" | "minhas";
+type Visao = "todas" | "minhas" | "vencidas";
+type Filtros = { busca: string; setorId: string; semAprovador: boolean };
+
+const SEM_FILTRO: Filtros = { busca: "", setorId: "", semAprovador: false };
 
 const VISOES: { valor: Visao; rotulo: string }[] = [
     { valor: "todas", rotulo: "Todas" },
     { valor: "minhas", rotulo: "Minhas" },
+    { valor: "vencidas", rotulo: "Vencidas" },
 ];
+
+// O que vai para o GET /nc, sem o cursor: a visão vira o minhas ou o vencido, e o filtro vazio não vai
+function parametros(visao: Visao, filtros: Filtros): ListarNCParams {
+    return {
+        minhas: visao === "minhas" ? "true" : undefined,
+        vencido: visao === "vencidas" ? "true" : undefined,
+        busca: filtros.busca || undefined,
+        setorId: filtros.setorId ? Number(filtros.setorId) : undefined,
+        semAprovador: filtros.semAprovador ? "true" : undefined,
+        limit: POR_PAGINA,
+    };
+}
 
 const POR_PAGINA = 25;
 
 // As colunas do computador, as mesmas no cabeçalho e nas linhas
 const COLUNAS = "md:grid md:grid-cols-[8.5rem_minmax(0,1fr)_8rem_minmax(0,15rem)_minmax(0,9rem)_6rem] md:gap-4";
 
-// T-04 Lista de NCs (ui-ux.md §7.2, decisão (f) da B2), no nível A da entrega: as visões Todas e Minhas e o "Carregar
-// mais". A busca, os filtros, a Vencidas, o Com quem e as contagens ficam para o nível B (B4)
+// T-04 Lista de NCs (ui-ux.md §7.2, decisão (f) da B2): as visões Todas, Minhas e Vencidas, a busca por código ou
+// título, o setor e o "sem aprovador" (B4), e o "Carregar mais". Trocar a visão ou um filtro volta à primeira página.
+// shortcut: sem os filtros de estado, origem, classificação, período e etapa, sem o Com quem e sem as contagens; a API
+// já filtra estado, origem, classificação e período, falta só a tela
 export function PaginaNCs() {
     const eu = useEu();
     const [visao, setVisao] = useState<Visao>("todas");
+    const [filtros, setFiltros] = useState<Filtros>(SEM_FILTRO);
+    const [texto, setTexto] = useState("");
     // Os cursores das páginas já abertas: a primeira sem cursor; o "Carregar mais" acrescenta o próximo
     const [cursores, setCursores] = useState<(string | undefined)[]>([undefined]);
     const setores = useListarSetores({ situacao: "TODOS" });
@@ -39,6 +63,14 @@ export function PaginaNCs() {
         setVisao(nova);
         setCursores([undefined]);
     }
+
+    function filtrar(parte: Partial<Filtros>) {
+        setFiltros((atuais) => ({ ...atuais, ...parte }));
+        setCursores([undefined]);
+    }
+
+    const params = parametros(visao, filtros);
+    const filtrado = filtros.busca !== "" || filtros.setorId !== "" || filtros.semAprovador;
 
     return (
         <section aria-labelledby="titulo-ncs">
@@ -72,6 +104,58 @@ export function PaginaNCs() {
                     </button>
                 ))}
             </div>
+            <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+                {/* A busca vale no Enter (ou no "Ir" do teclado do celular); apagar tudo volta a lista na hora */}
+                <search className="relative sm:w-72">
+                    <form
+                        onSubmit={(e) => {
+                            e.preventDefault();
+                            filtrar({ busca: texto.trim() });
+                        }}
+                    >
+                        <Search
+                            className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+                            aria-hidden
+                        />
+                        <Input
+                            type="search"
+                            aria-label="Buscar por código ou título"
+                            placeholder="Código ou título"
+                            className="pl-9"
+                            value={texto}
+                            onChange={(e) => {
+                                setTexto(e.target.value);
+                                if (e.target.value === "") filtrar({ busca: "" });
+                            }}
+                        />
+                    </form>
+                </search>
+                <Select
+                    value={filtros.setorId || "todos"}
+                    onValueChange={(valor) => filtrar({ setorId: valor === "todos" ? "" : valor })}
+                >
+                    <SelectTrigger className="w-full sm:w-56" aria-label="Setor">
+                        <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="todos">Todos os setores</SelectItem>
+                        {setores.data?.status === 200 &&
+                            setores.data.data.map((setor) => (
+                                <SelectItem key={setor.id} value={String(setor.id)}>
+                                    {setor.nome}
+                                </SelectItem>
+                            ))}
+                    </SelectContent>
+                </Select>
+                <div className="flex min-h-11 items-center gap-2">
+                    <Checkbox
+                        id="sem-aprovador"
+                        checked={filtros.semAprovador}
+                        onCheckedChange={(marcado) => filtrar({ semAprovador: marcado === true })}
+                    />
+                    <Label htmlFor="sem-aprovador">Sem aprovador</Label>
+                </div>
+            </div>
             <div className="mt-4" role="tabpanel">
                 <div
                     className={cn(
@@ -89,8 +173,10 @@ export function PaginaNCs() {
                 </div>
                 {cursores.map((cursor, i) => (
                     <PaginaDaLista
-                        key={cursor ?? "primeira"}
+                        key={`${JSON.stringify(params)}-${cursor ?? "primeira"}`}
                         visao={visao}
+                        params={params}
+                        filtrado={filtrado}
                         cursor={cursor}
                         ultima={i === cursores.length - 1}
                         nomeDoSetor={nomeDoSetor}
@@ -104,18 +190,22 @@ export function PaginaNCs() {
 
 function PaginaDaLista({
     visao,
+    params,
+    filtrado,
     cursor,
     ultima,
     nomeDoSetor,
     aoCarregarMais,
 }: {
     visao: Visao;
+    params: ListarNCParams;
+    filtrado: boolean;
     cursor: string | undefined;
     ultima: boolean;
     nomeDoSetor: (id: number | null) => string;
     aoCarregarMais: (cursor: string) => void;
 }) {
-    const consulta = useListarNC({ minhas: visao === "minhas" ? "true" : undefined, cursor, limit: POR_PAGINA });
+    const consulta = useListarNC({ ...params, cursor });
     const primeira = cursor === undefined;
 
     return (
@@ -125,7 +215,17 @@ function PaginaDaLista({
         >
             {({ data }) => {
                 if (primeira && data.itensDaPagina.length === 0) {
-                    return (
+                    return filtrado || visao === "vencidas" ? (
+                        <EstadoDaTela
+                            tipo="vazio"
+                            titulo={filtrado ? "Nenhuma NC com esses filtros." : "Nenhuma NC com prazo vencido."}
+                            texto={
+                                filtrado
+                                    ? "Tire um filtro ou mude a busca."
+                                    : "Aqui aparecem as NCs com uma ação ou verificação em aberto depois do prazo."
+                            }
+                        />
+                    ) : (
                         <EstadoDaTela
                             tipo="vazio"
                             titulo={visao === "minhas" ? "Nenhuma NC com você." : "Nenhuma NC registrada ainda."}

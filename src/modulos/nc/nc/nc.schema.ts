@@ -52,6 +52,11 @@ export const ncFiltrosListagemSchema = z
         ate: diaDeCalendario().optional(),
         minhas: z.stringbool().optional(),
         classificacao: z.enum(ClassificacaoNC).optional(),
+        // Os filtros da T-04 (B4): a busca olha o título e o código; o vencido é a regra do indicador prazoVencido
+        busca: z.string().trim().min(1).max(TEXTO_CURTO).optional(),
+        setorId: z.coerce.number().int().positive().optional(),
+        semAprovador: z.stringbool().optional(),
+        vencido: z.stringbool().optional(),
     })
     .extend(paginacaoCursorSchema.shape);
 
@@ -138,3 +143,15 @@ export const checklistFechamentoRespostaSchema = z.array(
         pendentes: z.array(z.object({ id: z.uuid(), codigo: z.string().nullable() })),
     }),
 );
+
+// Uma linha do histórico da NC (B7): um registro da auditoria da NC ou de um filho. O código é o de hoje (o rascunho
+// não tem), e a pessoa vai pelo nome. A rota devolve em páginas, do mais novo ao mais antigo
+export const historicoNCItemSchema = z.object({
+    id: z.uuid(),
+    registradoEm: z.date(),
+    acao: z.string(),
+    tipo: z.enum(TipoRegistro),
+    registroId: z.uuid(),
+    codigo: z.string().nullable(),
+    pessoa: z.string(),
+});
