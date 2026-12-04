@@ -1,8 +1,8 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { ChevronLeft, CircleAlert } from "lucide-react";
+import { ChevronLeft, CircleAlert, ListChecks } from "lucide-react";
 import { type FormEvent, type ReactNode, useState } from "react";
 import { Link, useNavigate } from "react-router";
-import { useBuscarPorIdNC, useListarAtribuicoes } from "@/api/gerado";
+import { useBuscarPorIdNC, useListarAtribuicoes, useOQueFalta } from "@/api/gerado";
 import { CapaDoItem } from "@/components/capa-do-item";
 import { Confirmar, type PedidoDeConfirmacao } from "@/components/confirmar";
 import { DialogoEfeito, type PedidoDeEfeito } from "@/components/dialogo-efeito";
@@ -19,9 +19,18 @@ import { Textarea } from "@/components/ui/textarea";
 import { type RespostaDaApi, useAcao } from "@/lib/acao";
 import { type AcaoDoItem, acoesDisponiveis } from "@/lib/acoes-disponiveis";
 import { diaNaTela, hojeEmSaoPaulo } from "@/lib/datas";
+import { itensDoQueFalta } from "@/lib/o-que-falta";
 import { ROTULO } from "@/lib/rotulos";
 import { useEu } from "@/lib/sessao";
 import { type CampoDoItem, type ConfigDoItem, efeitoDaConclusao, type Valores } from "./config";
+
+// O próximo passo de quem preenche e como a lista do "o que falta" o chama (B6)
+const PARA: Partial<Record<AcaoDoItem, string>> = {
+    PUBLICAR: "publicar",
+    SUBMETER: "enviar para aprovação",
+    FINALIZAR_EXECUCAO: "finalizar a execução",
+    CONCLUIR: "concluir",
+};
 
 // O que a página usa de todo item filho, além dos campos do tipo
 type ItemBase = {
@@ -82,6 +91,14 @@ export function PaginaDoItem<Item extends ItemBase, Corpo>({
         planoAprovado: item.planoAprovado,
     }).filter((a) => temChamada(config, a));
     const edita = acoes.includes("SALVAR");
+    // A lista do que falta só para quem pode dar o próximo passo: para quem só lê, ela não diz nada que ele possa fazer
+    const proxima = acoes.find((a) => PARA[a]);
+    const oQueFalta = useOQueFalta(item.id, { query: { enabled: proxima !== undefined } });
+    const rotulos = Object.fromEntries(config.campos.map((c) => [c.id, c.rotulo]));
+    const falta =
+        proxima && oQueFalta.data?.status === 200 && oQueFalta.data.data.acao === proxima
+            ? itensDoQueFalta(oQueFalta.data.data, rotulos)
+            : [];
     const editaveis = config.editaveis?.(item) ?? config.campos.map((c) => c.id);
     const codigo = item.codigo ?? "Rascunho";
     const ncNaTela = nc.data?.status === 200 ? nc.data.data : null;
@@ -219,7 +236,25 @@ export function PaginaDoItem<Item extends ItemBase, Corpo>({
                 aoLadoDoEstado={aoLadoDoEstado}
             />
 
-            {recusa && <ListaDoQueFalta status={recusa.status} corpo={recusa.corpo} />}
+            {recusa && <ListaDoQueFalta status={recusa.status} corpo={recusa.corpo} rotulos={rotulos} />}
+
+            {proxima && falta.length > 0 && (
+                <section
+                    aria-labelledby="titulo-o-que-falta"
+                    className="flex gap-3 rounded-lg border px-4 py-3 text-sm"
+                >
+                    <ListChecks className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
+                    <div>
+                        <h2 id="titulo-o-que-falta">Para {PARA[proxima]}, falta:</h2>
+                        <ul className="mt-1 list-disc pl-4 text-muted-foreground">
+                            {falta.map((f) => (
+                                <li key={f}>{f}</li>
+                            ))}
+                        </ul>
+                        {sujo && <p className="mt-1 text-muted-foreground">Pelo que está salvo.</p>}
+                    </div>
+                </section>
+            )}
 
             {item.estado === "ABERTO" && item.ultimoMotivoReprovacao && (
                 <div className="flex gap-3 rounded-lg border px-4 py-3 text-sm">

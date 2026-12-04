@@ -32,7 +32,11 @@ export function Hipoteses({
     const cache = useQueryClient();
     const { recusa, executar } = useAcao(() =>
         cache.invalidateQueries({
-            predicate: (q) => String(q.queryKey[0]).startsWith(`/api/investigacoes/${investigacaoId}`),
+            // A investigação e o "o que falta" dela, que confere as hipóteses (B6)
+            predicate: (q) =>
+                [`/api/investigacoes/${investigacaoId}`, `/api/registros/${investigacaoId}/o-que-falta`].some((k) =>
+                    String(q.queryKey[0]).startsWith(k),
+                ),
         }),
     );
     const [editando, setEditando] = useState<string | null>(null);

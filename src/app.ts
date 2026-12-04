@@ -26,6 +26,7 @@ import { classificacaoRoutes } from "./modulos/nc/classificacao/classificacao.ro
 import { contencaoRoutes } from "./modulos/nc/contencao/contencao.routes.js";
 import { investigacaoRoutes } from "./modulos/nc/investigacao/investigacao.routes.js";
 import { ncRoutes } from "./modulos/nc/nc/nc.routes.js";
+import { oQueFaltaRoutes } from "./modulos/nc/o-que-falta/o-que-falta.routes.js";
 import { verificacaoRoutes } from "./modulos/nc/verificacao/verificacao.routes.js";
 import { pendenciaRoutes } from "./modulos/pendencia/pendencia.routes.js";
 import { setorRoutes } from "./modulos/setor/setor.routes.js";
@@ -117,6 +118,7 @@ app.register(
         api.register(acaoCorretivaRoutes);
         api.register(verificacaoRoutes);
         api.register(anexoRoutes);
+        api.register(oQueFaltaRoutes);
         api.register(pendenciaRoutes);
     },
     { prefix: "/api" },

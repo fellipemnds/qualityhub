@@ -7,6 +7,7 @@ import type { Ator } from "../../../compartilhado/entidades/ator.js";
 import { NaoEncontradoError, SemPermissaoError, TransicaoInvalidaError } from "../../../compartilhado/errors/errors.js";
 import { temPapel } from "../../../compartilhado/permissoes/pode-executar.js";
 import { prisma } from "../../../compartilhado/prisma/cliente.js";
+import type { ClientePrisma } from "../../../compartilhado/prisma/tipos.js";
 import { buscarRegistroDoTipoOuFalhar } from "../../../compartilhado/registro/buscar-registro-do-tipo.js";
 import { cicloVidaService } from "../../../compartilhado/registro/ciclo-vida.service.js";
 import type { DecisaoInput } from "../../../compartilhado/registro/decidir.schema.js";
@@ -17,7 +18,11 @@ import { acaoCorretivaRepository } from "../acao-corretiva/acao-corretiva.reposi
 import { ncRepository } from "../nc/nc.repository.js";
 import { travarNCParaFilhoNovo } from "../nc/travar-nc-para-filho-novo.js";
 import { avaliarCancelamentoInvestigacao } from "./avaliar-cancelamento.js";
-import { type AcaoNaGuarda, avaliarSubmissaoInvestigacao } from "./avaliar-submissao.js";
+import {
+    type AcaoNaGuarda,
+    avaliarSubmissaoInvestigacao,
+    type DadosSubmissaoInvestigacao,
+} from "./avaliar-submissao.js";
 import { hipoteseRepository } from "./hipotese.repository.js";
 import { investigacaoRepository } from "./investigacao.repository.js";
 import type { InvestigacaoFiltrosListagemInput } from "./investigacao.schema.js";
@@ -26,6 +31,28 @@ import {
     investigacaoFechamentoSchema,
     investigacaoPublicacaoSchema,
 } from "./investigacao.schema.js";
+
+// O que a guarda do envio olha, carregado do banco: o submeter e o "o que falta" leem igual (B6)
+export async function carregarDadosSubmissao(
+    tx: ClientePrisma,
+    registroId: string,
+): Promise<DadosSubmissaoInvestigacao> {
+    // As hipóteses entram na guarda (M6, Q26): a recusa diz qual está incompleta, em vez do 400 do schema
+    const hipoteses = await hipoteseRepository.listarPorInvestigacao(tx, registroId);
+
+    // Os planos das ações ligadas são aprovados antes do envio (RN-24, B5)
+    // Uma consulta por vez: dentro da transação, todas usam a mesma conexão
+    const acoes: AcaoNaGuarda[] = [];
+    for (const acao of await acaoCorretivaRepository.listarPorInvestigacao(tx, registroId)) {
+        acoes.push({
+            id: acao.id,
+            codigo: acao.registro.codigo,
+            estado: acao.registro.estado,
+            planoAprovado: await acaoCorretivaRepository.planoAprovado(tx, acao.id),
+        });
+    }
+    return { acoes, hipoteses };
+}
 
 export const investigacaoService = {
     async criarRascunhoInvestigacao(ator: Ator, naoConformidadeId: string, dados: InvestigacaoRascunhoInput) {
@@ -125,22 +152,10 @@ export const investigacaoService = {
                 throw new NaoEncontradoError("Item não encontrado.");
             }
 
-            // As hipóteses entram na guarda (M6, Q26): a recusa diz qual está incompleta, em vez do 400 do schema
-            const hipoteses = await hipoteseRepository.listarPorInvestigacao(tx, registroId);
-
-            // Os planos das ações ligadas são aprovados antes do envio (RN-24, B5). Como na NC, a guarda roda como
-            // validador, depois de estado, permissão e aprovador
-            // Uma consulta por vez: dentro da transação, todas usam a mesma conexão
-            const acoes: AcaoNaGuarda[] = [];
-            for (const acao of await acaoCorretivaRepository.listarPorInvestigacao(tx, registroId)) {
-                acoes.push({
-                    id: acao.id,
-                    codigo: acao.registro.codigo,
-                    estado: acao.registro.estado,
-                    planoAprovado: await acaoCorretivaRepository.planoAprovado(tx, acao.id),
-                });
-            }
-            const faltando = avaliarSubmissaoInvestigacao({ acoes, hipoteses }).filter((item) => !item.atendido);
+            // Como na NC, a guarda roda como validador, depois de estado, permissão e aprovador
+            const faltando = avaliarSubmissaoInvestigacao(await carregarDadosSubmissao(tx, registroId)).filter(
+                (item) => !item.atendido,
+            );
 
             const registroSubmetido = await cicloVidaService.submeter(tx, registroId, "INVESTIGACAO", ator, () => {
                 if (faltando.length > 0) {

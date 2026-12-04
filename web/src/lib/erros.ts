@@ -23,6 +23,9 @@ const CAMPO: Record<string, string> = {
     classificacao: "Classificação de uma hipótese",
     justificativa: "Justificativa",
     disposicao: "Disposição",
+    executadaEm: "Executada em",
+    executadoEm: "Executada em",
+    verificadoEm: "Verificada em",
     prazo: "Prazo",
     realProblema: "Real problema",
     causaDireta: "Causa direta",
@@ -118,13 +121,13 @@ function regra(p: Problema): string {
     }
 }
 
-function itemDoProblema(p: Problema): string {
+function itemDoProblema(p: Problema, rotulos: Record<string, string>): string {
     // A regra escrita pelo projeto já diz o campo ("Data de detecção não pode ser no futuro"): vai sozinha
     if (p.codigo === "custom" && p.mensagem) {
         return `${p.mensagem.replace(/\.$/, "")}.`;
     }
     const frase = regra(p).replace(/\.$/, "");
-    const campo = p.campo ? (CAMPO[p.campo] ?? p.campo) : "";
+    const campo = p.campo ? (rotulos[p.campo] ?? CAMPO[p.campo] ?? p.campo) : "";
     return campo ? `${campo}: ${frase}.` : `${frase.charAt(0).toUpperCase()}${frase.slice(1)}.`;
 }
 
@@ -145,12 +148,13 @@ function itemDoConflito(d: Record<string, unknown>): string | undefined {
     return texto(d.nome);
 }
 
-export function explicarErro(status: number, corpo: unknown): ErroExplicado {
+// `rotulos` troca o nome de um campo quando a tela o chama de outro jeito (a descrição da ação é "O que será feito")
+export function explicarErro(status: number, corpo: unknown, rotulos: Record<string, string> = {}): ErroExplicado {
     const mensagem = ehObjeto(corpo) ? texto(corpo.mensagem) : undefined;
     const detalhes = ehObjeto(corpo) && Array.isArray(corpo.error) ? corpo.error.filter(ehObjeto) : [];
 
     if (status === 400 && detalhes.length > 0) {
-        return { titulo: "Confira os campos:", itens: detalhes.map((d) => itemDoProblema(lerProblema(d))) };
+        return { titulo: "Confira os campos:", itens: detalhes.map((d) => itemDoProblema(lerProblema(d), rotulos)) };
     }
     if (status === 409) {
         const itens = detalhes.map(itemDoConflito).filter((m): m is string => Boolean(m));

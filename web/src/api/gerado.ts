@@ -4969,6 +4969,58 @@ export type RemoverAnexo4xx = {
   error?: unknown;
 };
 
+export type OQueFalta200Acao = typeof OQueFalta200Acao[keyof typeof OQueFalta200Acao] | null;
+
+
+export const OQueFalta200Acao = {
+  PUBLICAR: 'PUBLICAR',
+  SUBMETER: 'SUBMETER',
+  FINALIZAR_EXECUCAO: 'FINALIZAR_EXECUCAO',
+  CONCLUIR: 'CONCLUIR',
+} as const;
+
+export type OQueFalta200GuardaItemRequisito = typeof OQueFalta200GuardaItemRequisito[keyof typeof OQueFalta200GuardaItemRequisito];
+
+
+export const OQueFalta200GuardaItemRequisito = {
+  PLANOS_APROVADOS: 'PLANOS_APROVADOS',
+  HIPOTESES_COMPLETAS: 'HIPOTESES_COMPLETAS',
+  CAUSA_DIRETA_DEFINIDA: 'CAUSA_DIRETA_DEFINIDA',
+} as const;
+
+export type OQueFalta200GuardaItemPendentesItem = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  /** @nullable */
+  codigo: string | null;
+};
+
+export type OQueFalta200GuardaItem = {
+  requisito: OQueFalta200GuardaItemRequisito;
+  atendido: boolean;
+  mensagem: string;
+  pendentes: OQueFalta200GuardaItemPendentesItem[];
+};
+
+export type OQueFalta200CamposItem = {
+  code: string;
+  path: (string | number)[];
+  message: string;
+  [key: string]: unknown;
+};
+
+export type OQueFalta200 = {
+  acao: OQueFalta200Acao;
+  semAprovador: boolean;
+  guarda: OQueFalta200GuardaItem[];
+  campos: OQueFalta200CamposItem[];
+};
+
+export type OQueFalta4xx = {
+  mensagem: string;
+  error?: unknown;
+};
+
 export type ListarPendencias200ItensItemTipo = typeof ListarPendencias200ItensItemTipo[keyof typeof ListarPendencias200ItensItemTipo];
 
 
@@ -14262,6 +14314,126 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       > => {
       return useMutation(getRemoverAnexoMutationOptions(options), queryClient);
     }
+
+export type oQueFaltaResponse200 = {
+  data: OQueFalta200
+  status: 200
+}
+
+export type oQueFaltaResponse4xx = {
+  data: OQueFalta4xx
+  status: HTTPStatusCode4xx
+}
+
+export type oQueFaltaResponseSuccess = (oQueFaltaResponse200) & {
+  headers: Headers;
+};
+export type oQueFaltaResponseError = (oQueFaltaResponse4xx) & {
+  headers: Headers;
+};
+
+export type oQueFaltaResponse = (oQueFaltaResponseSuccess | oQueFaltaResponseError)
+
+export const getOQueFaltaUrl = (id: string,) => {
+
+
+
+
+  return `/api/registros/${id}/o-que-falta`
+}
+
+export const oQueFalta = async (id: string, options?: RequestInit): Promise<oQueFaltaResponse> => {
+
+  const res = await fetch(getOQueFaltaUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: oQueFaltaResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as oQueFaltaResponse
+}
+
+
+
+
+
+export const getOQueFaltaQueryKey = (id: string,) => {
+    return [
+    `/api/registros/${id}/o-que-falta`
+    ] as const;
+    }
+
+
+export const getOQueFaltaQueryOptions = <TData = Awaited<ReturnType<typeof oQueFalta>>, TError = OQueFalta4xx>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof oQueFalta>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getOQueFaltaQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof oQueFalta>>> = ({ signal }) => oQueFalta(id, { signal, ...fetchOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof oQueFalta>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type OQueFaltaQueryResult = NonNullable<Awaited<ReturnType<typeof oQueFalta>>>
+export type OQueFaltaQueryError = OQueFalta4xx
+
+
+export function useOQueFalta<TData = Awaited<ReturnType<typeof oQueFalta>>, TError = OQueFalta4xx>(
+ id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof oQueFalta>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof oQueFalta>>,
+          TError,
+          Awaited<ReturnType<typeof oQueFalta>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useOQueFalta<TData = Awaited<ReturnType<typeof oQueFalta>>, TError = OQueFalta4xx>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof oQueFalta>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof oQueFalta>>,
+          TError,
+          Awaited<ReturnType<typeof oQueFalta>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useOQueFalta<TData = Awaited<ReturnType<typeof oQueFalta>>, TError = OQueFalta4xx>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof oQueFalta>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useOQueFalta<TData = Awaited<ReturnType<typeof oQueFalta>>, TError = OQueFalta4xx>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof oQueFalta>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getOQueFaltaQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export type listarPendenciasResponse200 = {
   data: ListarPendencias200
