@@ -70,7 +70,7 @@ Capacidade ≈ 8 h/dia, ~32 h em 4 dias.
 | B2  | Q23: o colaborador define o aprovador. **Feito** 04/12                         | S                               | A analista define pela Triagem                                          |
 | B3  | M6 e Q26 (o "como verificar", ao menos uma causa direta). **Feito** 04/12      | 2S, migration                   | A analista confere ao aprovar                                           |
 | B4  | Filtros da T-04 (busca, setor, sem aprovador, vencido)                         | M + S                           | Visões Todas e Minhas e o Ctrl F                                        |
-| B5  | Relatórios mínimos (abertas e atrasados, em tabela)                            | 2M + S                          | A lista e a planilha                                                    |
+| B5  | Relatórios mínimos (abertas e atrasados, em tabela). **Feito** 04/12           | 2M + S                          | A lista e a planilha                                                    |
 | B6  | Lista do que falta **antes** do clique, nos filhos                             | M + S                           | A lista aparece **depois** do clique                                    |
 | B7  | Histórico da NC, só leitura, da `Auditoria`                                    | M + S                           | Consulta só pelo suporte                                                |
 | B8  | Link clicável nas descrições (só `http` e `https`; Matthew, 04/12)             | S                               | Copiar o endereço do texto                                              |
@@ -289,7 +289,7 @@ estiver verde até lá fica fora do deploy.
 | 7     | B7 · o histórico da NC, só leitura ✅                                                     | M + S   | Uma rota que lê a `Auditoria` da NC e dos filhos         |
 | 8     | B4 · os filtros da lista de NCs (busca, setor, sem aprovador, vencido) ✅                 | M + S   | Quatro filtros novos no `GET /nc`                        |
 | 9     | B2 · Q23, o colaborador define o aprovador — **permissão: plano aprovado por Matthew** ✅ | S       | A ação de definir aprovador aceita o colaborador do item |
-| 10    | B5 · relatórios mínimos (abertas e atrasadas, em tabela)                                  | 2M + S  | Duas rotas de contagem                                   |
+| 10    | B5 · relatórios mínimos (abertas e atrasadas, em tabela) ✅                               | 2M + S  | Duas rotas de contagem                                   |
 
 **Sexta:** de 1 a 8. **Sexta à noite:** o plano do B2 (permissão, `planejador` com esforço alto) para Matthew aprovar.
 **Sábado de manhã:** o B2, depois o B5. **Ordem de sacrifício** (se o tempo apertar): o B5, depois o B4, depois o B7.

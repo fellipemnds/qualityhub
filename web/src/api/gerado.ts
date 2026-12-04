@@ -5161,6 +5161,120 @@ export type ListarPendencias4xx = {
   error?: unknown;
 };
 
+export type RelatorioNcsAbertas200PorSetorItem = {
+  setorId: number | null;
+  /** @nullable */
+  setor: string | null;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  quantidade: number;
+};
+
+export type RelatorioNcsAbertas200PorOrigemItemOrigem = typeof RelatorioNcsAbertas200PorOrigemItemOrigem[keyof typeof RelatorioNcsAbertas200PorOrigemItemOrigem] | null;
+
+
+export const RelatorioNcsAbertas200PorOrigemItemOrigem = {
+  AUDITORIA_INTERNA: 'AUDITORIA_INTERNA',
+  AUDITORIA_EXTERNA: 'AUDITORIA_EXTERNA',
+  OPERACAO: 'OPERACAO',
+  RECLAMACAO_CLIENTE: 'RECLAMACAO_CLIENTE',
+} as const;
+
+export type RelatorioNcsAbertas200PorOrigemItem = {
+  origem: RelatorioNcsAbertas200PorOrigemItemOrigem;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  quantidade: number;
+};
+
+export type RelatorioNcsAbertas200 = {
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  total: number;
+  porSetor: RelatorioNcsAbertas200PorSetorItem[];
+  porOrigem: RelatorioNcsAbertas200PorOrigemItem[];
+};
+
+export type RelatorioNcsAbertas4xx = {
+  mensagem: string;
+  error?: unknown;
+};
+
+export type RelatorioAtrasados200ItensItemRegistroTipo = typeof RelatorioAtrasados200ItensItemRegistroTipo[keyof typeof RelatorioAtrasados200ItensItemRegistroTipo];
+
+
+export const RelatorioAtrasados200ItensItemRegistroTipo = {
+  NAO_CONFORMIDADE: 'NAO_CONFORMIDADE',
+  CLASSIFICACAO: 'CLASSIFICACAO',
+  CONTENCAO: 'CONTENCAO',
+  INVESTIGACAO: 'INVESTIGACAO',
+  ACAO_CORRETIVA: 'ACAO_CORRETIVA',
+  VERIFICACAO: 'VERIFICACAO',
+} as const;
+
+export type RelatorioAtrasados200ItensItemRegistroEstado = typeof RelatorioAtrasados200ItensItemRegistroEstado[keyof typeof RelatorioAtrasados200ItensItemRegistroEstado];
+
+
+export const RelatorioAtrasados200ItensItemRegistroEstado = {
+  RASCUNHO: 'RASCUNHO',
+  ABERTO: 'ABERTO',
+  EM_APROVACAO: 'EM_APROVACAO',
+  FECHADO: 'FECHADO',
+  CANCELADO: 'CANCELADO',
+} as const;
+
+export type RelatorioAtrasados200ItensItemRegistro = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  tipo: RelatorioAtrasados200ItensItemRegistroTipo;
+  /** @nullable */
+  codigo: string | null;
+  estado: RelatorioAtrasados200ItensItemRegistroEstado;
+};
+
+export type RelatorioAtrasados200ItensItemNc = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  /** @nullable */
+  codigo: string | null;
+  /** @nullable */
+  titulo: string | null;
+};
+
+export type RelatorioAtrasados200ItensItemResponsaveisItem = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  nome: string;
+};
+
+export type RelatorioAtrasados200ItensItem = {
+  registro: RelatorioAtrasados200ItensItemRegistro;
+  nc: RelatorioAtrasados200ItensItemNc;
+  prazo: string;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  diasDeAtraso: number;
+  responsaveis: RelatorioAtrasados200ItensItemResponsaveisItem[];
+};
+
+export type RelatorioAtrasados200 = {
+  itens: RelatorioAtrasados200ItensItem[];
+  cortada: boolean;
+};
+
+export type RelatorioAtrasados4xx = {
+  mensagem: string;
+  error?: unknown;
+};
+
 export type HTTPStatusCode1xx = 100 | 101 | 102 | 103;
 export type HTTPStatusCode2xx = 200 | 201 | 202 | 203 | 204 | 205 | 206 | 207;
 export type HTTPStatusCode3xx = 300 | 301 | 302 | 303 | 304 | 305 | 307 | 308;
@@ -14735,6 +14849,246 @@ export function useListarPendencias<TData = Awaited<ReturnType<typeof listarPend
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getListarPendenciasQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export type relatorioNcsAbertasResponse200 = {
+  data: RelatorioNcsAbertas200
+  status: 200
+}
+
+export type relatorioNcsAbertasResponse4xx = {
+  data: RelatorioNcsAbertas4xx
+  status: HTTPStatusCode4xx
+}
+
+export type relatorioNcsAbertasResponseSuccess = (relatorioNcsAbertasResponse200) & {
+  headers: Headers;
+};
+export type relatorioNcsAbertasResponseError = (relatorioNcsAbertasResponse4xx) & {
+  headers: Headers;
+};
+
+export type relatorioNcsAbertasResponse = (relatorioNcsAbertasResponseSuccess | relatorioNcsAbertasResponseError)
+
+export const getRelatorioNcsAbertasUrl = () => {
+
+
+
+
+  return `/api/relatorios/ncs-abertas`
+}
+
+export const relatorioNcsAbertas = async ( options?: RequestInit): Promise<relatorioNcsAbertasResponse> => {
+
+  const res = await fetch(getRelatorioNcsAbertasUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: relatorioNcsAbertasResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as relatorioNcsAbertasResponse
+}
+
+
+
+
+
+export const getRelatorioNcsAbertasQueryKey = () => {
+    return [
+    `/api/relatorios/ncs-abertas`
+    ] as const;
+    }
+
+
+export const getRelatorioNcsAbertasQueryOptions = <TData = Awaited<ReturnType<typeof relatorioNcsAbertas>>, TError = RelatorioNcsAbertas4xx>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof relatorioNcsAbertas>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getRelatorioNcsAbertasQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof relatorioNcsAbertas>>> = ({ signal }) => relatorioNcsAbertas({ signal, ...fetchOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof relatorioNcsAbertas>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type RelatorioNcsAbertasQueryResult = NonNullable<Awaited<ReturnType<typeof relatorioNcsAbertas>>>
+export type RelatorioNcsAbertasQueryError = RelatorioNcsAbertas4xx
+
+
+export function useRelatorioNcsAbertas<TData = Awaited<ReturnType<typeof relatorioNcsAbertas>>, TError = RelatorioNcsAbertas4xx>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof relatorioNcsAbertas>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof relatorioNcsAbertas>>,
+          TError,
+          Awaited<ReturnType<typeof relatorioNcsAbertas>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useRelatorioNcsAbertas<TData = Awaited<ReturnType<typeof relatorioNcsAbertas>>, TError = RelatorioNcsAbertas4xx>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof relatorioNcsAbertas>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof relatorioNcsAbertas>>,
+          TError,
+          Awaited<ReturnType<typeof relatorioNcsAbertas>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useRelatorioNcsAbertas<TData = Awaited<ReturnType<typeof relatorioNcsAbertas>>, TError = RelatorioNcsAbertas4xx>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof relatorioNcsAbertas>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useRelatorioNcsAbertas<TData = Awaited<ReturnType<typeof relatorioNcsAbertas>>, TError = RelatorioNcsAbertas4xx>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof relatorioNcsAbertas>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getRelatorioNcsAbertasQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export type relatorioAtrasadosResponse200 = {
+  data: RelatorioAtrasados200
+  status: 200
+}
+
+export type relatorioAtrasadosResponse4xx = {
+  data: RelatorioAtrasados4xx
+  status: HTTPStatusCode4xx
+}
+
+export type relatorioAtrasadosResponseSuccess = (relatorioAtrasadosResponse200) & {
+  headers: Headers;
+};
+export type relatorioAtrasadosResponseError = (relatorioAtrasadosResponse4xx) & {
+  headers: Headers;
+};
+
+export type relatorioAtrasadosResponse = (relatorioAtrasadosResponseSuccess | relatorioAtrasadosResponseError)
+
+export const getRelatorioAtrasadosUrl = () => {
+
+
+
+
+  return `/api/relatorios/atrasados`
+}
+
+export const relatorioAtrasados = async ( options?: RequestInit): Promise<relatorioAtrasadosResponse> => {
+
+  const res = await fetch(getRelatorioAtrasadosUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: relatorioAtrasadosResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as relatorioAtrasadosResponse
+}
+
+
+
+
+
+export const getRelatorioAtrasadosQueryKey = () => {
+    return [
+    `/api/relatorios/atrasados`
+    ] as const;
+    }
+
+
+export const getRelatorioAtrasadosQueryOptions = <TData = Awaited<ReturnType<typeof relatorioAtrasados>>, TError = RelatorioAtrasados4xx>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof relatorioAtrasados>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getRelatorioAtrasadosQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof relatorioAtrasados>>> = ({ signal }) => relatorioAtrasados({ signal, ...fetchOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof relatorioAtrasados>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type RelatorioAtrasadosQueryResult = NonNullable<Awaited<ReturnType<typeof relatorioAtrasados>>>
+export type RelatorioAtrasadosQueryError = RelatorioAtrasados4xx
+
+
+export function useRelatorioAtrasados<TData = Awaited<ReturnType<typeof relatorioAtrasados>>, TError = RelatorioAtrasados4xx>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof relatorioAtrasados>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof relatorioAtrasados>>,
+          TError,
+          Awaited<ReturnType<typeof relatorioAtrasados>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useRelatorioAtrasados<TData = Awaited<ReturnType<typeof relatorioAtrasados>>, TError = RelatorioAtrasados4xx>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof relatorioAtrasados>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof relatorioAtrasados>>,
+          TError,
+          Awaited<ReturnType<typeof relatorioAtrasados>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useRelatorioAtrasados<TData = Awaited<ReturnType<typeof relatorioAtrasados>>, TError = RelatorioAtrasados4xx>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof relatorioAtrasados>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useRelatorioAtrasados<TData = Awaited<ReturnType<typeof relatorioAtrasados>>, TError = RelatorioAtrasados4xx>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof relatorioAtrasados>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getRelatorioAtrasadosQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

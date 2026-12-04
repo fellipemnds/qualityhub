@@ -23,15 +23,15 @@ nem deixa alguém fazer o que o papel não permite: são limites, não falhas. A
 
 ## 3. Fora desta entrega
 
-| O que falta                                                    | No lugar                                            |
-| -------------------------------------------------------------- | --------------------------------------------------- |
-| Comentários, feed, menções e busca (Ctrl K)                    | A conversa no canal de hoje, citando o código da NC |
-| Relatórios (abertas, atrasadas, gráficos, PDF)                 | A lista de NCs e a planilha                         |
-| Na lista de NCs, os filtros de estado, origem, período e etapa | A busca, o setor, o Sem aprovador e as três visões  |
-| Apelido e foto da pessoa                                       | As iniciais                                         |
-| A investigação no celular, uma etapa por tela                  | A mesma página, empilhada                           |
-| E-mail do sistema (convite, aviso de prazo)                    | O link do convite pelo canal de hoje; as Pendências |
-| Atalhos de teclado                                             | O teclado básico                                    |
+| O que falta                                                                       | No lugar                                                   |
+| --------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| Comentários, feed, menções e busca (Ctrl K)                                       | A conversa no canal de hoje, citando o código da NC        |
+| Nos relatórios, o período, o tempo de fechamento, a eficácia, os gráficos e o PDF | As duas tabelas de hoje (abertas e atrasadas) e a planilha |
+| Na lista de NCs, os filtros de estado, origem, período e etapa                    | A busca, o setor, o Sem aprovador e as três visões         |
+| Apelido e foto da pessoa                                                          | As iniciais                                                |
+| A investigação no celular, uma etapa por tela                                     | A mesma página, empilhada                                  |
+| E-mail do sistema (convite, aviso de prazo)                                       | O link do convite pelo canal de hoje; as Pendências        |
+| Atalhos de teclado                                                                | O teclado básico                                           |
 
 ## Histórico
 
@@ -42,3 +42,4 @@ nem deixa alguém fazer o que o papel não permite: são limites, não falhas. A
 | 2026-12-04 | v1.2 — o nível B da sexta: o link clicável, editar a hipótese, o Assumir, o número da aba e as gavetas   |
 | 2026-12-04 | v1.3 — a lista do que falta antes do clique (B6), o histórico da NC (B7) e os filtros da lista (B4)      |
 | 2026-12-04 | v1.4 — o colaborador define o aprovador do item (B2, Q23)                                                |
+| 2026-12-04 | v1.5 — os relatórios mínimos (B5): as NCs abertas por setor e por origem, e as atrasadas                 |

@@ -7,7 +7,8 @@ Para o ADMIN. Leva 1 minuto.
     - **Editor**: registra NCs, trabalha nos itens (contenção, investigação, ações) e escolhe o aprovador dos itens em
       que trabalha.
     - **Aprovador**: classifica, aprova ou reprova e verifica a eficácia.
-    - **Gerente**: faz o do editor, cancela, reabre e troca aprovadores (para aprovar, ligue também Aprovador).
+    - **Gerente**: faz o do editor, cancela, reabre, troca aprovadores e vê os relatórios (para aprovar, ligue também
+      Aprovador).
     - **Visualizador**: só consulta.
     - **Administrador**: cuida das pessoas e dos setores (quem faz este guia).
 

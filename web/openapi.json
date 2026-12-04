@@ -14610,6 +14610,292 @@
           }
         }
       }
+    },
+    "/api/relatorios/ncs-abertas": {
+      "get": {
+        "operationId": "relatorioNcsAbertas",
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "total": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "porSetor": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "setorId": {
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "setor": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "quantidade": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          }
+                        },
+                        "required": [
+                          "setorId",
+                          "setor",
+                          "quantidade"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "porOrigem": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "origem": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "AUDITORIA_INTERNA",
+                                  "AUDITORIA_EXTERNA",
+                                  "OPERACAO",
+                                  "RECLAMACAO_CLIENTE"
+                                ]
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "quantidade": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          }
+                        },
+                        "required": [
+                          "origem",
+                          "quantidade"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "total",
+                    "porSetor",
+                    "porOrigem"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "mensagem": {
+                      "type": "string"
+                    },
+                    "error": {}
+                  },
+                  "required": [
+                    "mensagem"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/relatorios/atrasados": {
+      "get": {
+        "operationId": "relatorioAtrasados",
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "itens": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "registro": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              "tipo": {
+                                "type": "string",
+                                "enum": [
+                                  "NAO_CONFORMIDADE",
+                                  "CLASSIFICACAO",
+                                  "CONTENCAO",
+                                  "INVESTIGACAO",
+                                  "ACAO_CORRETIVA",
+                                  "VERIFICACAO"
+                                ]
+                              },
+                              "codigo": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "estado": {
+                                "type": "string",
+                                "enum": [
+                                  "RASCUNHO",
+                                  "ABERTO",
+                                  "EM_APROVACAO",
+                                  "FECHADO",
+                                  "CANCELADO"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "tipo",
+                              "codigo",
+                              "estado"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "nc": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              "codigo": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "titulo": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "codigo",
+                              "titulo"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "prazo": {
+                            "type": "string",
+                            "format": "date"
+                          },
+                          "diasDeAtraso": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "responsaveis": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                },
+                                "nome": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "nome"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
+                        },
+                        "required": [
+                          "registro",
+                          "nc",
+                          "prazo",
+                          "diasDeAtraso",
+                          "responsaveis"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "cortada": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "itens",
+                    "cortada"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "mensagem": {
+                      "type": "string"
+                    },
+                    "error": {}
+                  },
+                  "required": [
+                    "mensagem"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
     }
   }
 }

@@ -31,9 +31,9 @@ const DESTINOS: Destino[] = [
     { tela: "SETORES", rotulo: "Setores", caminho: "/setores", papeis: ["ADMIN"], admin: true },
 ];
 
-// As telas que já existem. Na entrega à Nortetel, os Relatórios ficaram fora (nível B): até lá, não aparecem, e quem
-// começaria neles começa no primeiro destino que pode abrir
-const TELAS_PRONTAS: ReadonlySet<Tela> = new Set(["PENDENCIAS", "NCS", "USUARIOS", "SETORES"]);
+// As telas que já existem (os Relatórios, mínimos, desde o B5 da entrega). Uma tela fora daqui não aparece, e quem
+// começaria nela começa no primeiro destino que pode abrir
+const TELAS_PRONTAS: ReadonlySet<Tela> = new Set(["PENDENCIAS", "NCS", "RELATORIOS", "USUARIOS", "SETORES"]);
 
 const temAlgum = (papeis: Papel[], destino: Destino) => destino.papeis.some((papel) => papeis.includes(papel));
 

@@ -103,7 +103,11 @@ Marque ✓ ou ✗ em cada linha. Um ✗ vira um relato (§4) antes de seguir.
 
 - [ ] NC **Fechada** → **Reabrir…** → motivo → **Aberta**.
 
-_Fora da entrega:_ J10 (o feed e as menções), J12 (os relatórios).
+- [ ] **J12, mínimo** (GERENTE): **Relatórios** na doca → as NCs abertas por setor e por origem batem com a lista
+      de NCs; uma ação com o prazo vencido aparece em "Atrasadas", com o atraso em dias e com quem está. O EDITOR
+      e o APROVADOR não veem Relatórios.
+
+_Fora da entrega:_ J10 (o feed e as menções) e o resto da J12 (o período, os gráficos e o PDF).
 
 ## 2. As duas contas
 
