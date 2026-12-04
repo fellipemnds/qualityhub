@@ -2,9 +2,9 @@ import { useQueryClient } from "@tanstack/react-query";
 import { CircleAlert, Clock, TriangleAlert } from "lucide-react";
 import { type FormEvent, type ReactNode, useState } from "react";
 import { useNavigate } from "react-router";
-import { useBuscarPorIdNC, useListarAtribuicoes, useOQueFalta } from "@/api/gerado";
+import { useBuscarPorIdNC, useListarAnexos, useListarAtribuicoes, useOQueFalta } from "@/api/gerado";
 import { AcoesNoCelular, CapaDoItem } from "@/components/capa-do-item";
-import { ColunasDoItem } from "@/components/colunas-do-item";
+import { ColunasDoItem, FaixaDaLateral } from "@/components/colunas-do-item";
 import { Confirmar, type PedidoDeConfirmacao } from "@/components/confirmar";
 import { DialogoEfeito, type PedidoDeEfeito } from "@/components/dialogo-efeito";
 import { DialogoMotivo, type PedidoDeMotivo } from "@/components/dialogo-motivo";
@@ -74,7 +74,7 @@ export function PaginaDoItem<Item extends ItemBase, Corpo>({
     aoLadoDoEstado?: ReactNode;
     // O cartão de contexto no topo, no lugar do "Sobre a NC" (o "Sobre a ação" da verificação, 510:66857)
     sobre?: ReactNode;
-    formulario?: { titulo: string; render: (p: { edita: boolean; aoMudar: (corpo: Corpo) => void }) => ReactNode };
+    formulario?: { render: (p: { edita: boolean; aoMudar: (corpo: Corpo) => void }) => ReactNode };
 }) {
     const eu = useEu();
     const navegar = useNavigate();
@@ -261,17 +261,18 @@ export function PaginaDoItem<Item extends ItemBase, Corpo>({
                 envolvidos={envolvidos}
             />
 
-            <ColunasDoItem
-                lateral={
-                    <>
-                        <PainelAtribuicoes
-                            registroId={item.id}
-                            estado={item.estado}
-                            comAprovador={config.decidir !== undefined}
-                        />
-                        <SecaoAnexos registroId={item.id} edita={edita} fila={fila} />
-                    </>
+            <Leiaute
+                largura={formulario ? "faixa" : "colunas"}
+                registroId={item.id}
+                envolvidos={envolvidos}
+                atribuicoes={
+                    <PainelAtribuicoes
+                        registroId={item.id}
+                        estado={item.estado}
+                        comAprovador={config.decidir !== undefined}
+                    />
                 }
+                anexos={<SecaoAnexos registroId={item.id} edita={edita} fila={fila} />}
             >
                 {sobre ?? (ncNaTela && <SobreANC nc={ncNaTela} />)}
                 {recusa && <ListaDoQueFalta status={recusa.status} corpo={recusa.corpo} rotulos={rotulos} />}
@@ -287,21 +288,19 @@ export function PaginaDoItem<Item extends ItemBase, Corpo>({
                 )}
 
                 {formulario ? (
-                    <section aria-labelledby="titulo-dados" className="rounded-xl border bg-card p-5 sm:p-6">
-                        <h2 id="titulo-dados" className="text-lg font-semibold">
-                            {formulario.titulo}
-                        </h2>
-                        <form id={FORMULARIO} onSubmit={enviar} className="mt-6 flex flex-col gap-8" noValidate>
-                            {formulario.render({
-                                edita,
-                                aoMudar: (corpo) => {
-                                    setCorpoDoFormulario(corpo);
-                                    setSujo(true);
-                                    setSalvo(false);
-                                },
-                            })}
-                        </form>
-                    </section>
+                    // Os campos do formulário próprio são controlados (o corpo vem do estado): o <form> fica vazio, só
+                    // para o Salvar da capa, e as etapas, com os botões delas, não moram num formulário
+                    <>
+                        <form id={FORMULARIO} onSubmit={enviar} noValidate hidden />
+                        {formulario.render({
+                            edita,
+                            aoMudar: (corpo) => {
+                                setCorpoDoFormulario(corpo);
+                                setSujo(true);
+                                setSalvo(false);
+                            },
+                        })}
+                    </>
                 ) : (
                     <CartoesDosCampos
                         config={config}
@@ -325,7 +324,7 @@ export function PaginaDoItem<Item extends ItemBase, Corpo>({
                 )}
 
                 {extra}
-            </ColunasDoItem>
+            </Leiaute>
             <AcoesNoCelular {...barra} />
 
             <DialogoMotivo pedido={motivo} aoFechar={() => setMotivo(null)} />
@@ -601,5 +600,50 @@ function CartoesDeOpcao({
             </div>
             {campo.ajuda && <p className="text-sm text-muted-foreground">{campo.ajuda}</p>}
         </fieldset>
+    );
+}
+
+// As duas colunas, ou, com o formulário próprio (a A3), a faixa de resumos no topo e a página inteira para a sequência
+function Leiaute({
+    largura,
+    registroId,
+    envolvidos,
+    atribuicoes,
+    anexos,
+    children,
+}: {
+    largura: "colunas" | "faixa";
+    registroId: string;
+    envolvidos: { id: string; nome: string; funcoes: { funcao: "COLABORADOR" | "APROVADOR" }[] }[];
+    atribuicoes: ReactNode;
+    anexos: ReactNode;
+    children: ReactNode;
+}) {
+    // A mesma consulta da SecaoAnexos (a mesma chave): o resumo não pede de novo
+    const lista = useListarAnexos(registroId, { limit: 100 });
+    if (largura === "colunas") {
+        return (
+            <ColunasDoItem
+                lateral={
+                    <>
+                        {atribuicoes}
+                        {anexos}
+                    </>
+                }
+            >
+                {children}
+            </ColunasDoItem>
+        );
+    }
+    return (
+        <div className="flex flex-col gap-6">
+            <FaixaDaLateral
+                envolvidos={envolvidos}
+                anexos={lista.data?.status === 200 ? lista.data.data.itensDaPagina.length : undefined}
+                atribuicoes={atribuicoes}
+                painelDeAnexos={anexos}
+            />
+            {children}
+        </div>
     );
 }

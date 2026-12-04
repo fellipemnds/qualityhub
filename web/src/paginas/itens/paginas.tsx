@@ -68,12 +68,15 @@ export function PaginaInvestigacao() {
                     item={data}
                     config={INVESTIGACAO}
                     formulario={{
-                        titulo: "A3",
                         render: ({ edita, aoMudar }) => (
-                            <FormularioA3 investigacao={data} edita={edita} aoMudar={aoMudar} />
+                            <FormularioA3
+                                investigacao={data}
+                                edita={edita}
+                                aoMudar={aoMudar}
+                                contramedidas={<AcoesDaInvestigacao investigacao={data} />}
+                            />
                         ),
                     }}
-                    extra={<AcoesDaInvestigacao investigacao={data} />}
                 />
             )}
         </TelaDaConsulta>
