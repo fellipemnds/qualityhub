@@ -27,6 +27,7 @@ import { investigacaoRepository } from "../investigacao/investigacao.repository.
 import { avaliarFechamentoNC, type DadosFechamentoNC } from "./avaliar-fechamento.js";
 import { ncRepository } from "./nc.repository.js";
 import {
+    type NCFiltrosContagemInput,
     type NCFiltrosListagemInput,
     type NCRascunhoInput,
     ncFechamentoSchema,
@@ -303,5 +304,25 @@ export const ncService = {
         const resultadosPagina = paginar(registros, filtros.limit ?? LIMITE_PADRAO_PAGINACAO);
 
         return resultadosPagina;
+    },
+
+    async contarNC(ator: Ator, filtros: NCFiltrosContagemInput) {
+        if (!temPapel(ator, "VISUALIZAR")) {
+            throw new SemPermissaoError("Você não tem permissões suficientes para visualizar.");
+        }
+
+        // O mesmo "hoje" da lista, para a aba Vencidas contar o que ela mostra
+        const hoje = new Date(`${hojeEmSaoPaulo()}T00:00:00.000Z`);
+        const contar = (f: NCFiltrosContagemInput & { minhas?: boolean; vencido?: boolean }) =>
+            ncRepository.contar(prisma, ator.id, f, hoje);
+        const [todas, minhas, vencidas, abertas, comPrazoVencido] = await Promise.all([
+            contar(filtros),
+            contar({ ...filtros, minhas: true }),
+            contar({ ...filtros, vencido: true }),
+            ncRepository.contarAbertas(prisma),
+            contar({ vencido: true }),
+        ]);
+
+        return { visoes: { todas, minhas, vencidas }, abertas, comPrazoVencido };
     },
 };

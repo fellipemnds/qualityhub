@@ -1881,6 +1881,93 @@ export type CancelarNC4xx = {
   error?: unknown;
 };
 
+export type ContarNCParams = {
+  estado?: ContarNCEstado;
+  origem?: ContarNCOrigem;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$ */
+  de?: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$ */
+  ate?: string;
+  classificacao?: ContarNCClassificacao;
+  /**
+   * @minLength 1
+   * @maxLength 200
+   */
+  busca?: string;
+  /**
+   * @maximum 9007199254740991
+   * @exclusiveMinimum 0
+   */
+  setorId?: number;
+  semAprovador?: string;
+};
+
+export type ContarNCEstado = typeof ContarNCEstado[keyof typeof ContarNCEstado];
+
+
+export const ContarNCEstado = {
+  RASCUNHO: 'RASCUNHO',
+  ABERTO: 'ABERTO',
+  EM_APROVACAO: 'EM_APROVACAO',
+  FECHADO: 'FECHADO',
+  CANCELADO: 'CANCELADO',
+} as const;
+
+export type ContarNCOrigem = typeof ContarNCOrigem[keyof typeof ContarNCOrigem];
+
+
+export const ContarNCOrigem = {
+  AUDITORIA_INTERNA: 'AUDITORIA_INTERNA',
+  AUDITORIA_EXTERNA: 'AUDITORIA_EXTERNA',
+  OPERACAO: 'OPERACAO',
+  RECLAMACAO_CLIENTE: 'RECLAMACAO_CLIENTE',
+} as const;
+
+export type ContarNCClassificacao = typeof ContarNCClassificacao[keyof typeof ContarNCClassificacao];
+
+
+export const ContarNCClassificacao = {
+  MAIOR: 'MAIOR',
+  MENOR: 'MENOR',
+} as const;
+
+export type ContarNC200Visoes = {
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  todas: number;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  minhas: number;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  vencidas: number;
+};
+
+export type ContarNC200 = {
+  visoes: ContarNC200Visoes;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  abertas: number;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  comPrazoVencido: number;
+};
+
+export type ContarNC4xx = {
+  mensagem: string;
+  error?: unknown;
+};
+
 export type ListarAtribuicoesParams = {
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   cursor?: string;
@@ -8853,6 +8940,133 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       > => {
       return useMutation(getCancelarNCMutationOptions(options), queryClient);
     }
+
+export type contarNCResponse200 = {
+  data: ContarNC200
+  status: 200
+}
+
+export type contarNCResponse4xx = {
+  data: ContarNC4xx
+  status: HTTPStatusCode4xx
+}
+
+export type contarNCResponseSuccess = (contarNCResponse200) & {
+  headers: Headers;
+};
+export type contarNCResponseError = (contarNCResponse4xx) & {
+  headers: Headers;
+};
+
+export type contarNCResponse = (contarNCResponseSuccess | contarNCResponseError)
+
+export const getContarNCUrl = (params?: ContarNCParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/nc/contagens?${stringifiedParams}` : `/api/nc/contagens`
+}
+
+export const contarNC = async (params?: ContarNCParams, options?: RequestInit): Promise<contarNCResponse> => {
+
+  const res = await fetch(getContarNCUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: contarNCResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as contarNCResponse
+}
+
+
+
+
+
+export const getContarNCQueryKey = (params?: ContarNCParams,) => {
+    return [
+    `/api/nc/contagens`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getContarNCQueryOptions = <TData = Awaited<ReturnType<typeof contarNC>>, TError = ContarNC4xx>(params?: ContarNCParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contarNC>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getContarNCQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof contarNC>>> = ({ signal }) => contarNC(params, { signal, ...fetchOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof contarNC>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ContarNCQueryResult = NonNullable<Awaited<ReturnType<typeof contarNC>>>
+export type ContarNCQueryError = ContarNC4xx
+
+
+export function useContarNC<TData = Awaited<ReturnType<typeof contarNC>>, TError = ContarNC4xx>(
+ params: undefined |  ContarNCParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof contarNC>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof contarNC>>,
+          TError,
+          Awaited<ReturnType<typeof contarNC>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useContarNC<TData = Awaited<ReturnType<typeof contarNC>>, TError = ContarNC4xx>(
+ params?: ContarNCParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contarNC>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof contarNC>>,
+          TError,
+          Awaited<ReturnType<typeof contarNC>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useContarNC<TData = Awaited<ReturnType<typeof contarNC>>, TError = ContarNC4xx>(
+ params?: ContarNCParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contarNC>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useContarNC<TData = Awaited<ReturnType<typeof contarNC>>, TError = ContarNC4xx>(
+ params?: ContarNCParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contarNC>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getContarNCQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export type listarAtribuicoesResponse200 = {
   data: ListarAtribuicoes200

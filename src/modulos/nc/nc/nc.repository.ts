@@ -1,7 +1,10 @@
 import type { EstadoRegistro } from "../../../compartilhado/entidades/estados.js";
 import type { ClientePrisma } from "../../../compartilhado/prisma/tipos.js";
 import { LIMITE_PADRAO_PAGINACAO } from "../../../compartilhado/registro/paginacao-cursor.js";
+import type { Prisma } from "../../../generated/prisma/client.js";
 import type { NCFiltrosListagemInput, NCRascunhoInput } from "./nc.schema.js";
+
+type FiltrosDaLista = Omit<NCFiltrosListagemInput, "cursor" | "limit">;
 
 const comRegistro = { include: { registro: { select: { id: true, codigo: true, estado: true, criadoEm: true } } } };
 
@@ -66,51 +69,65 @@ export const ncRepository = {
         });
     },
 
-    // `hoje` é a meia-noite UTC do dia de São Paulo, como o @db.Date guarda o prazo: vencido é o prazo antes dele
     async listar(tx: ClientePrisma, atorId: string, filtros: NCFiltrosListagemInput, hoje: Date) {
-        const terminados: EstadoRegistro[] = ["FECHADO", "CANCELADO"];
-        const vencida = { prazo: { lt: hoje }, registro: { estado: { notIn: terminados } } };
         return tx.naoConformidade.findMany({
-            where: {
-                registro: {
-                    estado: filtros.estado,
-                    ...(filtros.minhas ? { atribuicoes: { some: { usuarioId: atorId } } } : {}),
-                    // A mesma regra da triagem (pendencia.repository.ts): publicada e ainda sem aprovador
-                    ...(filtros.semAprovador
-                        ? {
-                              AND: [
-                                  { estado: { in: ["ABERTO", "EM_APROVACAO"] } },
-                                  { atribuicoes: { none: { funcao: "APROVADOR" } } },
-                              ],
-                          }
-                        : {}),
-                },
-                ...(filtros.busca
-                    ? {
-                          OR: [
-                              { titulo: { contains: filtros.busca, mode: "insensitive" } },
-                              { registro: { codigo: { contains: filtros.busca, mode: "insensitive" } } },
-                          ],
-                      }
-                    : {}),
-                ...(filtros.vencido
-                    ? {
-                          acoesCorretivas: {
-                              some: { OR: [vencida, { verificacoes: { some: vencida } }] },
-                          },
-                      }
-                    : {}),
-                setorId: filtros.setorId,
-                ...(filtros.classificacao
-                    ? { classificacoes: { some: { valor: filtros.classificacao, registro: { estado: "FECHADO" } } } }
-                    : {}),
-                origem: filtros.origem,
-                detectadoEm: { gte: filtros.de, lte: filtros.ate },
-                id: { gt: filtros.cursor },
-            },
+            where: { ...ondeDaLista(atorId, filtros, hoje), id: { gt: filtros.cursor } },
             include: INCLUIR_NA_LISTA,
             orderBy: { id: "asc" },
             take: (filtros.limit ?? LIMITE_PADRAO_PAGINACAO) + 1,
         });
     },
+
+    // As contagens da T-04 (3.2): o mesmo filtro da lista, sem a paginação
+    async contar(tx: ClientePrisma, atorId: string, filtros: FiltrosDaLista, hoje: Date) {
+        return tx.naoConformidade.count({ where: ondeDaLista(atorId, filtros, hoje) });
+    },
+
+    // O "38 abertas" do topo: publicadas e ainda não terminadas
+    async contarAbertas(tx: ClientePrisma) {
+        return tx.naoConformidade.count({ where: { registro: { estado: { in: ["ABERTO", "EM_APROVACAO"] } } } });
+    },
 };
+
+// O filtro da lista, o mesmo na página e na contagem (as abas e o "Mostrando X de Y" contam o que a lista mostra).
+// `hoje` é a meia-noite UTC do dia de São Paulo, como o @db.Date guarda o prazo: vencido é o prazo antes dele
+function ondeDaLista(atorId: string, filtros: FiltrosDaLista, hoje: Date): Prisma.NaoConformidadeWhereInput {
+    const terminados: EstadoRegistro[] = ["FECHADO", "CANCELADO"];
+    const vencida = { prazo: { lt: hoje }, registro: { estado: { notIn: terminados } } };
+    return {
+        registro: {
+            estado: filtros.estado,
+            ...(filtros.minhas ? { atribuicoes: { some: { usuarioId: atorId } } } : {}),
+            // A mesma regra da triagem (pendencia.repository.ts): publicada e ainda sem aprovador
+            ...(filtros.semAprovador
+                ? {
+                      AND: [
+                          { estado: { in: ["ABERTO", "EM_APROVACAO"] } },
+                          { atribuicoes: { none: { funcao: "APROVADOR" } } },
+                      ],
+                  }
+                : {}),
+        },
+        ...(filtros.busca
+            ? {
+                  OR: [
+                      { titulo: { contains: filtros.busca, mode: "insensitive" } },
+                      { registro: { codigo: { contains: filtros.busca, mode: "insensitive" } } },
+                  ],
+              }
+            : {}),
+        ...(filtros.vencido
+            ? {
+                  acoesCorretivas: {
+                      some: { OR: [vencida, { verificacoes: { some: vencida } }] },
+                  },
+              }
+            : {}),
+        setorId: filtros.setorId,
+        ...(filtros.classificacao
+            ? { classificacoes: { some: { valor: filtros.classificacao, registro: { estado: "FECHADO" } } } }
+            : {}),
+        origem: filtros.origem,
+        detectadoEm: { gte: filtros.de, lte: filtros.ate },
+    };
+}

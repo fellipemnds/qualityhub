@@ -555,6 +555,43 @@ describe("GET /nc, os filtros da T-04 (B4)", () => {
     });
 });
 
+describe("GET /nc/contagens", () => {
+    it("conta as três visões com os filtros da lista, e a frase do topo sem eles", async () => {
+        // Prepara: uma NC com ação vencida, uma aberta sem aprovador e um rascunho
+        const { editor, acao } = await levarAcaoCorretivaAte("ABERTO");
+        await prisma.acaoCorretiva.update({
+            where: { id: acao.id },
+            data: { prazo: new Date(`${diaDaquiA(-1)}T00:00:00.000Z`) },
+        });
+        await ncAbertaSemAprovador(editor, "Rebarba na peça usinada");
+        await chamar(editor, "POST", "/api/nc", 201, { titulo: "NC que fica em rascunho" });
+        const quantas = async (filtros: string) =>
+            (await chamar(editor, "GET", `/api/nc?${filtros}`, 200)).itensDaPagina.length;
+        const minhas = await quantas("minhas=true");
+        const minhasComBusca = await quantas("minhas=true&busca=rebarba");
+
+        // Chama
+        const todas = await chamar(editor, "GET", "/api/nc/contagens", 200);
+        const comBusca = await chamar(editor, "GET", "/api/nc/contagens?busca=rebarba", 200);
+
+        // Confere: as visões contam o mesmo que a lista; as abertas e as vencidas do topo não mudam com a busca
+        expect(todas).toEqual({ visoes: { todas: 3, minhas, vencidas: 1 }, abertas: 2, comPrazoVencido: 1 });
+        expect(comBusca).toEqual({
+            visoes: { todas: 1, minhas: minhasComBusca, vencidas: 0 },
+            abertas: 2,
+            comPrazoVencido: 1,
+        });
+    });
+
+    it("recusa quem não tem papel de leitura", async () => {
+        // Prepara
+        const { semPapel } = await perfisDeFora();
+
+        // Chama e confere
+        await chamar(semPapel, "GET", "/api/nc/contagens", 403);
+    });
+});
+
 describe("GET /nc", () => {
     it("filtra por estado", async () => {
         // Prepara (a NC do ncPublicada está ABERTA; a segunda fica em rascunho)

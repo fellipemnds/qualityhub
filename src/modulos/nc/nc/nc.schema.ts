@@ -60,11 +60,28 @@ export const ncFiltrosListagemSchema = z
     })
     .extend(paginacaoCursorSchema.shape);
 
+// As contagens da T-04 (3.2): os filtros da lista, menos a visão (minhas, vencido) e a paginação, que a resposta varia
+export const ncFiltrosContagemSchema = ncFiltrosListagemSchema.omit({
+    minhas: true,
+    vencido: true,
+    cursor: true,
+    limit: true,
+});
+
+export const ncContagensRespostaSchema = z.object({
+    // As abas, com os filtros de agora: o "Mostrando X de Y" usa a da aba aberta
+    visoes: z.object({ todas: z.number().int(), minhas: z.number().int(), vencidas: z.number().int() }),
+    // A frase do topo, sem os filtros: "38 abertas · 3 com prazo vencido"
+    abertas: z.number().int(),
+    comPrazoVencido: z.number().int(),
+});
+
 export type NCBaseInput = z.infer<typeof ncBaseSchema>;
 export type NCRascunhoInput = z.infer<typeof ncRascunhoSchema>;
 export type NCPublicacaoInput = z.infer<typeof ncPublicacaoSchema>;
 export type NCFechamentoInput = z.infer<typeof ncFechamentoSchema>;
 export type NCFiltrosListagemInput = z.infer<typeof ncFiltrosListagemSchema>;
+export type NCFiltrosContagemInput = z.infer<typeof ncFiltrosContagemSchema>;
 
 export const ncRespostaSchema = z.object({
     id: z.uuid(),

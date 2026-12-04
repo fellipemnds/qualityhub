@@ -10,7 +10,9 @@ import { ncController } from "./nc.controller.js";
 import {
     checklistFechamentoRespostaSchema,
     historicoNCItemSchema,
+    ncContagensRespostaSchema,
     ncDetalheRespostaSchema,
+    ncFiltrosContagemSchema,
     ncFiltrosListagemSchema,
     ncItemDaListaSchema,
     ncRascunhoSchema,
@@ -177,5 +179,17 @@ export async function ncRoutes(app: FastifyInstance) {
             response: { 200: paginaSchema(ncItemDaListaSchema), "4xx": erroSchema },
         },
         handler: ncController.listarNC,
+    });
+
+    app.withTypeProvider<ZodTypeProvider>().route({
+        method: "GET",
+        url: "/nc/contagens",
+        onRequest: [autenticar],
+        schema: {
+            operationId: "contarNC",
+            querystring: ncFiltrosContagemSchema,
+            response: { 200: ncContagensRespostaSchema, "4xx": erroSchema },
+        },
+        handler: ncController.contarNC,
     });
 }

@@ -1,7 +1,14 @@
-import { Plus, Search } from "lucide-react";
+import { Plus, Search, TriangleAlert } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router";
-import { type ListarNC200ItensDaPaginaItem, type ListarNCParams, useListarNC, useListarSetores } from "@/api/gerado";
+import {
+    type ContarNCParams,
+    type ListarNC200ItensDaPaginaItem,
+    type ListarNCParams,
+    useContarNC,
+    useListarNC,
+    useListarSetores,
+} from "@/api/gerado";
 import { EstadoBadge } from "@/components/estado-badge";
 import { EstadoDaTela, TelaDaConsulta } from "@/components/estado-da-tela";
 import { EtapaNC, IndicadoresDaNC } from "@/components/etapa-nc";
@@ -27,14 +34,21 @@ const VISOES: { valor: Visao; rotulo: string }[] = [
     { valor: "vencidas", rotulo: "Vencidas" },
 ];
 
-// O que vai para o GET /nc, sem o cursor: a visão vira o minhas ou o vencido, e o filtro vazio não vai
-function parametros(visao: Visao, filtros: Filtros): ListarNCParams {
+// Os filtros, os mesmos no GET /nc e no GET /nc/contagens; o filtro vazio não vai
+function semVisao(filtros: Filtros): ContarNCParams {
     return {
-        minhas: visao === "minhas" ? "true" : undefined,
-        vencido: visao === "vencidas" ? "true" : undefined,
         busca: filtros.busca || undefined,
         setorId: filtros.setorId ? Number(filtros.setorId) : undefined,
         semAprovador: filtros.semAprovador ? "true" : undefined,
+    };
+}
+
+// O que vai para o GET /nc, sem o cursor: a visão vira o minhas ou o vencido
+function parametros(visao: Visao, filtros: Filtros): ListarNCParams {
+    return {
+        ...semVisao(filtros),
+        minhas: visao === "minhas" ? "true" : undefined,
+        vencido: visao === "vencidas" ? "true" : undefined,
         limit: POR_PAGINA,
     };
 }
@@ -47,9 +61,9 @@ const COLUNAS =
 
 // T-04 Lista de NCs (ui-ux.md §7.2, decisão (f) da B2): as visões Todas, Minhas e Vencidas, a busca por código ou
 // título, o setor e o "sem aprovador" (B4), e o "Carregar mais". Trocar a visão ou um filtro volta à primeira página.
-// O setor e os responsáveis (o "Com quem") vêm no item (3.1, B39). shortcut: sem os filtros de estado, origem,
-// classificação, período e etapa e sem as contagens (C-3, 3.2 e 3.3); a API já filtra estado, origem, classificação e
-// período, falta só a tela
+// O setor e os responsáveis (o "Com quem") vêm no item (3.1, B39); as contagens, do GET /nc/contagens (3.2).
+// shortcut: sem os filtros de estado, origem, classificação, período e etapa (C-3, 3.3); a API já filtra estado, origem,
+// classificação e período, falta só a tela
 export function PaginaNCs() {
     const eu = useEu();
     const [visao, setVisao] = useState<Visao>("todas");
@@ -72,14 +86,19 @@ export function PaginaNCs() {
     }
 
     const params = parametros(visao, filtros);
+    const consultaDasContagens = useContarNC(semVisao(filtros));
+    const contagens = consultaDasContagens.data?.status === 200 ? consultaDasContagens.data.data : undefined;
     const filtrado = filtros.busca !== "" || filtros.setorId !== "" || filtros.semAprovador;
 
     return (
         <section aria-labelledby="titulo-ncs">
             <div className="flex items-center justify-between gap-2">
-                <h1 id="titulo-ncs" className="text-2xl font-semibold">
-                    Não Conformidades
-                </h1>
+                <div>
+                    <h1 id="titulo-ncs" className="text-2xl font-semibold">
+                        Não Conformidades
+                    </h1>
+                    {contagens && <FraseDoTopo abertas={contagens.abertas} vencidas={contagens.comPrazoVencido} />}
+                </div>
                 {podeCriar && (
                     <Button asChild>
                         <Link to="/ncs/nova">
@@ -103,6 +122,11 @@ export function PaginaNCs() {
                         )}
                     >
                         {rotulo}
+                        {contagens && (
+                            <span className="ml-1.5 rounded bg-muted px-1.5 py-0.5 text-xs font-medium text-muted-foreground">
+                                {contagens.visoes[valor]}
+                            </span>
+                        )}
                     </button>
                 ))}
             </div>
@@ -181,6 +205,8 @@ export function PaginaNCs() {
                         params={params}
                         filtrado={filtrado}
                         cursor={cursor}
+                        anteriores={i * POR_PAGINA}
+                        total={contagens?.visoes[visao]}
                         ultima={i === cursores.length - 1}
                         aoCarregarMais={(proximo) => setCursores((atuais) => [...atuais, proximo])}
                     />
@@ -195,6 +221,8 @@ function PaginaDaLista({
     params,
     filtrado,
     cursor,
+    anteriores,
+    total,
     ultima,
     aoCarregarMais,
 }: {
@@ -202,6 +230,9 @@ function PaginaDaLista({
     params: ListarNCParams;
     filtrado: boolean;
     cursor: string | undefined;
+    // Quantas as páginas de cima já mostram (cheias, porque tiveram o próximo cursor) e o total da aba
+    anteriores: number;
+    total: number | undefined;
     ultima: boolean;
     aoCarregarMais: (cursor: string) => void;
 }) {
@@ -244,17 +275,44 @@ function PaginaDaLista({
                                 <LinhaDaNC key={nc.id} nc={nc} />
                             ))}
                         </ul>
-                        {ultima && data.proximoCursor && (
-                            <div className="mt-4 flex justify-center">
-                                <Button variant="outline" onClick={() => aoCarregarMais(data.proximoCursor as string)}>
-                                    Carregar mais
-                                </Button>
+                        {ultima && (
+                            <div className="mt-4 flex min-h-9 items-center justify-between gap-4">
+                                <p className="text-sm text-muted-foreground">
+                                    {total !== undefined &&
+                                        `Mostrando ${anteriores + data.itensDaPagina.length} de ${total}`}
+                                </p>
+                                {data.proximoCursor && (
+                                    <Button
+                                        variant="outline"
+                                        onClick={() => aoCarregarMais(data.proximoCursor as string)}
+                                    >
+                                        Carregar mais
+                                    </Button>
+                                )}
                             </div>
                         )}
                     </>
                 );
             }}
         </TelaDaConsulta>
+    );
+}
+
+// "38 abertas · ⚠ 3 com prazo vencido": o estado da fila, sem os filtros (ui-ux.md §7.2)
+function FraseDoTopo({ abertas, vencidas }: { abertas: number; vencidas: number }) {
+    return (
+        <p className="mt-1 flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground">
+            {abertas === 1 ? "1 aberta" : `${abertas} abertas`}
+            {vencidas > 0 && (
+                <>
+                    <span aria-hidden>·</span>
+                    <span className="inline-flex items-center gap-1 font-medium text-estado-vencida">
+                        <TriangleAlert className="size-3.5" aria-hidden />
+                        {vencidas} com prazo vencido
+                    </span>
+                </>
+            )}
+        </p>
     );
 }
 
