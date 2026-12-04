@@ -199,7 +199,11 @@ Antes: Matthew manda o e-mail (com o corte) e faz o merge do PR #16.
   (adicionar e tirar responsáveis, definir e trocar o aprovador, com a regra na `podeNoPainel`, testada) e a
   `BuscaDePessoa`, que a Nova NC passou a usar. Conferido no navegador (1280 e 375 px). Nas páginas dos filhos, entra
   com a T18.
-- **T17 · T-06: checklist de fechamento e itens da NC** (S).
+- **T17 · T-06: checklist de fechamento e itens da NC** (S). **Feito** (2026-12-04, na nuvem, `d939b1a`): o cartão
+  "Itens da NC" (os filhos na ordem do processo, com o "+ Nova" pela `podeCriar`, testada; com duas investigações
+  abertas, a ação pergunta de qual nasce) e o checklist de fechamento com a NC aberta, com o caminho do que falta. As
+  páginas dos itens respondem "Esta tela está chegando" até a T18. Sem o responsável de cada item (o `filhos` da API
+  não o traz) e sem o medidor do checklist. Conferido no navegador (1280 e 375 px).
 - **T18 · A página do item (T-07): Classificação, Contenção e Investigação básica** (M); uma tabela de
   configuração por tipo; o ciclo fecha já no sábado.
 - **T19 · Ação Corretiva e Verificação** (M), com o `DialogoEfeito`. **Nunca se corta.**
