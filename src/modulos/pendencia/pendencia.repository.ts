@@ -1,0 +1,100 @@
+import type { TipoRegistro } from "../../compartilhado/entidades/tipos-registro.js";
+import type { ClientePrisma } from "../../compartilhado/prisma/tipos.js";
+import type { Prisma } from "../../generated/prisma/client.js";
+
+const NC = { select: { id: true, titulo: true, registro: { select: { codigo: true } } } } as const;
+
+// O item e a NC dele, por qualquer um dos seis tipos (a Verificação chega à NC pela ação corretiva)
+const COMO_ITEM = {
+    id: true,
+    tipo: true,
+    codigo: true,
+    estado: true,
+    naoConformidade: NC,
+    contencao: { select: { naoConformidade: NC } },
+    classificacao: { select: { naoConformidade: NC } },
+    investigacao: { select: { naoConformidade: NC } },
+    acaoCorretiva: { select: { naoConformidade: NC } },
+    verificacao: { select: { acaoCorretiva: { select: { naoConformidade: NC } } } },
+} satisfies Prisma.RegistroSelect;
+
+type RegistroLido = Prisma.RegistroGetPayload<{ select: typeof COMO_ITEM }>;
+
+export function paraItem(r: RegistroLido) {
+    const nc =
+        r.naoConformidade ??
+        r.contencao?.naoConformidade ??
+        r.classificacao?.naoConformidade ??
+        r.investigacao?.naoConformidade ??
+        r.acaoCorretiva?.naoConformidade ??
+        r.verificacao?.acaoCorretiva.naoConformidade;
+
+    // Não acontece: todo Registro tem a linha do tipo dele (a chave compartilhada)
+    if (!nc) {
+        throw new Error(`Item ${r.id} sem a linha do tipo ${r.tipo}`);
+    }
+
+    return {
+        registro: { id: r.id, tipo: r.tipo, codigo: r.codigo, estado: r.estado },
+        nc: { id: nc.id, codigo: nc.registro.codigo, titulo: nc.titulo },
+    };
+}
+
+const doColaborador = (usuarioId: string) => ({ atribuicoes: { some: { usuarioId, funcao: "COLABORADOR" as const } } });
+
+// Cada consulta na ordem da criação (o id é um UUID v7) e com o teto que o service passar
+export const pendenciaRepository = {
+    async aprovar(cliente: ClientePrisma, usuarioId: string, teto: number) {
+        const registros = await cliente.registro.findMany({
+            where: { estado: "EM_APROVACAO", atribuicoes: { some: { usuarioId, funcao: "APROVADOR" } } },
+            select: COMO_ITEM,
+            orderBy: { id: "asc" },
+            take: teto,
+        });
+        return registros.map(paraItem);
+    },
+
+    // Os itens abertos da pessoa, com a última decisão de cada um: o service fica com os reprovados.
+    // shortcut: lê todos os abertos da pessoa (sem teto) para achar a última decisão; trocar por SQL se alguém
+    // colaborar em milhares de itens abertos
+    async abertosComUltimaDecisao(cliente: ClientePrisma, usuarioId: string) {
+        const registros = await cliente.registro.findMany({
+            where: { estado: "ABERTO", ...doColaborador(usuarioId) },
+            select: {
+                ...COMO_ITEM,
+                aprovacoes: {
+                    orderBy: [{ decididoEm: "desc" }, { id: "desc" }],
+                    take: 1,
+                    select: { decisao: true, motivo: true },
+                },
+            },
+            orderBy: { id: "asc" },
+        });
+        return registros.map((r) => ({ ...paraItem(r), ultimaDecisao: r.aprovacoes[0] ?? null }));
+    },
+
+    async rascunhos(cliente: ClientePrisma, usuarioId: string, teto: number) {
+        const registros = await cliente.registro.findMany({
+            where: { estado: "RASCUNHO", ...doColaborador(usuarioId) },
+            select: COMO_ITEM,
+            orderBy: { id: "asc" },
+            take: teto,
+        });
+        return registros.map(paraItem);
+    },
+
+    // Publicados sem aprovador (RN-46), dos tipos que têm aprovação
+    async semAprovador(cliente: ClientePrisma, tipos: TipoRegistro[], teto: number) {
+        const registros = await cliente.registro.findMany({
+            where: {
+                estado: { in: ["ABERTO", "EM_APROVACAO"] },
+                tipo: { in: tipos },
+                atribuicoes: { none: { funcao: "APROVADOR" } },
+            },
+            select: COMO_ITEM,
+            orderBy: { id: "asc" },
+            take: teto,
+        });
+        return registros.map(paraItem);
+    },
+};

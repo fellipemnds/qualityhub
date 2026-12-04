@@ -1,0 +1,229 @@
+import { describe, expect, it } from "vitest";
+import { prisma } from "../../compartilhado/prisma/cliente.js";
+import { chamar, ncAbertaSemAprovador, ncPublicada, perfisDeFora } from "../../testes/cenarios.js";
+import { loginComo } from "../../testes/fabricas.js";
+import { levarAcaoCorretivaAte } from "../../testes/levar-ate/acao-corretiva.js";
+import { levarVerificacaoAte } from "../../testes/levar-ate/verificacao.js";
+import { paraItem } from "./pendencia.repository.js";
+
+type Quem = Awaited<ReturnType<typeof loginComo>>;
+type Pendencia = { tipo: string; registro: { id: string; tipo: string }; nc: { id: string }; motivo: string | null };
+
+const pendencias = async (quem: Quem): Promise<{ itens: Pendencia[]; cortada: boolean }> =>
+    chamar(quem, "GET", "/api/pendencias", 200);
+const resumo = (itens: Pendencia[]) => itens.map((p) => `${p.tipo} ${p.registro.tipo}`);
+
+// Uma contenção da NC do cenário, enviada para aprovação: nasce com o aprovador da NC (RN-46)
+async function contencaoEmAprovacao({ editor, nc }: Awaited<ReturnType<typeof ncPublicada>>) {
+    const contencao = await chamar(editor, "POST", `/api/nc/${nc.id}/contencoes`, 201, {
+        descricao: "Retrabalho realizado na peça com defeito, substituindo a vedação danificada.",
+    });
+    await chamar(editor, "PATCH", `/api/contencoes/${contencao.id}`, 200, {
+        executadaEm: "2026-09-15",
+        disposicao: "CORRIGIDO",
+    });
+    await chamar(editor, "POST", `/api/contencoes/${contencao.id}/publicar`, 200);
+    await chamar(editor, "POST", `/api/contencoes/${contencao.id}/submeter`, 200);
+    return contencao;
+}
+
+describe("GET /pendencias", () => {
+    it("o aprovador designado vê o Aprovar, com a NC do item; quem preenche, não", async () => {
+        // Prepara
+        const cenario = await ncPublicada();
+        const contencao = await contencaoEmAprovacao(cenario);
+
+        // Chama
+        const { itens, cortada } = await pendencias(cenario.aprovador);
+
+        // Confere
+        expect(itens).toEqual([
+            {
+                tipo: "APROVAR",
+                registro: {
+                    id: contencao.id,
+                    tipo: "CONTENCAO",
+                    codigo: expect.stringMatching(/^CT-\d{4}-0001$/),
+                    estado: "EM_APROVACAO",
+                },
+                nc: {
+                    id: cenario.nc.id,
+                    codigo: expect.stringMatching(/^NC-\d{4}-0001$/),
+                    titulo: "Vazamento de óleo na linha 2",
+                },
+                motivo: null,
+            },
+        ]);
+        expect(cortada).toBe(false);
+        expect(resumo((await pendencias(cenario.editor)).itens)).not.toContain("APROVAR CONTENCAO");
+    });
+
+    it("o item reprovado volta para quem preenche como Corrigir, com o motivo; reenviado, sai da lista", async () => {
+        // Prepara
+        const cenario = await ncPublicada();
+        const contencao = await contencaoEmAprovacao(cenario);
+        await chamar(cenario.aprovador, "POST", `/api/contencoes/${contencao.id}/decidir`, 200, {
+            decisao: "REPROVADO",
+            motivo: "Falta a foto da peça retrabalhada.",
+        });
+
+        // Chama e confere
+        const corrigir = (await pendencias(cenario.editor)).itens.filter((p) => p.tipo === "CORRIGIR");
+        expect(corrigir).toMatchObject([
+            { registro: { id: contencao.id }, motivo: "Falta a foto da peça retrabalhada." },
+        ]);
+
+        // Reenviado, o item está em aprovação: não há mais o que corrigir
+        await chamar(cenario.editor, "POST", `/api/contencoes/${contencao.id}/submeter`, 200);
+        expect(resumo((await pendencias(cenario.editor)).itens)).not.toContain("CORRIGIR CONTENCAO");
+    });
+
+    it("a ação com o plano aprovado depois de uma reprovação está aberta, mas não tem o que corrigir", async () => {
+        // Prepara: o plano reprovado, corrigido, reenviado e aprovado; a ação volta a ABERTO (um só portão)
+        const { editor, aprovador, acao } = await levarAcaoCorretivaAte("EM_APROVACAO");
+        await chamar(aprovador, "POST", `/api/acoes-corretivas/${acao.id}/decidir`, 200, {
+            decisao: "REPROVADO",
+            motivo: "O prazo é curto demais.",
+        });
+        expect(resumo((await pendencias(editor)).itens)).toContain("CORRIGIR ACAO_CORRETIVA");
+        await chamar(editor, "POST", `/api/acoes-corretivas/${acao.id}/submeter`, 200);
+        await chamar(aprovador, "POST", `/api/acoes-corretivas/${acao.id}/decidir`, 200, { decisao: "APROVADO" });
+
+        // Chama e confere: vale a última decisão, a aprovação
+        expect(resumo((await pendencias(editor)).itens)).not.toContain("CORRIGIR ACAO_CORRETIVA");
+    });
+
+    it("o rascunho de quem colabora aparece como Continuar rascunho; a NC dele é ela mesma", async () => {
+        // Prepara
+        const editor = await loginComo("editor");
+        const nc = await chamar(editor, "POST", "/api/nc", 201, { titulo: "Rascunho de teste" });
+
+        // Chama
+        const { itens } = await pendencias(editor);
+
+        // Confere
+        expect(itens).toEqual([
+            {
+                tipo: "CONTINUAR_RASCUNHO",
+                registro: { id: nc.id, tipo: "NAO_CONFORMIDADE", codigo: null, estado: "RASCUNHO" },
+                nc: { id: nc.id, codigo: null, titulo: "Rascunho de teste" },
+                motivo: null,
+            },
+        ]);
+        expect((await pendencias(await loginComo("qa"))).itens).toEqual([]);
+    });
+
+    it("o item publicado sem aprovador vai para a triagem de quem pode definir o aprovador (RN-46)", async () => {
+        // Prepara
+        const editor = await loginComo("editor");
+        const aprovador = await loginComo("aprovador");
+        const nc = await ncAbertaSemAprovador(editor, "Sem aprovador");
+
+        // Chama e confere: o aprovador vê; o editor, que não define aprovador, não
+        expect((await pendencias(aprovador)).itens).toMatchObject([{ tipo: "TRIAGEM", registro: { id: nc.id } }]);
+        expect(resumo((await pendencias(editor)).itens)).not.toContain("TRIAGEM NAO_CONFORMIDADE");
+
+        // Com o aprovador definido, sai da triagem
+        await chamar(aprovador, "PUT", `/api/registros/${nc.id}/aprovador`, 200, { usuarioId: aprovador.usuario.id });
+        expect((await pendencias(aprovador)).itens).toEqual([]);
+    });
+
+    it("a Verificação sem aprovador não entra na triagem: ela conclui sem aprovação", async () => {
+        // Prepara
+        const { gerente, verificacao } = await levarVerificacaoAte("ABERTO");
+        await prisma.atribuicao.deleteMany({ where: { registroId: verificacao.id, funcao: "APROVADOR" } });
+
+        // Chama e confere
+        const { itens } = await pendencias(gerente);
+        expect(itens.filter((p) => p.registro.tipo === "VERIFICACAO")).toEqual([]);
+    });
+
+    it("sai na ordem da urgência: Aprovar, Corrigir, Continuar rascunho, Triagem", async () => {
+        // Prepara: o gerente aprova uma contenção, corrige outra, tem um rascunho e uma NC na triagem
+        const cenario = await ncPublicada();
+        const { gerente, nc } = cenario;
+        await chamar(gerente, "PUT", `/api/registros/${nc.id}/aprovador`, 200, { usuarioId: gerente.usuario.id });
+        await contencaoEmAprovacao(cenario);
+        const reprovada = await chamar(gerente, "POST", `/api/nc/${nc.id}/contencoes`, 201, {
+            descricao: "Peças segregadas e identificadas para retrabalho.",
+        });
+        await chamar(gerente, "PATCH", `/api/contencoes/${reprovada.id}`, 200, {
+            executadaEm: "2026-09-15",
+            disposicao: "CORRIGIDO",
+        });
+        await chamar(gerente, "POST", `/api/contencoes/${reprovada.id}/publicar`, 200);
+        await chamar(gerente, "POST", `/api/contencoes/${reprovada.id}/submeter`, 200);
+        await chamar(gerente, "POST", `/api/contencoes/${reprovada.id}/decidir`, 200, {
+            decisao: "REPROVADO",
+            motivo: "Faltou a quantidade segregada.",
+        });
+        await chamar(gerente, "POST", "/api/nc", 201, { titulo: "Rascunho do gerente" });
+        await ncAbertaSemAprovador(cenario.editor, "Na triagem");
+
+        // Chama e confere
+        expect(resumo((await pendencias(gerente)).itens)).toEqual([
+            "APROVAR CONTENCAO",
+            "CORRIGIR CONTENCAO",
+            "CONTINUAR_RASCUNHO NAO_CONFORMIDADE",
+            "TRIAGEM NAO_CONFORMIDADE",
+        ]);
+    });
+
+    it("passa de 200 e corta no teto, dizendo que cortou", async () => {
+        // Prepara: 201 rascunhos do editor, direto no banco (pela API levaria minutos)
+        const editor = await loginComo("editor");
+        for (let i = 0; i < 201; i++) {
+            await prisma.registro.create({
+                data: {
+                    tipo: "NAO_CONFORMIDADE",
+                    criadoPorId: editor.usuario.id,
+                    naoConformidade: { create: { titulo: `Rascunho ${i}` } },
+                    atribuicoes: {
+                        create: {
+                            usuarioId: editor.usuario.id,
+                            funcao: "COLABORADOR",
+                            atribuidoPorId: editor.usuario.id,
+                        },
+                    },
+                },
+            });
+        }
+
+        // Chama
+        const { itens, cortada } = await pendencias(editor);
+
+        // Confere
+        expect(itens).toHaveLength(200);
+        expect(cortada).toBe(true);
+    });
+
+    it("quem não tem a tela de pendências (só leitura, ADMIN, sem papel) recebe 403", async () => {
+        // Prepara
+        const { admin, visualizador, semPapel } = await perfisDeFora();
+
+        // Chama e confere
+        for (const quem of [admin, visualizador, semPapel]) {
+            await chamar(quem, "GET", "/api/pendencias", 403);
+        }
+    });
+});
+
+describe("paraItem", () => {
+    it("um Registro sem a linha do tipo dele é um erro de dados, não uma pendência sem NC", () => {
+        // Chama e confere
+        expect(() =>
+            paraItem({
+                id: "x",
+                tipo: "CONTENCAO",
+                codigo: null,
+                estado: "ABERTO",
+                naoConformidade: null,
+                contencao: null,
+                classificacao: null,
+                investigacao: null,
+                acaoCorretiva: null,
+                verificacao: null,
+            }),
+        ).toThrow(/sem a linha do tipo CONTENCAO/);
+    });
+});

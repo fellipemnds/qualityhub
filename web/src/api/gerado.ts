@@ -4961,6 +4961,75 @@ export type RemoverAnexo4xx = {
   error?: unknown;
 };
 
+export type ListarPendencias200ItensItemTipo = typeof ListarPendencias200ItensItemTipo[keyof typeof ListarPendencias200ItensItemTipo];
+
+
+export const ListarPendencias200ItensItemTipo = {
+  APROVAR: 'APROVAR',
+  CORRIGIR: 'CORRIGIR',
+  CONTINUAR_RASCUNHO: 'CONTINUAR_RASCUNHO',
+  TRIAGEM: 'TRIAGEM',
+} as const;
+
+export type ListarPendencias200ItensItemRegistroTipo = typeof ListarPendencias200ItensItemRegistroTipo[keyof typeof ListarPendencias200ItensItemRegistroTipo];
+
+
+export const ListarPendencias200ItensItemRegistroTipo = {
+  NAO_CONFORMIDADE: 'NAO_CONFORMIDADE',
+  CLASSIFICACAO: 'CLASSIFICACAO',
+  CONTENCAO: 'CONTENCAO',
+  INVESTIGACAO: 'INVESTIGACAO',
+  ACAO_CORRETIVA: 'ACAO_CORRETIVA',
+  VERIFICACAO: 'VERIFICACAO',
+} as const;
+
+export type ListarPendencias200ItensItemRegistroEstado = typeof ListarPendencias200ItensItemRegistroEstado[keyof typeof ListarPendencias200ItensItemRegistroEstado];
+
+
+export const ListarPendencias200ItensItemRegistroEstado = {
+  RASCUNHO: 'RASCUNHO',
+  ABERTO: 'ABERTO',
+  EM_APROVACAO: 'EM_APROVACAO',
+  FECHADO: 'FECHADO',
+  CANCELADO: 'CANCELADO',
+} as const;
+
+export type ListarPendencias200ItensItemRegistro = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  tipo: ListarPendencias200ItensItemRegistroTipo;
+  /** @nullable */
+  codigo: string | null;
+  estado: ListarPendencias200ItensItemRegistroEstado;
+};
+
+export type ListarPendencias200ItensItemNc = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  /** @nullable */
+  codigo: string | null;
+  /** @nullable */
+  titulo: string | null;
+};
+
+export type ListarPendencias200ItensItem = {
+  tipo: ListarPendencias200ItensItemTipo;
+  registro: ListarPendencias200ItensItemRegistro;
+  nc: ListarPendencias200ItensItemNc;
+  /** @nullable */
+  motivo: string | null;
+};
+
+export type ListarPendencias200 = {
+  itens: ListarPendencias200ItensItem[];
+  cortada: boolean;
+};
+
+export type ListarPendencias4xx = {
+  mensagem: string;
+  error?: unknown;
+};
+
 export type HTTPStatusCode1xx = 100 | 101 | 102 | 103;
 export type HTTPStatusCode2xx = 200 | 201 | 202 | 203 | 204 | 205 | 206 | 207;
 export type HTTPStatusCode3xx = 300 | 301 | 302 | 303 | 304 | 305 | 307 | 308;
@@ -14171,3 +14240,117 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       > => {
       return useMutation(getRemoverAnexoMutationOptions(options), queryClient);
     }
+
+export type listarPendenciasResponse200 = {
+  data: ListarPendencias200
+  status: 200
+}
+
+export type listarPendenciasResponse4xx = {
+  data: ListarPendencias4xx
+  status: HTTPStatusCode4xx
+}
+
+export type listarPendenciasResponseSuccess = (listarPendenciasResponse200) & {
+  headers: Headers;
+};
+export type listarPendenciasResponseError = (listarPendenciasResponse4xx) & {
+  headers: Headers;
+};
+
+export type listarPendenciasResponse = (listarPendenciasResponseSuccess | listarPendenciasResponseError)
+
+export const getListarPendenciasUrl = () => {
+
+
+
+
+  return `/api/pendencias`
+}
+
+export const listarPendencias = async ( options?: RequestInit): Promise<listarPendenciasResponse> => {
+
+  const res = await fetch(getListarPendenciasUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: listarPendenciasResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as listarPendenciasResponse
+}
+
+
+
+
+
+export const getListarPendenciasQueryKey = () => {
+    return [
+    `/api/pendencias`
+    ] as const;
+    }
+
+
+export const getListarPendenciasQueryOptions = <TData = Awaited<ReturnType<typeof listarPendencias>>, TError = ListarPendencias4xx>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listarPendencias>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListarPendenciasQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listarPendencias>>> = ({ signal }) => listarPendencias({ signal, ...fetchOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listarPendencias>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListarPendenciasQueryResult = NonNullable<Awaited<ReturnType<typeof listarPendencias>>>
+export type ListarPendenciasQueryError = ListarPendencias4xx
+
+
+export function useListarPendencias<TData = Awaited<ReturnType<typeof listarPendencias>>, TError = ListarPendencias4xx>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listarPendencias>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listarPendencias>>,
+          TError,
+          Awaited<ReturnType<typeof listarPendencias>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListarPendencias<TData = Awaited<ReturnType<typeof listarPendencias>>, TError = ListarPendencias4xx>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listarPendencias>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listarPendencias>>,
+          TError,
+          Awaited<ReturnType<typeof listarPendencias>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListarPendencias<TData = Awaited<ReturnType<typeof listarPendencias>>, TError = ListarPendencias4xx>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listarPendencias>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListarPendencias<TData = Awaited<ReturnType<typeof listarPendencias>>, TError = ListarPendencias4xx>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listarPendencias>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListarPendenciasQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
