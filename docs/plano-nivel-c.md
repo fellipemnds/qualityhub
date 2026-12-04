@@ -156,6 +156,20 @@ Skills: `documentation-and-adrs`, `ci-cd-and-automation`, `security-and-hardenin
 | 9.4 | QH-3 (o código morto da auditoria), QH-7 (variáveis do CSS, Code Connect, foco), Redocly no CI | Cada um no seu item; o CI com o Redocly                    | —       | M       |
 | 9.5 | Homologação, PWA e "Andon" nos documentos                                                      | Decidir com Matthew o que ainda vale (o nome é provisório) | —       | S       |
 
+### Fase C-10: a interface nas telas médias (pedido de Matthew, 2026-12-04)
+
+As telas foram desenhadas e conferidas a 1440 px e a 375 px. Entre as duas (o notebook de 13", a janela dividida, o
+tablet deitado, de 768 a 1280 px), as colunas ficam achatadas: na T-04 a 1024 px, a etapa quebra em duas linhas e o
+título trunca cedo (visto na 3.1). O nome não é "D" porque o `plano-implementacao.md` §6 já chama a produção de Bloco D.
+
+Skills: `frontend-ui-engineering`, `accessibility-engineering`, `/desenhar` (quando um caso pedir decisão de desenho).
+
+| #    | Tarefa                                                                                                           | Pronto quando                                                                          | Depende | Tamanho |
+| ---- | ---------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- | ------- | ------- |
+| 10.1 | O levantamento: captura de cada tela a 768, 1024 e 1280 px, com a lista do que achata, quebra ou some            | Uma tabela tela × largura × problema, com as capturas, revista com Matthew             | —       | M       |
+| 10.2 | As larguras de referência no `DESIGN.md`: onde cada grade muda (`md`, `lg`, `xl`) e o que sai primeiro da tabela | A regra escrita; a tela nova passa a ser conferida também a 1024 px                    | 10.1    | S       |
+| 10.3 | Os consertos, um item por tela, na ordem do uso (lista de NCs, NC, itens, Pendências, relatórios)                | Cada tela legível nas três larguras, conferida pela captura; os testes do front iguais | 10.2    | L       |
+
 ## 3. A comparação com o Figma (2026-12-04)
 
 Feita a 1440 px com o usuário gerente, contra os frames 503:63847 (NC), 506:65287 (lista), 510:66145 (Contenção) e
@@ -192,3 +206,4 @@ C-2 e C-3:
 | ---------- | ------------------------------------------------------------------------------------------------ |
 | 2026-12-04 | v1.0 — o nível C em nove fases depois do deploy, com a comparação com o Figma (Claude, a pedido) |
 | 2026-12-04 | v1.1 — o checkpoint da C-2 (a 2.8, a 2.9 e a 3.5) e o B39 na 3.1                                 |
+| 2026-12-04 | v1.2 — a C-10, a interface nas telas médias (768 a 1280 px), a pedido de Matthew                 |
