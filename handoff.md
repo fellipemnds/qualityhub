@@ -5,7 +5,7 @@
 > computador". Aqui fica só o que muda de sessão para sessão; o que é
 > estável mora nos documentos apontados.
 
-**Última atualização:** 2026-12-04, madrugada (na **nuvem**, Matthew pelo iPad). O **PR #19 mesclado** (`f110f3f`, a pedido de Matthew): o sábado inteiro, T14 a T19 (pendências, Minhas pendências, painel de atribuições, checklist e itens da NC, a página do item para os cinco tipos com o `DialogoEfeito`) e o conserto do Salvar da verificação (`c076e81`). O ciclo da NC fecha na tela, conferido no navegador. Suíte do backend 630, front 103, diff-cover 100%. Aberta a `entrega/2026-12-06-domingo`. Antes:
+**Última atualização:** 2026-12-04, manhã cedo (na **nuvem**, Matthew dormindo; trabalho autorizado por ele na véspera). Na `entrega/2026-12-06-domingo` (**PR #20 em rascunho, não mesclado**): T20 a T24 feitas e o rascunho da T25, um conserto achado no teste de ponta a ponta (`797cdbe`). Front 120 testes; backend sem mudança nesta branch. **A lista da manhã está no "Agora" do §5.** Antes:
 
 ## 1. Objetivo
 
@@ -402,6 +402,15 @@ com a coleção "Tema" (19 cores, 4 modos) e as páginas "Marca", "Fonte" e
   configurações do trabalho.
 
 ## 6. Próximo passo
+
+**Agora (2026-12-04, manhã cedo, na nuvem):** o domingo adiantado, na `entrega/2026-12-06-domingo`, **PR #20 em rascunho, CI verde, não mesclado** (Matthew revisa). Feito, cada um com a linha no plano da entrega: **T20** a A3 em seções (`691e0d5`); **T21** as hipóteses, sem o `comoVerificar` (pede migration, e o domingo congela) (`5bbf989`); **T22** Minhas pendências e o contador, que viraram a tela inicial de EDITOR, APROVADOR e GERENTE (`845504d`); **T23** o `docs/teste-manual.md` (não existia) rodado no navegador local, J1 a J9 com 4 contas, e o conserto da recusa sem o código do item (`797cdbe`, `d0dca32`); **T24** o `docs/guia-operacao.md` e o `docs/conhecido-nao-resolvido.md` (`0589960`); **T25** rascunho de três guias em `docs/guias/` (`7d7d1aa`).
+
+**Para Matthew, de manhã:**
+
+1. **Decisões de produto** (nenhuma tomada por Claude; o provisório de cada uma está no código com `shortcut:` e na lista de "conhecido"): (a) quantas causas o Ishikawa pede para contar como completo (hoje 1); (b) a hipótese guarda o **número** da causa, que muda se uma causa anterior sai: aceitar ou guardar o texto; (c) a vencida aparece só em Vencidas, não também na gaveta do tipo; (d) as Pendências como tela inicial de quem tem EDITOR, APROVADOR ou GERENTE; (e) o formato dos guias (Ajuda, PDF ou vídeo, D1a); (f) o `comoVerificar` (M6) fica para depois da entrega?
+2. **Revisar e mesclar o PR #20**, e ler os três documentos novos para a Nortetel (o guia de operação, o "conhecido" e os guias), que falam com gente de fora.
+3. **Fora da nuvem (a VPS):** o `backup.sh agora`, o deploy 2 e o **deploy final (T26)**, a §3 do `docs/teste-manual.md` no celular de verdade, em produção (J1 a J8), e a decisão de zerar o banco (pergunta 4 do plano).
+4. **Na nuvem, o Docker cai** entre execuções e no reinício do worker: `(dockerd > /tmp/dockerd.log 2>&1 &)`, `docker start qualityhub_db` e os dois `npm run dev` (`SETUP.md` §13).
 
 **Agora (2026-12-04, madrugada, na nuvem):** o PR #19 mesclado; na `entrega/2026-12-06-domingo`. **Falta do checkpoint do sábado, fora da nuvem (a sessão não alcança a VPS):** o `backup.sh agora`, o **deploy 2** (o deploy 1 ainda espera a VPS, `SETUP.md` §14) e Matthew rodar as jornadas J1 a J8 no celular, em produção, até "Concluída"; a decisão de zerar o banco no domingo (pergunta 4 do plano). O código do domingo começa pela **T20** (A3: as seções), que precisa ler o `conteudo.textoLivre` que a investigação básica da T18 grava.
 
