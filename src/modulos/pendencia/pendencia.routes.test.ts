@@ -183,8 +183,12 @@ describe("GET /pendencias", () => {
             disposicao: "CORRIGIDO",
         });
         await chamar(gerente, "POST", `/api/contencoes/${reprovada.id}/publicar`, 200);
+        // Quem criou é responsável e não herda a aprovação (Q22): outro aprova e reprova
+        await chamar(gerente, "PUT", `/api/registros/${reprovada.id}/aprovador`, 200, {
+            usuarioId: cenario.qa.usuario.id,
+        });
         await chamar(gerente, "POST", `/api/contencoes/${reprovada.id}/submeter`, 200);
-        await chamar(gerente, "POST", `/api/contencoes/${reprovada.id}/decidir`, 200, {
+        await chamar(cenario.qa, "POST", `/api/contencoes/${reprovada.id}/decidir`, 200, {
             decisao: "REPROVADO",
             motivo: "Faltou a quantidade segregada.",
         });

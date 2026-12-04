@@ -289,9 +289,10 @@ const FILHOS: { tipo: string; criar: (cenario: Cenario) => Promise<string> }[] =
     },
     {
         tipo: "Classificação",
-        criar: async ({ aprovador, nc }) =>
+        // Classifica o gerente: o aprovador da NC, se criasse, seria responsável e não herdaria (Q22)
+        criar: async ({ gerente, nc }) =>
             (
-                await chamar(aprovador, "POST", `/api/nc/${nc.id}/classificacoes`, 201, {
+                await chamar(gerente, "POST", `/api/nc/${nc.id}/classificacoes`, 201, {
                     valor: "MAIOR",
                     justificativa: "Vazamento afeta a segurança operacional e a qualidade do produto entregue.",
                 })
@@ -345,6 +346,25 @@ describe("Criação de um filho da NC", () => {
 
         // Confere
         expect(await aprovadoresDe(filhoId)).toEqual([]);
+    });
+
+    // Q22: quem cria é responsável, e o responsável não aprova; o filho fica sem aprovador, e alguém define outro
+    it.each(FILHOS)("$tipo criado pelo aprovador da NC nasce sem aprovador (Q22)", async ({ criar }) => {
+        // Prepara: o qa (EDITOR e APROVADOR) passa a aprovar a NC
+        const cenario = await ncPublicada();
+        const { gerente, qa, nc } = cenario;
+        await chamar(gerente, "PUT", `/api/registros/${nc.id}/aprovador`, 200, { usuarioId: qa.usuario.id });
+
+        // Chama
+        const filhoId = await criar({ ...cenario, editor: qa, gerente: qa });
+
+        // Confere
+        expect(await aprovadoresDe(filhoId)).toEqual([]);
+        expect(
+            (await prisma.atribuicao.findMany({ where: { registroId: filhoId, funcao: "COLABORADOR" } })).map(
+                (a) => a.usuarioId,
+            ),
+        ).toEqual([qa.usuario.id]);
     });
 });
 

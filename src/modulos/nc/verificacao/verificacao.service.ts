@@ -90,7 +90,6 @@ export const verificacaoService = {
                     naoConformidadeId: acaoCorretiva.naoConformidadeId,
                     investigacaoId: acaoCorretiva.investigacaoId,
                 });
-                await herdarAprovadorDaNC(tx, acaoCorretiva.naoConformidadeId, novoRegistro.id, ator.id);
 
                 // Todos os colaboradores da ação anterior continuam na nova (B6, PRD Q3), menos os inativados (B28)
                 for (const colaborador of await atribuicaoRepository.listarColaboradoresAtivos(tx, acaoCorretiva.id)) {
@@ -102,6 +101,8 @@ export const verificacaoService = {
                         "COLABORADOR",
                     );
                 }
+                // Depois dos colaboradores: o aprovador da NC que já trabalha na ação não a aprova (Q22)
+                await herdarAprovadorDaNC(tx, acaoCorretiva.naoConformidadeId, novoRegistro.id, ator.id);
             }
 
             if (verificacao.resultado === "NAO_EFICAZ") {

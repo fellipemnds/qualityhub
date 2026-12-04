@@ -250,6 +250,28 @@ describe("POST /verificacoes/:id/concluir com PARCIALMENTE_EFICAZ", () => {
         expect(await colaboradoresDe(nova.id)).toEqual([editor.usuario.id, gerente.usuario.id].sort());
     });
 
+    // Q22: a ação nova copia os colaboradores antes de herdar; o aprovador da NC que já é colaborador dela não a aprova
+    it("o aprovador da NC que vem entre os colaboradores não é herdado como aprovador (Q22)", async () => {
+        // Prepara: o qa passa a aprovar a ação, e o aprovador (o da NC) entra nos responsáveis dela
+        const cenario = await ncProntaParaFechar();
+        const { editor, gerente, aprovador, qa, nc, acao } = cenario;
+        await chamar(gerente, "PUT", `/api/registros/${acao.id}/aprovador`, 200, { usuarioId: qa.usuario.id });
+        await chamar(gerente, "POST", `/api/registros/${acao.id}/colaboradores`, 200, {
+            colaboradores: [aprovador.usuario.id],
+        });
+        const { verificacao } = await executarAcao(cenario);
+
+        // Chama (a verificação nasce com o qa, o aprovador da ação)
+        await concluirVerificacao({ ...cenario, aprovador: qa }, verificacao.id, "PARCIALMENTE_EFICAZ");
+
+        // Confere
+        const [nova] = (
+            await chamar(editor, "GET", `/api/acoes-corretivas?naoConformidadeId=${nc.id}&estado=RASCUNHO`, 200)
+        ).itensDaPagina;
+        expect(await colaboradoresDe(nova.id)).toEqual([editor.usuario.id, aprovador.usuario.id].sort());
+        expect(await prisma.atribuicao.count({ where: { registroId: nova.id, funcao: "APROVADOR" } })).toBe(0);
+    });
+
     // Entre a execução e a verificação passam semanas: quem saiu da empresa nesse meio não volta como colaborador
     it("a ação nova não recebe o colaborador que foi inativado (B28)", async () => {
         // Prepara: o qa entra na ação e é inativado depois de ela fechar (não aprova nada: a trava da RN-43 deixa)
