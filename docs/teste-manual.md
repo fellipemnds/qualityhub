@@ -52,10 +52,12 @@ Marque ✓ ou ✗ em cada linha. Um ✗ vira um relato (§4) antes de seguir.
 - [ ] O Ishikawa: três causas em duas categorias; tirar a do meio não
       embaralha as outras; os números seguem a ordem das categorias.
 - [ ] **Salvar**, recarregar: tudo voltou.
-- [ ] **Hipóteses**: criar duas, uma ligada a uma causa; classificar só
-      uma; tentar enviar a investigação: recusa (a hipótese sem
-      classificação). Classificar a outra (ou apagar). _Fora da entrega:
-      o "como verificar" e a causa direta vinda da hipótese (M6)._
+- [ ] **Hipóteses**: o "Adicionar" só habilita com a descrição, a causa
+      do Ishikawa e o "como verificar". Criar duas; classificar só uma,
+      como fator contribuinte; tentar enviar a investigação: recusa, com
+      o código da que falta (`H2`) e "ao menos uma causa direta".
+      Classificar uma como causa direta e a outra (ou apagar). _Fora da
+      entrega: a causa direta da investigação vinda da hipótese._
 - [ ] Com o celular: a mesma página empilhada, o índice em cima.
 
 ### J5 — Ação corretiva: plano, aprovação, execução (EDITOR + APROVADOR)
@@ -151,3 +153,4 @@ Captura de tela:
 | Data       | Mudança                                                                                       |
 | ---------- | --------------------------------------------------------------------------------------------- |
 | 2026-12-04 | v1 — a lista da entrega à Nortetel (T23, QH-10): J1 a J9, as duas contas, o celular, o relato |
+| 2026-12-04 | v1.1 — J4 com a M6: o "como verificar", a causa obrigatória e a causa direta                  |

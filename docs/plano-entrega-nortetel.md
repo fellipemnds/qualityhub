@@ -68,7 +68,7 @@ Capacidade ≈ 8 h/dia, ~32 h em 4 dias.
 | --- | ------------------------------------------------------------------------------ | ------------------------------- | ----------------------------------------------------------------------- |
 | B1  | Anexos sem a M7 (M3, envio com nova tentativa, câmera, volume, `restaurar.sh`) | ~5,5 h; migration e dependência | A foto vai pelo canal de hoje, com o código da NC; a evidência em texto |
 | B2  | Q23: o colaborador define o aprovador                                          | S                               | A analista define pela Triagem                                          |
-| B3  | M6 e Q26 (o "como verificar", ao menos uma causa direta)                       | 2S, migration                   | A analista confere ao aprovar                                           |
+| B3  | M6 e Q26 (o "como verificar", ao menos uma causa direta). **Feito** 04/12      | 2S, migration                   | A analista confere ao aprovar                                           |
 | B4  | Filtros da T-04 (busca, setor, sem aprovador, vencido)                         | M + S                           | Visões Todas e Minhas e o Ctrl F                                        |
 | B5  | Relatórios mínimos (abertas e atrasados, em tabela)                            | 2M + S                          | A lista e a planilha                                                    |
 | B6  | Lista do que falta **antes** do clique, nos filhos                             | M + S                           | A lista aparece **depois** do clique                                    |
@@ -236,6 +236,10 @@ Congelamento: nenhuma migration; a partir das 15h, só consertos; deploy final �
   contramedidas são o cartão das ações (T18/T19). **Sem o `comoVerificar`** (M6, L13: pede migration, e o domingo
   congela) e sem editar a descrição depois de criada (corte do domingo). No caminho, um bug da tela antes de sair:
   o "Adicionar" num `form` dentro do form da página disparava o Salvar da A3. Conferido no navegador (1280 e 375 px).
+  **Depois, a M6** (2026-12-04, manhã, decisão de Matthew: "como avançamos muito, pode entrar agora"): o "Como
+  verificar" e a causa do Ishikawa obrigatórios na hipótese (sem o "Sem causa do Ishikawa"), o envio exige ao menos
+  uma causa direta, e a recusa diz qual hipótese falta (`H2`). O índice segue a mesma regra. Migration
+  `hipotese_como_verificar`: **entra no primeiro deploy da VPS, com o backup antes**. Conferido no navegador.
 - **T22 · T-03 Minhas pendências e o contador** (M), com a formatação do prazo testada. **Feito**
   (2026-12-04, madrugada, na nuvem): a T-03 em `/pendencias` (a saudação, o mais urgente e as gavetas na ordem do
   `ui-ux.md` §7.1, com o "em dia"), as funções puras em `lib/pendencias.ts` (o prazo em palavras pelo dia de São

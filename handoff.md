@@ -5,7 +5,7 @@
 > computador". Aqui fica só o que muda de sessão para sessão; o que é
 > estável mora nos documentos apontados.
 
-**Última atualização:** 2026-12-04, manhã cedo (na **nuvem**, Matthew dormindo; trabalho autorizado por ele na véspera). Na `entrega/2026-12-06-domingo` (**PR #20 em rascunho, não mesclado**): T20 a T24 feitas e o rascunho da T25, um conserto achado no teste de ponta a ponta (`797cdbe`). Front 120 testes; backend sem mudança nesta branch. **A lista da manhã está no "Agora" do §5.** Antes:
+**Última atualização:** 2026-12-04, manhã (na **nuvem**, com Matthew). Na `entrega/2026-12-06-domingo` (**PR #20 em rascunho, não mesclado**): T20 a T24 feitas, o rascunho da T25 e a **M6** (migration `hipotese_como_verificar`). Backend 635 testes com a cobertura e o diff-cover 100%; front 120. **O que falta está no "Agora" do §6.** Antes:
 
 ## 1. Objetivo
 
@@ -402,6 +402,8 @@ com a coleção "Tema" (19 cores, 4 modos) e as páginas "Marca", "Fonte" e
   configurações do trabalho.
 
 ## 6. Próximo passo
+
+**Agora (2026-12-04, manhã, na nuvem):** Matthew respondeu as seis decisões: (a) o Ishikawa conta completo com **uma** causa; (b) a hipótese guarda o **número** da causa; (c) a vencida só em Vencidas; (d) as Pendências como tela inicial de EDITOR, APROVADOR e GERENTE; (e) os guias em **PDF com capturas**; (f) a **M6 entrou agora**, com a causa do Ishikawa **exigida** na hipótese. A M6 está feita (o detalhe no `esquema-backend.md` M6 e no plano da entrega, T21). **A migration entra no primeiro deploy da VPS, com o `backup.sh agora` antes.** Falta: os PDFs dos três guias (T25), e de Matthew: revisar e mesclar o PR #20, e os itens da VPS abaixo (3).
 
 **Agora (2026-12-04, manhã cedo, na nuvem):** o domingo adiantado, na `entrega/2026-12-06-domingo`, **PR #20 em rascunho, CI verde, não mesclado** (Matthew revisa). Feito, cada um com a linha no plano da entrega: **T20** a A3 em seções (`691e0d5`); **T21** as hipóteses, sem o `comoVerificar` (pede migration, e o domingo congela) (`5bbf989`); **T22** Minhas pendências e o contador, que viraram a tela inicial de EDITOR, APROVADOR e GERENTE (`845504d`); **T23** o `docs/teste-manual.md` (não existia) rodado no navegador local, J1 a J9 com 4 contas, e o conserto da recusa sem o código do item (`797cdbe`, `d0dca32`); **T24** o `docs/guia-operacao.md` e o `docs/conhecido-nao-resolvido.md` (`0589960`); **T25** rascunho de três guias em `docs/guias/` (`7d7d1aa`).
 

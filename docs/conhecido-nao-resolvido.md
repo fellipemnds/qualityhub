@@ -8,12 +8,9 @@ nem deixa alguém fazer o que o papel não permite: são limites, não falhas. A
 
 | O que falta                                                                                   | No lugar                                                                          |
 | --------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| A hipótese sem o **"como verificar"** e sem a regra de ao menos uma causa direta (M6, Q26)    | Escrever o teste na descrição da hipótese; a analista confere ao aprovar          |
-| A descrição da hipótese não se edita depois de criada                                         | Apagar a hipótese e criar de novo                                                 |
+| A descrição, a causa e o "como verificar" da hipótese não se editam depois de criados         | Apagar a hipótese e criar de novo                                                 |
 | O número da causa da hipótese é o de hoje no Ishikawa: tirar uma causa renumera as seguintes  | Tirar causas antes de criar as hipóteses; a linha avisa quando a causa não existe |
-| A recusa do envio da investigação, com hipótese sem classificação, não diz qual               | O índice da A3 mostra ◐ em Hipóteses; a que diz "A classificar" é a que falta     |
 | O "Check de efetividade" da A3 (o resumo das verificações)                                    | Abrir cada ação e a verificação dela pela seção Contramedidas                     |
-| O Ishikawa conta como completo com uma causa                                                  | A analista confere ao aprovar                                                     |
 | A lista do que falta aparece **depois** do clique nos itens (na NC, já aparece antes)         | Clicar e ler a lista; nada é gravado quando falta algo                            |
 | O colaborador não define o aprovador do item (Q23)                                            | Um APROVADOR ou GERENTE define, pela Triagem                                      |
 | A classificação passa por aprovação, e a verificação pode ter o mesmo aprovador da ação (Q22) | O fluxo de hoje; escrito para o auditor                                           |
@@ -44,6 +41,7 @@ nem deixa alguém fazer o que o papel não permite: são limites, não falhas. A
 
 ## Histórico
 
-| Data       | Mudança                                                                     |
-| ---------- | --------------------------------------------------------------------------- |
-| 2026-12-04 | v1 — a lista da entrega (T24): os níveis B e C e o que a T20 a T23 deixaram |
+| Data       | Mudança                                                                                                  |
+| ---------- | -------------------------------------------------------------------------------------------------------- |
+| 2026-12-04 | v1 — a lista da entrega (T24): os níveis B e C e o que a T20 a T23 deixaram                              |
+| 2026-12-04 | v1.1 — a M6 entrou (o "como verificar" e a causa direta); o Ishikawa com uma causa virou regra (Matthew) |
