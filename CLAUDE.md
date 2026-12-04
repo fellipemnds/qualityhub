@@ -62,7 +62,10 @@ instalado e autenticado neste computador (escopos `repo` e `workflow`);
 Claude pode abrir PRs e ler o CI com ele, e o `git push` também
 funciona por ele (2026-10-06). Desde 2026-10-08, **Claude dá o push**
 (autorização de Matthew): depois da `/verificar`, só na branch de
-trabalho, nunca na `main` e nunca com `--force`. O merge é de Matthew.
+trabalho, nunca na `main` e nunca com `--force`. Desde 2026-12-04,
+**Claude também mescla** (autorização de Matthew, para a entrega): só
+com o CI verde, `mergeable_state` limpo e a mensagem no padrão da
+`/abrir-pr` §8, pela API (`PUT .../pulls/<n>/merge`, `merge_method=merge`).
 **Nenhum comando com `--force`** (git, npm ou qualquer outro), nem atalho
 com o mesmo efeito (`git reset --hard`, `--legacy-peer-deps` sem motivo),
 sem consultar Matthew antes: quando um comando sugerir isso, Claude para,

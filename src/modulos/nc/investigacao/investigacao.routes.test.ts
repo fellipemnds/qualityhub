@@ -636,9 +636,11 @@ describe("GET /investigacoes/:id, com hipóteses e ações", () => {
         expect(resposta.acoesCorretivas).toEqual([]);
     });
 
-    it("traz as ações ligadas, com o plano aprovado ou não", async () => {
+    // O Check de efetividade (516:71890) lê daqui como cada ação vai ser conferida: as instruções, quem confere (o
+    // aprovador da ação, que vira o colaborador da verificação ao finalizar) e, depois, a verificação
+    it("traz as ações ligadas, com o plano, o aprovador e ainda sem verificação", async () => {
         // Prepara
-        const { editor, acao, investigacao } = await levarAcaoCorretivaAte("PLANO_APROVADO");
+        const { editor, aprovador, acao, investigacao } = await levarAcaoCorretivaAte("PLANO_APROVADO");
         const daAcao = await chamar(editor, "GET", `/api/acoes-corretivas/${acao.id}`, 200);
 
         // Chama
@@ -654,7 +656,29 @@ describe("GET /investigacoes/:id, com hipóteses e ações", () => {
                 descricao: daAcao.descricao,
                 prazo: daAcao.prazo,
                 planoAprovado: true,
+                instrucoesVerificacao: daAcao.instrucoesVerificacao,
+                aprovador: { id: aprovador.usuario.id, nome: aprovador.usuario.nome },
+                verificacao: null,
             },
+        ]);
+    });
+
+    it("traz a verificação que nasceu ao finalizar a ação, ainda sem resultado", async () => {
+        // Prepara
+        const { editor, acao, investigacao } = await levarAcaoCorretivaAte("FECHADO");
+        const nc = await chamar(editor, "GET", `/api/nc/${investigacao.naoConformidadeId}`, 200);
+        const [daNC] = nc.filhos.verificacoes;
+
+        // Chama
+        const resposta = await chamar(editor, "GET", `/api/investigacoes/${investigacao.id}`, 200);
+
+        // Confere
+        expect(resposta.acoesCorretivas).toEqual([
+            expect.objectContaining({
+                id: acao.id,
+                estado: "FECHADO",
+                verificacao: { id: daNC.id, codigo: daNC.codigo, estado: "ABERTO", resultado: null },
+            }),
         ]);
     });
 });

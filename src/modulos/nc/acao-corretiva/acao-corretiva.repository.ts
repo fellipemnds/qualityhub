@@ -27,9 +27,20 @@ export const acaoCorretivaRepository = {
 
     // As ações que nasceram da investigação (RN-49), com o registro: base das guardas da investigação
     async listarPorInvestigacao(cliente: ClientePrisma, investigacaoId: string) {
+        // O aprovador (quem vai verificar) e a verificação mais recente: o Check de efetividade da A3
         return cliente.acaoCorretiva.findMany({
             where: { investigacaoId },
-            include: { registro: true },
+            include: {
+                registro: {
+                    include: {
+                        atribuicoes: {
+                            where: { funcao: "APROVADOR" },
+                            include: { usuario: { select: { id: true, nome: true } } },
+                        },
+                    },
+                },
+                verificacoes: { include: { registro: true }, orderBy: { id: "desc" }, take: 1 },
+            },
             orderBy: { id: "asc" },
         });
     },

@@ -1,5 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { X } from "lucide-react";
+import { Plus, X } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import {
     adicionarColaboradores,
@@ -66,25 +66,71 @@ export function PainelAtribuicoes({
 
     return (
         <section aria-labelledby={`atribuicoes-${registroId}`} className="rounded-xl border bg-card p-5 sm:p-6">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-                <h2 id={`atribuicoes-${registroId}`} className="text-lg font-semibold">
-                    Atribuições
-                </h2>
-                <div className="flex flex-wrap gap-2">
+            <h2 id={`atribuicoes-${registroId}`} className="text-lg font-semibold">
+                Atribuições
+            </h2>
+
+            {recusa && (
+                <div className="mt-4">
+                    <ListaDoQueFalta status={recusa.status} corpo={recusa.corpo} />
+                </div>
+            )}
+
+            {atribuicoes.isPending ? (
+                <p className="mt-4 text-sm text-muted-foreground">Carregando…</p>
+            ) : pessoas.length === 0 ? (
+                <p className="mt-4 text-sm text-muted-foreground">Ninguém atribuído.</p>
+            ) : (
+                <ul className="mt-4 flex flex-col divide-y" aria-label="Pessoas do item">
+                    {pessoas.map((pessoa) => {
+                        const ehResponsavel = responsaveis.includes(pessoa.id);
+                        return (
+                            <li key={pessoa.id} className="flex min-w-0 items-center gap-3 py-2.5">
+                                <AvatarDaPessoa nome={pessoa.nome} />
+                                <span className="min-w-0 flex-1 truncate text-sm font-medium" title={pessoa.nome}>
+                                    {pessoa.nome}
+                                    {pessoa.id === eu?.id && <span className="text-muted-foreground"> (você)</span>}
+                                </span>
+                                <span className="flex flex-wrap justify-end gap-1.5">
+                                    {!pessoa.ativo && <Etiqueta>Inativa</Etiqueta>}
+                                    {pessoa.funcoes.map((f) => (
+                                        <Etiqueta key={f.funcao}>{ROTULO.funcao[f.funcao]}</Etiqueta>
+                                    ))}
+                                </span>
+                                {pode.responsaveis && ehResponsavel && (
+                                    <Button
+                                        type="button"
+                                        size="icon"
+                                        variant="ghost"
+                                        aria-label={`Tirar ${pessoa.nome} dos responsáveis`}
+                                        onClick={() => pedirRemocao(pessoa.id, pessoa.nome)}
+                                    >
+                                        <X aria-hidden="true" />
+                                    </Button>
+                                )}
+                            </li>
+                        );
+                    })}
+                </ul>
+            )}
+
+            {(pode.responsaveis || pode.aprovador) && (
+                <div className="-ml-2.5 mt-2 flex flex-wrap gap-x-2">
                     {pode.responsaveis && (
                         <Button
                             type="button"
-                            variant="outline"
+                            variant="ghost"
                             aria-expanded={aberto === "responsavel"}
                             onClick={() => setAberto(aberto === "responsavel" ? null : "responsavel")}
                         >
+                            <Plus aria-hidden />
                             Adicionar responsável
                         </Button>
                     )}
                     {pode.aprovador && (
                         <Button
                             type="button"
-                            variant="outline"
+                            variant="ghost"
                             aria-expanded={aberto === "aprovador"}
                             onClick={() => setAberto(aberto === "aprovador" ? null : "aprovador")}
                         >
@@ -92,7 +138,7 @@ export function PainelAtribuicoes({
                         </Button>
                     )}
                 </div>
-            </div>
+            )}
 
             {aberto === "responsavel" && pode.responsaveis && (
                 <div className="mt-4">
@@ -124,50 +170,6 @@ export function PainelAtribuicoes({
                         }
                     />
                 </div>
-            )}
-
-            {recusa && (
-                <div className="mt-4">
-                    <ListaDoQueFalta status={recusa.status} corpo={recusa.corpo} />
-                </div>
-            )}
-
-            {atribuicoes.isPending ? (
-                <p className="mt-4 text-sm text-muted-foreground">Carregando…</p>
-            ) : pessoas.length === 0 ? (
-                <p className="mt-4 text-sm text-muted-foreground">Ninguém atribuído.</p>
-            ) : (
-                <ul className="mt-4 flex flex-col divide-y" aria-label="Pessoas do item">
-                    {pessoas.map((pessoa) => {
-                        const ehResponsavel = responsaveis.includes(pessoa.id);
-                        return (
-                            <li key={pessoa.id} className="flex min-w-0 items-center gap-3 py-2.5">
-                                <AvatarDaPessoa nome={pessoa.nome} />
-                                <span className="min-w-0 flex-1 truncate text-sm font-medium">
-                                    {pessoa.nome}
-                                    {pessoa.id === eu?.id && <span className="text-muted-foreground"> (você)</span>}
-                                </span>
-                                <span className="flex flex-wrap justify-end gap-1.5">
-                                    {!pessoa.ativo && <Etiqueta>Inativa</Etiqueta>}
-                                    {pessoa.funcoes.map((f) => (
-                                        <Etiqueta key={f.funcao}>{ROTULO.funcao[f.funcao]}</Etiqueta>
-                                    ))}
-                                </span>
-                                {pode.responsaveis && ehResponsavel && (
-                                    <Button
-                                        type="button"
-                                        size="icon"
-                                        variant="ghost"
-                                        aria-label={`Tirar ${pessoa.nome} dos responsáveis`}
-                                        onClick={() => pedirRemocao(pessoa.id, pessoa.nome)}
-                                    >
-                                        <X aria-hidden="true" />
-                                    </Button>
-                                )}
-                            </li>
-                        );
-                    })}
-                </ul>
             )}
 
             <Confirmar pedido={confirmacao} aoFechar={() => setConfirmacao(null)} />

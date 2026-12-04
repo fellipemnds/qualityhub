@@ -65,20 +65,25 @@ Skills: `figma-design-to-code`, `frontend-ui-engineering`, `incremental-implemen
 | 2.6 | **Ação Corretiva**: o plano aprovado em grade de duas colunas, "aprovado · só leitura"; a Execução com a área de arrastar dos anexos; o prazo vencido em vermelho                                                      | Bate com 516:71589 e 516:71511                                                                                                        | 2.2     | M       |
 | 2.7 | **Detalhe da NC**: a lateral com o checklist em pontos de progresso, "Itens da NC" agrupado com o "+ Nova" por grupo e "1 de 4 fechados", o cartão "Envio para fechamento"                                             | Bate com 503:63847; o checklist continua o mesmo dado (`GET /nc/:id/checklist-fechamento`)                                            | 2.2     | M       |
 
+| 2.8 | **A3, a casca** (516:71890 e 516:73292): a lateral vira a faixa de resumos no topo (Atribuições e Anexos abrem no lugar), o índice numa coluna fixa, cada etapa um cartão e as Contramedidas na sequência, antes do Check | Bate com os dois frames; o índice continua levando a cada etapa; no celular, a faixa recolhida no topo | 2.2 | M |
+| 2.9 | **Check de efetividade**, a 10ª etapa da A3 (só leitura): por ação, como verificar, quem e quando, e o andamento Plano → Execução → Verificação | Bate com 516:71890; o andamento sai dos dados que a página já tem, ou de um campo novo no `GET /investigacoes/:id`, com teste de API | 2.8 | M |
+
 Checkpoint C-2: captura de cada tela ao lado do frame do Figma, nos dois tamanhos, revisada por Matthew; o `revisor`
-confere o protótipo contra a referência. **Não comparados ainda** (comparar no começo da fase): Classificação 510:65828,
-Verificação 510:66857, A3 516:71890 e 516:73292, T-03 542:18539 e os frames de celular da lista.
+confere o protótipo contra a referência. **Comparados em 04/12** (no checkpoint): a Classificação (510:65828) e a
+Verificação (510:66857) batem depois do `681f7f2` (os cartões de rádio com o efeito e o "Sobre a ação" no topo); a A3
+virou a 2.8 e a 2.9; a T-03 (542:18539) virou a 3.5. Os frames de celular da lista ficam para a C-3.
 
 ### Fase C-3: a lista de NCs (T-04) igual ao Figma
 
 Skills: `api-and-interface-design` (as mudanças no `GET /nc`), `figma-design-to-code`.
 
-| #   | Tarefa                                                                                                 | Pronto quando                                                                                                      | Depende | Tamanho |
-| --- | ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------ | ------- | ------- |
-| 3.1 | Os responsáveis no `GET /nc` (a coluna "Com quem", esquema §6.8) e o setor como pílula                 | Teste de API; a coluna com avatares em 506:65287                                                                   | —       | M       |
-| 3.2 | As contagens: "38 abertas ⚠ 3 com prazo vencido", as contagens das abas e o "Mostrando 6 de 38"        | Uma rota de contagem paginação-segura (a trava L4 do `app.test.ts` continua passando); teste                       | —       | M       |
-| 3.3 | Os filtros em pílulas (Estado, Etapa, Setor, Mais filtros: origem e período) no lugar da linha de hoje | Os quatro filtros do B4 continuam; estado, etapa, origem e período novos no `ncFiltrosListagemSchema` com teste    | 3.1     | M       |
-| 3.4 | Agrupar por etapa                                                                                      | O agrupamento não quebra a paginação por cursor (decidir: agrupar só a página carregada ou uma consulta por grupo) | 3.3     | M       |
+| #   | Tarefa                                                                                                                                                                                                                               | Pronto quando                                                                                                      | Depende | Tamanho |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------ | ------- | ------- |
+| 3.1 | Os responsáveis no `GET /nc` (a coluna "Com quem", esquema §6.8) e o setor como pílula                                                                                                                                               | Teste de API; a coluna com avatares em 506:65287                                                                   | —       | M       |
+| 3.2 | As contagens: "38 abertas ⚠ 3 com prazo vencido", as contagens das abas e o "Mostrando 6 de 38"                                                                                                                                      | Uma rota de contagem paginação-segura (a trava L4 do `app.test.ts` continua passando); teste                       | —       | M       |
+| 3.3 | Os filtros em pílulas (Estado, Etapa, Setor, Mais filtros: origem e período) no lugar da linha de hoje                                                                                                                               | Os quatro filtros do B4 continuam; estado, etapa, origem e período novos no `ncFiltrosListagemSchema` com teste    | 3.1     | M       |
+| 3.4 | Agrupar por etapa                                                                                                                                                                                                                    | O agrupamento não quebra a paginação por cursor (decidir: agrupar só a página carregada ou uma consulta por grupo) | 3.3     | M       |
+| 3.5 | **Pendências (T-03) igual ao 542:18539**: o avatar na saudação e "1 está vencida", "O mais urgente" com o ícone e as ações à direita, cada linha com o que fazer e há quanto tempo, a lateral "Suas NCs" e o rodapé "X tipos em dia" | "Suas NCs" de uma rota que já existe ou com teste de API; o mesmo `GET` das pendências                             | —       | M       |
 
 ### Fase C-4: o feed, os comentários e as menções (C4)
 

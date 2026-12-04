@@ -1,6 +1,8 @@
-import { Check, X } from "lucide-react";
+import { CircleCheck, CircleDashed } from "lucide-react";
+import { useId } from "react";
 import { Link } from "react-router";
 import { type ChecklistFechamentoNC200Item, useChecklistFechamentoNC } from "@/api/gerado";
+import { cn } from "@/lib/utils";
 
 type Requisito = ChecklistFechamentoNC200Item["requisito"];
 
@@ -20,52 +22,48 @@ const ANCORA: Record<Requisito, { href: (ncId: string) => string; rotulo: string
     APROVADOR_DEFINIDO: { href: (ncId) => `#atribuicoes-${ncId}`, rotulo: "Ir para as atribuições" },
 };
 
-// O checklist de fechamento (fluxo-app.md, T-06 §4): os requisitos da RN-21 e os do envio, cada um atendido ou não,
-// com o caminho do que falta. Só com a NC aberta: é o que o "Enviar para fechamento" vai conferir
-export function ChecklistFechamento({ ncId }: { ncId: string }) {
+// O checklist de fechamento (fluxo-app.md, T-06 §4; 503:63847): os requisitos da RN-21 e os do envio numa lista só, os
+// pontos de progresso e o caminho do que falta. Só com a NC aberta: é o que o "Enviar para fechamento" vai conferir.
+// A página o põe em dois lugares (a lateral no computador, acima dos itens no celular): o id do título vem do useId
+export function ChecklistFechamento({ ncId, className }: { ncId: string; className?: string }) {
+    const titulo = useId();
     const checklist = useChecklistFechamentoNC(ncId);
     if (checklist.data?.status !== 200) return null;
-    const itens = checklist.data.data;
-    const grupos = [
-        { titulo: "Os itens", itens: itens.filter((i) => i.grupo === "FILHOS") },
-        { titulo: "O envio", itens: itens.filter((i) => i.grupo === "ENVIO") },
-    ];
-    const faltam = itens.filter((i) => !i.atendido).length;
+    // Os itens primeiro, depois o envio, como a API manda os grupos
+    const itens = [...checklist.data.data].sort((a, b) => (a.grupo === b.grupo ? 0 : a.grupo === "FILHOS" ? -1 : 1));
+    const atendidos = itens.filter((i) => i.atendido).length;
 
     return (
-        <section aria-labelledby="titulo-checklist" className="rounded-xl border bg-card p-5 sm:p-6">
-            <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <h2 id="titulo-checklist" className="text-lg font-semibold">
-                    Checklist de fechamento
-                </h2>
-                <p className="text-sm text-muted-foreground">
-                    {faltam === 0 ? "Tudo pronto para enviar." : `Falta${faltam > 1 ? "m" : ""} ${faltam}.`}
-                </p>
-            </div>
-            <div className="mt-4 grid gap-6 sm:grid-cols-2">
-                {grupos.map((grupo) => (
-                    <div key={grupo.titulo}>
-                        <h3 className="text-sm font-medium text-muted-foreground">{grupo.titulo}</h3>
-                        <ul className="mt-2 flex flex-col gap-2.5">
-                            {grupo.itens.map((item) => (
-                                <li key={item.requisito} className="flex gap-2.5 text-sm">
-                                    {item.atendido ? (
-                                        <Check className="mt-0.5 size-4 shrink-0" aria-label="Atendido" />
-                                    ) : (
-                                        <X className="mt-0.5 size-4 shrink-0 text-destructive" aria-label="Falta" />
-                                    )}
-                                    <div className="flex min-w-0 flex-col gap-1">
-                                        <span className={item.atendido ? "text-muted-foreground" : undefined}>
-                                            {item.mensagem}
-                                        </span>
-                                        {!item.atendido && <OndeResolver ncId={ncId} item={item} />}
-                                    </div>
-                                </li>
-                            ))}
-                        </ul>
-                    </div>
+        <section aria-labelledby={titulo} className={cn("rounded-xl border bg-card p-5 sm:p-6", className)}>
+            <h2 id={titulo} className="text-lg font-semibold">
+                Checklist de fechamento
+            </h2>
+            <p className="mt-1 flex items-center gap-2 text-sm text-muted-foreground">
+                <span className="flex gap-1" aria-hidden>
+                    {itens.map((i) => (
+                        <span
+                            key={i.requisito}
+                            className={cn("h-1.5 w-3 rounded-full", i.atendido ? "bg-foreground" : "bg-muted")}
+                        />
+                    ))}
+                </span>
+                {atendidos} de {itens.length} atendidos
+            </p>
+            <ul className="mt-4 flex flex-col gap-3">
+                {itens.map((item) => (
+                    <li key={item.requisito} className="flex gap-2.5 text-sm">
+                        {item.atendido ? (
+                            <CircleCheck className="mt-0.5 size-4 shrink-0" aria-label="Atendido" />
+                        ) : (
+                            <CircleDashed className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-label="Falta" />
+                        )}
+                        <div className="flex min-w-0 flex-col gap-1">
+                            <span>{item.mensagem}</span>
+                            {!item.atendido && <OndeResolver ncId={ncId} item={item} />}
+                        </div>
+                    </li>
                 ))}
-            </div>
+            </ul>
         </section>
     );
 }

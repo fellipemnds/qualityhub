@@ -69,38 +69,64 @@ export function ItensDaNC({ nc }: { nc: NC }) {
         INVESTIGACAO: () => criarRascunhoInvestigacao(nc.id, {}),
     };
 
+    // O andamento (503:63847): os fechados entre os que contam, sem os cancelados
+    const contam = GRUPOS.flatMap(({ tipo }) => linhasDo(tipo, nc.filhos)).filter((l) => l.estado !== "CANCELADO");
+    const fechados = contam.filter((l) => l.estado === "FECHADO").length;
+
     return (
         <section aria-labelledby="titulo-itens" className="rounded-xl border bg-card p-5 sm:p-6">
-            <h2 id="titulo-itens" className="text-lg font-semibold">
-                Itens da NC
-            </h2>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                <h2 id="titulo-itens" className="text-lg font-semibold">
+                    Itens da NC
+                </h2>
+                {contam.length > 0 && (
+                    <p className="flex items-center gap-2 text-sm text-muted-foreground">
+                        {fechados} de {contam.length} fechados
+                        <span className="flex gap-1" aria-hidden>
+                            {contam.map((l) => (
+                                <span
+                                    key={l.id}
+                                    className={`h-1.5 w-3 rounded-full ${l.estado === "FECHADO" ? "bg-foreground" : "bg-muted"}`}
+                                />
+                            ))}
+                        </span>
+                    </p>
+                )}
+            </div>
             {recusa && (
                 <div className="mt-4">
                     <ListaDoQueFalta status={recusa.status} corpo={recusa.corpo} />
                 </div>
             )}
             <div className="mt-4 flex flex-col divide-y">
-                {GRUPOS.map(({ tipo, titulo, caminho }) => {
+                {GRUPOS.map(({ tipo, titulo, caminho, dica }) => {
                     const linhas = linhasDo(tipo, nc.filhos);
                     const nova = `Nova ${titulo.toLowerCase()}`;
                     return (
                         <section key={tipo} aria-label={titulo} className="py-3 first:pt-0 last:pb-0">
                             <div className="flex min-h-9 items-center justify-between gap-3">
-                                <h3 className="text-sm font-medium">
+                                <h3 className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
                                     {titulo}
-                                    <span className="ml-1.5 text-muted-foreground tabular-nums">{linhas.length}</span>
+                                    <span className="ml-1.5 tabular-nums">{linhas.length}</span>
+                                    {dica && <span className="ml-1.5 normal-case tracking-normal">· {dica}</span>}
                                 </h3>
                                 {tipo !== "VERIFICACAO" &&
                                     podeCriar(tipo, nc.estado, eu?.papeis ?? [], abertas.length) &&
                                     (tipo !== "ACAO_CORRETIVA" ? (
-                                        <Button size="sm" variant="outline" onClick={() => criar(caminho, CRIAR[tipo])}>
+                                        <Button
+                                            size="sm"
+                                            variant="ghost"
+                                            aria-label={nova}
+                                            onClick={() => criar(caminho, CRIAR[tipo])}
+                                        >
                                             <Plus aria-hidden />
-                                            {nova}
+                                            Nova
                                         </Button>
                                     ) : umaSo ? (
                                         <Button
                                             size="sm"
-                                            variant="outline"
+                                            variant="ghost"
+                                            aria-label={nova}
                                             onClick={() =>
                                                 criar(caminho, () =>
                                                     criarRascunhoAcaoCorretiva(nc.id, { investigacaoId: umaSo.id }),
@@ -108,15 +134,15 @@ export function ItensDaNC({ nc }: { nc: NC }) {
                                             }
                                         >
                                             <Plus aria-hidden />
-                                            {nova}
+                                            Nova
                                         </Button>
                                     ) : (
                                         // RN-49: com mais de uma investigação aberta, a pessoa escolhe de qual a ação nasce
                                         <DropdownMenu>
                                             <DropdownMenuTrigger asChild>
-                                                <Button size="sm" variant="outline">
+                                                <Button size="sm" variant="ghost" aria-label={nova}>
                                                     <Plus aria-hidden />
-                                                    {nova}
+                                                    Nova
                                                     <ChevronDown aria-hidden />
                                                 </Button>
                                             </DropdownMenuTrigger>

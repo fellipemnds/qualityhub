@@ -12,3 +12,13 @@ export function diaNaTela(dia: string | null | undefined): string {
 export function hojeEmSaoPaulo(agora = new Date()): string {
     return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(agora);
 }
+
+// O dia a tantos dias de hoje em São Paulo, para os atalhos das datas (Ontem; Em 15 dias). A conta é no dia já em
+// texto, em UTC, onde todo dia tem 24 horas
+export function daquiADiasEmSaoPaulo(dias: number, agora = new Date()): string {
+    return new Date(Date.parse(hojeEmSaoPaulo(agora)) + dias * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+}
+
+export function ontemEmSaoPaulo(agora = new Date()): string {
+    return daquiADiasEmSaoPaulo(-1, agora);
+}

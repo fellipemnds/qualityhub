@@ -1,5 +1,5 @@
 import { Plus, X } from "lucide-react";
-import { useRef, useState } from "react";
+import { type ReactNode, useRef, useState } from "react";
 import type { BuscarPorIdInvestigacao200 } from "@/api/gerado";
 import { TextoComLinks } from "@/components/texto-com-links";
 import { Button } from "@/components/ui/button";
@@ -11,11 +11,13 @@ import {
     corpoDaA3,
     type EstadoDaEtapa,
     estadoDasHipoteses,
+    estadoDoCheck,
     etapasDaA3,
     PORQUES,
     type TelaDaA3,
     telaDaA3,
 } from "./a3";
+import { CheckDeEfetividade } from "./check-de-efetividade";
 import { Hipoteses } from "./hipoteses";
 
 type Corpo = ReturnType<typeof corpoDaA3>;
@@ -43,16 +45,18 @@ const SIMBOLO: Record<EstadoDaEtapa, { sinal: string; nome: string }> = {
 
 // A A3 numa página (fluxo-app.md J4, ui-ux.md §7.5; no celular empilhada, decisão 7 do plano da entrega): o índice
 // com o estado de cada etapa, fixo ao rolar no computador, e uma seção por etapa. Quem não edita lê a mesma página.
-// As contramedidas são o cartão das ações, logo abaixo. shortcut: sem o Check de efetividade, que espera o andamento
-// das verificações
+// Depois da causa raiz, as contramedidas (o cartão das ações) e o Check de efetividade, que só resume
 export function FormularioA3({
     investigacao,
     edita,
     aoMudar,
+    contramedidas,
 }: {
     investigacao: BuscarPorIdInvestigacao200;
     edita: boolean;
     aoMudar: (corpo: Corpo) => void;
+    // O cartão das ações da investigação, na sequência depois da causa raiz (516:71890)
+    contramedidas: ReactNode;
 }) {
     const [tela, setTela] = useState(() => telaDaA3(investigacao));
     // As anotações da investigação básica aparecem enquanto existirem quando a página abre: apagar o texto não some
@@ -61,6 +65,7 @@ export function FormularioA3({
     const etapas = etapasDaA3(tela, {
         contramedidas: investigacao.acoesCorretivas.length,
         hipoteses: estadoDasHipoteses(investigacao.hipoteses),
+        check: estadoDoCheck(investigacao.acoesCorretivas),
     });
     const completas = etapas.filter((e) => e.estado === "cheia").length;
 
@@ -111,7 +116,7 @@ export function FormularioA3({
                 </ol>
             </nav>
 
-            <div className="flex min-w-0 flex-col gap-8">
+            <div className="flex min-w-0 flex-col gap-6">
                 <Secao id="percepcaoInicial" titulo="Percepção inicial">
                     {textoLongo("percepcaoInicial")}
                 </Secao>
@@ -163,10 +168,10 @@ export function FormularioA3({
                     {textoLongo("causaRaiz")}
                 </Secao>
                 {temAnotacoes && (
-                    <section id="a3-textoLivre" className="flex scroll-mt-6 flex-col gap-2">
-                        <h3 id="a3-textoLivre-titulo" className="font-semibold">
+                    <section id="a3-textoLivre" className={CARTAO}>
+                        <h2 id="a3-textoLivre-titulo" className="text-lg font-semibold">
                             Anotações
-                        </h3>
+                        </h2>
                         <p id="a3-textoLivre-frase" className="text-sm text-muted-foreground">
                             O texto livre de antes das seções. Passe o que servir para as etapas acima.
                         </p>
@@ -183,17 +188,22 @@ export function FormularioA3({
                         )}
                     </section>
                 )}
+                {contramedidas}
+                <CheckDeEfetividade acoes={investigacao.acoesCorretivas} className={CARTAO} />
             </div>
         </div>
     );
 }
 
-function Secao({ id, titulo, children }: { id: string; titulo: string; children: React.ReactNode }) {
+// Cada etapa é um cartão (516:71890)
+const CARTAO = "flex scroll-mt-6 flex-col gap-2 rounded-xl border bg-card p-5 sm:p-6";
+
+function Secao({ id, titulo, children }: { id: string; titulo: string; children: ReactNode }) {
     return (
-        <section id={`a3-${id}`} className="flex scroll-mt-6 flex-col gap-2">
-            <h3 id={`a3-${id}-titulo`} className="font-semibold">
+        <section id={`a3-${id}`} className={CARTAO}>
+            <h2 id={`a3-${id}-titulo`} className="text-lg font-semibold">
                 {titulo}
-            </h3>
+            </h2>
             <p id={`a3-${id}-frase`} className="text-sm text-muted-foreground">
                 {FRASE[id]}
             </p>

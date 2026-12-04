@@ -1,16 +1,18 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { ChevronLeft, CircleAlert, ListChecks } from "lucide-react";
+import { CircleAlert, Clock, TriangleAlert } from "lucide-react";
 import { type FormEvent, type ReactNode, useState } from "react";
-import { Link, useNavigate } from "react-router";
-import { useBuscarPorIdNC, useListarAtribuicoes, useOQueFalta } from "@/api/gerado";
-import { CapaDoItem } from "@/components/capa-do-item";
+import { useNavigate } from "react-router";
+import { useBuscarPorIdNC, useListarAnexos, useListarAtribuicoes, useOQueFalta } from "@/api/gerado";
+import { AcoesNoCelular, CapaDoItem } from "@/components/capa-do-item";
+import { ColunasDoItem, FaixaDaLateral } from "@/components/colunas-do-item";
 import { Confirmar, type PedidoDeConfirmacao } from "@/components/confirmar";
 import { DialogoEfeito, type PedidoDeEfeito } from "@/components/dialogo-efeito";
 import { DialogoMotivo, type PedidoDeMotivo } from "@/components/dialogo-motivo";
-import { Campo, Grupo } from "@/components/formulario";
+import { Campo } from "@/components/formulario";
 import { ListaDoQueFalta } from "@/components/lista-do-que-falta";
 import { PainelAtribuicoes } from "@/components/painel-atribuicoes";
-import { SecaoAnexos } from "@/components/secao-anexos";
+import { AreaDeArrastar, SecaoAnexos, useEnviosDeAnexos } from "@/components/secao-anexos";
+import { SobreANC } from "@/components/sobre-a-nc";
 import { TextoComLinks } from "@/components/texto-com-links";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -18,10 +20,12 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { type RespostaDaApi, useAcao } from "@/lib/acao";
 import { type AcaoDoItem, acoesDisponiveis } from "@/lib/acoes-disponiveis";
-import { diaNaTela, hojeEmSaoPaulo } from "@/lib/datas";
+import { daquiADiasEmSaoPaulo, diaNaTela, hojeEmSaoPaulo, ontemEmSaoPaulo } from "@/lib/datas";
 import { itensDoQueFalta } from "@/lib/o-que-falta";
+import { textoDoPrazo } from "@/lib/pendencias";
 import { ROTULO } from "@/lib/rotulos";
 import { useEu } from "@/lib/sessao";
+import { cn } from "@/lib/utils";
 import { type CampoDoItem, type ConfigDoItem, efeitoDaConclusao, type Valores } from "./config";
 
 // O próximo passo de quem preenche e como a lista do "o que falta" o chama (B6)
@@ -41,7 +45,11 @@ type ItemBase = {
     ultimoMotivoReprovacao: string | null;
     // Só a Ação Corretiva
     planoAprovado?: boolean;
+    // A Ação Corretiva e a Verificação
+    prazo?: string | null;
 };
+
+const FORMULARIO = "dados-do-item";
 
 // T-07 Detalhe do item filho (fluxo-app.md): a mesma página para os tipos, pela tabela do config.ts. O caminho de
 // volta para a NC, a capa com a barra de ações, o formulário (ou a leitura), as atribuições e os anexos. `extra` é o
@@ -55,18 +63,25 @@ export function PaginaDoItem<Item extends ItemBase, Corpo>({
     extra,
     aoLadoDoEstado,
     formulario,
+    noGrupo,
+    sobre,
 }: {
     item: Item;
     config: ConfigDoItem<Item, Corpo>;
     extra?: ReactNode;
+    // O que só o tipo tem dentro de um bloco, depois de um campo (a investigação no Plano; a área de arrastar na Execução)
+    noGrupo?: Partial<Record<string, { depoisDe: string; conteudo: ReactNode }>>;
     aoLadoDoEstado?: ReactNode;
-    formulario?: { titulo: string; render: (p: { edita: boolean; aoMudar: (corpo: Corpo) => void }) => ReactNode };
+    // O cartão de contexto no topo, no lugar do "Sobre a NC" (o "Sobre a ação" da verificação, 510:66857)
+    sobre?: ReactNode;
+    formulario?: { render: (p: { edita: boolean; aoMudar: (corpo: Corpo) => void }) => ReactNode };
 }) {
     const eu = useEu();
     const navegar = useNavigate();
     const cache = useQueryClient();
     const nc = useBuscarPorIdNC(item.naoConformidadeId);
     const atribuicoes = useListarAtribuicoes(item.id, { limit: 100 });
+    const fila = useEnviosDeAnexos(item.id);
     const [valores, setValores] = useState(config.valores(item));
     const [sujo, setSujo] = useState(false);
     const [corpoDoFormulario, setCorpoDoFormulario] = useState<Corpo | null>(null);
@@ -78,10 +93,8 @@ export function PaginaDoItem<Item extends ItemBase, Corpo>({
     // Uma transição do item muda a NC (a etapa, os itens, o checklist), as atribuições e as pendências: recarrega tudo
     const { recusa, executar } = useAcao(() => cache.invalidateQueries());
 
-    const minhas =
-        atribuicoes.data?.status === 200
-            ? (atribuicoes.data.data.itensDaPagina.find((p) => p.id === eu?.id)?.funcoes.map((f) => f.funcao) ?? [])
-            : [];
+    const envolvidos = atribuicoes.data?.status === 200 ? atribuicoes.data.data.itensDaPagina : [];
+    const minhas = envolvidos.find((p) => p.id === eu?.id)?.funcoes.map((f) => f.funcao) ?? [];
     const acoes = acoesDisponiveis({
         tipo: config.tipo,
         estado: item.estado,
@@ -219,64 +232,66 @@ export function PaginaDoItem<Item extends ItemBase, Corpo>({
         void salvar();
     }
 
-    return (
-        <article className="mx-auto flex max-w-4xl flex-col gap-6">
-            <Link
-                to={`/ncs/${item.naoConformidadeId}`}
-                className="inline-flex w-fit max-w-full items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
-            >
-                <ChevronLeft className="size-4 shrink-0" aria-hidden />
-                <span className="truncate">
-                    {ncNaTela ? `${ncNaTela.codigo ?? "NC"} · ${ncNaTela.titulo ?? ""}` : "A NC"}
-                </span>
-            </Link>
+    const barra = {
+        acoes,
+        aoFazer: fazer,
+        nomes: NOMES_NA_BARRA[config.tipo] ?? {},
+        salvar: edita ? { form: FORMULARIO, sujo, salvo } : undefined,
+        // Com algo por salvar, o botão fica livre: o clique salva antes, e o que falta é conferido pelo que foi salvo
+        bloqueio: proxima && !sujo ? { acao: proxima, titulo: `Para ${PARA[proxima]}, falta:`, falta } : undefined,
+    };
 
+    return (
+        <article className="flex flex-col gap-6">
             <CapaDoItem
-                codigo={codigo}
+                {...barra}
+                caminho={{
+                    para: `/ncs/${item.naoConformidadeId}`,
+                    rotulo: ncNaTela ? `${ncNaTela.codigo ?? "NC"} · ${ncNaTela.titulo ?? ""}` : "A NC",
+                    atual: codigo,
+                }}
                 titulo={ROTULO.tipo[config.tipo]}
                 estado={item.estado}
-                acoes={acoes}
-                aoFazer={fazer}
-                nomes={NOMES_NA_BARRA[config.tipo] ?? {}}
-                aoLadoDoEstado={aoLadoDoEstado}
+                aoLadoDoEstado={
+                    <>
+                        {aoLadoDoEstado}
+                        <Prazo prazo={item.prazo} estado={item.estado} />
+                    </>
+                }
+                envolvidos={envolvidos}
             />
 
-            {recusa && <ListaDoQueFalta status={recusa.status} corpo={recusa.corpo} rotulos={rotulos} />}
+            <Leiaute
+                largura={formulario ? "faixa" : "colunas"}
+                registroId={item.id}
+                envolvidos={envolvidos}
+                atribuicoes={
+                    <PainelAtribuicoes
+                        registroId={item.id}
+                        estado={item.estado}
+                        comAprovador={config.decidir !== undefined}
+                    />
+                }
+                anexos={<SecaoAnexos registroId={item.id} edita={edita} fila={fila} />}
+            >
+                {sobre ?? (ncNaTela && <SobreANC nc={ncNaTela} />)}
+                {recusa && <ListaDoQueFalta status={recusa.status} corpo={recusa.corpo} rotulos={rotulos} />}
 
-            {proxima && falta.length > 0 && (
-                <section
-                    aria-labelledby="titulo-o-que-falta"
-                    className="flex gap-3 rounded-lg border px-4 py-3 text-sm"
-                >
-                    <ListChecks className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
-                    <div>
-                        <h2 id="titulo-o-que-falta">Para {PARA[proxima]}, falta:</h2>
-                        <ul className="mt-1 list-disc pl-4 text-muted-foreground">
-                            {falta.map((f) => (
-                                <li key={f}>{f}</li>
-                            ))}
-                        </ul>
-                        {sujo && <p className="mt-1 text-muted-foreground">Pelo que está salvo.</p>}
+                {item.estado === "ABERTO" && item.ultimoMotivoReprovacao && (
+                    <div className="flex gap-3 rounded-lg border px-4 py-3 text-sm">
+                        <CircleAlert className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
+                        <p>
+                            <span className="font-semibold">Reprovado: </span>
+                            {item.ultimoMotivoReprovacao}
+                        </p>
                     </div>
-                </section>
-            )}
+                )}
 
-            {item.estado === "ABERTO" && item.ultimoMotivoReprovacao && (
-                <div className="flex gap-3 rounded-lg border px-4 py-3 text-sm">
-                    <CircleAlert className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
-                    <p>
-                        <span className="font-semibold">Reprovado: </span>
-                        {item.ultimoMotivoReprovacao}
-                    </p>
-                </div>
-            )}
-
-            <section aria-labelledby="titulo-dados" className="rounded-xl border bg-card p-5 sm:p-6">
-                <h2 id="titulo-dados" className="text-lg font-semibold">
-                    {formulario?.titulo ?? "Dados"}
-                </h2>
                 {formulario ? (
-                    <form onSubmit={enviar} className="mt-6 flex flex-col gap-8" noValidate>
+                    // Os campos do formulário próprio são controlados (o corpo vem do estado): o <form> fica vazio, só
+                    // para o Salvar da capa, e as etapas, com os botões delas, não moram num formulário
+                    <>
+                        <form id={FORMULARIO} onSubmit={enviar} noValidate hidden />
                         {formulario.render({
                             edita,
                             aoMudar: (corpo) => {
@@ -285,43 +300,119 @@ export function PaginaDoItem<Item extends ItemBase, Corpo>({
                                 setSalvo(false);
                             },
                         })}
-                        {edita && <BotaoSalvar sujo={sujo} salvo={salvo} />}
-                    </form>
-                ) : edita ? (
-                    <form onSubmit={enviar} className="mt-6 flex flex-col gap-8" noValidate>
-                        {grupos(config.campos).map(([grupo, campos]) => {
-                            const lista = campos.map((campo) =>
-                                editaveis.includes(campo.id) ? (
-                                    <CampoEditavel
-                                        key={campo.id}
-                                        campo={campo}
-                                        valor={valores[campo.id] ?? ""}
-                                        aoMudar={(v) => mudar(campo.id, v)}
-                                    />
+                    </>
+                ) : (
+                    <CartoesDosCampos
+                        config={config}
+                        item={item}
+                        noGrupo={{
+                            ...noGrupo,
+                            ...(config.arrastar &&
+                                edita && {
+                                    [config.arrastar.grupo]: {
+                                        depoisDe: config.arrastar.depoisDe,
+                                        conteudo: <AreaDeArrastar fila={fila} titulo={config.arrastar.titulo} />,
+                                    },
+                                }),
+                        }}
+                        edita={edita}
+                        editaveis={editaveis}
+                        valores={valores}
+                        aoMudar={mudar}
+                        aoEnviar={enviar}
+                    />
+                )}
+
+                {extra}
+            </Leiaute>
+            <AcoesNoCelular {...barra} />
+
+            <DialogoMotivo pedido={motivo} aoFechar={() => setMotivo(null)} />
+            <DialogoEfeito pedido={efeito} aoFechar={() => setEfeito(null)} />
+            <Confirmar pedido={confirmacao} aoFechar={() => setConfirmacao(null)} />
+        </article>
+    );
+}
+
+// Os campos do tipo em cartões, um por bloco ("Ação imediata", "Execução"; 510:66145), com a ajuda do bloco; sem bloco,
+// um cartão "Dados". Para quem edita, um formulário só em volta dos cartões (o Salvar da capa o envia pelo id)
+function CartoesDosCampos<I, C>({
+    config,
+    item,
+    noGrupo,
+    edita,
+    editaveis,
+    valores,
+    aoMudar,
+    aoEnviar,
+}: {
+    config: ConfigDoItem<I, C>;
+    item: I;
+    noGrupo?: Partial<Record<string, { depoisDe: string; conteudo: ReactNode }>>;
+    edita: boolean;
+    editaveis: string[];
+    valores: Valores;
+    aoMudar: (campo: string, valor: string) => void;
+    aoEnviar: (evento: FormEvent) => void;
+}) {
+    const avisos = config.avisoDoGrupo?.(item) ?? {};
+    const cartoes = grupos(config.campos).map(([grupo, campos], i) => {
+        const titulo = `titulo-bloco-${i}`;
+        const ajuda = grupo && config.ajudaDosGrupos?.[grupo];
+        const aviso = grupo && avisos[grupo];
+        const duas = grupo !== undefined && config.duasColunas?.includes(grupo);
+        const travado = edita && config.travadoDiz && campos.every((c) => !editaveis.includes(c.id));
+        const junto = grupo ? noGrupo?.[grupo] : undefined;
+        // O conteúdo do tipo entra depois do campo que ele diz, na mesma grade
+        const comOJunto = (lista: ReactNode[]) => {
+            const depois = campos.findIndex((c) => c.id === junto?.depoisDe);
+            if (!junto || depois < 0) return lista;
+            return [
+                ...lista.slice(0, depois + 1),
+                <div key="junto" className="min-w-0">
+                    {junto.conteudo}
+                </div>,
+                ...lista.slice(depois + 1),
+            ];
+        };
+        const largo = (campo: CampoDoItem) => (duas && campo.largo ? "sm:col-span-2" : undefined);
+        return (
+            <section key={grupo ?? "dados"} aria-labelledby={titulo} className="rounded-xl border bg-card p-5 sm:p-6">
+                <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+                    <h2 id={titulo} className="text-lg font-semibold">
+                        {grupo ?? "Dados"}
+                    </h2>
+                    {travado && !aviso && <span className="text-sm text-muted-foreground">{config.travadoDiz}</span>}
+                </div>
+                {ajuda && <p className="mt-1 text-sm text-muted-foreground">{ajuda}</p>}
+                {aviso ? (
+                    <p className="mt-2 text-sm text-muted-foreground">{aviso}</p>
+                ) : edita || duas ? (
+                    <div className={cn("mt-6 grid gap-5", duas && "sm:grid-cols-2 sm:gap-x-6")}>
+                        {comOJunto(
+                            campos.map((campo) =>
+                                edita && editaveis.includes(campo.id) ? (
+                                    <div key={campo.id} className={cn("min-w-0", largo(campo))}>
+                                        <CampoEditavel
+                                            campo={campo}
+                                            valor={valores[campo.id] ?? ""}
+                                            aoMudar={(v) => aoMudar(campo.id, v)}
+                                        />
+                                    </div>
                                 ) : (
-                                    <div key={campo.id} className="flex flex-col gap-1">
-                                        <p className="text-sm font-medium">{campo.rotulo}</p>
-                                        <p className="text-sm break-words whitespace-pre-line text-muted-foreground">
+                                    <div key={campo.id} className={cn("flex min-w-0 flex-col gap-1", largo(campo))}>
+                                        <p className="text-sm text-muted-foreground">{campo.rotulo}</p>
+                                        <p className="text-sm break-words whitespace-pre-line">
                                             <TextoComLinks texto={naLeitura(campo, valores[campo.id] ?? "")} />
                                         </p>
                                     </div>
                                 ),
-                            );
-                            return grupo ? (
-                                <Grupo key={grupo} titulo={grupo}>
-                                    {lista}
-                                </Grupo>
-                            ) : (
-                                <div key="campos" className="flex flex-col gap-5">
-                                    {lista}
-                                </div>
-                            );
-                        })}
-                        <BotaoSalvar sujo={sujo} salvo={salvo} />
-                    </form>
+                            ),
+                        )}
+                    </div>
                 ) : (
                     <dl className="mt-4 grid gap-x-6 gap-y-4 sm:grid-cols-[12rem_minmax(0,1fr)]">
-                        {config.campos.map((campo) => (
+                        {campos.map((campo) => (
                             <div key={campo.id} className="contents">
                                 <dt className="text-sm text-muted-foreground">{campo.rotulo}</dt>
                                 <dd className="text-sm break-words whitespace-pre-line">
@@ -332,30 +423,31 @@ export function PaginaDoItem<Item extends ItemBase, Corpo>({
                     </dl>
                 )}
             </section>
-
-            {extra}
-            <PainelAtribuicoes registroId={item.id} estado={item.estado} comAprovador={config.decidir !== undefined} />
-            <SecaoAnexos registroId={item.id} edita={edita} />
-
-            <DialogoMotivo pedido={motivo} aoFechar={() => setMotivo(null)} />
-            <DialogoEfeito pedido={efeito} aoFechar={() => setEfeito(null)} />
-            <Confirmar pedido={confirmacao} aoFechar={() => setConfirmacao(null)} />
-        </article>
+        );
+    });
+    return edita ? (
+        <form id={FORMULARIO} onSubmit={aoEnviar} className="flex flex-col gap-6" noValidate>
+            {cartoes}
+        </form>
+    ) : (
+        cartoes
     );
 }
 
-function BotaoSalvar({ sujo, salvo }: { sujo: boolean; salvo: boolean }) {
+// O prazo do item enquanto ele corre (a Ação Corretiva e a Verificação), em palavras; vencido em vermelho, com o ⚠
+// (a exceção da regra 1 do DESIGN.md). A mesma régua do backend: vence quando o dia dele já passou
+function Prazo({ prazo, estado }: { prazo?: string | null; estado: ItemBase["estado"] }) {
+    if (!prazo || estado === "FECHADO" || estado === "CANCELADO") return null;
+    const hoje = hojeEmSaoPaulo();
+    const vencido = prazo.slice(0, 10) < hoje;
+    const Icone = vencido ? TriangleAlert : Clock;
     return (
-        <div className="flex items-center gap-3">
-            <Button type="submit" variant="outline" disabled={!sujo}>
-                Salvar
-            </Button>
-            {salvo && !sujo && (
-                <span role="status" className="text-sm text-muted-foreground">
-                    Salvo.
-                </span>
-            )}
-        </div>
+        <span
+            className={`inline-flex items-center gap-1 text-sm ${vencido ? "font-medium text-estado-vencida" : "text-muted-foreground"}`}
+        >
+            <Icone className="size-4 shrink-0" aria-hidden />
+            {textoDoPrazo(prazo, hoje)}
+        </span>
     );
 }
 
@@ -405,19 +497,48 @@ function CampoEditavel({
     valor: Valores[string];
     aoMudar: (valor: string) => void;
 }) {
+    if (campo.tipo === "opcao" && campo.explicacoes) {
+        return <CartoesDeOpcao campo={campo} valor={valor} aoMudar={aoMudar} />;
+    }
     return (
         <Campo id={campo.id} rotulo={campo.rotulo} ajuda={campo.ajuda}>
             {campo.tipo === "texto-longo" ? (
                 <Textarea id={campo.id} rows={4} value={valor} onChange={(e) => aoMudar(e.target.value)} />
             ) : campo.tipo === "data" ? (
-                <Input
-                    id={campo.id}
-                    type="date"
-                    className="w-fit"
-                    max={campo.futuro ? undefined : hojeEmSaoPaulo()}
-                    value={valor}
-                    onChange={(e) => aoMudar(e.target.value)}
-                />
+                <div className="flex flex-wrap items-center gap-2">
+                    <Input
+                        id={campo.id}
+                        type="date"
+                        className="w-fit"
+                        max={campo.futuro ? undefined : hojeEmSaoPaulo()}
+                        value={valor}
+                        onChange={(e) => aoMudar(e.target.value)}
+                    />
+                    {/* Os atalhos do dia: no passado (quando foi executada), Hoje e Ontem; no prazo, 15 e 30 dias (516:71511) */}
+                    {(
+                        (campo.futuro
+                            ? [
+                                  ["Em 15 dias", daquiADiasEmSaoPaulo(15)],
+                                  ["Em 30 dias", daquiADiasEmSaoPaulo(30)],
+                              ]
+                            : [
+                                  ["Hoje", hojeEmSaoPaulo()],
+                                  ["Ontem", ontemEmSaoPaulo()],
+                              ]) as [string, string][]
+                    ).map(([rotulo, dia]) => (
+                        <Button
+                            key={rotulo}
+                            type="button"
+                            variant="outline"
+                            className="rounded-full"
+                            aria-label={`${campo.rotulo}: ${rotulo.toLowerCase()}`}
+                            aria-pressed={valor === dia}
+                            onClick={() => aoMudar(dia)}
+                        >
+                            {rotulo}
+                        </Button>
+                    ))}
+                </div>
             ) : (
                 <Select value={valor} onValueChange={aoMudar}>
                     <SelectTrigger id={campo.id} className="w-full sm:w-72">
@@ -433,5 +554,96 @@ function CampoEditavel({
                 </Select>
             )}
         </Campo>
+    );
+}
+
+// A opção com a explicação de cada valor (a Disposição; 510:66145): cartões de rádio nativos, que guardam as setas do
+// teclado; em duas colunas no computador
+function CartoesDeOpcao({
+    campo,
+    valor,
+    aoMudar,
+}: {
+    campo: CampoDoItem;
+    valor: string;
+    aoMudar: (valor: string) => void;
+}) {
+    return (
+        <fieldset className="flex flex-col gap-2">
+            <legend className="mb-2 text-sm font-medium">{campo.rotulo}</legend>
+            {/* Três opções (o resultado da verificação) lado a lado no computador; duas ou quatro, em pares */}
+            <div
+                className={cn(
+                    "grid gap-3 sm:grid-cols-2",
+                    Object.keys(campo.opcoes ?? {}).length === 3 && "lg:grid-cols-3",
+                )}
+            >
+                {Object.entries(campo.opcoes ?? {}).map(([chave, rotulo]) => (
+                    <label
+                        key={chave}
+                        className="flex cursor-pointer gap-3 rounded-lg border p-3 has-checked:border-foreground has-focus-visible:outline-2 has-focus-visible:outline-ring"
+                    >
+                        <input
+                            type="radio"
+                            name={campo.id}
+                            value={chave}
+                            checked={valor === chave}
+                            onChange={() => aoMudar(chave)}
+                            className="mt-0.5 size-4 shrink-0 accent-foreground"
+                        />
+                        <span className="flex flex-col gap-0.5">
+                            <span className="text-sm font-medium">{rotulo}</span>
+                            <span className="text-xs text-muted-foreground">{campo.explicacoes?.[chave]}</span>
+                        </span>
+                    </label>
+                ))}
+            </div>
+            {campo.ajuda && <p className="text-sm text-muted-foreground">{campo.ajuda}</p>}
+        </fieldset>
+    );
+}
+
+// As duas colunas, ou, com o formulário próprio (a A3), a faixa de resumos no topo e a página inteira para a sequência
+function Leiaute({
+    largura,
+    registroId,
+    envolvidos,
+    atribuicoes,
+    anexos,
+    children,
+}: {
+    largura: "colunas" | "faixa";
+    registroId: string;
+    envolvidos: { id: string; nome: string; funcoes: { funcao: "COLABORADOR" | "APROVADOR" }[] }[];
+    atribuicoes: ReactNode;
+    anexos: ReactNode;
+    children: ReactNode;
+}) {
+    // A mesma consulta da SecaoAnexos (a mesma chave): o resumo não pede de novo
+    const lista = useListarAnexos(registroId, { limit: 100 });
+    if (largura === "colunas") {
+        return (
+            <ColunasDoItem
+                lateral={
+                    <>
+                        {atribuicoes}
+                        {anexos}
+                    </>
+                }
+            >
+                {children}
+            </ColunasDoItem>
+        );
+    }
+    return (
+        <div className="flex flex-col gap-6">
+            <FaixaDaLateral
+                envolvidos={envolvidos}
+                anexos={lista.data?.status === 200 ? lista.data.data.itensDaPagina.length : undefined}
+                atribuicoes={atribuicoes}
+                painelDeAnexos={anexos}
+            />
+            {children}
+        </div>
     );
 }
