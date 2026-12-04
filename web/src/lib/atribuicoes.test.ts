@@ -34,4 +34,8 @@ describe("podeNoPainel (RN-18, RN-47, Q23)", () => {
     ] as const)("o editor %s", (_caso, estado, souResponsavel, aprovador) => {
         expect(podeNoPainel(estado, ["EDITOR"], souResponsavel).aprovador).toBe(aprovador);
     });
+
+    it("o item sem aprovação (a Verificação, Q22) não oferece o aprovador, nem ao gerente", () => {
+        expect(podeNoPainel("ABERTO", ["GERENTE"], true, false)).toEqual({ responsaveis: true, aprovador: false });
+    });
 });

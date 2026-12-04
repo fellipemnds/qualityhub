@@ -372,17 +372,25 @@ describe("POST /contencoes/:id/decidir", () => {
         ]);
     });
 
-    it("a auto-aprovação passa e fica registrada como tal (RN-27)", async () => {
-        // Prepara (o qa cria a contenção e é o aprovador dela)
-        const { gerente, qa, nc } = await ncPublicada();
+    // Q22: quem criou só aprova saindo dos responsáveis; a aprovação continua marcada como do autor (RN-28)
+    it("quem criou, fora dos responsáveis, aprova, e a aprovação fica marcada como do autor (Q22)", async () => {
+        // Prepara (o qa cria a contenção: é responsável; inclui o editor e sai antes de ser o aprovador)
+        const { editor, gerente, qa, nc } = await ncPublicada();
         const contencao = await chamar(qa, "POST", `/api/nc/${nc.id}/contencoes`, 201, {
             descricao: "Retrabalho realizado na peça com defeito.",
             executadaEm: diaDaquiA(-1),
             disposicao: "CORRIGIDO",
         });
         await chamar(qa, "POST", `/api/contencoes/${contencao.id}/publicar`, 200);
+        await chamar(gerente, "PUT", `/api/registros/${contencao.id}/aprovador`, 409, { usuarioId: qa.usuario.id });
+        await chamar(qa, "POST", `/api/registros/${contencao.id}/colaboradores`, 200, {
+            colaboradores: [editor.usuario.id],
+        });
+        await chamar(qa, "DELETE", `/api/registros/${contencao.id}/colaboradores`, 200, {
+            colaboradores: [qa.usuario.id],
+        });
         await chamar(gerente, "PUT", `/api/registros/${contencao.id}/aprovador`, 200, { usuarioId: qa.usuario.id });
-        await chamar(qa, "POST", `/api/contencoes/${contencao.id}/submeter`, 200);
+        await chamar(editor, "POST", `/api/contencoes/${contencao.id}/submeter`, 200);
 
         // Chama
         const resposta = await chamar(qa, "POST", `/api/contencoes/${contencao.id}/decidir`, 200, {

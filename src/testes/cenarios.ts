@@ -273,16 +273,8 @@ export async function executarAcao(cenario: CenarioProntoParaFechar) {
     return { acao, verificacao: acaoFinalizada.verificacaoGerada };
 }
 
-// Conclui a verificação com o resultado pedido. Concluir exige ser colaborador, e o aprovador nasce atribuído
-// só como APROVADOR.
-export async function concluirVerificacao(
-    { gerente, aprovador }: Cenario,
-    verificacaoId: string,
-    resultado: Resultado,
-) {
-    await chamar(gerente, "POST", `/api/registros/${verificacaoId}/colaboradores`, 200, {
-        colaboradores: [aprovador.usuario.id],
-    });
+// Conclui a verificação com o resultado pedido, pelo aprovador da ação, que nasce como o colaborador dela (Q22)
+export async function concluirVerificacao({ aprovador }: Cenario, verificacaoId: string, resultado: Resultado) {
     await chamar(aprovador, "PATCH", `/api/verificacoes/${verificacaoId}`, 200, {
         resultado,
         conclusao: "Verificação feita na linha 2 depois do prazo, conforme as instruções do plano.",

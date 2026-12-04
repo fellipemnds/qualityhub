@@ -10,19 +10,16 @@ export async function levarVerificacaoAte(estado: EstadoAlcancavel) {
     const cenario = await ncProntaParaFechar();
     const { editor, aprovador, gerente } = cenario;
 
-    // Degrau 1: Aberto. Editar e concluir exigem ser colaborador, e o aprovador nasce atribuído só como APROVADOR.
+    // Degrau 1: Aberto. O aprovador da ação nasce como o colaborador dela, sem aprovador (Q22)
     const { verificacao } = await executarAcao(cenario);
-
-    await chamar(gerente, "POST", `/api/registros/${verificacao.id}/colaboradores`, 200, {
-        colaboradores: [aprovador.usuario.id],
-    });
 
     expect(await chamar(editor, "GET", `/api/verificacoes/${verificacao.id}`, 200)).toMatchObject({ estado: "ABERTO" });
 
     if (estado === "ABERTO") return { ...cenario, verificacao };
 
     if (estado === "CANCELADO") {
-        await chamar(aprovador, "POST", `/api/verificacoes/${verificacao.id}/cancelar`, 200, {
+        // Sem aprovador, só o GERENTE cancela a verificação (Q22, Matthew)
+        await chamar(gerente, "POST", `/api/verificacoes/${verificacao.id}/cancelar`, 200, {
             motivo: "Teste de cancelamento.",
         });
 

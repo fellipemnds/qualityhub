@@ -20,7 +20,16 @@ import { useEu } from "@/lib/sessao";
 
 // As atribuições do item (fluxo-app.md, T-06 §6): uma pessoa por linha, com o avatar e a função como etiqueta
 // ("Responsável" na tela, U1). Quem pode, adiciona e tira responsáveis e define o aprovador; o resto só vê
-export function PainelAtribuicoes({ registroId, estado }: { registroId: string; estado: BuscarPorIdNC200Estado }) {
+export function PainelAtribuicoes({
+    registroId,
+    estado,
+    comAprovador = true,
+}: {
+    registroId: string;
+    estado: BuscarPorIdNC200Estado;
+    // Falso no item que não passa por aprovação (a Verificação, Q22)
+    comAprovador?: boolean;
+}) {
     const eu = useEu();
     const cache = useQueryClient();
     // shortcut: as 100 primeiras pessoas, sem o "Carregar mais"; um item não junta tanta gente
@@ -42,7 +51,7 @@ export function PainelAtribuicoes({ registroId, estado }: { registroId: string; 
         pessoas.filter((p) => p.funcoes.some((f) => f.funcao === funcao)).map((p) => p.id);
     const responsaveis = temFuncao("COLABORADOR");
     const aprovador = temFuncao("APROVADOR")[0];
-    const pode = podeNoPainel(estado, eu?.papeis ?? [], responsaveis.includes(eu?.id ?? ""));
+    const pode = podeNoPainel(estado, eu?.papeis ?? [], responsaveis.includes(eu?.id ?? ""), comAprovador);
 
     function pedirRemocao(id: string, nome: string) {
         setConfirmacao({

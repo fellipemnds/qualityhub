@@ -7,6 +7,7 @@ import { NaoEncontradoError, SemPermissaoError, TransicaoInvalidaError, Validaca
 import { temPapel } from "../permissoes/pode-executar.js";
 import { prisma } from "../prisma/cliente.js";
 import { LIMITE_PADRAO_PAGINACAO, type PaginacaoCursorInput, paginar } from "../registro/paginacao-cursor.js";
+import { portoesPorTipo } from "../registro/portoes.js";
 import { registroRepository } from "../registro/registro.repository.js";
 import { atribuicaoRepository } from "./atribuicao.repository.js";
 
@@ -70,6 +71,7 @@ export const atribuicaoService = {
 
             // Confere todos antes de inserir qualquer um: sem isso, a chave estrangeira do banco dava 500 (B16). Inativo
             // também não entra: não entra no sistema para trabalhar no item (B28)
+            const aprovadorAtual = await atribuicaoRepository.buscarAprovador(tx, registroId);
             for (const colaboradorId of colaboradoresIdUnicos) {
                 const colaborador = await usuarioRepository.buscarPorId(tx, colaboradorId);
                 if (colaborador === null) {
@@ -77,6 +79,13 @@ export const atribuicaoService = {
                 }
                 if (colaborador.desativadoEm !== null) {
                     throw new TransicaoInvalidaError("Uma das pessoas a ser atribuída está inativa: escolha outra.");
+                }
+                // Quem aprova o item não trabalha nele (Q22); lido depois da trava do item, que o definirAprovador também
+                // pega: uma troca de aprovador no meio espera
+                if (colaborador.id === aprovadorAtual?.usuarioId) {
+                    throw new TransicaoInvalidaError(
+                        `${colaborador.nome} aprova este item: para incluir como responsável, defina outra pessoa como aprovadora antes.`,
+                    );
                 }
             }
 
@@ -196,6 +205,11 @@ export const atribuicaoService = {
                 throw new NaoEncontradoError("Item não encontrado.");
             }
 
+            // O item que não passa por aprovação (a Verificação; a Classificação, Q22) não tem aprovador
+            if (portoesPorTipo[registro.tipo].length === 0) {
+                throw new TransicaoInvalidaError("Este item não passa por aprovação: não tem aprovador.");
+            }
+
             // Em aprovação, só o GERENTE troca (férias, saída da empresa): a troca fica na auditoria como as outras
             if (registro.estado === "EM_APROVACAO") {
                 if (!temPapel(ator, "TROCAR_APROVADOR_EM_APROVACAO")) {
@@ -225,6 +239,13 @@ export const atribuicaoService = {
 
             if (!temPapelAprovador) {
                 throw new ValidacaoError('Este usuário não pode ser atribuído pois não tem o papel "APROVADOR".');
+            }
+
+            // Quem trabalha no item não o aprova, nem em férias, nem quem o criou (Q22): sai dos responsáveis antes
+            if (await atribuicaoRepository.ehColaborador(tx, registroId, aprovadorId)) {
+                throw new TransicaoInvalidaError(
+                    `${dadosAprovador.nome} é responsável por este item. Para aprovar, precisa sair dos responsáveis antes (se não houver outro responsável, inclua alguém primeiro).`,
+                );
             }
 
             const aprovadorAtual = await atribuicaoRepository.buscarAprovador(tx, registroId);

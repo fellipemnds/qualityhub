@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
     type Cenario,
     chamar,
+    diaDaquiA,
     ncAbertaSemAprovador,
     ncPublicada,
     pausarNoMeio,
@@ -695,23 +696,6 @@ describe("GET /registros/:id/atribuicoes", () => {
         );
     });
 
-    it("quem é colaborador e aprovador aparece uma vez, com as duas funções", async () => {
-        const cenario = await ncPublicada();
-        const { gerente, aprovador, nc } = cenario;
-        await chamar(gerente, "POST", `/api/registros/${nc.id}/colaboradores`, 200, {
-            colaboradores: [aprovador.usuario.id],
-        });
-
-        const resposta = await chamar(gerente, "GET", `/api/registros/${nc.id}/atribuicoes`, 200);
-
-        const doAprovador = resposta.itensDaPagina.filter((p: { id: string }) => p.id === aprovador.usuario.id);
-        expect(doAprovador).toHaveLength(1);
-        expect(doAprovador[0].funcoes.map((f: { funcao: string }) => f.funcao).sort()).toEqual([
-            "APROVADOR",
-            "COLABORADOR",
-        ]);
-    });
-
     it("pagina pelo id da pessoa: a segunda página continua de onde a primeira parou", async () => {
         const { editor, nc } = await ncPublicada();
 
@@ -761,5 +745,119 @@ describe("GET /registros/:id/atribuicoes", () => {
         const { semPapel } = await perfisDeFora();
 
         expect(await statusDe(semPapel, "GET", `/api/registros/${nc.id}/atribuicoes`)).toBe(403);
+    });
+});
+
+// Q22: quem é responsável pelo item não o aprova, e quem o aprova não é responsável por ele. Sem exceção: quem criou só
+// aprova saindo dos responsáveis
+describe("Responsável e aprovador excludentes (Q22)", () => {
+    const colaboradoresDe = async (registroId: string) =>
+        (await prisma.atribuicao.findMany({ where: { registroId, funcao: "COLABORADOR" } })).map((a) => a.usuarioId);
+
+    it("definir como aprovador um responsável dá 409, e o aprovador continua o mesmo", async () => {
+        // Prepara
+        const { gerente, aprovador, qa, nc } = await ncPublicada();
+        await chamar(gerente, "POST", `/api/registros/${nc.id}/colaboradores`, 200, { colaboradores: [qa.usuario.id] });
+
+        // Chama
+        const resposta = await chamar(gerente, "PUT", `/api/registros/${nc.id}/aprovador`, 409, {
+            usuarioId: qa.usuario.id,
+        });
+
+        // Confere
+        expect(resposta.mensagem).toContain("precisa sair dos responsáveis");
+        expect(await aprovadoresDe(nc.id)).toEqual([aprovador.usuario.id]);
+    });
+
+    it("o EDITOR responsável também não escolhe outro responsável (409, Q23)", async () => {
+        // Prepara
+        const { editor, gerente, qa, nc } = await ncPublicada();
+        await chamar(gerente, "POST", `/api/registros/${nc.id}/colaboradores`, 200, { colaboradores: [qa.usuario.id] });
+
+        // Chama e confere
+        await chamar(editor, "PUT", `/api/registros/${nc.id}/aprovador`, 409, { usuarioId: qa.usuario.id });
+    });
+
+    it("quem criou se define aprovador só depois de sair dos responsáveis (o Assumir)", async () => {
+        // Prepara (o qa cria: é o único responsável)
+        const editor = await loginComo("editor");
+        const qa = await loginComo("qa");
+        const nc = await ncAbertaSemAprovador(qa, "Rebarba no furo da tampa");
+
+        // Chama: recusado; inclui outra pessoa, sai dos responsáveis e assume
+        await chamar(qa, "PUT", `/api/registros/${nc.id}/aprovador`, 409, { usuarioId: qa.usuario.id });
+        await chamar(qa, "POST", `/api/registros/${nc.id}/colaboradores`, 200, { colaboradores: [editor.usuario.id] });
+        await chamar(qa, "DELETE", `/api/registros/${nc.id}/colaboradores`, 200, { colaboradores: [qa.usuario.id] });
+        await chamar(qa, "PUT", `/api/registros/${nc.id}/aprovador`, 200, { usuarioId: qa.usuario.id });
+
+        // Confere
+        expect(await aprovadoresDe(nc.id)).toEqual([qa.usuario.id]);
+        expect(await colaboradoresDe(nc.id)).toEqual([editor.usuario.id]);
+    });
+
+    it("em aprovação, nem o gerente troca o aprovador para um responsável (409)", async () => {
+        // Prepara (o qa entra nos responsáveis com a contenção aberta; depois ela é enviada)
+        const { editor, gerente, aprovador, qa, contencao } = await levarContencaoAte("ABERTO");
+        await chamar(gerente, "POST", `/api/registros/${contencao.id}/colaboradores`, 200, {
+            colaboradores: [qa.usuario.id],
+        });
+        await chamar(editor, "PATCH", `/api/contencoes/${contencao.id}`, 200, {
+            executadaEm: diaDaquiA(-1),
+            disposicao: "CORRIGIDO",
+        });
+        await chamar(editor, "POST", `/api/contencoes/${contencao.id}/submeter`, 200);
+
+        // Chama
+        await chamar(gerente, "PUT", `/api/registros/${contencao.id}/aprovador`, 409, { usuarioId: qa.usuario.id });
+
+        // Confere
+        expect(await aprovadoresDe(contencao.id)).toEqual([aprovador.usuario.id]);
+    });
+
+    it("incluir o aprovador como responsável dá 409, e ninguém da lista entra", async () => {
+        // Prepara
+        const { editor, aprovador, qa, nc } = await ncPublicada();
+
+        // Chama
+        const resposta = await chamar(editor, "POST", `/api/registros/${nc.id}/colaboradores`, 409, {
+            colaboradores: [qa.usuario.id, aprovador.usuario.id],
+        });
+
+        // Confere
+        expect(resposta.mensagem).toContain("aprova este item");
+        expect(await colaboradoresDe(nc.id)).toEqual([editor.usuario.id]);
+    });
+
+    // As duas conferências vêm depois da trava do item: a outra requisição espera e vê o que a primeira gravou (A7)
+    it("corrida: definir o aprovador enquanto o incluem nos responsáveis; a segunda dá 409", async () => {
+        // Prepara
+        const { editor, gerente, qa, nc } = await ncPublicada();
+        const pausa = pausarNoMeio(atribuicaoRepository, "inserirAtribuicao", () =>
+            statusDe(editor, "POST", `/api/registros/${nc.id}/colaboradores`, { colaboradores: [qa.usuario.id] }),
+        );
+
+        // Chama
+        await chamar(gerente, "PUT", `/api/registros/${nc.id}/aprovador`, 200, { usuarioId: qa.usuario.id });
+
+        // Confere
+        expect(await pausa.outra()).toBe(409);
+        expect(await aprovadoresDe(nc.id)).toEqual([qa.usuario.id]);
+        expect(await colaboradoresDe(nc.id)).not.toContain(qa.usuario.id);
+    });
+
+    it("corrida: incluir nos responsáveis enquanto o definem aprovador; a segunda dá 409", async () => {
+        // Prepara
+        const { editor, gerente, aprovador, qa, nc } = await ncPublicada();
+        const pausa = pausarNoMeio(atribuicaoRepository, "inserirAtribuicao", () =>
+            statusDe(gerente, "PUT", `/api/registros/${nc.id}/aprovador`, { usuarioId: qa.usuario.id }),
+        );
+
+        // Chama
+        await chamar(editor, "POST", `/api/registros/${nc.id}/colaboradores`, 200, { colaboradores: [qa.usuario.id] });
+
+        // Confere
+        expect(await pausa.outra()).toBe(409);
+        expect(await aprovadoresDe(nc.id)).toEqual([aprovador.usuario.id]);
+        expect(await colaboradoresDe(nc.id)).toContain(qa.usuario.id);
     });
 });

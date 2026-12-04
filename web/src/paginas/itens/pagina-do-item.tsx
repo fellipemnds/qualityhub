@@ -329,7 +329,7 @@ export function PaginaDoItem<Item extends ItemBase, Corpo>({
             </section>
 
             {extra}
-            <PainelAtribuicoes registroId={item.id} estado={item.estado} />
+            <PainelAtribuicoes registroId={item.id} estado={item.estado} comAprovador={config.decidir !== undefined} />
             <SecaoAnexos registroId={item.id} edita={edita} />
 
             <DialogoMotivo pedido={motivo} aoFechar={() => setMotivo(null)} />
