@@ -9030,6 +9030,12 @@
                               }
                             ]
                           },
+                          "comoVerificar": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
                           "classificacao": {
                             "anyOf": [
                               {
@@ -9051,6 +9057,7 @@
                           "investigacaoId",
                           "descricao",
                           "numeroIshikawa",
+                          "comoVerificar",
                           "classificacao"
                         ],
                         "additionalProperties": false
@@ -10275,6 +10282,18 @@
                       }
                     ]
                   },
+                  "comoVerificar": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 5000
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
                   "classificacao": {
                     "anyOf": [
                       {
@@ -10344,6 +10363,12 @@
                         }
                       ]
                     },
+                    "comoVerificar": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
                     "classificacao": {
                       "anyOf": [
                         {
@@ -10365,6 +10390,7 @@
                     "investigacaoId",
                     "descricao",
                     "numeroIshikawa",
+                    "comoVerificar",
                     "classificacao"
                   ],
                   "additionalProperties": false
@@ -10423,6 +10449,18 @@
                         "type": "integer",
                         "exclusiveMinimum": 0,
                         "maximum": 9007199254740991
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "comoVerificar": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 5000
                       },
                       {
                         "type": "null"
@@ -10498,6 +10536,12 @@
                         }
                       ]
                     },
+                    "comoVerificar": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
                     "classificacao": {
                       "anyOf": [
                         {
@@ -10519,6 +10563,7 @@
                     "investigacaoId",
                     "descricao",
                     "numeroIshikawa",
+                    "comoVerificar",
                     "classificacao"
                   ],
                   "additionalProperties": false

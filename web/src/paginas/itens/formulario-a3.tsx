@@ -26,7 +26,7 @@ const FRASE: Record<string, string> = {
     realProblema: "O problema de fato, separado do sintoma. Pelo menos 20 caracteres.",
     ishikawa: "As causas possíveis em cada categoria. O número de cada causa é o que a hipótese cita.",
     hipoteses:
-        "O que pode ter provocado o problema, cada uma ligada a uma causa do Ishikawa. Fica salva na hora; para enviar, todas classificadas.",
+        "O que pode ter provocado o problema, cada uma ligada a uma causa do Ishikawa e com o teste que a confirma. Fica salva na hora; para enviar, todas classificadas e ao menos uma causa direta.",
     causaDireta: "O que provocou o problema. Pelo menos 20 caracteres.",
     porques: "Da causa direta até a causa raiz, um porquê por vez.",
     causaRaiz: "A origem que, corrigida, impede a volta do problema. Pelo menos 20 caracteres.",

@@ -12,11 +12,12 @@ import type { causasNumeradas } from "./a3";
 
 type Hipotese = BuscarPorIdInvestigacao200["hipoteses"][number];
 type Classificacao = keyof typeof ROTULO.hipotese;
-const SEM_CAUSA = "nenhuma";
 
 // As hipóteses da A3 (L1): cada uma salva na hora pelas rotas dela, fora do Salvar da A3, como as contramedidas. A
-// classificação vem depois de testar a hipótese, então nasce em branco e muda na própria linha. shortcut: a
-// descrição não se edita depois de criada (apagar e criar de novo), plano da entrega, corte do domingo
+// classificação vem depois de testar a hipótese, então nasce em branco e muda na própria linha. A causa do Ishikawa e
+// o "como verificar" são obrigatórios desde a M6 (o envio da investigação exige os dois). shortcut: a descrição, a
+// causa e o "como verificar" não se editam depois de criados (apagar e criar de novo), plano da entrega, corte do
+// domingo
 export function Hipoteses({
     investigacaoId,
     hipoteses,
@@ -35,18 +36,21 @@ export function Hipoteses({
         }),
     );
     const [descricao, setDescricao] = useState("");
-    const [causa, setCausa] = useState(SEM_CAUSA);
+    const [causa, setCausa] = useState("");
+    const [comoVerificar, setComoVerificar] = useState("");
 
     async function adicionar() {
         const ok = await executar(() =>
             criarHipotese(investigacaoId, {
                 descricao: descricao.trim(),
-                numeroIshikawa: causa === SEM_CAUSA ? null : Number(causa),
+                numeroIshikawa: Number(causa),
+                comoVerificar: comoVerificar.trim(),
             }),
         );
         if (ok) {
             setDescricao("");
-            setCausa(SEM_CAUSA);
+            setCausa("");
+            setComoVerificar("");
         }
     }
 
@@ -70,6 +74,9 @@ export function Hipoteses({
                                 <div className="flex min-w-0 flex-col gap-0.5">
                                     <p className="text-sm break-words whitespace-pre-line">{h.descricao ?? "—"}</p>
                                     <p className="text-xs text-muted-foreground">{daCausa(h.numeroIshikawa)}</p>
+                                    <p className="text-xs break-words whitespace-pre-line text-muted-foreground">
+                                        Como verificar: {h.comoVerificar ?? "—"}
+                                    </p>
                                 </div>
                             </div>
                             <div className="flex items-center gap-2 pl-8 sm:pl-0">
@@ -130,13 +137,24 @@ export function Hipoteses({
                         value={descricao}
                         onChange={(e) => setDescricao(e.target.value)}
                     />
+                    <Textarea
+                        aria-label="Como verificar a nova hipótese"
+                        placeholder="Como verificar: o teste que confirma ou descarta a hipótese"
+                        rows={2}
+                        value={comoVerificar}
+                        onChange={(e) => setComoVerificar(e.target.value)}
+                    />
+                    {causas.length === 0 && (
+                        <p className="text-sm text-muted-foreground">
+                            Toda hipótese parte de uma causa do Ishikawa: preencha o Ishikawa e salve antes.
+                        </p>
+                    )}
                     <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-                        <Select value={causa} onValueChange={setCausa}>
+                        <Select value={causa} onValueChange={setCausa} disabled={causas.length === 0}>
                             <SelectTrigger className="w-full sm:flex-1" aria-label="Causa do Ishikawa da nova hipótese">
-                                <SelectValue />
+                                <SelectValue placeholder="A causa do Ishikawa" />
                             </SelectTrigger>
                             <SelectContent>
-                                <SelectItem value={SEM_CAUSA}>Sem causa do Ishikawa</SelectItem>
                                 {causas.map((c) => (
                                     <SelectItem key={c.numero} value={String(c.numero)}>
                                         {c.numero} · {c.categoria}: {c.causa}
@@ -147,7 +165,7 @@ export function Hipoteses({
                         <Button
                             type="button"
                             variant="outline"
-                            disabled={!descricao.trim()}
+                            disabled={!descricao.trim() || !causa || !comoVerificar.trim()}
                             onClick={() => void adicionar()}
                         >
                             <Plus aria-hidden />

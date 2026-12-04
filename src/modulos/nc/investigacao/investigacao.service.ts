@@ -19,7 +19,6 @@ import { travarNCParaFilhoNovo } from "../nc/travar-nc-para-filho-novo.js";
 import { avaliarCancelamentoInvestigacao } from "./avaliar-cancelamento.js";
 import { type AcaoNaGuarda, avaliarSubmissaoInvestigacao } from "./avaliar-submissao.js";
 import { hipoteseRepository } from "./hipotese.repository.js";
-import { hipoteseFechamentoSchema } from "./hipotese.schema.js";
 import { investigacaoRepository } from "./investigacao.repository.js";
 import type { InvestigacaoFiltrosListagemInput } from "./investigacao.schema.js";
 import {
@@ -126,10 +125,8 @@ export const investigacaoService = {
                 throw new NaoEncontradoError("Item não encontrado.");
             }
 
+            // As hipóteses entram na guarda (M6, Q26): a recusa diz qual está incompleta, em vez do 400 do schema
             const hipoteses = await hipoteseRepository.listarPorInvestigacao(tx, registroId);
-            for (const hipotese of hipoteses) {
-                hipoteseFechamentoSchema.parse(hipotese);
-            }
 
             // Os planos das ações ligadas são aprovados antes do envio (RN-24, B5). Como na NC, a guarda roda como
             // validador, depois de estado, permissão e aprovador
@@ -143,7 +140,7 @@ export const investigacaoService = {
                     planoAprovado: await acaoCorretivaRepository.planoAprovado(tx, acao.id),
                 });
             }
-            const faltando = avaliarSubmissaoInvestigacao({ acoes }).filter((item) => !item.atendido);
+            const faltando = avaliarSubmissaoInvestigacao({ acoes, hipoteses }).filter((item) => !item.atendido);
 
             const registroSubmetido = await cicloVidaService.submeter(tx, registroId, "INVESTIGACAO", ator, () => {
                 if (faltando.length > 0) {

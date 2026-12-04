@@ -5,6 +5,7 @@ import { cicloVidaService } from "../../../compartilhado/registro/ciclo-vida.ser
 import {
     aprovarPlano,
     chamar,
+    HIPOTESE_COMPLETA,
     investigacaoAberta,
     ncAbertaSemAprovador,
     ncPublicada,
@@ -130,6 +131,49 @@ describe("GET /investigacoes/:id", () => {
 });
 
 describe("POST /investigacoes/:id/submeter", () => {
+    it("recusa com uma hipótese sem o como verificar, dizendo qual, e a investigação fica aberta (M6, Q26)", async () => {
+        // Prepara: a H1 do cenário está completa; a H2 vem sem o como verificar
+        const { editor, investigacao } = await investigacaoAberta();
+        const { comoVerificar: _, ...semComoVerificar } = HIPOTESE;
+        const h2 = await chamar(
+            editor,
+            "POST",
+            `/api/investigacoes/${investigacao.id}/hipoteses`,
+            201,
+            semComoVerificar,
+        );
+
+        // Chama
+        const resposta = await chamar(editor, "POST", `/api/investigacoes/${investigacao.id}/submeter`, 409);
+
+        // Confere
+        expect(resposta.error).toEqual([
+            expect.objectContaining({
+                requisito: "HIPOTESES_COMPLETAS",
+                atendido: false,
+                pendentes: [{ id: h2.id, codigo: "H2" }],
+            }),
+        ]);
+        expect(await chamar(editor, "GET", `/api/investigacoes/${investigacao.id}`, 200)).toMatchObject({
+            estado: "ABERTO",
+        });
+    });
+
+    it("recusa sem nenhuma hipótese de causa direta (Q26)", async () => {
+        // Prepara: a única hipótese passa a fator contribuinte
+        const { editor, investigacao } = await investigacaoAberta();
+        const [h1] = (await chamar(editor, "GET", `/api/investigacoes/${investigacao.id}`, 200)).hipoteses;
+        await chamar(editor, "PATCH", `/api/hipoteses/${h1.id}`, 200, { classificacao: "FATOR_CONTRIBUINTE" });
+
+        // Chama
+        const resposta = await chamar(editor, "POST", `/api/investigacoes/${investigacao.id}/submeter`, 409);
+
+        // Confere
+        expect(resposta.error).toEqual([
+            expect.objectContaining({ requisito: "CAUSA_DIRETA_DEFINIDA", atendido: false }),
+        ]);
+    });
+
     it("recusa sem causa raiz preenchida (RN-24)", async () => {
         // Prepara
         const { editor, gerente, aprovador, nc } = await ncPublicada();
@@ -140,6 +184,7 @@ describe("POST /investigacoes/:id/submeter", () => {
         await chamar(gerente, "PUT", `/api/registros/${investigacao.id}/aprovador`, 200, {
             usuarioId: aprovador.usuario.id,
         });
+        await chamar(editor, "POST", `/api/investigacoes/${investigacao.id}/hipoteses`, 201, HIPOTESE_COMPLETA);
 
         // Chama
         const resposta = await chamar(editor, "POST", `/api/investigacoes/${investigacao.id}/submeter`, 400);
@@ -352,6 +397,7 @@ describe("POST /investigacoes/:id/retirar", () => {
 const HIPOTESE = {
     descricao: "Vedação de material incompatível com o fluido hidráulico.",
     numeroIshikawa: 2,
+    comoVerificar: "Deixar uma vedação de cada material no fluido por 48 h e medir o inchaço.",
     classificacao: "CAUSA_DIRETA" as const,
 };
 
@@ -408,6 +454,7 @@ describe("POST /investigacoes/:id/hipoteses", () => {
         async (estado) => {
             // Prepara
             const { editor, investigacao } = await levarInvestigacaoAte(estado);
+            const antes = await prisma.hipotese.count({ where: { investigacaoId: investigacao.id } });
 
             // Chama
             const resposta = await chamar(
@@ -420,7 +467,7 @@ describe("POST /investigacoes/:id/hipoteses", () => {
 
             // Confere
             expect(resposta).toEqual({ mensagem: 'O item precisa estar no status "Rascunho" ou "Aberto".' });
-            expect(await prisma.hipotese.count({ where: { investigacaoId: investigacao.id } })).toBe(0);
+            expect(await prisma.hipotese.count({ where: { investigacaoId: investigacao.id } })).toBe(antes);
         },
     );
 
@@ -468,9 +515,9 @@ describe("POST /investigacoes/:id/hipoteses", () => {
         // Chama
         await chamar(editor, "POST", `/api/investigacoes/${investigacao.id}/submeter`, 200);
 
-        // Confere
+        // Confere: só a hipótese de causa direta do cenário, a que o envio pediu
         expect(await pausa.outra()).toBe(409);
-        expect(await prisma.hipotese.count({ where: { investigacaoId: investigacao.id } })).toBe(0);
+        expect(await prisma.hipotese.count({ where: { investigacaoId: investigacao.id } })).toBe(1);
     });
 });
 
@@ -598,7 +645,7 @@ describe("GET /investigacoes/:id, com hipóteses e ações", () => {
         const resposta = await chamar(editor, "GET", `/api/investigacoes/${investigacao.id}`, 200);
 
         // Confere
-        expect(resposta.hipoteses).toEqual([]);
+        expect(resposta.hipoteses).toEqual([expect.objectContaining(HIPOTESE_COMPLETA)]);
         expect(resposta.acoesCorretivas).toEqual([
             {
                 id: acao.id,

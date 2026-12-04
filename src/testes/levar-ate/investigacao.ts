@@ -1,6 +1,6 @@
 import { expect } from "vitest";
 import type { EstadoRegistro } from "../../compartilhado/entidades/estados.js";
-import { chamar, ncPublicada } from "../cenarios.js";
+import { chamar, HIPOTESE_COMPLETA, ncPublicada } from "../cenarios.js";
 
 export async function levarInvestigacaoAte(estado: EstadoRegistro) {
     const cenario = await ncPublicada();
@@ -41,7 +41,9 @@ export async function levarInvestigacaoAte(estado: EstadoRegistro) {
         return { ...cenario, investigacao };
     }
 
-    // Degrau 3: Em Aprovação — o submeter exige método, conteúdo e as duas causas
+    // Degrau 3: Em Aprovação — o submeter exige método, conteúdo, as duas causas e uma hipótese completa de causa
+    // direta (M6, Q26)
+    await chamar(editor, "POST", `/api/investigacoes/${investigacao.id}/hipoteses`, 201, HIPOTESE_COMPLETA);
     await chamar(editor, "PATCH", `/api/investigacoes/${investigacao.id}`, 200, {
         metodo: "A3_SPS",
         conteudo: { percepcaoInicial: "Vazamento constante na linha 2" },

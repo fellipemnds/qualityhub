@@ -3290,6 +3290,8 @@ export type BuscarPorIdInvestigacao200HipotesesItem = {
   /** @nullable */
   descricao: string | null;
   numeroIshikawa: number | null;
+  /** @nullable */
+  comoVerificar: string | null;
   classificacao: BuscarPorIdInvestigacao200HipotesesItemClassificacao;
 };
 
@@ -3771,6 +3773,7 @@ export const CriarHipoteseBodyClassificacao = {
 export type CriarHipoteseBody = {
   descricao?: string | null;
   numeroIshikawa?: number | null;
+  comoVerificar?: string | null;
   classificacao?: CriarHipoteseBodyClassificacao;
 };
 
@@ -3791,6 +3794,8 @@ export type CriarHipotese201 = {
   /** @nullable */
   descricao: string | null;
   numeroIshikawa: number | null;
+  /** @nullable */
+  comoVerificar: string | null;
   classificacao: CriarHipotese201Classificacao;
 };
 
@@ -3811,6 +3816,7 @@ export const AtualizarHipoteseBodyClassificacao = {
 export type AtualizarHipoteseBody = {
   descricao?: string | null;
   numeroIshikawa?: number | null;
+  comoVerificar?: string | null;
   classificacao?: AtualizarHipoteseBodyClassificacao;
 };
 
@@ -3831,6 +3837,8 @@ export type AtualizarHipotese200 = {
   /** @nullable */
   descricao: string | null;
   numeroIshikawa: number | null;
+  /** @nullable */
+  comoVerificar: string | null;
   classificacao: AtualizarHipotese200Classificacao;
 };
 

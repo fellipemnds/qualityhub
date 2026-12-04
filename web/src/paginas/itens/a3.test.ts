@@ -77,11 +77,20 @@ describe("a A3 no conteudo da investigação", () => {
         expect(depois.causaRaiz).toBe("parcial");
     });
 
-    it("as hipóteses: completas só com a descrição e a classificação de todas, como o envio pede", () => {
+    it("as hipóteses: completas como o envio pede (todas com os quatro campos e ao menos uma causa direta, M6)", () => {
         expect(estadoDasHipoteses([])).toBe("vazia");
-        const completa = { descricao: "Broca gasta", classificacao: "CAUSA_DIRETA" };
+        const completa = {
+            descricao: "Broca gasta",
+            numeroIshikawa: 1,
+            comoVerificar: "Trocar a broca e medir",
+            classificacao: "CAUSA_DIRETA",
+        };
         expect(estadoDasHipoteses([completa])).toBe("cheia");
-        expect(estadoDasHipoteses([completa, { descricao: "Rotação", classificacao: null }])).toBe("parcial");
-        expect(estadoDasHipoteses([{ descricao: "  ", classificacao: "SEM_RELACAO" }])).toBe("parcial");
+        expect(estadoDasHipoteses([completa, { ...completa, classificacao: "SEM_RELACAO" }])).toBe("cheia");
+        expect(estadoDasHipoteses([completa, { ...completa, classificacao: null }])).toBe("parcial");
+        expect(estadoDasHipoteses([{ ...completa, descricao: "  " }])).toBe("parcial");
+        expect(estadoDasHipoteses([{ ...completa, numeroIshikawa: null }])).toBe("parcial");
+        expect(estadoDasHipoteses([{ ...completa, comoVerificar: " " }])).toBe("parcial");
+        expect(estadoDasHipoteses([{ ...completa, classificacao: "FATOR_CONTRIBUINTE" }])).toBe("parcial");
     });
 });
