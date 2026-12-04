@@ -283,9 +283,9 @@ estiver verde até lá fica fora do deploy.
 | 3     | O **Assumir** da Triagem ✅                                                            | S       | — (o `PUT /registros/:id/aprovador` já existe)           |
 | 4     | O contador da aba se atualiza sozinho; as gavetas fechadas no celular ✅               | S       | —                                                        |
 | 5     | O texto do Gerente na tela de usuários, igual ao guia (sem "relatórios") ✅            | S       | —                                                        |
-| 6     | B6 · a lista do que falta **antes** do clique, nos filhos                              | M + S   | Um checklist de envio por tipo, como o da NC             |
-| 7     | B7 · o histórico da NC, só leitura                                                     | M + S   | Uma rota que lê a `Auditoria` da NC e dos filhos         |
-| 8     | B4 · os filtros da lista de NCs (busca, setor, sem aprovador, vencido)                 | M + S   | Quatro filtros novos no `GET /nc`                        |
+| 6     | B6 · a lista do que falta **antes** do clique, nos filhos ✅                           | M + S   | Um checklist de envio por tipo, como o da NC             |
+| 7     | B7 · o histórico da NC, só leitura ✅                                                  | M + S   | Uma rota que lê a `Auditoria` da NC e dos filhos         |
+| 8     | B4 · os filtros da lista de NCs (busca, setor, sem aprovador, vencido) ✅              | M + S   | Quatro filtros novos no `GET /nc`                        |
 | 9     | B2 · Q23, o colaborador define o aprovador — **permissão: plano aprovado por Matthew** | S       | A ação de definir aprovador aceita o colaborador do item |
 | 10    | B5 · relatórios mínimos (abertas e atrasadas, em tabela)                               | 2M + S  | Duas rotas de contagem                                   |
 

@@ -10,10 +10,9 @@ nem deixa alguém fazer o que o papel não permite: são limites, não falhas. A
 | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
 | O número da causa da hipótese é o de hoje no Ishikawa: tirar uma causa renumera as seguintes  | A linha avisa; Editar a hipótese e escolher a causa de novo   |
 | O "Check de efetividade" da A3 (o resumo das verificações)                                    | Abrir cada ação e a verificação dela pela seção Contramedidas |
-| A lista do que falta aparece **depois** do clique nos itens (na NC, já aparece antes)         | Clicar e ler a lista; nada é gravado quando falta algo        |
 | O colaborador não define o aprovador do item (Q23)                                            | Um APROVADOR ou GERENTE define, pela Triagem                  |
 | A classificação passa por aprovação, e a verificação pode ter o mesmo aprovador da ação (Q22) | O fluxo de hoje; escrito para o auditor                       |
-| O histórico da NC na tela                                                                     | Matthew consulta pelo suporte                                 |
+| O histórico da NC não mostra o motivo da reprovação e do cancelamento                         | O motivo da última reprovação fica no topo do item            |
 
 ## 2. Nas Pendências
 
@@ -29,7 +28,7 @@ nem deixa alguém fazer o que o papel não permite: são limites, não falhas. A
 | -------------------------------------------------------------- | --------------------------------------------------- |
 | Comentários, feed, menções e busca (Ctrl K)                    | A conversa no canal de hoje, citando o código da NC |
 | Relatórios (abertas, atrasadas, gráficos, PDF)                 | A lista de NCs e a planilha                         |
-| Filtros da lista de NCs (busca, setor, sem aprovador, vencido) | As visões Todas e Minhas e o Ctrl F do navegador    |
+| Na lista de NCs, os filtros de estado, origem, período e etapa | A busca, o setor, o Sem aprovador e as três visões  |
 | Apelido e foto da pessoa                                       | As iniciais                                         |
 | A investigação no celular, uma etapa por tela                  | A mesma página, empilhada                           |
 | E-mail do sistema (convite, aviso de prazo)                    | O link do convite pelo canal de hoje; as Pendências |
@@ -42,3 +41,4 @@ nem deixa alguém fazer o que o papel não permite: são limites, não falhas. A
 | 2026-12-04 | v1 — a lista da entrega (T24): os níveis B e C e o que a T20 a T23 deixaram                              |
 | 2026-12-04 | v1.1 — a M6 entrou (o "como verificar" e a causa direta); o Ishikawa com uma causa virou regra (Matthew) |
 | 2026-12-04 | v1.2 — o nível B da sexta: o link clicável, editar a hipótese, o Assumir, o número da aba e as gavetas   |
+| 2026-12-04 | v1.3 — a lista do que falta antes do clique (B6), o histórico da NC (B7) e os filtros da lista (B4)      |
