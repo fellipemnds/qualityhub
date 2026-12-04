@@ -5,12 +5,23 @@ type Papel = BuscarEu200PapeisItem;
 export type TipoDoFilho = "CLASSIFICACAO" | "CONTENCAO" | "INVESTIGACAO" | "ACAO_CORRETIVA" | "VERIFICACAO";
 
 // Os grupos na ordem do processo (fluxo-app.md, T-06 §5), com o endereço da página do item (T-07)
-export const GRUPOS: { tipo: TipoDoFilho; titulo: string; caminho: string }[] = [
+// A dica diz de onde nasce o item que não se cria solto (503:63847)
+export const GRUPOS: { tipo: TipoDoFilho; titulo: string; caminho: string; dica?: string }[] = [
     { tipo: "CLASSIFICACAO", titulo: "Classificação", caminho: "/classificacoes" },
     { tipo: "CONTENCAO", titulo: "Contenção", caminho: "/contencoes" },
     { tipo: "INVESTIGACAO", titulo: "Investigação", caminho: "/investigacoes" },
-    { tipo: "ACAO_CORRETIVA", titulo: "Ação Corretiva", caminho: "/acoes-corretivas" },
-    { tipo: "VERIFICACAO", titulo: "Verificação", caminho: "/verificacoes" },
+    {
+        tipo: "ACAO_CORRETIVA",
+        titulo: "Ação Corretiva",
+        caminho: "/acoes-corretivas",
+        dica: "nasce de uma investigação aberta",
+    },
+    {
+        tipo: "VERIFICACAO",
+        titulo: "Verificação",
+        caminho: "/verificacoes",
+        dica: "nasce sozinha ao finalizar uma ação",
+    },
 ];
 
 // Quem cria cada filho: os mesmos limites do backend, para o "+ Nova" não aparecer quando a API vai recusar. Só com a

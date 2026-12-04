@@ -14,6 +14,7 @@ import {
     retirarNC,
     submeterNC,
     useBuscarPorIdNC,
+    useChecklistFechamentoNC,
     useListarAtribuicoes,
 } from "@/api/gerado";
 import { CampoSetor } from "@/components/campo-setor";
@@ -121,6 +122,9 @@ function PaginaDaNC({ nc }: { nc: NC }) {
         aprovador: minhas.includes("APROVADOR"),
     });
     const edita = acoes.includes("SALVAR");
+    const checklist = useChecklistFechamentoNC(nc.id, { query: { enabled: nc.estado === "ABERTO" } });
+    const faltaParaEnviar =
+        checklist.data?.status === 200 ? checklist.data.data.filter((i) => !i.atendido).map((i) => i.mensagem) : [];
     const codigo = nc.codigo ?? "Rascunho";
 
     function mudar(campo: keyof Campos, valor: string) {
@@ -230,6 +234,11 @@ function PaginaDaNC({ nc }: { nc: NC }) {
         aoFazer: fazer,
         nomes: { SUBMETER: "Enviar para fechamento", CANCELAR: "Cancelar a NC…" },
         salvar: edita ? { form: FORMULARIO, sujo, salvo } : undefined,
+        // O que o checklist diz que falta (o mesmo do cartão); com algo por salvar, o botão fica livre: o clique salva antes
+        bloqueio:
+            acoes.includes("SUBMETER") && !sujo
+                ? { acao: "SUBMETER" as const, titulo: "Para enviar para fechamento, falta:", falta: faltaParaEnviar }
+                : undefined,
     };
 
     return (
@@ -250,6 +259,7 @@ function PaginaDaNC({ nc }: { nc: NC }) {
             <ColunasDoItem
                 lateral={
                     <>
+                        {nc.estado === "ABERTO" && <ChecklistFechamento ncId={nc.id} className="hidden lg:block" />}
                         <PainelAtribuicoes registroId={nc.id} estado={nc.estado} />
                         <SecaoAnexos registroId={nc.id} edita={edita} />
                     </>
@@ -344,38 +354,62 @@ function PaginaDaNC({ nc }: { nc: NC }) {
                                     />
                                 </Campo>
                             </Grupo>
-                            {nc.estado === "ABERTO" && (
-                                <Grupo titulo="Envio para fechamento">
-                                    <Campo
-                                        id="riscosRevisados"
-                                        rotulo="Riscos revisados"
-                                        ajuda="Preencha quando os itens estiverem resolvidos."
-                                    >
-                                        <Textarea
-                                            id="riscosRevisados"
-                                            rows={3}
-                                            value={campos.riscosRevisados}
-                                            onChange={(e) => mudar("riscosRevisados", e.target.value)}
-                                        />
-                                    </Campo>
-                                    <Campo id="mudancasSGQ" rotulo="Mudanças no SGQ">
-                                        <Textarea
-                                            id="mudancasSGQ"
-                                            rows={3}
-                                            value={campos.mudancasSGQ}
-                                            onChange={(e) => mudar("mudancasSGQ", e.target.value)}
-                                        />
-                                    </Campo>
-                                </Grupo>
-                            )}
                         </form>
                     ) : (
                         <DadosParaLer nc={nc} />
                     )}
                 </section>
 
-                {nc.estado === "ABERTO" && <ChecklistFechamento ncId={nc.id} />}
+                {/* No celular, acima dos itens, como antes; no computador, na lateral */}
+                {nc.estado === "ABERTO" && <ChecklistFechamento ncId={nc.id} className="lg:hidden" />}
                 <ItensDaNC nc={nc} />
+                {nc.estado !== "RASCUNHO" && (
+                    <section aria-labelledby="titulo-envio" className="rounded-xl border bg-card p-5 sm:p-6">
+                        <h2 id="titulo-envio" className="text-lg font-semibold">
+                            Envio para fechamento
+                        </h2>
+                        <p className="mt-1 text-sm text-muted-foreground">
+                            Preenchidos antes de enviar para fechamento, quando os itens estiverem resolvidos.
+                        </p>
+                        {edita && nc.estado === "ABERTO" ? (
+                            // Fora do <form> dos Dados, mas no mesmo estado: o Salvar da capa leva os dois
+                            <div className="mt-6 flex flex-col gap-5">
+                                <Campo id="riscosRevisados" rotulo="Riscos revisados">
+                                    <Textarea
+                                        id="riscosRevisados"
+                                        rows={3}
+                                        value={campos.riscosRevisados}
+                                        onChange={(e) => mudar("riscosRevisados", e.target.value)}
+                                    />
+                                </Campo>
+                                <Campo id="mudancasSGQ" rotulo="Mudanças no SGQ">
+                                    <Textarea
+                                        id="mudancasSGQ"
+                                        rows={3}
+                                        value={campos.mudancasSGQ}
+                                        onChange={(e) => mudar("mudancasSGQ", e.target.value)}
+                                    />
+                                </Campo>
+                            </div>
+                        ) : (
+                            <dl className="mt-4 grid gap-x-6 gap-y-4 sm:grid-cols-[12rem_minmax(0,1fr)]">
+                                {(
+                                    [
+                                        ["Riscos revisados", nc.riscosRevisados],
+                                        ["Mudanças no SGQ", nc.mudancasSGQ],
+                                    ] as const
+                                ).map(([rotulo, valor]) => (
+                                    <div key={rotulo} className="contents">
+                                        <dt className="text-sm text-muted-foreground">{rotulo}</dt>
+                                        <dd className="text-sm break-words whitespace-pre-line">
+                                            <TextoComLinks texto={valor ?? "—"} />
+                                        </dd>
+                                    </div>
+                                ))}
+                            </dl>
+                        )}
+                    </section>
+                )}
                 <HistoricoNC ncId={nc.id} />
             </ColunasDoItem>
             <AcoesNoCelular {...barra} />
@@ -394,8 +428,6 @@ function DadosParaLer({ nc }: { nc: NC }) {
         ["Processo afetado", nc.processoAfetado ?? "—"],
         ["Cliente", nc.cliente ?? "—"],
         ["Requisito violado", nc.requisitoViolado ?? "—"],
-        ["Riscos revisados", nc.riscosRevisados ?? "—"],
-        ["Mudanças no SGQ", nc.mudancasSGQ ?? "—"],
     ];
     return (
         <dl className="mt-4 grid gap-x-6 gap-y-4 sm:grid-cols-[12rem_minmax(0,1fr)]">
