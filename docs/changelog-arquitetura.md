@@ -9,6 +9,45 @@ documento de arquitetura.
 
 ## Decisões já aplicadas
 
+### C-4 — o feed (4.2, 2026-12-04)
+
+O plano está em `docs/specs/c4-plano-4.2.md` (do `planejador`, aprovado
+por Matthew); a spec, em `docs/specs/c4-feed.md`. O que mudou em relação
+ao esquema M4 e por quê:
+
+- **O comentário é o JSON do editor (Tiptap), não texto com os tokens do
+  ADR-27.** A menção vira um nó com o `id` (o mesmo efeito do token, sem
+  analisador de texto), e a validação é por estrutura: uma lista fechada
+  de nós em `z.strictObject`. Regra: **a lista só cresce**, porque tirar
+  um nó faria o comentário antigo que o usa derrubar o feed. Custo: o
+  formato fica amarrado ao Tiptap; trocar de editor pede converter os
+  comentários.
+- **`respostaAId` com `onDelete: Restrict` explícito.** O padrão do
+  Prisma para relação opcional é `SET NULL`, que viraria as respostas em
+  raízes ao excluir o raiz. Com o `RESTRICT`, a RN-33 é o banco: o caso
+  comum e a corrida (a resposta que chega no meio da exclusão) passam
+  pelo mesmo P2003, que vira 409.
+- **Comentar não trava nem toca a NC.** Não é transição nem edição; tocar
+  o `atualizadoEm` (B19) daria 409 sem motivo a quem envia a NC para
+  aprovação ao mesmo tempo.
+- **Editar e excluir travam o comentário com `FOR NO KEY UPDATE`**, nunca
+  `FOR UPDATE`: este seguraria a chave estrangeira, e a resposta no meio
+  da exclusão esperaria e daria 404, em vez de entrar e a exclusão dar
+  409. Os dois casos têm teste de corrida pelo `pausarNoMeio`, com prova
+  de quebra.
+- **O feed junta as duas fontes pelo `id`.** Auditoria e comentário são
+  UUIDv7: o `id` é a ordem do tempo e serve de cursor único. Cada fonte
+  traz até `limit + 1` antes do cursor, e a junção ordena com a
+  comparação simples (a do banco), nunca `localeCompare`.
+- **A rota do feed fica no módulo do comentário**, não no `nc.routes`
+  como dizia o plano: é ele que junta as duas fontes, e o módulo da NC não
+  passa a depender do comentário. A leitura dos eventos saiu do
+  `historicoNC` para o `eventosDaNC` (`nc/nc/eventos-da-nc.ts`), que os
+  dois usam.
+- **A exclusão de comentário vai para a trilha da NC** (`EXCLUIR_COMENTARIO`,
+  com o comentário inteiro no `antes`), como o anexo: o feed a mostra, e o
+  texto excluído fica só na auditoria.
+
 ### A etapa da NC também no SQL (C-3, 2026-12-04)
 
 O esquema §6.3 previa o filtro por etapa **em memória**, antes da

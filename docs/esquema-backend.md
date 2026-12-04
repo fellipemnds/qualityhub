@@ -147,7 +147,7 @@ Quando um rascunho é excluído, o banco apaga as linhas de `Anexo` em
 cascata, mas **não** os arquivos: o service apaga os arquivos antes, e a
 rotina de limpeza de órfãos (TRD §10.4) cobre o que escapar.
 
-### M4 — Feed: `Comentario`, `MencaoUsuario`, `MencaoRegistro` (novas)
+### M4 — Feed: `Comentario`, `MencaoUsuario`, `MencaoRegistro`, `MencaoAnexo` (novas; as tabelas ✅ na C-4, 4.2)
 
 ```mermaid
 erDiagram
@@ -155,25 +155,35 @@ erDiagram
     Comentario ||--o{ Comentario : "respostas (1 nível)"
     Comentario ||--o{ MencaoUsuario : "@pessoa"
     Comentario ||--o{ MencaoRegistro : "#item"
+    Comentario ||--o{ MencaoAnexo : "#anexo"
     Usuario ||--o{ MencaoUsuario : ""
     Registro ||--o{ MencaoRegistro : ""
+    Anexo ||--o{ MencaoAnexo : ""
 ```
 
-| Tabela           | Campos                                                                                                                                                  | Observações                                                                                                                       |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| `Comentario`     | `id`, `naoConformidadeId` (cascade; só a NC tem feed, Q25), `autorId`, `texto`, `respostaAId String?` (auto-relação), `criadoEm`, `editadoEm DateTime?` | Resposta de resposta aponta para o comentário **raiz** — um nível só (RN-34). `editadoEm` preenchido = marcador "editado" (RN-31) |
-| `MencaoUsuario`  | `comentarioId` (cascade), `usuarioId`, `vistaEm DateTime?`                                                                                              | Chave `(comentarioId, usuarioId)`. `vistaEm` nulo = pendência "Você foi mencionado" (fluxo T-03)                                  |
-| `MencaoRegistro` | `comentarioId` (cascade), `registroId` (cascade)                                                                                                        | Chave `(comentarioId, registroId)`. Permite "onde este item foi citado?"                                                          |
+| Tabela           | Campos                                                                                                                                                                                                                                          | Observações                                                                                                                                                                                                                                                            |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Comentario`     | `id`, `naoConformidadeId` (cascade; só a NC tem feed, Q25), `autorId`, `conteudo Json` (o JSON do editor, spec D-1), `respostaAId String?` (auto-relação, `onDelete: Restrict` explícito), `criadoEm`, `editadoEm DateTime?` (sem `@updatedAt`) | Resposta de resposta aponta para o comentário **raiz** — um nível só (RN-34). O `RESTRICT` é a RN-33: o raiz com resposta não se apaga (o padrão da relação opcional, `SET NULL`, viraria as respostas em raízes). `editadoEm` preenchido = marcador "editado" (RN-31) |
+| `MencaoUsuario`  | `comentarioId` (cascade), `usuarioId`, `vistaEm DateTime?`                                                                                                                                                                                      | Chave `(comentarioId, usuarioId)`. `vistaEm` nulo = pendência "Você foi mencionado" (fluxo T-03)                                                                                                                                                                       |
+| `MencaoRegistro` | `comentarioId` (cascade), `registroId` (cascade)                                                                                                                                                                                                | Chave `(comentarioId, registroId)`. Permite "onde este item foi citado?"                                                                                                                                                                                               |
+| `MencaoAnexo`    | `comentarioId` (cascade), `anexoId` (cascade)                                                                                                                                                                                                   | Chave `(comentarioId, anexoId)`. Só anexos da mesma NC (spec D-7); o anexo removido leva a menção, e o comentário mostra "anexo removido"                                                                                                                              |
 
-**No texto do comentário**, as menções ficam como **tokens estáveis**:
-`@[<usuarioId>]` e `#[<registroId>]` (ADR-27). O nome da pessoa ou o
-código do item é resolvido na hora de exibir — renomear alguém não
-quebra comentários antigos. Ao salvar, o service extrai os tokens e
-reescreve as tabelas de menção **na mesma transação** (RN-35).
+**O comentário é o JSON do editor (C-4, spec D-1), não texto com tokens:**
+a menção é um nó com o `id` (`mencaoPessoa`, `mencaoItem`, `mencaoAnexo`,
+na 4.4), o mesmo efeito dos tokens `@[<usuarioId>]` e `#[<registroId>]`
+do ADR-27 sem um analisador de texto. O nome da pessoa ou o código do
+item continua resolvido na hora de exibir — renomear alguém não quebra
+comentários antigos. Ao salvar, o service lê os nós de menção e reescreve
+as tabelas de menção **na mesma transação** (RN-35, na 4.5). O backend
+valida o JSON por uma lista fechada de nós (`conteudo.schema.ts`), que
+**só cresce**: tirar um nó faria um comentário antigo derrubar o feed.
 
 **Eventos do feed não têm tabela nova:** vêm da `Auditoria` (e de
-`Aprovacao`, para o "Aprovado pelo próprio autor", RN-28), mesclados com
-os comentários por data.
+`Aprovacao`, para o "Aprovado pelo próprio autor", RN-28, que ficou fora
+da C-4), mesclados com os comentários **pelo `id`**: os dois são UUIDv7,
+então o `id` é a ordem do tempo e serve de cursor único para as duas
+fontes. A exclusão de comentário é um evento (`EXCLUIR_COMENTARIO`, na
+trilha da NC, com o comentário inteiro no `antes`).
 
 **O feed é da NC e junta os filhos (Q25, 2026-10-26):** os eventos da
 própria NC e os de cada filho dela (pelo `naoConformidadeId`; a
@@ -187,6 +197,8 @@ aprovação/reprovação (com motivo), reabertura, cancelamento, finalizar
 execução, verificação gerada/concluída, mudança de atribuições e
 anexos. Edições de campos aparecem **agrupadas** ("Fulana editou os
 dados") sem detalhar o antes/depois — o detalhe continua na auditoria.
+A rota da 4.2 devolve toda linha da auditoria, como o histórico; os
+rótulos e o agrupamento são da tela (4.3).
 
 ### M6 — `Hipotese`: como verificar ✅ (entrega à Nortetel, 2026-12-04)
 
@@ -489,17 +501,17 @@ a lista dela filtra por `acaoCorretivaId`. A Ação Corretiva tem ainda
 
 ### 6.5 Genéricas de item (valem para qualquer `Registro`)
 
-|      | Método e caminho                                                              | O que faz                                                                                                                                                                                                                                                                       |
-| ---- | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| ＋   | `GET /registros/:id/atribuicoes`                                              | Colaboradores e aprovador (painel de atribuições)                                                                                                                                                                                                                               |
-| Δ ✅ | `PUT /registros/:id/aprovador` · `POST`/`DELETE /registros/:id/colaboradores` | Só em `RASCUNHO`/`ABERTO`; em `EM_APROVACAO`, só o `GERENTE` troca o aprovador (RN-47, B17). Colaborador inexistente → 404 (B16)                                                                                                                                                |
-| ＋   | `GET /nc/:id/feed?cursor=&item=`                                              | Eventos da NC e dos filhos + comentários, em ordem cronológica, paginado; `item` filtra os eventos de um filho (Q25)                                                                                                                                                            |
-| ＋   | `POST /nc/:id/comentarios`                                                    | Comenta (ou responde, com `respostaAId`)                                                                                                                                                                                                                                        |
-| ＋   | `PATCH /comentarios/:id` · `DELETE /comentarios/:id`                          | RN-31 a RN-33                                                                                                                                                                                                                                                                   |
-| ＋   | `POST /nc/:id/mencoes/vistas`                                                 | Marca as menções à pessoa nesta NC como vistas (ao abrir o feed)                                                                                                                                                                                                                |
-| ＋   | `GET /registros/:id/anexos` · `POST /registros/:id/anexos`                    | Lista / envia (multipart)                                                                                                                                                                                                                                                       |
-| ＋   | `GET /anexos/:id` · `DELETE /anexos/:id`                                      | Baixa / remove (TRD §8.3)                                                                                                                                                                                                                                                       |
-| ＋   | `GET /registros/busca?q=`                                                     | Busca por código — alimenta o `#` do feed. Só itens publicados (RN-11). **A busca geral** (decisão (n) da B2) pede também o texto (o título da NC, a descrição dos filhos), o filtro `?tipo=` das pílulas e a contagem por tipo: o índice e a forma da resposta decididos na C4 |
+|      | Método e caminho                                                              | O que faz                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| ---- | ----------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ＋   | `GET /registros/:id/atribuicoes`                                              | Colaboradores e aprovador (painel de atribuições)                                                                                                                                                                                                                                                                                                                                                                             |
+| Δ ✅ | `PUT /registros/:id/aprovador` · `POST`/`DELETE /registros/:id/colaboradores` | Só em `RASCUNHO`/`ABERTO`; em `EM_APROVACAO`, só o `GERENTE` troca o aprovador (RN-47, B17). Colaborador inexistente → 404 (B16)                                                                                                                                                                                                                                                                                              |
+| ✅   | `GET /nc/:id/feed?cursor=&limit=&item=&tipo=`                                 | Eventos da NC e dos filhos + comentários raiz (com as respostas dentro), do mais novo ao mais antigo, paginado pelo `id`; `item` (a NC ou um filho) deixa só os eventos dele, sem comentário, e um item de fora da NC → 404 (Q25); `tipo` = `TUDO` · `COMENTARIOS` · `EVENTOS`. A linha é `{ tipo: "EVENTO", id, evento }` (o item do histórico) ou `{ tipo: "COMENTARIO", ...comentário, respostas }`. Quem tem `VISUALIZAR` |
+| ✅   | `POST /nc/:id/comentarios`                                                    | Comenta (ou responde, com `respostaAId`; a resposta de uma resposta vai para o raiz, RN-34). NC em `RASCUNHO` → 409 (spec D-4); sem `COMENTAR` → 403 (D-5); `respostaAId` de outra NC → 404. Não trava nem toca a NC (B19)                                                                                                                                                                                                    |
+| ✅   | `PATCH /comentarios/:id` · `DELETE /comentarios/:id`                          | RN-31 a RN-33: edita só o autor que ainda tem `COMENTAR`; exclui o autor que comenta ou o `GERENTE`; com resposta → 409 (o `RESTRICT`). Os dois travam o comentário (`FOR NO KEY UPDATE`) antes de ler                                                                                                                                                                                                                        |
+| ＋   | `POST /nc/:id/mencoes/vistas`                                                 | Marca as menções à pessoa nesta NC como vistas (ao abrir o feed)                                                                                                                                                                                                                                                                                                                                                              |
+| ＋   | `GET /registros/:id/anexos` · `POST /registros/:id/anexos`                    | Lista / envia (multipart)                                                                                                                                                                                                                                                                                                                                                                                                     |
+| ＋   | `GET /anexos/:id` · `DELETE /anexos/:id`                                      | Baixa / remove (TRD §8.3)                                                                                                                                                                                                                                                                                                                                                                                                     |
+| ＋   | `GET /registros/busca?q=`                                                     | Busca por código — alimenta o `#` do feed. Só itens publicados (RN-11). **A busca geral** (decisão (n) da B2) pede também o texto (o título da NC, a descrição dos filhos), o filtro `?tipo=` das pílulas e a contagem por tipo: o índice e a forma da resposta decididos na C4                                                                                                                                               |
 
 ### 6.6 Pendências, relatórios, sistema
 
@@ -776,3 +788,4 @@ Com Matthew, em 2026-09-24.
 | 2026-12-04 | v1.73 — B39 registrado (a coluna Setor da lista de NCs sai "—" para quem não é ADMIN; o conserto na C-3, 3.1)                                                                                                                    |
 | 2026-12-04 | v1.74 — B39 corrigido (C-3, 3.1): o `GET /nc` traz o setor e os responsáveis de cada NC                                                                                                                                          |
 | 2026-12-04 | v1.75 — C-3: o filtro `etapa` no SQL e o `emAndamento` no `GET /nc`; `GET /nc/contagens` e `GET /nc/contagens-por-etapa`; o `GET /pendencias` com o texto, o `atualizadoEm` e os responsáveis                                    |
+| 2026-12-04 | v1.76 — C-4, 4.2: M4 com o `conteudo` em JSON no lugar do `texto` com tokens, o `MencaoAnexo` e o `RESTRICT` da resposta; §6.5 com o feed, o `POST` e o `PATCH`/`DELETE` dos comentários feitos                                  |

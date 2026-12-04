@@ -96,14 +96,14 @@ encavalada entre 768 e 1023 px, consertada antes do merge (a tabela só a partir
 Skills: `spec-driven-development` (a spec primeiro), `planejador` (xhigh: migration e XSS), `security-and-hardening`,
 `source-driven-development` (Tiptap). **🧑?** o schema do JSON do Tiptap.
 
-| #   | Tarefa                                                                                                                                 | Pronto quando                                                                                  | Depende  | Tamanho |
-| --- | -------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | -------- | ------- |
-| 4.1 | A spec da C4 (o que é evento, o que é comentário, quem vê, o teto do campo) aprovada por Matthew                                       | `docs/specs/c4-feed.md` com os casos de teste                                                  | —        | S       |
-| 4.2 | Comentário em texto simples: a migration, `POST` e a listagem paginada, na NC e nos filhos                                             | Testes de API (permissão, 404 do tipo, paginação); a migration com o backup antes              | 4.1      | M       |
-| 4.3 | O painel Atividade na lateral da NC: o histórico do B7 e os comentários juntos, com o filtro Tudo · Comentários · Histórico e por item | Reaproveita `historicoNC`; teste da junção por data                                            | 4.2, 2.2 | M       |
-| 4.4 | O editor Tiptap, guardado como JSON, **validado no backend só com os nós permitidos**, nunca HTML                                      | Teste que manda um nó proibido e um `javascript:` e recebe 400; o link do B8 com a mesma regra | 4.2      | M       |
-| 4.5 | Menções (`@` pessoa, `#` item) e a pendência "Mencionado" na T-03                                                                      | Teste da pendência; a menção de quem não vê a NC é recusada                                    | 4.4      | M       |
-| 4.6 | A resposta em fio (o comentário com o pai)                                                                                             | Um nível só; teste                                                                             | 4.4      | S       |
+| #   | Tarefa                                                                                                                                  | Pronto quando                                                                                                     | Depende  | Tamanho |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- | -------- | ------- |
+| 4.1 | A spec da C4 (o que é evento, o que é comentário, quem vê, o teto do campo) aprovada por Matthew                                        | `docs/specs/c4-feed.md` com os casos de teste                                                                     | —        | S       |
+| 4.2 | ✅ Comentário em texto simples: a migration, `POST`, `PATCH`, `DELETE` e o feed paginado, **na NC** (Q25; o filho só filtra os eventos) | Testes de API (permissão, 404 do tipo, paginação, corridas); a migration sobe no deploy final, com o backup antes | 4.1      | M       |
+| 4.3 | O painel Atividade na lateral da NC: o histórico do B7 e os comentários juntos, com o filtro Tudo · Comentários · Histórico e por item  | Reaproveita `historicoNC`; teste da junção por data                                                               | 4.2, 2.2 | M       |
+| 4.4 | O editor Tiptap, guardado como JSON, **validado no backend só com os nós permitidos**, nunca HTML                                       | Teste que manda um nó proibido e um `javascript:` e recebe 400; o link do B8 com a mesma regra                    | 4.2      | M       |
+| 4.5 | Menções (`@` pessoa, `#` item) e a pendência "Mencionado" na T-03                                                                       | Teste da pendência; a menção de quem não vê a NC é recusada                                                       | 4.4      | M       |
+| 4.6 | A resposta em fio (o comentário com o pai)                                                                                              | Um nível só; teste                                                                                                | 4.4      | S       |
 
 ### Fase C-5: relatórios completos (T-08, depois do B5)
 
@@ -223,3 +223,4 @@ C-2 e C-3:
 | 2026-12-04 | v1.3 — a 10.1 e a 10.2 antecipadas para logo depois da C-3 (Matthew)                             |
 | 2026-12-04 | v1.4 — C-3 concluída (PR #23), com o checkpoint e a lista em cartão abaixo de 1024 px            |
 | 2026-12-04 | v1.5 — a 10.1 e a 10.2 feitas (o levantamento e a regra 9 do DESIGN.md); a 10.3 fica no fim      |
+| 2026-12-04 | v1.6 — a 4.2 feita (o plano em `docs/specs/c4-plano-4.2.md`), na NC só                           |
