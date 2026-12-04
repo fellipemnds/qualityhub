@@ -1,0 +1,27 @@
+import { describe, expect, it } from "vitest";
+import { podeNoPainel } from "./atribuicoes";
+
+describe("podeNoPainel (RN-18, RN-47)", () => {
+    it.each([
+        ["o editor, no rascunho", "RASCUNHO", ["EDITOR"], { responsaveis: true, aprovador: false }],
+        ["o aprovador, aberto", "ABERTO", ["APROVADOR"], { responsaveis: false, aprovador: true }],
+        ["o gerente, aberto", "ABERTO", ["GERENTE"], { responsaveis: true, aprovador: true }],
+        [
+            "o gerente, em aprovação: só troca o aprovador",
+            "EM_APROVACAO",
+            ["GERENTE"],
+            { responsaveis: false, aprovador: true },
+        ],
+        [
+            "o aprovador, em aprovação",
+            "EM_APROVACAO",
+            ["APROVADOR", "EDITOR"],
+            { responsaveis: false, aprovador: false },
+        ],
+        ["o gerente, fechado", "FECHADO", ["GERENTE"], { responsaveis: false, aprovador: false }],
+        ["o gerente, cancelado", "CANCELADO", ["GERENTE"], { responsaveis: false, aprovador: false }],
+        ["quem só vê", "ABERTO", ["VISUALIZADOR"], { responsaveis: false, aprovador: false }],
+    ] as const)("%s", (_quem, estado, papeis, esperado) => {
+        expect(podeNoPainel(estado, [...papeis])).toEqual(esperado);
+    });
+});

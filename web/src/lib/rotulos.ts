@@ -39,7 +39,8 @@ export const ROTULO = {
     disposicao: { ACEITO: "Aceito", CORRIGIDO: "Corrigido", ANULADO: "Anulado", EM_ANALISE: "Em análise" },
     metodo: { A3_SPS: "A3 (SPS)" },
     resultado: { EFICAZ: "Eficaz", PARCIALMENTE_EFICAZ: "Parcialmente eficaz", NAO_EFICAZ: "Não eficaz" },
-    funcao: { COLABORADOR: "Colaborador", APROVADOR: "Aprovador" },
+    // "Responsável" na tela (U1, ui-ux.md §10.2); o código e o banco seguem com "colaborador"
+    funcao: { COLABORADOR: "Responsável", APROVADOR: "Aprovador" },
     hipotese: { CAUSA_DIRETA: "Causa direta", FATOR_CONTRIBUINTE: "Fator contribuinte", SEM_RELACAO: "Sem relação" },
     // Na ordem da hierarquia do PRD
     papel: {

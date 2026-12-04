@@ -24,6 +24,7 @@ import { TelaDaConsulta } from "@/components/estado-da-tela";
 import { EtapaNC, IndicadoresDaNC } from "@/components/etapa-nc";
 import { Campo, CampoOrigem, Grupo, type Origem } from "@/components/formulario";
 import { ListaDoQueFalta } from "@/components/lista-do-que-falta";
+import { PainelAtribuicoes } from "@/components/painel-atribuicoes";
 import { SecaoAnexos } from "@/components/secao-anexos";
 import { Button } from "@/components/ui/button";
 import {
@@ -366,6 +367,7 @@ function PaginaDaNC({ nc }: { nc: NC }) {
                 )}
             </section>
 
+            <PainelAtribuicoes registroId={nc.id} estado={nc.estado} />
             <SecaoAnexos registroId={nc.id} edita={edita} />
 
             <DialogoMotivo pedido={motivo} aoFechar={() => setMotivo(null)} />

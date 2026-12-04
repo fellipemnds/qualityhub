@@ -14,6 +14,7 @@ describe("ROTULO (os enums na tela, ui-ux.md §4)", () => {
         expect(ROTULO.disposicao.EM_ANALISE).toBe("Em análise");
         expect(ROTULO.papel.ADMIN).toBe("Administrador");
         expect(ROTULO.tipo.ACAO_CORRETIVA).toBe("Ação Corretiva");
+        expect(ROTULO.funcao.COLABORADOR).toBe("Responsável");
     });
 });
 

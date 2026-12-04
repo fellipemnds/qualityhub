@@ -8,8 +8,8 @@ import {
     type CriarRascunhoNCBody,
     criarRascunhoNC,
     publicarNC,
-    useListarPessoas,
 } from "@/api/gerado";
+import { BuscaDePessoa, type Pessoa } from "@/components/busca-de-pessoa";
 import { CampoSetor } from "@/components/campo-setor";
 import { EstadoDaTela } from "@/components/estado-da-tela";
 import { Campo, CampoOrigem, Grupo, type Origem } from "@/components/formulario";
@@ -26,14 +26,11 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import type { Recusa } from "@/lib/acao";
 import { hojeEmSaoPaulo } from "@/lib/datas";
 import { faltaParaPublicar } from "@/lib/nova-nc";
 import { useEu } from "@/lib/sessao";
-
-type Pessoa = { id: string; nome: string; setor: { nome: string } };
 
 // T-05 Nova NC (ui-ux.md §7.6): os campos em três grupos, com a regra como ajuda fixa, e os responsáveis. O que falta
 // para publicar é conferido antes, na tela (faltaParaPublicar). O rascunho nasce numa chamada e os colaboradores entram
@@ -313,13 +310,6 @@ function Responsaveis({
     aoMudar: (lista: Pessoa[]) => void;
 }) {
     const eu = useEu();
-    const [busca, setBusca] = useState("");
-    const termo = busca.trim();
-    const pessoas = useListarPessoas({ busca: termo, limit: 8 }, { query: { enabled: termo.length > 0 } });
-    const fora = new Set([eu?.id, ...escolhidos.map((p) => p.id)]);
-    const resultados =
-        pessoas.data?.status === 200 ? pessoas.data.data.itensDaPagina.filter((p) => !fora.has(p.id)) : [];
-
     return (
         <div className="flex flex-col gap-3">
             <ul className="flex flex-wrap gap-2" aria-label="Responsáveis escolhidos">
@@ -345,42 +335,12 @@ function Responsaveis({
                     </li>
                 ))}
             </ul>
-            <div className="flex flex-col gap-2">
-                <Label htmlFor="busca-pessoa">Adicionar pessoa</Label>
-                <Input
-                    id="busca-pessoa"
-                    type="search"
-                    placeholder="Nome da pessoa"
-                    autoComplete="off"
-                    value={busca}
-                    onChange={(e) => setBusca(e.target.value)}
-                />
-            </div>
-            {termo && (
-                <ul className="flex flex-col rounded-lg border" aria-label="Pessoas encontradas">
-                    {pessoas.isPending ? (
-                        <li className="px-3 py-2 text-sm text-muted-foreground">Buscando…</li>
-                    ) : resultados.length === 0 ? (
-                        <li className="px-3 py-2 text-sm text-muted-foreground">Ninguém com “{termo}”.</li>
-                    ) : (
-                        resultados.map((pessoa) => (
-                            <li key={pessoa.id}>
-                                <button
-                                    type="button"
-                                    className="flex min-h-11 w-full items-center justify-between gap-2 px-3 text-left text-sm hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
-                                    onClick={() => {
-                                        aoMudar([...escolhidos, pessoa]);
-                                        setBusca("");
-                                    }}
-                                >
-                                    <span className="font-medium">{pessoa.nome}</span>
-                                    <span className="text-muted-foreground">{pessoa.setor.nome}</span>
-                                </button>
-                            </li>
-                        ))
-                    )}
-                </ul>
-            )}
+            <BuscaDePessoa
+                id="busca-pessoa"
+                rotulo="Adicionar pessoa"
+                fora={[eu?.id, ...escolhidos.map((p) => p.id)]}
+                aoEscolher={(pessoa) => aoMudar([...escolhidos, pessoa])}
+            />
         </div>
     );
 }
