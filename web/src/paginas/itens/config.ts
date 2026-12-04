@@ -115,7 +115,17 @@ export const CLASSIFICACAO: ConfigDoItem<Classificacao, AtualizarClassificacaoBo
     nome: "a classificação",
     caminho: "/classificacoes",
     campos: [
-        { id: "valor", rotulo: "Classificação", tipo: "opcao", opcoes: ROTULO.classificacao },
+        {
+            id: "valor",
+            rotulo: "Classificação",
+            tipo: "opcao",
+            opcoes: ROTULO.classificacao,
+            // ui-ux.md §7.9 (510:65828)
+            explicacoes: {
+                MAIOR: "Afeta o cliente, a segurança ou um requisito legal",
+                MENOR: "Desvio pontual, sem efeito no produto final",
+            },
+        },
         { id: "justificativa", rotulo: "Justificativa", ajuda: "Pelo menos 20 caracteres.", tipo: "texto-longo" },
     ],
     valores: (c) => ({ valor: c.valor ?? "", justificativa: c.justificativa ?? "" }),
@@ -286,7 +296,18 @@ export const VERIFICACAO: ConfigDoItem<Verificacao, AtualizarVerificacaoBody> = 
     nome: "a verificação",
     caminho: "/verificacoes",
     campos: [
-        { id: "resultado", rotulo: "Resultado", tipo: "opcao", opcoes: ROTULO.resultado },
+        {
+            id: "resultado",
+            rotulo: "Resultado",
+            tipo: "opcao",
+            opcoes: ROTULO.resultado,
+            // O efeito de cada um (ui-ux.md §7.11, 510:66857); o diálogo do Concluir repete, com os códigos
+            explicacoes: {
+                EFICAZ: "Nada mais acontece",
+                PARCIALMENTE_EFICAZ: "Cria uma nova ação corretiva em rascunho",
+                NAO_EFICAZ: "Reabre a investigação e a NC",
+            },
+        },
         { id: "conclusao", rotulo: "Conclusão", ajuda: "O que foi conferido e o que se viu.", tipo: "texto-longo" },
         { id: "verificadoEm", rotulo: "Verificada em", tipo: "data" },
     ],

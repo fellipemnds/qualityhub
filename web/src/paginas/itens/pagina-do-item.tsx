@@ -64,6 +64,7 @@ export function PaginaDoItem<Item extends ItemBase, Corpo>({
     aoLadoDoEstado,
     formulario,
     noGrupo,
+    sobre,
 }: {
     item: Item;
     config: ConfigDoItem<Item, Corpo>;
@@ -71,6 +72,8 @@ export function PaginaDoItem<Item extends ItemBase, Corpo>({
     // O que só o tipo tem dentro de um bloco, depois de um campo (a investigação no Plano; a área de arrastar na Execução)
     noGrupo?: Partial<Record<string, { depoisDe: string; conteudo: ReactNode }>>;
     aoLadoDoEstado?: ReactNode;
+    // O cartão de contexto no topo, no lugar do "Sobre a NC" (o "Sobre a ação" da verificação, 510:66857)
+    sobre?: ReactNode;
     formulario?: { titulo: string; render: (p: { edita: boolean; aoMudar: (corpo: Corpo) => void }) => ReactNode };
 }) {
     const eu = useEu();
@@ -270,7 +273,7 @@ export function PaginaDoItem<Item extends ItemBase, Corpo>({
                     </>
                 }
             >
-                {ncNaTela && <SobreANC nc={ncNaTela} />}
+                {sobre ?? (ncNaTela && <SobreANC nc={ncNaTela} />)}
                 {recusa && <ListaDoQueFalta status={recusa.status} corpo={recusa.corpo} rotulos={rotulos} />}
 
                 {item.estado === "ABERTO" && item.ultimoMotivoReprovacao && (
@@ -569,7 +572,13 @@ function CartoesDeOpcao({
     return (
         <fieldset className="flex flex-col gap-2">
             <legend className="mb-2 text-sm font-medium">{campo.rotulo}</legend>
-            <div className="grid gap-3 sm:grid-cols-2">
+            {/* Três opções (o resultado da verificação) lado a lado no computador; duas ou quatro, em pares */}
+            <div
+                className={cn(
+                    "grid gap-3 sm:grid-cols-2",
+                    Object.keys(campo.opcoes ?? {}).length === 3 && "lg:grid-cols-3",
+                )}
+            >
                 {Object.entries(campo.opcoes ?? {}).map(([chave, rotulo]) => (
                     <label
                         key={chave}
