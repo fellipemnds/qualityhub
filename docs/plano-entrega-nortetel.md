@@ -261,9 +261,10 @@ Congelamento: nenhuma migration; a partir das 15h, só consertos; deploy final �
   e C e o que a T20 a T23 deixaram, cada um com o que a equipe faz no lugar). Matthew revisa antes de entregar.
 - **T25 · Guias de uso por jornada (D1a)** (M; se faltar tempo, só o do ADMIN e o de registrar a NC). **Rascunho**
   (2026-12-04, madrugada, na nuvem): `docs/guias/`, três textos (convidar uma pessoa, registrar a NC, aprovar ou
-  reprovar), com os rótulos conferidos no código e o lugar das capturas marcado. **Falta (Matthew):** o formato
-  (página Ajuda, PDF ou vídeo; D1a), a revisão com a analista, as capturas e os dois guias restantes (A3, executar e
-  verificar).
+  reprovar), com os rótulos conferidos no código e o lugar das capturas marcado. **Em PDF** (2026-12-04, manhã;
+  formato decidido por Matthew): seis capturas no celular (390 px, pt-BR), tiradas por script que também confere os
+  botões citados, e os PDFs em `docs/guias/pdf/` (`docs/guias/gerar/pdf.mjs`). **Falta (Matthew):** a revisão com a
+  analista (depois dela, os PDFs se geram de novo) e os dois guias restantes (A3, executar e verificar).
 - **T26 · Deploy final** (S; **nunca se corta**): backup, deploy, zerar o banco se decidido, restauração,
   teste a frio, o ADMIN cria as pessoas.
 
