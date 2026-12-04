@@ -50,9 +50,10 @@ const VISOES: { valor: Visao; rotulo: string }[] = [
 
 const POR_PAGINA = 25;
 
-// As colunas do computador, as mesmas no cabeçalho e nas linhas
+// As colunas do computador, as mesmas no cabeçalho e nas linhas. Só a partir de 1024 px (lg): entre 768 e 1023 as 7 colunas
+// não cabem, e a etapa ficava por cima do "Com quem" (achado da C-10, 10.1); ali vale o cartão do celular
 const COLUNAS =
-    "md:grid md:grid-cols-[8.5rem_minmax(10rem,1fr)_8rem_minmax(0,15rem)_minmax(0,9rem)_5.5rem_6rem] md:gap-4";
+    "lg:grid lg:grid-cols-[8.5rem_minmax(10rem,1fr)_8rem_minmax(0,15rem)_minmax(0,9rem)_5.5rem_6rem] lg:gap-4";
 
 // T-04 Lista de NCs (ui-ux.md §7.2, decisão (f) da B2): as visões Todas, Minhas e Vencidas, a busca por código ou
 // título, as pílulas (Estado, Etapa, Setor e Mais filtros: origem, período e "sem aprovador"; 3.3) e o "Carregar
@@ -412,7 +413,7 @@ function PaginaDaLista({
                 }
                 return (
                     <>
-                        <ul className="flex flex-col gap-2 md:gap-0">
+                        <ul className="flex flex-col gap-2 lg:gap-0">
                             {data.itensDaPagina.map((nc) => (
                                 <LinhaDaNC key={nc.id} nc={nc} />
                             ))}
@@ -473,12 +474,12 @@ function LinhaDaNC({ nc }: { nc: NC }) {
             <Link
                 to={`/ncs/${nc.id}`}
                 className={cn(
-                    "block rounded-lg border bg-card px-3 py-3 hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring md:items-center md:rounded-none md:border-0 md:border-b md:bg-transparent",
+                    "block rounded-lg border bg-card px-3 py-3 hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring lg:items-center lg:rounded-none lg:border-0 lg:border-b lg:bg-transparent",
                     COLUNAS,
                 )}
             >
                 {/* Celular */}
-                <span className="flex flex-col gap-0.5 md:hidden">
+                <span className="flex flex-col gap-0.5 lg:hidden">
                     <span className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
                         <span className="truncate">
                             {codigo} · {setor}
@@ -493,18 +494,18 @@ function LinhaDaNC({ nc }: { nc: NC }) {
                     </span>
                 </span>
                 {/* Computador */}
-                <span className="hidden text-sm text-muted-foreground tabular-nums md:block">{codigo}</span>
-                <span className="hidden min-w-0 md:flex md:flex-col md:gap-0.5">
+                <span className="hidden text-sm text-muted-foreground tabular-nums lg:block">{codigo}</span>
+                <span className="hidden min-w-0 lg:flex lg:flex-col lg:gap-0.5">
                     <span className="truncate font-medium">{titulo}</span>
                     <IndicadoresDaNC indicadores={nc.indicadores} />
                 </span>
-                <span className="hidden md:block">
+                <span className="hidden lg:block">
                     <EstadoBadge estado={nc.estado} />
                 </span>
-                <span className="hidden min-w-0 md:block">
+                <span className="hidden min-w-0 lg:block">
                     <EtapaNC etapa={nc.etapa} />
                 </span>
-                <span className="hidden min-w-0 md:block">
+                <span className="hidden min-w-0 lg:block">
                     {nc.setor ? (
                         <span className="inline-block max-w-full truncate rounded-full bg-muted px-2 py-0.5 text-xs font-medium align-middle">
                             {setor}
@@ -513,10 +514,10 @@ function LinhaDaNC({ nc }: { nc: NC }) {
                         <span className="text-sm text-muted-foreground">—</span>
                     )}
                 </span>
-                <span className="hidden md:block">
+                <span className="hidden lg:block">
                     <ComQuem pessoas={nc.responsaveis} />
                 </span>
-                <span className="hidden text-sm tabular-nums md:block">{diaNaTela(nc.detectadoEm)}</span>
+                <span className="hidden text-sm tabular-nums lg:block">{diaNaTela(nc.detectadoEm)}</span>
             </Link>
         </li>
     );
