@@ -5,7 +5,7 @@ import { createBrowserRouter, Navigate, RouterProvider } from "react-router";
 import "./index.css";
 import { ExigirSessao } from "@/components/exigir-sessao";
 import { ExigirTela } from "@/components/exigir-tela";
-import { Casca } from "@/components/shell/casca";
+import { Casca, type HandleDaRota } from "@/components/shell/casca";
 import { seguirTemaDoAparelho } from "@/lib/tema";
 import { DefinirSenha } from "@/paginas/definir-senha";
 import { Eu } from "@/paginas/eu";
@@ -32,6 +32,9 @@ import { Pessoa } from "@/paginas/usuarios/pessoa";
 seguirTemaDoAparelho();
 
 const clienteDeConsultas = new QueryClient();
+
+// As telas com a lateral (T-06 e T-07) usam a largura do Figma; as outras, a coluna de leitura (Casca)
+const LARGA: HandleDaRota = { larga: true };
 
 const rotas = createBrowserRouter([
     // As telas logadas: a sessão primeiro (sem ela, a T-01), depois a casca (a doca e a barra) e, em cada tela, o papel
@@ -70,6 +73,7 @@ const rotas = createBrowserRouter([
             },
             {
                 path: "/ncs/:id",
+                handle: LARGA,
                 element: (
                     <ExigirTela tela="NCS">
                         <DetalheNC />
@@ -95,6 +99,7 @@ const rotas = createBrowserRouter([
                 ] as const
             ).map(([caminho, pagina]) => ({
                 path: `${caminho}/:id`,
+                handle: LARGA,
                 element: <ExigirTela tela="NCS">{pagina}</ExigirTela>,
             })),
             {

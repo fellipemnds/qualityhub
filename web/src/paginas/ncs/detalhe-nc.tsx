@@ -19,6 +19,7 @@ import {
 import { CampoSetor } from "@/components/campo-setor";
 import { AcoesNoCelular, CapaDoItem } from "@/components/capa-do-item";
 import { ChecklistFechamento } from "@/components/checklist-fechamento";
+import { ColunasDoItem } from "@/components/colunas-do-item";
 import { Confirmar, type PedidoDeConfirmacao } from "@/components/confirmar";
 import { DialogoMotivo, type PedidoDeMotivo } from "@/components/dialogo-motivo";
 import { TelaDaConsulta } from "@/components/estado-da-tela";
@@ -232,7 +233,7 @@ function PaginaDaNC({ nc }: { nc: NC }) {
     };
 
     return (
-        <article className="mx-auto flex max-w-4xl flex-col gap-6">
+        <article className="flex flex-col gap-6">
             <CapaDoItem
                 {...barra}
                 titulo={`${codigo} · ${nc.titulo?.trim() || "Sem título"}`}
@@ -246,130 +247,137 @@ function PaginaDaNC({ nc }: { nc: NC }) {
                 envolvidos={envolvidos}
             />
 
-            {recusa && <ListaDoQueFalta status={recusa.status} corpo={recusa.corpo} />}
+            <ColunasDoItem
+                lateral={
+                    <>
+                        <PainelAtribuicoes registroId={nc.id} estado={nc.estado} />
+                        <SecaoAnexos registroId={nc.id} edita={edita} />
+                    </>
+                }
+            >
+                {recusa && <ListaDoQueFalta status={recusa.status} corpo={recusa.corpo} />}
 
-            {nc.estado === "ABERTO" && nc.ultimoMotivoReprovacao && (
-                <div className="flex gap-3 rounded-lg border px-4 py-3 text-sm">
-                    <CircleAlert className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
-                    <p>
-                        <span className="font-semibold">O fechamento foi reprovado: </span>
-                        {nc.ultimoMotivoReprovacao}
-                    </p>
-                </div>
-            )}
+                {nc.estado === "ABERTO" && nc.ultimoMotivoReprovacao && (
+                    <div className="flex gap-3 rounded-lg border px-4 py-3 text-sm">
+                        <CircleAlert className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
+                        <p>
+                            <span className="font-semibold">O fechamento foi reprovado: </span>
+                            {nc.ultimoMotivoReprovacao}
+                        </p>
+                    </div>
+                )}
 
-            <section aria-labelledby="titulo-dados" className="rounded-xl border bg-card p-5 sm:p-6">
-                <h2 id="titulo-dados" className="text-lg font-semibold">
-                    Dados
-                </h2>
-                {edita ? (
-                    <form id={FORMULARIO} onSubmit={enviar} className="mt-6 flex flex-col gap-8" noValidate>
-                        <Grupo titulo="O que aconteceu">
-                            <Campo id="titulo" rotulo="Título" ajuda="Pelo menos 5 caracteres.">
-                                <Input
-                                    id="titulo"
-                                    maxLength={200}
-                                    value={campos.titulo}
-                                    onChange={(e) => mudar("titulo", e.target.value)}
-                                />
-                            </Campo>
-                            <Campo id="descricao" rotulo="Descrição" ajuda="Pelo menos 20 caracteres.">
-                                <Textarea
-                                    id="descricao"
-                                    rows={4}
-                                    value={campos.descricao}
-                                    onChange={(e) => mudar("descricao", e.target.value)}
-                                />
-                            </Campo>
-                            <div className="grid gap-5 sm:grid-cols-2">
-                                <Campo id="detectadoEm" rotulo="Detectada em">
+                <section aria-labelledby="titulo-dados" className="rounded-xl border bg-card p-5 sm:p-6">
+                    <h2 id="titulo-dados" className="text-lg font-semibold">
+                        Dados
+                    </h2>
+                    {edita ? (
+                        <form id={FORMULARIO} onSubmit={enviar} className="mt-6 flex flex-col gap-8" noValidate>
+                            <Grupo titulo="O que aconteceu">
+                                <Campo id="titulo" rotulo="Título" ajuda="Pelo menos 5 caracteres.">
                                     <Input
-                                        id="detectadoEm"
-                                        type="date"
-                                        max={hojeEmSaoPaulo()}
-                                        value={campos.detectadoEm}
-                                        onChange={(e) => mudar("detectadoEm", e.target.value)}
+                                        id="titulo"
+                                        maxLength={200}
+                                        value={campos.titulo}
+                                        onChange={(e) => mudar("titulo", e.target.value)}
                                     />
                                 </Campo>
-                                <CampoOrigem
-                                    valor={origem}
+                                <Campo id="descricao" rotulo="Descrição" ajuda="Pelo menos 20 caracteres.">
+                                    <Textarea
+                                        id="descricao"
+                                        rows={4}
+                                        value={campos.descricao}
+                                        onChange={(e) => mudar("descricao", e.target.value)}
+                                    />
+                                </Campo>
+                                <div className="grid gap-5 sm:grid-cols-2">
+                                    <Campo id="detectadoEm" rotulo="Detectada em">
+                                        <Input
+                                            id="detectadoEm"
+                                            type="date"
+                                            max={hojeEmSaoPaulo()}
+                                            value={campos.detectadoEm}
+                                            onChange={(e) => mudar("detectadoEm", e.target.value)}
+                                        />
+                                    </Campo>
+                                    <CampoOrigem
+                                        valor={origem}
+                                        aoMudar={(valor) => {
+                                            setOrigem(valor);
+                                            setSujo(true);
+                                        }}
+                                    />
+                                </div>
+                            </Grupo>
+                            <Grupo titulo="Onde">
+                                <CampoSetor
+                                    valor={setorId}
                                     aoMudar={(valor) => {
-                                        setOrigem(valor);
+                                        setSetorId(valor);
                                         setSujo(true);
                                     }}
                                 />
-                            </div>
-                        </Grupo>
-                        <Grupo titulo="Onde">
-                            <CampoSetor
-                                valor={setorId}
-                                aoMudar={(valor) => {
-                                    setSetorId(valor);
-                                    setSujo(true);
-                                }}
-                            />
-                            <Campo id="processoAfetado" rotulo="Processo afetado">
-                                <Input
-                                    id="processoAfetado"
-                                    maxLength={200}
-                                    value={campos.processoAfetado}
-                                    onChange={(e) => mudar("processoAfetado", e.target.value)}
-                                />
-                            </Campo>
-                            <Campo id="cliente" rotulo="Cliente (opcional)">
-                                <Input
-                                    id="cliente"
-                                    maxLength={200}
-                                    value={campos.cliente}
-                                    onChange={(e) => mudar("cliente", e.target.value)}
-                                />
-                            </Campo>
-                        </Grupo>
-                        <Grupo titulo="O que foi violado">
-                            <Campo id="requisitoViolado" rotulo="Requisito violado">
-                                <Input
-                                    id="requisitoViolado"
-                                    maxLength={200}
-                                    value={campos.requisitoViolado}
-                                    onChange={(e) => mudar("requisitoViolado", e.target.value)}
-                                />
-                            </Campo>
-                        </Grupo>
-                        {nc.estado === "ABERTO" && (
-                            <Grupo titulo="Envio para fechamento">
-                                <Campo
-                                    id="riscosRevisados"
-                                    rotulo="Riscos revisados"
-                                    ajuda="Preencha quando os itens estiverem resolvidos."
-                                >
-                                    <Textarea
-                                        id="riscosRevisados"
-                                        rows={3}
-                                        value={campos.riscosRevisados}
-                                        onChange={(e) => mudar("riscosRevisados", e.target.value)}
+                                <Campo id="processoAfetado" rotulo="Processo afetado">
+                                    <Input
+                                        id="processoAfetado"
+                                        maxLength={200}
+                                        value={campos.processoAfetado}
+                                        onChange={(e) => mudar("processoAfetado", e.target.value)}
                                     />
                                 </Campo>
-                                <Campo id="mudancasSGQ" rotulo="Mudanças no SGQ">
-                                    <Textarea
-                                        id="mudancasSGQ"
-                                        rows={3}
-                                        value={campos.mudancasSGQ}
-                                        onChange={(e) => mudar("mudancasSGQ", e.target.value)}
+                                <Campo id="cliente" rotulo="Cliente (opcional)">
+                                    <Input
+                                        id="cliente"
+                                        maxLength={200}
+                                        value={campos.cliente}
+                                        onChange={(e) => mudar("cliente", e.target.value)}
                                     />
                                 </Campo>
                             </Grupo>
-                        )}
-                    </form>
-                ) : (
-                    <DadosParaLer nc={nc} />
-                )}
-            </section>
+                            <Grupo titulo="O que foi violado">
+                                <Campo id="requisitoViolado" rotulo="Requisito violado">
+                                    <Input
+                                        id="requisitoViolado"
+                                        maxLength={200}
+                                        value={campos.requisitoViolado}
+                                        onChange={(e) => mudar("requisitoViolado", e.target.value)}
+                                    />
+                                </Campo>
+                            </Grupo>
+                            {nc.estado === "ABERTO" && (
+                                <Grupo titulo="Envio para fechamento">
+                                    <Campo
+                                        id="riscosRevisados"
+                                        rotulo="Riscos revisados"
+                                        ajuda="Preencha quando os itens estiverem resolvidos."
+                                    >
+                                        <Textarea
+                                            id="riscosRevisados"
+                                            rows={3}
+                                            value={campos.riscosRevisados}
+                                            onChange={(e) => mudar("riscosRevisados", e.target.value)}
+                                        />
+                                    </Campo>
+                                    <Campo id="mudancasSGQ" rotulo="Mudanças no SGQ">
+                                        <Textarea
+                                            id="mudancasSGQ"
+                                            rows={3}
+                                            value={campos.mudancasSGQ}
+                                            onChange={(e) => mudar("mudancasSGQ", e.target.value)}
+                                        />
+                                    </Campo>
+                                </Grupo>
+                            )}
+                        </form>
+                    ) : (
+                        <DadosParaLer nc={nc} />
+                    )}
+                </section>
 
-            {nc.estado === "ABERTO" && <ChecklistFechamento ncId={nc.id} />}
-            <ItensDaNC nc={nc} />
-            <PainelAtribuicoes registroId={nc.id} estado={nc.estado} />
-            <SecaoAnexos registroId={nc.id} edita={edita} />
-            <HistoricoNC ncId={nc.id} />
+                {nc.estado === "ABERTO" && <ChecklistFechamento ncId={nc.id} />}
+                <ItensDaNC nc={nc} />
+                <HistoricoNC ncId={nc.id} />
+            </ColunasDoItem>
             <AcoesNoCelular {...barra} />
 
             <DialogoMotivo pedido={motivo} aoFechar={() => setMotivo(null)} />

@@ -4,6 +4,7 @@ import { type FormEvent, type ReactNode, useState } from "react";
 import { useNavigate } from "react-router";
 import { useBuscarPorIdNC, useListarAtribuicoes, useOQueFalta } from "@/api/gerado";
 import { AcoesNoCelular, CapaDoItem } from "@/components/capa-do-item";
+import { ColunasDoItem } from "@/components/colunas-do-item";
 import { Confirmar, type PedidoDeConfirmacao } from "@/components/confirmar";
 import { DialogoEfeito, type PedidoDeEfeito } from "@/components/dialogo-efeito";
 import { DialogoMotivo, type PedidoDeMotivo } from "@/components/dialogo-motivo";
@@ -229,7 +230,7 @@ export function PaginaDoItem<Item extends ItemBase, Corpo>({
     };
 
     return (
-        <article className="mx-auto flex max-w-4xl flex-col gap-6">
+        <article className="flex flex-col gap-6">
             <CapaDoItem
                 {...barra}
                 caminho={{
@@ -248,99 +249,110 @@ export function PaginaDoItem<Item extends ItemBase, Corpo>({
                 envolvidos={envolvidos}
             />
 
-            {recusa && <ListaDoQueFalta status={recusa.status} corpo={recusa.corpo} rotulos={rotulos} />}
+            <ColunasDoItem
+                lateral={
+                    <>
+                        <PainelAtribuicoes
+                            registroId={item.id}
+                            estado={item.estado}
+                            comAprovador={config.decidir !== undefined}
+                        />
+                        <SecaoAnexos registroId={item.id} edita={edita} />
+                    </>
+                }
+            >
+                {recusa && <ListaDoQueFalta status={recusa.status} corpo={recusa.corpo} rotulos={rotulos} />}
 
-            {proxima && falta.length > 0 && (
-                <section
-                    aria-labelledby="titulo-o-que-falta"
-                    className="flex gap-3 rounded-lg border px-4 py-3 text-sm"
-                >
-                    <ListChecks className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
-                    <div>
-                        <h2 id="titulo-o-que-falta">Para {PARA[proxima]}, falta:</h2>
-                        <ul className="mt-1 list-disc pl-4 text-muted-foreground">
-                            {falta.map((f) => (
-                                <li key={f}>{f}</li>
-                            ))}
-                        </ul>
-                        {sujo && <p className="mt-1 text-muted-foreground">Pelo que está salvo.</p>}
-                    </div>
-                </section>
-            )}
-
-            {item.estado === "ABERTO" && item.ultimoMotivoReprovacao && (
-                <div className="flex gap-3 rounded-lg border px-4 py-3 text-sm">
-                    <CircleAlert className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
-                    <p>
-                        <span className="font-semibold">Reprovado: </span>
-                        {item.ultimoMotivoReprovacao}
-                    </p>
-                </div>
-            )}
-
-            <section aria-labelledby="titulo-dados" className="rounded-xl border bg-card p-5 sm:p-6">
-                <h2 id="titulo-dados" className="text-lg font-semibold">
-                    {formulario?.titulo ?? "Dados"}
-                </h2>
-                {formulario ? (
-                    <form id={FORMULARIO} onSubmit={enviar} className="mt-6 flex flex-col gap-8" noValidate>
-                        {formulario.render({
-                            edita,
-                            aoMudar: (corpo) => {
-                                setCorpoDoFormulario(corpo);
-                                setSujo(true);
-                                setSalvo(false);
-                            },
-                        })}
-                    </form>
-                ) : edita ? (
-                    <form id={FORMULARIO} onSubmit={enviar} className="mt-6 flex flex-col gap-8" noValidate>
-                        {grupos(config.campos).map(([grupo, campos]) => {
-                            const lista = campos.map((campo) =>
-                                editaveis.includes(campo.id) ? (
-                                    <CampoEditavel
-                                        key={campo.id}
-                                        campo={campo}
-                                        valor={valores[campo.id] ?? ""}
-                                        aoMudar={(v) => mudar(campo.id, v)}
-                                    />
-                                ) : (
-                                    <div key={campo.id} className="flex flex-col gap-1">
-                                        <p className="text-sm font-medium">{campo.rotulo}</p>
-                                        <p className="text-sm break-words whitespace-pre-line text-muted-foreground">
-                                            <TextoComLinks texto={naLeitura(campo, valores[campo.id] ?? "")} />
-                                        </p>
-                                    </div>
-                                ),
-                            );
-                            return grupo ? (
-                                <Grupo key={grupo} titulo={grupo}>
-                                    {lista}
-                                </Grupo>
-                            ) : (
-                                <div key="campos" className="flex flex-col gap-5">
-                                    {lista}
-                                </div>
-                            );
-                        })}
-                    </form>
-                ) : (
-                    <dl className="mt-4 grid gap-x-6 gap-y-4 sm:grid-cols-[12rem_minmax(0,1fr)]">
-                        {config.campos.map((campo) => (
-                            <div key={campo.id} className="contents">
-                                <dt className="text-sm text-muted-foreground">{campo.rotulo}</dt>
-                                <dd className="text-sm break-words whitespace-pre-line">
-                                    <TextoComLinks texto={naLeitura(campo, valores[campo.id] ?? "")} />
-                                </dd>
-                            </div>
-                        ))}
-                    </dl>
+                {proxima && falta.length > 0 && (
+                    <section
+                        aria-labelledby="titulo-o-que-falta"
+                        className="flex gap-3 rounded-lg border px-4 py-3 text-sm"
+                    >
+                        <ListChecks className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
+                        <div>
+                            <h2 id="titulo-o-que-falta">Para {PARA[proxima]}, falta:</h2>
+                            <ul className="mt-1 list-disc pl-4 text-muted-foreground">
+                                {falta.map((f) => (
+                                    <li key={f}>{f}</li>
+                                ))}
+                            </ul>
+                            {sujo && <p className="mt-1 text-muted-foreground">Pelo que está salvo.</p>}
+                        </div>
+                    </section>
                 )}
-            </section>
 
-            {extra}
-            <PainelAtribuicoes registroId={item.id} estado={item.estado} comAprovador={config.decidir !== undefined} />
-            <SecaoAnexos registroId={item.id} edita={edita} />
+                {item.estado === "ABERTO" && item.ultimoMotivoReprovacao && (
+                    <div className="flex gap-3 rounded-lg border px-4 py-3 text-sm">
+                        <CircleAlert className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
+                        <p>
+                            <span className="font-semibold">Reprovado: </span>
+                            {item.ultimoMotivoReprovacao}
+                        </p>
+                    </div>
+                )}
+
+                <section aria-labelledby="titulo-dados" className="rounded-xl border bg-card p-5 sm:p-6">
+                    <h2 id="titulo-dados" className="text-lg font-semibold">
+                        {formulario?.titulo ?? "Dados"}
+                    </h2>
+                    {formulario ? (
+                        <form id={FORMULARIO} onSubmit={enviar} className="mt-6 flex flex-col gap-8" noValidate>
+                            {formulario.render({
+                                edita,
+                                aoMudar: (corpo) => {
+                                    setCorpoDoFormulario(corpo);
+                                    setSujo(true);
+                                    setSalvo(false);
+                                },
+                            })}
+                        </form>
+                    ) : edita ? (
+                        <form id={FORMULARIO} onSubmit={enviar} className="mt-6 flex flex-col gap-8" noValidate>
+                            {grupos(config.campos).map(([grupo, campos]) => {
+                                const lista = campos.map((campo) =>
+                                    editaveis.includes(campo.id) ? (
+                                        <CampoEditavel
+                                            key={campo.id}
+                                            campo={campo}
+                                            valor={valores[campo.id] ?? ""}
+                                            aoMudar={(v) => mudar(campo.id, v)}
+                                        />
+                                    ) : (
+                                        <div key={campo.id} className="flex flex-col gap-1">
+                                            <p className="text-sm font-medium">{campo.rotulo}</p>
+                                            <p className="text-sm break-words whitespace-pre-line text-muted-foreground">
+                                                <TextoComLinks texto={naLeitura(campo, valores[campo.id] ?? "")} />
+                                            </p>
+                                        </div>
+                                    ),
+                                );
+                                return grupo ? (
+                                    <Grupo key={grupo} titulo={grupo}>
+                                        {lista}
+                                    </Grupo>
+                                ) : (
+                                    <div key="campos" className="flex flex-col gap-5">
+                                        {lista}
+                                    </div>
+                                );
+                            })}
+                        </form>
+                    ) : (
+                        <dl className="mt-4 grid gap-x-6 gap-y-4 sm:grid-cols-[12rem_minmax(0,1fr)]">
+                            {config.campos.map((campo) => (
+                                <div key={campo.id} className="contents">
+                                    <dt className="text-sm text-muted-foreground">{campo.rotulo}</dt>
+                                    <dd className="text-sm break-words whitespace-pre-line">
+                                        <TextoComLinks texto={naLeitura(campo, valores[campo.id] ?? "")} />
+                                    </dd>
+                                </div>
+                            ))}
+                        </dl>
+                    )}
+                </section>
+
+                {extra}
+            </ColunasDoItem>
             <AcoesNoCelular {...barra} />
 
             <DialogoMotivo pedido={motivo} aoFechar={() => setMotivo(null)} />
