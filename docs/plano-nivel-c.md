@@ -179,6 +179,10 @@ Skills: `frontend-ui-engineering`, `accessibility-engineering`, `/desenhar` (qua
 | 10.2 | As larguras de referência no `DESIGN.md`: onde cada grade muda (`md`, `lg`, `xl`) e o que sai primeiro da tabela | A regra escrita; a tela nova passa a ser conferida também a 1024 px                    | 10.1    | S       |
 | 10.3 | Os consertos, um item por tela, na ordem do uso (lista de NCs, NC, itens, Pendências, relatórios)                | Cada tela legível nas três larguras, conferida pela captura; os testes do front iguais | 10.2    | L       |
 
+Checkpoint C-10 (parcial): a 10.1 (`docs/c10/levantamento.md`, com as capturas) e a regra da 10.2 (a regra 9 do
+`DESIGN.md`) revistas e aprovadas por Matthew em 04/12; mescladas antes da C-4. A **10.3** (os consertos, a lista no
+fim do levantamento) continua no fim do nível C, numa branch própria.
+
 ## 3. A comparação com o Figma (2026-12-04)
 
 Feita a 1440 px com o usuário gerente, contra os frames 503:63847 (NC), 506:65287 (lista), 510:66145 (Contenção) e
@@ -218,3 +222,4 @@ C-2 e C-3:
 | 2026-12-04 | v1.2 — a C-10, a interface nas telas médias (768 a 1280 px), a pedido de Matthew                 |
 | 2026-12-04 | v1.3 — a 10.1 e a 10.2 antecipadas para logo depois da C-3 (Matthew)                             |
 | 2026-12-04 | v1.4 — C-3 concluída (PR #23), com o checkpoint e a lista em cartão abaixo de 1024 px            |
+| 2026-12-04 | v1.5 — a 10.1 e a 10.2 feitas (o levantamento e a regra 9 do DESIGN.md); a 10.3 fica no fim      |
