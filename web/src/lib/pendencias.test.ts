@@ -3,9 +3,15 @@ import {
     agruparPendencias,
     caminhoDaPendencia,
     fraseDoDia,
+    haQuanto,
+    nomesDasPessoas,
+    O_ITEM,
     type Pendencia,
+    quandoMudou,
+    rotuloDaPendencia,
     saudacao,
     textoDoPrazo,
+    textoEmDia,
     tiposEmDia,
 } from "./pendencias";
 
@@ -17,6 +23,9 @@ const pendencia = (tipo: Pendencia["tipo"], extra: Partial<Pendencia> = {}): Pen
     motivo: null,
     prazo: null,
     situacaoDoPrazo: null,
+    texto: "Trocar o fornecedor da junta de vedação da linha 3",
+    atualizadoEm: "2026-12-05T13:00:00.000Z",
+    responsaveis: [],
     ...extra,
 });
 
@@ -100,5 +109,83 @@ describe("caminhoDaPendencia", () => {
             registro: { id: ID, tipo: "NAO_CONFORMIDADE", codigo: "NC-1", estado: "ABERTO" },
         });
         expect(caminhoDaPendencia(nc)).toBe(`/ncs/${ID}`);
+    });
+});
+
+describe("rotuloDaPendencia", () => {
+    it("o código e o começo do texto do item; a classificação pelo rótulo do valor; o rascunho sem código", () => {
+        expect(rotuloDaPendencia(pendencia("EXECUTAR"))).toBe(
+            "AC-2026-0003 · Trocar o fornecedor da junta de vedação…",
+        );
+        expect(
+            rotuloDaPendencia(
+                pendencia("APROVAR", {
+                    registro: { id: ID, tipo: "CLASSIFICACAO", codigo: "CL-2026-0001", estado: "EM_APROVACAO" },
+                    texto: "MAIOR",
+                }),
+            ),
+        ).toBe("CL-2026-0001 · Maior");
+        expect(
+            rotuloDaPendencia(
+                pendencia("CONTINUAR_RASCUNHO", {
+                    registro: { id: ID, tipo: "NAO_CONFORMIDADE", codigo: null, estado: "RASCUNHO" },
+                    texto: "Rótulo ilegível",
+                }),
+            ),
+        ).toBe("Rascunho · Rótulo ilegível");
+        expect(
+            rotuloDaPendencia(
+                pendencia("VERIFICAR", {
+                    registro: { id: ID, tipo: "VERIFICACAO", codigo: "VE-2026-0001", estado: "ABERTO" },
+                    texto: "AC-2026-0003",
+                }),
+            ),
+        ).toBe("VE-2026-0001 · da AC-2026-0003");
+        expect(
+            rotuloDaPendencia(
+                pendencia("APROVAR", {
+                    registro: { id: ID, tipo: "INVESTIGACAO", codigo: "IV-2026-0007", estado: "EM_APROVACAO" },
+                    texto: "A junta resseca",
+                }),
+            ),
+        ).toBe("IV-2026-0007 · A junta resseca");
+        expect(O_ITEM.ACAO_CORRETIVA).toBe("a ação");
+    });
+});
+
+describe("haQuanto e quandoMudou (pelo dia de São Paulo)", () => {
+    it("hoje, há 1 dia, há n dias; o Aprovar diz Enviada, os outros, Atualizada", () => {
+        // 01h UTC do dia 6 ainda é o dia 5 em São Paulo
+        expect(haQuanto("2026-12-06T01:00:00.000Z", "2026-12-05")).toBe("hoje");
+        expect(haQuanto("2026-12-05T13:00:00.000Z", "2026-12-06")).toBe("há 1 dia");
+        expect(haQuanto("2026-12-01T13:00:00.000Z", "2026-12-06")).toBe("há 5 dias");
+        expect(quandoMudou(pendencia("APROVAR"), "2026-12-06")).toBe("Enviada há 1 dia");
+        expect(quandoMudou(pendencia("TRIAGEM"), "2026-12-05")).toBe("Atualizada hoje");
+    });
+});
+
+describe("nomesDasPessoas e textoEmDia", () => {
+    const pessoa = (id: string, nome: string) => ({ id, nome });
+
+    it("a pessoa vira Você e vem primeiro; até três nomes inteiros, depois 'e mais'", () => {
+        expect(nomesDasPessoas([], "eu")).toBe("");
+        expect(nomesDasPessoas([pessoa("eu", "Fulana")], "eu")).toBe("Você");
+        expect(nomesDasPessoas([pessoa("c", "Ciclano Reis"), pessoa("eu", "Fulana")], "eu")).toBe(
+            "Você e Ciclano Reis",
+        );
+        expect(nomesDasPessoas([pessoa("a", "Ana"), pessoa("b", "Bia"), pessoa("c", "Caio")], "eu")).toBe(
+            "Ana, Bia e Caio",
+        );
+        expect(
+            nomesDasPessoas([pessoa("a", "Ana"), pessoa("b", "Bia"), pessoa("c", "Caio"), pessoa("d", "Davi")], "eu"),
+        ).toBe("Ana, Bia e mais 2");
+    });
+
+    it("o rodapé lista até três tipos; com mais, os dois primeiros e quantos faltam", () => {
+        expect(textoEmDia(["Corrigir"])).toBe("Corrigir: em dia");
+        expect(textoEmDia(["Corrigir", "Verificar"])).toBe("Corrigir e Verificar: em dia");
+        expect(textoEmDia(["Corrigir", "Verificar", "Executar", "Rascunhos", "Triagem"])).toBe(
+            "Corrigir, Verificar e mais 3 tipos: em dia",
+        );
     });
 });

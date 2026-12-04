@@ -31,7 +31,8 @@ se o tempo apertar).
 ## 2. As fases, na ordem
 
 Tamanhos como no plano de implementação: S (1–2 arquivos), M (3–5), L (dividir). Cada tarefa termina com a `/verificar`
-(com a suíte completa e o diff-cover quando toca o backend) e, se tiver tela, conferida no navegador a 1280 e a 375 px.
+(com a suíte completa e o diff-cover quando toca o backend) e, se tiver tela, conferida no navegador a 1280 e a 375 px
+(e a 1024 px, depois da 10.2).
 
 ### Fase C-1: Q22, a regra de quem aprova (risco alto, primeiro)
 
@@ -79,7 +80,7 @@ Skills: `api-and-interface-design` (as mudanças no `GET /nc`), `figma-design-to
 
 | #   | Tarefa                                                                                                                                                                                                                               | Pronto quando                                                                                                      | Depende | Tamanho |
 | --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------ | ------- | ------- |
-| 3.1 | Os responsáveis no `GET /nc` (a coluna "Com quem", esquema §6.8) e o setor como pílula                                                                                                                                               | Teste de API; a coluna com avatares em 506:65287                                                                   | —       | M       |
+| 3.1 | Os responsáveis no `GET /nc` (a coluna "Com quem", esquema §6.8) e o setor como pílula; conserta o **B39** (o nome do setor vem no item)                                                                                             | Teste de API; a coluna com avatares em 506:65287                                                                   | —       | M       |
 | 3.2 | As contagens: "38 abertas ⚠ 3 com prazo vencido", as contagens das abas e o "Mostrando 6 de 38"                                                                                                                                      | Uma rota de contagem paginação-segura (a trava L4 do `app.test.ts` continua passando); teste                       | —       | M       |
 | 3.3 | Os filtros em pílulas (Estado, Etapa, Setor, Mais filtros: origem e período) no lugar da linha de hoje                                                                                                                               | Os quatro filtros do B4 continuam; estado, etapa, origem e período novos no `ncFiltrosListagemSchema` com teste    | 3.1     | M       |
 | 3.4 | Agrupar por etapa                                                                                                                                                                                                                    | O agrupamento não quebra a paginação por cursor (decidir: agrupar só a página carregada ou uma consulta por grupo) | 3.3     | M       |
@@ -156,6 +157,23 @@ Skills: `documentation-and-adrs`, `ci-cd-and-automation`, `security-and-hardenin
 | 9.4 | QH-3 (o código morto da auditoria), QH-7 (variáveis do CSS, Code Connect, foco), Redocly no CI | Cada um no seu item; o CI com o Redocly                    | —       | M       |
 | 9.5 | Homologação, PWA e "Andon" nos documentos                                                      | Decidir com Matthew o que ainda vale (o nome é provisório) | —       | S       |
 
+### Fase C-10: a interface nas telas médias (pedido de Matthew, 2026-12-04)
+
+As telas foram desenhadas e conferidas a 1440 px e a 375 px. Entre as duas (o notebook de 13", a janela dividida, o
+tablet deitado, de 768 a 1280 px), as colunas ficam achatadas: na T-04 a 1024 px, a etapa quebra em duas linhas e o
+título trunca cedo (visto na 3.1). O nome não é "D" porque o `plano-implementacao.md` §6 já chama a produção de Bloco D.
+
+**Ordem (Matthew, 2026-12-04):** a 10.1 e a 10.2 vêm **logo depois da C-3**, antes da C-4: as fases seguintes já nascem
+conferidas também a 1024 px, em vez de virarem retrabalho. A 10.3 (os consertos das telas que já existem) fica no fim.
+
+Skills: `frontend-ui-engineering`, `accessibility-engineering`, `/desenhar` (quando um caso pedir decisão de desenho).
+
+| #    | Tarefa                                                                                                           | Pronto quando                                                                          | Depende | Tamanho |
+| ---- | ---------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- | ------- | ------- |
+| 10.1 | O levantamento: captura de cada tela a 768, 1024 e 1280 px, com a lista do que achata, quebra ou some            | Uma tabela tela × largura × problema, com as capturas, revista com Matthew             | —       | M       |
+| 10.2 | As larguras de referência no `DESIGN.md`: onde cada grade muda (`md`, `lg`, `xl`) e o que sai primeiro da tabela | A regra escrita; a tela nova passa a ser conferida também a 1024 px                    | 10.1    | S       |
+| 10.3 | Os consertos, um item por tela, na ordem do uso (lista de NCs, NC, itens, Pendências, relatórios)                | Cada tela legível nas três larguras, conferida pela captura; os testes do front iguais | 10.2    | L       |
+
 ## 3. A comparação com o Figma (2026-12-04)
 
 Feita a 1440 px com o usuário gerente, contra os frames 503:63847 (NC), 506:65287 (lista), 510:66145 (Contenção) e
@@ -191,3 +209,6 @@ C-2 e C-3:
 | Data       | Mudança                                                                                          |
 | ---------- | ------------------------------------------------------------------------------------------------ |
 | 2026-12-04 | v1.0 — o nível C em nove fases depois do deploy, com a comparação com o Figma (Claude, a pedido) |
+| 2026-12-04 | v1.1 — o checkpoint da C-2 (a 2.8, a 2.9 e a 3.5) e o B39 na 3.1                                 |
+| 2026-12-04 | v1.2 — a C-10, a interface nas telas médias (768 a 1280 px), a pedido de Matthew                 |
+| 2026-12-04 | v1.3 — a 10.1 e a 10.2 antecipadas para logo depois da C-3 (Matthew)                             |

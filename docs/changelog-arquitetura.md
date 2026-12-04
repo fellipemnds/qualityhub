@@ -9,6 +9,19 @@ documento de arquitetura.
 
 ## Decisões já aplicadas
 
+### A etapa da NC também no SQL (C-3, 2026-12-04)
+
+O esquema §6.3 previa o filtro por etapa **em memória**, antes da
+paginação. Na C-3 ele passou para o banco (`ONDE_DA_ETAPA` no
+`nc.repository`), porque a lista pagina por cursor e o agrupar por etapa
+conta cada grupo (`GET /nc/contagens-por-etapa`): em memória, as duas
+coisas pediriam carregar todas as NCs a cada página. Custo aceito: a regra
+da etapa fica escrita duas vezes (o `calcularEtapa` em TypeScript e o
+`ONDE_DA_ETAPA` em Prisma). A trava é o `describe` "GET /nc?etapa: o filtro diz o mesmo que a etapa
+calculada" (`nc.routes.test.ts`), que monta uma NC em cada etapa e
+cobra que o filtro a encontre; quem mudar uma regra sem a outra vê o teste
+vermelho.
+
 ### Entrega à Nortetel em 07/12 (branches `entrega/<data>`, a partir de 2026-12-02)
 
 Contexto: o supervisor pediu o sistema completo em uso pela equipe na

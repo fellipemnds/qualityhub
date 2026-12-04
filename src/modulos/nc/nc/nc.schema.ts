@@ -52,19 +52,46 @@ export const ncFiltrosListagemSchema = z
         ate: diaDeCalendario().optional(),
         minhas: z.stringbool().optional(),
         classificacao: z.enum(ClassificacaoNC).optional(),
+        // A etapa calculada (fluxo-app.md §4), no banco pela mesma regra (ONDE_DA_ETAPA, com a trava no teste)
+        etapa: z.enum(EtapaNC).optional(),
         // Os filtros da T-04 (B4): a busca olha o título e o código; o vencido é a regra do indicador prazoVencido
         busca: z.string().trim().min(1).max(TEXTO_CURTO).optional(),
         setorId: z.coerce.number().int().positive().optional(),
         semAprovador: z.stringbool().optional(),
         vencido: z.stringbool().optional(),
+        // Publicada e ainda não terminada (Aberta ou Em aprovação): a coluna Suas NCs da T-03 (3.5)
+        emAndamento: z.stringbool().optional(),
     })
     .extend(paginacaoCursorSchema.shape);
+
+// As contagens da T-04 (3.2): os filtros da lista, menos a visão (minhas, vencido) e a paginação, que a resposta varia
+export const ncFiltrosContagemSchema = ncFiltrosListagemSchema.omit({
+    minhas: true,
+    vencido: true,
+    cursor: true,
+    limit: true,
+});
+
+// O agrupar por etapa (3.4): os filtros da lista com a visão, sem a paginação; uma contagem por etapa
+export const ncFiltrosContagemPorEtapaSchema = ncFiltrosListagemSchema.omit({ cursor: true, limit: true });
+
+export const ncContagensPorEtapaRespostaSchema = z.record(z.enum(EtapaNC), z.number().int());
+
+export const ncContagensRespostaSchema = z.object({
+    // As abas, com os filtros de agora: o "Mostrando X de Y" usa a da aba aberta
+    visoes: z.object({ todas: z.number().int(), minhas: z.number().int(), vencidas: z.number().int() }),
+    // A frase do topo, sem os filtros: "38 abertas · 3 com prazo vencido"
+    abertas: z.number().int(),
+    comPrazoVencido: z.number().int(),
+});
 
 export type NCBaseInput = z.infer<typeof ncBaseSchema>;
 export type NCRascunhoInput = z.infer<typeof ncRascunhoSchema>;
 export type NCPublicacaoInput = z.infer<typeof ncPublicacaoSchema>;
 export type NCFechamentoInput = z.infer<typeof ncFechamentoSchema>;
 export type NCFiltrosListagemInput = z.infer<typeof ncFiltrosListagemSchema>;
+export type NCFiltrosContagemInput = z.infer<typeof ncFiltrosContagemSchema>;
+export type NCFiltrosContagemPorEtapaInput = z.infer<typeof ncFiltrosContagemPorEtapaSchema>;
 
 export const ncRespostaSchema = z.object({
     id: z.uuid(),
@@ -96,7 +123,12 @@ const etapaEIndicadores = {
     }),
 };
 
-export const ncItemDaListaSchema = ncRespostaSchema.extend(etapaEIndicadores);
+// Na lista, também o setor com o nome (B39: só o ADMIN lista todos os setores) e os responsáveis, a coluna "Com quem"
+export const ncItemDaListaSchema = ncRespostaSchema.extend({
+    ...etapaEIndicadores,
+    setor: z.object({ id: z.number().int(), nome: z.string() }).nullable(),
+    responsaveis: z.array(z.object({ id: z.uuid(), nome: z.string() })),
+});
 
 const filhoBasico = {
     id: z.uuid(),

@@ -10,6 +10,7 @@ import {
     diaDaquiA,
     executarAcao,
     fecharNC,
+    investigacaoAberta,
     ncAbertaSemAprovador,
     ncProntaParaFechar,
     ncPublicada,
@@ -22,6 +23,7 @@ import { levarAcaoCorretivaAte } from "../../../testes/levar-ate/acao-corretiva.
 import { levarInvestigacaoAte } from "../../../testes/levar-ate/investigacao.js";
 import { levarNCAte } from "../../../testes/levar-ate/nc.js";
 import { levarVerificacaoAte } from "../../../testes/levar-ate/verificacao.js";
+import { EtapaNC } from "./calcular-etapa.js";
 
 const ID_INEXISTENTE = "00000000-0000-0000-0000-000000000000";
 
@@ -516,6 +518,22 @@ describe("GET /nc, os filtros da T-04 (B4)", () => {
         expect(codigos(await chamar(editor, "GET", "/api/nc?semAprovador=true", 200))).toEqual([outra.codigo]);
     });
 
+    it("em andamento: só as publicadas e ainda não terminadas, a regra do 'abertas' (a coluna Suas NCs da T-03)", async () => {
+        // Prepara: uma aberta, um rascunho e uma em aprovação (direto no banco: o filtro só olha o estado)
+        const { editor, nc } = await ncPublicada();
+        await chamar(editor, "POST", "/api/nc", 201, { titulo: "NC que fica em rascunho" });
+        const { id: pronta } = await ncAbertaSemAprovador(editor, "Rebarba na peça usinada");
+        await prisma.registro.update({ where: { id: pronta }, data: { estado: "EM_APROVACAO" } });
+
+        // Chama
+        const resposta = await chamar(editor, "GET", "/api/nc?emAndamento=true", 200);
+        const soAbertas = await chamar(editor, "GET", "/api/nc?emAndamento=true&estado=ABERTO", 200);
+
+        // Confere
+        expect(resposta.itensDaPagina.map((item: { id: string }) => item.id).sort()).toEqual([nc.id, pronta].sort());
+        expect(soAbertas.itensDaPagina.map((item: { id: string }) => item.id)).toEqual([nc.id]);
+    });
+
     it("vencido: a NC com uma ação em aberto de prazo passado, a mesma regra do indicador", async () => {
         // Prepara: a ação aberta, com o prazo de ontem; e uma NC sem ação
         const { editor, nc, acao } = await levarAcaoCorretivaAte("ABERTO");
@@ -555,6 +573,130 @@ describe("GET /nc, os filtros da T-04 (B4)", () => {
     });
 });
 
+describe("GET /nc/contagens", () => {
+    it("conta as três visões com os filtros da lista, e a frase do topo sem eles", async () => {
+        // Prepara: uma NC com ação vencida, uma aberta sem aprovador e um rascunho
+        const { editor, acao } = await levarAcaoCorretivaAte("ABERTO");
+        await prisma.acaoCorretiva.update({
+            where: { id: acao.id },
+            data: { prazo: new Date(`${diaDaquiA(-1)}T00:00:00.000Z`) },
+        });
+        await ncAbertaSemAprovador(editor, "Rebarba na peça usinada");
+        await chamar(editor, "POST", "/api/nc", 201, { titulo: "NC que fica em rascunho" });
+        const quantas = async (filtros: string) =>
+            (await chamar(editor, "GET", `/api/nc?${filtros}`, 200)).itensDaPagina.length;
+        const minhas = await quantas("minhas=true");
+        const minhasComBusca = await quantas("minhas=true&busca=rebarba");
+
+        // Chama
+        const todas = await chamar(editor, "GET", "/api/nc/contagens", 200);
+        const comBusca = await chamar(editor, "GET", "/api/nc/contagens?busca=rebarba", 200);
+
+        // Confere: as visões contam o mesmo que a lista; as abertas e as vencidas do topo não mudam com a busca
+        expect(todas).toEqual({ visoes: { todas: 3, minhas, vencidas: 1 }, abertas: 2, comPrazoVencido: 1 });
+        expect(comBusca).toEqual({
+            visoes: { todas: 1, minhas: minhasComBusca, vencidas: 0 },
+            abertas: 2,
+            comPrazoVencido: 1,
+        });
+    });
+
+    it("recusa quem não tem papel de leitura", async () => {
+        // Prepara
+        const { semPapel } = await perfisDeFora();
+
+        // Chama e confere
+        await chamar(semPapel, "GET", "/api/nc/contagens", 403);
+    });
+});
+
+describe("GET /nc/contagens-por-etapa", () => {
+    it("conta cada etapa com os filtros e a visão; a etapa filtrada zera as outras", async () => {
+        // Prepara: uma NC aguardando classificação e um rascunho
+        const { editor } = await ncPublicada();
+        await chamar(editor, "POST", "/api/nc", 201, { titulo: "NC que fica em rascunho" });
+        const zeradas = Object.fromEntries(Object.values(EtapaNC).map((etapa) => [etapa, 0]));
+
+        // Chama
+        const todas = await chamar(editor, "GET", "/api/nc/contagens-por-etapa", 200);
+        const soRascunho = await chamar(editor, "GET", "/api/nc/contagens-por-etapa?etapa=RASCUNHO", 200);
+        const vencidas = await chamar(editor, "GET", "/api/nc/contagens-por-etapa?vencido=true", 200);
+
+        // Confere
+        expect(todas).toEqual({ ...zeradas, RASCUNHO: 1, AGUARDANDO_CLASSIFICACAO: 1 });
+        expect(soRascunho).toEqual({ ...zeradas, RASCUNHO: 1 });
+        expect(vencidas).toEqual(zeradas);
+    });
+
+    it("recusa quem não tem papel de leitura", async () => {
+        // Prepara
+        const { semPapel } = await perfisDeFora();
+
+        // Chama e confere
+        await chamar(semPapel, "GET", "/api/nc/contagens-por-etapa", 403);
+    });
+});
+
+describe("GET /nc?etapa: o filtro diz o mesmo que a etapa calculada (3.3)", () => {
+    // A regra da etapa está em dois lugares: no calcularEtapa e, para o filtro, no banco. Esta conferência é a trava:
+    // para cada uma das nove etapas, o filtro devolve exatamente as NCs em que a lista calcula aquela etapa. E as
+    // etapas do cenário são as esperadas, para provar que ele chegou aonde devia
+    async function conferirFiltroDeEtapa(quem: Awaited<ReturnType<typeof loginComo>>, esperadas: string[]) {
+        const todas: { id: string; etapa: string }[] = (await chamar(quem, "GET", "/api/nc?limit=100", 200))
+            .itensDaPagina;
+        expect([...new Set(todas.map((nc) => nc.etapa))].sort()).toEqual([...esperadas].sort());
+        for (const etapa of Object.values(EtapaNC)) {
+            const filtradas = (await chamar(quem, "GET", `/api/nc?etapa=${etapa}&limit=100`, 200)).itensDaPagina;
+            expect(
+                filtradas.map((nc: { id: string }) => nc.id),
+                etapa,
+            ).toEqual(todas.filter((nc) => nc.etapa === etapa).map((nc) => nc.id));
+        }
+    }
+
+    it("o rascunho e a publicada sem classificação", async () => {
+        const { editor } = await ncPublicada();
+        await chamar(editor, "POST", "/api/nc", 201, { titulo: "NC que fica em rascunho" });
+
+        await conferirFiltroDeEtapa(editor, ["RASCUNHO", "AGUARDANDO_CLASSIFICACAO"]);
+    });
+
+    it("em investigação", async () => {
+        const cenario = await investigacaoAberta();
+        await classificarNC(cenario);
+
+        await conferirFiltroDeEtapa(cenario.editor, ["EM_INVESTIGACAO"]);
+    });
+
+    it("pronta, depois aguardando contenção", async () => {
+        const { editor, nc } = await ncProntaParaFechar();
+        await conferirFiltroDeEtapa(editor, ["PRONTA_PARA_FECHAMENTO"]);
+
+        const contencao = await chamar(editor, "POST", `/api/nc/${nc.id}/contencoes`, 201, {
+            descricao: "Separar as peças da linha 2 para inspeção.",
+        });
+        await chamar(editor, "POST", `/api/contencoes/${contencao.id}/publicar`, 200);
+        await conferirFiltroDeEtapa(editor, ["AGUARDANDO_CONTENCAO"]);
+    });
+
+    it("do envio à conclusão: aguardando aprovação, ação em execução, em verificação e concluída", async () => {
+        const cenario = await ncProntaParaFechar();
+        const { editor, aprovador, nc } = cenario;
+        await chamar(editor, "PATCH", `/api/nc/${nc.id}`, 200, CAMPOS_DO_ENVIO);
+        await chamar(editor, "POST", `/api/nc/${nc.id}/submeter`, 200);
+        await conferirFiltroDeEtapa(editor, ["AGUARDANDO_APROVACAO_FECHAMENTO"]);
+
+        await chamar(aprovador, "POST", `/api/nc/${nc.id}/decidir`, 200, { decisao: "APROVADO" });
+        await conferirFiltroDeEtapa(editor, ["FECHADA_ACAO_EM_EXECUCAO"]);
+
+        const { verificacao } = await executarAcao(cenario);
+        await conferirFiltroDeEtapa(editor, ["FECHADA_EM_VERIFICACAO"]);
+
+        await concluirVerificacao(cenario, verificacao.id, "EFICAZ");
+        await conferirFiltroDeEtapa(editor, ["CONCLUIDA"]);
+    });
+});
+
 describe("GET /nc", () => {
     it("filtra por estado", async () => {
         // Prepara (a NC do ncPublicada está ABERTA; a segunda fica em rascunho)
@@ -577,6 +719,37 @@ describe("GET /nc", () => {
 
         // Confere
         expect(resposta.itensDaPagina[0].detectadoEm).toBe("2026-09-10");
+    });
+
+    // A coluna "Com quem" da T-04 (506:65287): os responsáveis, sem o aprovador. E o nome do setor vem no item (B39):
+    // a lista não precisa pedir os setores, que só o ADMIN vê todos
+    it("traz o setor e os responsáveis de cada NC, sem o aprovador", async () => {
+        // Prepara
+        const { editor, nc } = await ncPublicada();
+
+        // Chama
+        const resposta = await chamar(editor, "GET", "/api/nc", 200);
+
+        // Confere
+        expect(resposta.itensDaPagina).toEqual([
+            expect.objectContaining({
+                id: nc.id,
+                setor: { id: editor.usuario.setorId, nome: "Qualidade" },
+                responsaveis: [{ id: editor.usuario.id, nome: editor.usuario.nome }],
+            }),
+        ]);
+    });
+
+    it("o setor desativado continua com o nome na lista (B39)", async () => {
+        // Prepara: desativado direto no banco; pela rota, o setor com pessoas ativas não se desativa (RN-44)
+        const { editor } = await ncPublicada();
+        await prisma.setor.update({ where: { id: editor.usuario.setorId }, data: { desativadoEm: new Date() } });
+
+        // Chama
+        const resposta = await chamar(editor, "GET", "/api/nc", 200);
+
+        // Confere
+        expect(resposta.itensDaPagina[0].setor).toEqual({ id: editor.usuario.setorId, nome: "Qualidade" });
     });
 });
 

@@ -2,7 +2,12 @@ import type { FastifyReply, FastifyRequest } from "fastify";
 import type { DecisaoInput } from "../../../compartilhado/registro/decidir.schema.js";
 import type { MotivoInput } from "../../../compartilhado/registro/motivo.schema.js";
 import type { PaginacaoCursorInput } from "../../../compartilhado/registro/paginacao-cursor.js";
-import type { NCFiltrosListagemInput, NCRascunhoInput } from "./nc.schema.js";
+import type {
+    NCFiltrosContagemInput,
+    NCFiltrosContagemPorEtapaInput,
+    NCFiltrosListagemInput,
+    NCRascunhoInput,
+} from "./nc.schema.js";
 import { ncService } from "./nc.service.js";
 
 export const ncController = {
@@ -119,5 +124,20 @@ export const ncController = {
         const ncListada = await ncService.listarNC(ator, filtros);
 
         return reply.status(200).send(ncListada);
+    },
+
+    async contarNC(request: FastifyRequest<{ Querystring: NCFiltrosContagemInput }>, reply: FastifyReply) {
+        const contagens = await ncService.contarNC(request.user, request.query);
+
+        return reply.status(200).send(contagens);
+    },
+
+    async contarPorEtapa(
+        request: FastifyRequest<{ Querystring: NCFiltrosContagemPorEtapaInput }>,
+        reply: FastifyReply,
+    ) {
+        const contagens = await ncService.contarPorEtapa(request.user, request.query);
+
+        return reply.status(200).send(contagens);
     },
 };

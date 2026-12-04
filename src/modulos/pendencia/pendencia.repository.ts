@@ -1,23 +1,30 @@
 import type { TipoRegistro } from "../../compartilhado/entidades/tipos-registro.js";
 import type { ClientePrisma } from "../../compartilhado/prisma/tipos.js";
 import type { Prisma } from "../../generated/prisma/client.js";
-import { INCLUIR_FILHOS } from "../nc/nc/nc.repository.js";
+import { INCLUIR_NA_LISTA, RESPONSAVEIS } from "../nc/nc/nc.repository.js";
 
 const NC = { select: { id: true, titulo: true, registro: { select: { codigo: true } } } } as const;
 
-// O item e a NC dele, por qualquer um dos seis tipos (a Verificação chega à NC pela ação corretiva), e o prazo de quem
-// tem um (a ação corretiva e a verificação)
+// O item e a NC dele, por qualquer um dos seis tipos (a Verificação chega à NC pela ação corretiva), o prazo de quem
+// tem um (a ação corretiva e a verificação), o texto principal de cada tipo e os responsáveis (a T-03, 3.5)
 export const COMO_ITEM = {
     id: true,
     tipo: true,
     codigo: true,
     estado: true,
+    atualizadoEm: true,
+    atribuicoes: RESPONSAVEIS,
     naoConformidade: NC,
-    contencao: { select: { naoConformidade: NC } },
-    classificacao: { select: { naoConformidade: NC } },
-    investigacao: { select: { naoConformidade: NC } },
-    acaoCorretiva: { select: { naoConformidade: NC, prazo: true } },
-    verificacao: { select: { prazo: true, acaoCorretiva: { select: { naoConformidade: NC } } } },
+    contencao: { select: { naoConformidade: NC, descricao: true } },
+    classificacao: { select: { naoConformidade: NC, valor: true } },
+    investigacao: { select: { naoConformidade: NC, realProblema: true } },
+    acaoCorretiva: { select: { naoConformidade: NC, prazo: true, descricao: true } },
+    verificacao: {
+        select: {
+            prazo: true,
+            acaoCorretiva: { select: { naoConformidade: NC, registro: { select: { codigo: true } } } },
+        },
+    },
 } satisfies Prisma.RegistroSelect;
 
 type RegistroLido = Prisma.RegistroGetPayload<{ select: typeof COMO_ITEM }>;
@@ -36,10 +43,24 @@ export function paraItem(r: RegistroLido) {
         throw new Error(`Item ${r.id} sem a linha do tipo ${r.tipo}`);
     }
 
+    // O texto principal do tipo (o mesmo do rotuloDoItem da tela): só um dos seis existe. A verificação não tem texto
+    // próprio: o dela é o código da ação de onde veio
+    const texto =
+        (r.tipo === "NAO_CONFORMIDADE" ? nc.titulo : null) ??
+        r.contencao?.descricao ??
+        r.classificacao?.valor ??
+        r.investigacao?.realProblema ??
+        r.acaoCorretiva?.descricao ??
+        r.verificacao?.acaoCorretiva.registro.codigo ??
+        null;
+
     return {
         registro: { id: r.id, tipo: r.tipo, codigo: r.codigo, estado: r.estado },
         nc: { id: nc.id, codigo: nc.registro.codigo, titulo: nc.titulo },
         prazo: r.acaoCorretiva?.prazo ?? r.verificacao?.prazo ?? null,
+        texto,
+        atualizadoEm: r.atualizadoEm,
+        responsaveis: r.atribuicoes.map((a) => a.usuario),
     };
 }
 
@@ -117,7 +138,7 @@ export const pendenciaRepository = {
     async ncsAbertasComFilhos(cliente: ClientePrisma, usuarioId: string) {
         return cliente.naoConformidade.findMany({
             where: { registro: { estado: "ABERTO", ...doColaborador(usuarioId) } },
-            include: INCLUIR_FILHOS,
+            include: INCLUIR_NA_LISTA,
             orderBy: { id: "asc" },
         });
     },

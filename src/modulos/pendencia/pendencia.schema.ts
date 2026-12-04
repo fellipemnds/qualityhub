@@ -32,6 +32,13 @@ export const pendenciaSchema = z.object({
     // Só na ação corretiva e na verificação: o dia do prazo e a situação dele no dia de hoje em São Paulo
     prazo: z.date().nullable(),
     situacaoDoPrazo: z.enum(SituacaoDoPrazo).nullable(),
+    // A T-03 (3.5): o texto principal do item (o título da NC, a descrição da ação; na classificação, o valor; na
+    // verificação, o código da ação), para a linha dizer do que se trata
+    texto: z.string().nullable(),
+    // Quando o item mudou pela última vez (o "Enviada há 1 dia" do Aprovar)
+    atualizadoEm: z.date(),
+    // Os responsáveis do item, no cartão do mais urgente
+    responsaveis: z.array(z.object({ id: z.uuid(), nome: z.string() })),
 });
 
 // A lista inteira, com teto (decisão de Matthew, 2026-12-04): as pendências de uma pessoa são poucas, e a tela agrupa

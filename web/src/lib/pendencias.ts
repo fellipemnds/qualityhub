@@ -1,6 +1,7 @@
 import type { BuscarEu200PapeisItem, ListarPendencias200ItensItem } from "@/api/gerado";
-import { diaNaTela } from "@/lib/datas";
+import { diaNaTela, hojeEmSaoPaulo } from "@/lib/datas";
 import { GRUPOS as ITENS } from "@/lib/itens-da-nc";
+import { rotuloDoItem } from "@/lib/rotulos";
 
 export type Pendencia = ListarPendencias200ItensItem;
 type TipoPendencia = Pendencia["tipo"];
@@ -90,4 +91,68 @@ export function caminhoDaPendencia(p: Pendencia): string {
     if (p.registro.tipo === "NAO_CONFORMIDADE") return `/ncs/${p.registro.id}`;
     const item = ITENS.find((i) => i.tipo === p.registro.tipo);
     return `${item?.caminho ?? "/ncs"}/${p.registro.id}`;
+}
+
+// O rótulo da linha (ui-ux.md §10.3): o código e o começo do texto do item, que a API manda pronto em "texto"
+export function rotuloDaPendencia(p: Pendencia): string {
+    const { tipo, codigo } = p.registro;
+    const texto = p.texto;
+    switch (tipo) {
+        case "NAO_CONFORMIDADE":
+            return rotuloDoItem({ tipo, codigo, titulo: texto });
+        case "CLASSIFICACAO":
+            return rotuloDoItem({ tipo, codigo, valor: texto === "MAIOR" || texto === "MENOR" ? texto : null });
+        case "CONTENCAO":
+        case "ACAO_CORRETIVA":
+            return rotuloDoItem({ tipo, codigo, descricao: texto });
+        case "INVESTIGACAO":
+            return rotuloDoItem({ tipo, codigo, realProblema: texto });
+        case "VERIFICACAO":
+            return rotuloDoItem({ tipo, codigo, codigoDaAcao: texto });
+    }
+}
+
+// O item com o artigo, para o botão do mais urgente ("Abrir a ação")
+export const O_ITEM: Record<Pendencia["registro"]["tipo"], string> = {
+    NAO_CONFORMIDADE: "a NC",
+    CLASSIFICACAO: "a classificação",
+    CONTENCAO: "a contenção",
+    INVESTIGACAO: "a investigação",
+    ACAO_CORRETIVA: "a ação",
+    VERIFICACAO: "a verificação",
+};
+
+// Há quanto tempo, em dias do calendário de São Paulo: "hoje", "há 1 dia", "há 3 dias"
+export function haQuanto(quando: string, hoje: string): string {
+    const dias = Math.round((Date.parse(hoje) - Date.parse(hojeEmSaoPaulo(new Date(quando)))) / UM_DIA_MS);
+    if (dias <= 0) return "hoje";
+    return dias === 1 ? "há 1 dia" : `há ${dias} dias`;
+}
+
+// O lado direito da linha sem prazo: quando o item chegou ("Enviada há 1 dia" no Aprovar; nos outros, a última
+// mudança, porque o item pode ter sido editado depois de chegar)
+export function quandoMudou(p: Pendencia, hoje: string): string {
+    return `${p.tipo === "APROVAR" ? "Enviada" : "Atualizada"} ${haQuanto(p.atualizadoEm, hoje)}`;
+}
+
+// As pessoas do item numa frase, a própria pessoa primeiro como "Você": "Você e Ciclano Reis", "Ana, Bia e mais 2"
+export function nomesDasPessoas(pessoas: { id: string; nome: string }[], euId: string | undefined): string {
+    const nomes = [...pessoas]
+        .sort((a, b) => Number(b.id === euId) - Number(a.id === euId))
+        .map((p) => (p.id === euId ? "Você" : p.nome));
+    if (nomes.length <= 3) {
+        return nomes.length <= 1 ? (nomes[0] ?? "") : `${nomes.slice(0, -1).join(", ")} e ${nomes.at(-1)}`;
+    }
+    return `${nomes.slice(0, 2).join(", ")} e mais ${nomes.length - 2}`;
+}
+
+// O rodapé das gavetas: "Corrigir e Verificar: em dia"; com muitos, "Corrigir, Verificar e mais 3 tipos: em dia"
+export function textoEmDia(nomes: string[]): string {
+    const lista =
+        nomes.length <= 3
+            ? nomes.length === 1
+                ? nomes[0]
+                : `${nomes.slice(0, -1).join(", ")} e ${nomes.at(-1)}`
+            : `${nomes.slice(0, 2).join(", ")} e mais ${nomes.length - 2} tipos`;
+    return `${lista}: em dia`;
 }
