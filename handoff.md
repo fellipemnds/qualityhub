@@ -403,7 +403,7 @@ com a coleção "Tema" (19 cores, 4 modos) e as páginas "Marca", "Fonte" e
 
 ## 6. Próximo passo
 
-**Agora (2026-12-04, noite, na nuvem):** na `entrega/2026-12-05-sabado` (PR #19): (1) a **T14** (`GET /pendencias`; a exceção da L4 no `app.test.ts` num commit próprio, já aprovada); (2) a T15, a T16 e as seguintes, pelo plano da entrega. Na nuvem, o Docker cai entre execuções: `(dockerd > /tmp/dockerd.log 2>&1 &)`.
+**Agora (2026-12-04, noite, na nuvem):** na `entrega/2026-12-05-sabado` (PR #19): a T14 feita (`72411c1`; a L4 não precisou de exceção: a resposta é `{ itens, cortada }`); próximo, a **T15** (Executar, Verificar, Submeter para fechamento e o prazo, no mesmo `src/modulos/pendencia/`), depois a T16 e as seguintes, pelo plano da entrega. Na nuvem, o Docker cai entre execuções: `(dockerd > /tmp/dockerd.log 2>&1 &)`.
 
 **Agora (2026-12-04, na nuvem):** o checkpoint da sexta foi feito por capturas (o plano da entrega, a linha do Checkpoint). Falta: o `/abrir-pr` do PR #18 e o **merge (de Matthew, pelo app)**; os itens do nível B que ainda valem (Matthew). Em seguida, o **sábado**: a `entrega/2026-12-05-sabado`, criada a partir da sexta enquanto o #18 não entra (o PR dela encolhe sozinho depois do merge), com a T14, a T15, a T16 em diante.
 
