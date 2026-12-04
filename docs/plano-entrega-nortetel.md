@@ -251,7 +251,10 @@ Congelamento: nenhuma migration; a partir das 15h, só consertos; deploy final �
   hipóteses, com a ação aprovada, executada e verificada, fechada e reaberta. Um conserto (`797cdbe`): a recusa de
   uma guarda não dizia quais itens faltavam (o código da ação do plano). **Falta (Matthew):** a §3, no celular de
   verdade e em produção, que a nuvem não alcança.
-- **T24 · Guia de operação e a lista "conhecido e não resolvido"** (S).
+- **T24 · Guia de operação e a lista "conhecido e não resolvido"** (S). **Feito** (2026-12-04, madrugada, na
+  nuvem): o `docs/guia-operacao.md` (para o ADMIN da Nortetel e Matthew: quem resolve o quê, o que fazer em cada
+  falha, o relato e a rotina; os comandos ficam no `SETUP.md` §14) e o `docs/conhecido-nao-resolvido.md` (os níveis B
+  e C e o que a T20 a T23 deixaram, cada um com o que a equipe faz no lugar). Matthew revisa antes de entregar.
 - **T25 · Guias de uso por jornada (D1a)** (M; se faltar tempo, só o do ADMIN e o de registrar a NC).
 - **T26 · Deploy final** (S; **nunca se corta**): backup, deploy, zerar o banco se decidido, restauração,
   teste a frio, o ADMIN cria as pessoas.
