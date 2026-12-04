@@ -217,7 +217,8 @@ Antes: Matthew manda o e-mail (com o corte) e faz o merge do PR #16.
   o backend o dá ao colaborador com papel de aprovador. O resultado ficou num seletor, sem as três colunas com o
   efeito de cada um (o diálogo explica). Conferido no navegador até o Não eficaz reabrir a investigação.
 - **Checkpoint (noite, PC de casa):** merge; `backup.sh agora`; **deploy 2**; Matthew roda as jornadas J1 a
-  J8 no celular, em produção, até "Concluída"; decide zerar o banco no domingo (pergunta 4).
+  J8 no celular, em produção, até "Concluída"; decide zerar o banco no domingo (pergunta 4). **O merge feito**
+  (2026-12-04, na nuvem, `f110f3f`, a pedido de Matthew); o backup, o deploy 2 e as jornadas esperam a VPS.
 
 ### Domingo 06/12 (`entrega/2026-12-06-domingo`): "A3, pendências e adoção"
 
