@@ -167,7 +167,11 @@ Antes: Matthew manda o e-mail (com o corte) e faz o merge do PR #16.
   clicados no navegador (falta um aprovador no banco de dev): a regra está nos testes, e a chamada é a mesma das
   outras.
 - **Checkpoint:** merge (sem deploy); criar, publicar, reprovar e cancelar uma NC no navegador; Matthew
-  decide os itens do B que ainda valem.
+  decide os itens do B que ainda valem. **Feito em parte** (2026-12-04, na nuvem): criar, publicar, enviar,
+  reprovar com motivo e cancelar com motivo, percorridos pelo Playwright com o editor e o aprovador de teste, em 9
+  capturas mandadas a Matthew (a Classificação e a Investigação fechadas pela API, como no `cenarios.ts`); tudo
+  respondeu como esperado. A passada de Matthew com as próprias mãos fica para o deploy; o merge e os itens do B,
+  com ele.
 
 ### Sábado 05/12 (`entrega/2026-12-05-sabado`): "tratar a NC até o fechamento"
 
