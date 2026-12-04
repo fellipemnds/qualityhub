@@ -24,6 +24,7 @@ import { TelaDaConsulta } from "@/components/estado-da-tela";
 import { EtapaNC, IndicadoresDaNC } from "@/components/etapa-nc";
 import { Campo, CampoOrigem, Grupo, type Origem } from "@/components/formulario";
 import { ListaDoQueFalta } from "@/components/lista-do-que-falta";
+import { SecaoAnexos } from "@/components/secao-anexos";
 import { Button } from "@/components/ui/button";
 import {
     DropdownMenu,
@@ -364,6 +365,8 @@ function PaginaDaNC({ nc }: { nc: NC }) {
                     <DadosParaLer nc={nc} />
                 )}
             </section>
+
+            <SecaoAnexos registroId={nc.id} edita={edita} />
 
             <DialogoMotivo pedido={motivo} aoFechar={() => setMotivo(null)} />
             <Confirmar pedido={confirmacao} aoFechar={() => setConfirmacao(null)} />
