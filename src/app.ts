@@ -18,6 +18,7 @@ import { AppError, MuitasTentativasError } from "./compartilhado/errors/errors.j
 import { prisma } from "./compartilhado/prisma/cliente.js";
 import { interfaceDaDocumentacao } from "./interface-documentacao.js";
 import { exigirMesmaOrigemNaEscrita } from "./middlewares/fetch-metadata.js";
+import { anexoRoutes } from "./modulos/anexo/anexo.routes.js";
 import { authRoutes } from "./modulos/auth/auth.routes.js";
 import { COOKIE_SESSAO } from "./modulos/auth/cookie-sessao.js";
 import { acaoCorretivaRoutes } from "./modulos/nc/acao-corretiva/acao-corretiva.routes.js";
@@ -114,6 +115,7 @@ app.register(
         api.register(investigacaoRoutes);
         api.register(acaoCorretivaRoutes);
         api.register(verificacaoRoutes);
+        api.register(anexoRoutes);
     },
     { prefix: "/api" },
 );

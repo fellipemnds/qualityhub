@@ -26,6 +26,10 @@ COPY --from=build /app/dist ./dist
 COPY prisma ./prisma
 COPY prisma7.config.ts ./
 
+# A pasta dos anexos (TRD §8.1), do usuário node: o volume do Docker, montado nela, nasce com o dono dela
+RUN mkdir /anexos && chown node:node /anexos
+ENV ANEXO_PASTA=/anexos
+
 # Nunca como root: se alguém tomar o app, não toma o contêiner
 USER node
 EXPOSE 3333

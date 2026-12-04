@@ -44,3 +44,6 @@ coverage/
 
 # O front compilado que o Caddy da produção entrega (deploy/compose.yaml)
 deploy/front/
+
+# Os anexos enviados em desenvolvimento (TRD §8.1)
+/anexos/

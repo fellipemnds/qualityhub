@@ -4874,6 +4874,93 @@ export type ListarVerificacoes4xx = {
   error?: unknown;
 };
 
+export type EnviarAnexoParams = {
+  /**
+   * @minLength 1
+   * @maxLength 200
+   */
+  nome: string;
+};
+
+export type EnviarAnexo201EnviadoPor = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  nome: string;
+};
+
+export type EnviarAnexo201 = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  registroId: string;
+  nomeOriginal: string;
+  tipoMime: string;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  tamanhoBytes: number;
+  enviadoEm: string;
+  enviadoPor: EnviarAnexo201EnviadoPor;
+};
+
+export type EnviarAnexo4xx = {
+  mensagem: string;
+  error?: unknown;
+};
+
+export type ListarAnexosParams = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  cursor?: string;
+  /**
+   * @maximum 100
+   * @exclusiveMinimum 0
+   */
+  limit?: number;
+};
+
+export type ListarAnexos200ItensDaPaginaItemEnviadoPor = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  nome: string;
+};
+
+export type ListarAnexos200ItensDaPaginaItem = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  registroId: string;
+  nomeOriginal: string;
+  tipoMime: string;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  tamanhoBytes: number;
+  enviadoEm: string;
+  enviadoPor: ListarAnexos200ItensDaPaginaItemEnviadoPor;
+};
+
+export type ListarAnexos200 = {
+  itensDaPagina: ListarAnexos200ItensDaPaginaItem[];
+  proximoCursor: string | null;
+};
+
+export type ListarAnexos4xx = {
+  mensagem: string;
+  error?: unknown;
+};
+
+export type BaixarAnexo4xx = {
+  mensagem: string;
+  error?: unknown;
+};
+
+export type RemoverAnexo4xx = {
+  mensagem: string;
+  error?: unknown;
+};
+
 export type HTTPStatusCode1xx = 100 | 101 | 102 | 103;
 export type HTTPStatusCode2xx = 200 | 201 | 202 | 203 | 204 | 205 | 206 | 207;
 export type HTTPStatusCode3xx = 300 | 301 | 302 | 303 | 304 | 305 | 307 | 308;
@@ -13626,3 +13713,461 @@ export function useListarVerificacoes<TData = Awaited<ReturnType<typeof listarVe
 
   return withQueryKey(query, queryOptions.queryKey);
 }
+
+
+
+
+
+
+
+export type enviarAnexoResponse201 = {
+  data: EnviarAnexo201
+  status: 201
+}
+
+export type enviarAnexoResponse4xx = {
+  data: EnviarAnexo4xx
+  status: HTTPStatusCode4xx
+}
+
+export type enviarAnexoResponseSuccess = (enviarAnexoResponse201) & {
+  headers: Headers;
+};
+export type enviarAnexoResponseError = (enviarAnexoResponse4xx) & {
+  headers: Headers;
+};
+
+export type enviarAnexoResponse = (enviarAnexoResponseSuccess | enviarAnexoResponseError)
+
+export const getEnviarAnexoUrl = (id: string,
+    params: EnviarAnexoParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/registros/${id}/anexos?${stringifiedParams}` : `/api/registros/${id}/anexos`
+}
+
+export const enviarAnexo = async (id: string,
+    params: EnviarAnexoParams, options?: RequestInit): Promise<enviarAnexoResponse> => {
+
+  const res = await fetch(getEnviarAnexoUrl(id,params),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: enviarAnexoResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as enviarAnexoResponse
+}
+
+
+
+
+
+export const getEnviarAnexoMutationKey = () => ['enviarAnexo'] as const;
+
+export const getEnviarAnexoMutationOptions = <TError = EnviarAnexo4xx,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof enviarAnexo>>, TError,EnviarAnexoMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof enviarAnexo>>, TError,EnviarAnexoMutationVariables, TContext> => {
+
+const mutationKey = getEnviarAnexoMutationKey();
+const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, fetch: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof enviarAnexo>>, EnviarAnexoMutationVariables> = (props) => {
+          const {id,params} = props ?? {};
+
+          return  enviarAnexo(id,params,fetchOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type EnviarAnexoMutationResult = NonNullable<Awaited<ReturnType<typeof enviarAnexo>>>
+
+    export type EnviarAnexoMutationError = EnviarAnexo4xx
+    export type EnviarAnexoMutationVariables = {id: string;params: EnviarAnexoParams}
+
+    export const useEnviarAnexo = <TError = EnviarAnexo4xx,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof enviarAnexo>>, TError,EnviarAnexoMutationVariables, TContext>, fetch?: RequestInit}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof enviarAnexo>>,
+        TError,
+        EnviarAnexoMutationVariables,
+        TContext
+      > => {
+      return useMutation(getEnviarAnexoMutationOptions(options), queryClient);
+    }
+
+export type listarAnexosResponse200 = {
+  data: ListarAnexos200
+  status: 200
+}
+
+export type listarAnexosResponse4xx = {
+  data: ListarAnexos4xx
+  status: HTTPStatusCode4xx
+}
+
+export type listarAnexosResponseSuccess = (listarAnexosResponse200) & {
+  headers: Headers;
+};
+export type listarAnexosResponseError = (listarAnexosResponse4xx) & {
+  headers: Headers;
+};
+
+export type listarAnexosResponse = (listarAnexosResponseSuccess | listarAnexosResponseError)
+
+export const getListarAnexosUrl = (id: string,
+    params?: ListarAnexosParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/registros/${id}/anexos?${stringifiedParams}` : `/api/registros/${id}/anexos`
+}
+
+export const listarAnexos = async (id: string,
+    params?: ListarAnexosParams, options?: RequestInit): Promise<listarAnexosResponse> => {
+
+  const res = await fetch(getListarAnexosUrl(id,params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: listarAnexosResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as listarAnexosResponse
+}
+
+
+
+
+
+export const getListarAnexosQueryKey = (id: string,
+    params?: ListarAnexosParams,) => {
+    return [
+    `/api/registros/${id}/anexos`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getListarAnexosQueryOptions = <TData = Awaited<ReturnType<typeof listarAnexos>>, TError = ListarAnexos4xx>(id: string,
+    params?: ListarAnexosParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listarAnexos>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListarAnexosQueryKey(id,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listarAnexos>>> = ({ signal }) => listarAnexos(id,params, { signal, ...fetchOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listarAnexos>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListarAnexosQueryResult = NonNullable<Awaited<ReturnType<typeof listarAnexos>>>
+export type ListarAnexosQueryError = ListarAnexos4xx
+
+
+export function useListarAnexos<TData = Awaited<ReturnType<typeof listarAnexos>>, TError = ListarAnexos4xx>(
+ id: string,
+    params: undefined |  ListarAnexosParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listarAnexos>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listarAnexos>>,
+          TError,
+          Awaited<ReturnType<typeof listarAnexos>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListarAnexos<TData = Awaited<ReturnType<typeof listarAnexos>>, TError = ListarAnexos4xx>(
+ id: string,
+    params?: ListarAnexosParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listarAnexos>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listarAnexos>>,
+          TError,
+          Awaited<ReturnType<typeof listarAnexos>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListarAnexos<TData = Awaited<ReturnType<typeof listarAnexos>>, TError = ListarAnexos4xx>(
+ id: string,
+    params?: ListarAnexosParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listarAnexos>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListarAnexos<TData = Awaited<ReturnType<typeof listarAnexos>>, TError = ListarAnexos4xx>(
+ id: string,
+    params?: ListarAnexosParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listarAnexos>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListarAnexosQueryOptions(id,params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export type baixarAnexoResponse200 = {
+  data: string
+  status: 200
+}
+
+export type baixarAnexoResponse4xx = {
+  data: BaixarAnexo4xx
+  status: HTTPStatusCode4xx
+}
+
+export type baixarAnexoResponseSuccess = (baixarAnexoResponse200) & {
+  headers: Headers;
+};
+export type baixarAnexoResponseError = (baixarAnexoResponse4xx) & {
+  headers: Headers;
+};
+
+export type baixarAnexoResponse = (baixarAnexoResponseSuccess | baixarAnexoResponseError)
+
+export const getBaixarAnexoUrl = (id: string,) => {
+
+
+
+
+  return `/api/anexos/${id}`
+}
+
+export const baixarAnexo = async (id: string, options?: RequestInit): Promise<baixarAnexoResponse> => {
+
+  const res = await fetch(getBaixarAnexoUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: baixarAnexoResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as baixarAnexoResponse
+}
+
+
+
+
+
+export const getBaixarAnexoQueryKey = (id: string,) => {
+    return [
+    `/api/anexos/${id}`
+    ] as const;
+    }
+
+
+export const getBaixarAnexoQueryOptions = <TData = Awaited<ReturnType<typeof baixarAnexo>>, TError = BaixarAnexo4xx>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof baixarAnexo>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getBaixarAnexoQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof baixarAnexo>>> = ({ signal }) => baixarAnexo(id, { signal, ...fetchOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof baixarAnexo>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type BaixarAnexoQueryResult = NonNullable<Awaited<ReturnType<typeof baixarAnexo>>>
+export type BaixarAnexoQueryError = BaixarAnexo4xx
+
+
+export function useBaixarAnexo<TData = Awaited<ReturnType<typeof baixarAnexo>>, TError = BaixarAnexo4xx>(
+ id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof baixarAnexo>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof baixarAnexo>>,
+          TError,
+          Awaited<ReturnType<typeof baixarAnexo>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useBaixarAnexo<TData = Awaited<ReturnType<typeof baixarAnexo>>, TError = BaixarAnexo4xx>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof baixarAnexo>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof baixarAnexo>>,
+          TError,
+          Awaited<ReturnType<typeof baixarAnexo>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useBaixarAnexo<TData = Awaited<ReturnType<typeof baixarAnexo>>, TError = BaixarAnexo4xx>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof baixarAnexo>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useBaixarAnexo<TData = Awaited<ReturnType<typeof baixarAnexo>>, TError = BaixarAnexo4xx>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof baixarAnexo>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getBaixarAnexoQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export type removerAnexoResponse204 = {
+  data: void
+  status: 204
+}
+
+export type removerAnexoResponse4xx = {
+  data: RemoverAnexo4xx
+  status: HTTPStatusCode4xx
+}
+
+export type removerAnexoResponseSuccess = (removerAnexoResponse204) & {
+  headers: Headers;
+};
+export type removerAnexoResponseError = (removerAnexoResponse4xx) & {
+  headers: Headers;
+};
+
+export type removerAnexoResponse = (removerAnexoResponseSuccess | removerAnexoResponseError)
+
+export const getRemoverAnexoUrl = (id: string,) => {
+
+
+
+
+  return `/api/anexos/${id}`
+}
+
+export const removerAnexo = async (id: string, options?: RequestInit): Promise<removerAnexoResponse> => {
+
+  const res = await fetch(getRemoverAnexoUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: removerAnexoResponse['data'] = body ? JSON.parse(body) : undefined
+  return { data, status: res.status, headers: res.headers } as removerAnexoResponse
+}
+
+
+
+
+
+export const getRemoverAnexoMutationKey = () => ['removerAnexo'] as const;
+
+export const getRemoverAnexoMutationOptions = <TError = RemoverAnexo4xx,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof removerAnexo>>, TError,RemoverAnexoMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof removerAnexo>>, TError,RemoverAnexoMutationVariables, TContext> => {
+
+const mutationKey = getRemoverAnexoMutationKey();
+const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, fetch: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof removerAnexo>>, RemoverAnexoMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  removerAnexo(id,fetchOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RemoverAnexoMutationResult = NonNullable<Awaited<ReturnType<typeof removerAnexo>>>
+
+    export type RemoverAnexoMutationError = RemoverAnexo4xx
+    export type RemoverAnexoMutationVariables = {id: string}
+
+    export const useRemoverAnexo = <TError = RemoverAnexo4xx,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof removerAnexo>>, TError,RemoverAnexoMutationVariables, TContext>, fetch?: RequestInit}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof removerAnexo>>,
+        TError,
+        RemoverAnexoMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRemoverAnexoMutationOptions(options), queryClient);
+    }

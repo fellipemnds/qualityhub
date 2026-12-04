@@ -1,4 +1,6 @@
+import { anexoRepository } from "../../modulos/anexo/anexo.repository.js";
 import { aprovacaoRepository } from "../aprovacao/aprovacao.repository.js";
+import { armazenamento } from "../armazenamento/armazenamento.js";
 import { atribuicaoRepository } from "../atribuicao/atribuicao.repository.js";
 import type { AcaoAuditada } from "../auditoria/acoes-auditadas.js";
 import { auditoriaRepository } from "../auditoria/auditoria.repository.js";
@@ -111,6 +113,9 @@ export const cicloVidaService = {
             throw new SemPermissaoError("Você não pode realizar esta ação pois você não está atribuido neste item.");
         }
 
+        // Os anexos do rascunho: as linhas saem em cascata com o registro, e os arquivos, logo abaixo (M3)
+        const chavesDosAnexos = await anexoRepository.chavesDoRegistro(tx, registroId);
+
         await registroRepository.excluir(tx, registroId, registro.estado);
 
         await auditoriaRepository.registrar(tx, {
@@ -121,6 +126,10 @@ export const cicloVidaService = {
             antes: registro,
             depois: undefined,
         });
+
+        // shortcut: apagados antes do commit de quem chama; se a transação falhar depois daqui (só o commit resta), o
+        // rascunho fica com anexos sem arquivo. Trocar por um "depois do commit" se isso aparecer na prática
+        await Promise.all(chavesDosAnexos.map((chave) => armazenamento.apagar(chave)));
 
         return registro;
     },
