@@ -2076,6 +2076,363 @@ export type ContarNCPorEtapa4xx = {
   error?: unknown;
 };
 
+export type ComentarNCBodyConteudoType = typeof ComentarNCBodyConteudoType[keyof typeof ComentarNCBodyConteudoType];
+
+
+export const ComentarNCBodyConteudoType = {
+  doc: 'doc',
+} as const;
+
+export type ComentarNCBodyConteudoContentItemType = typeof ComentarNCBodyConteudoContentItemType[keyof typeof ComentarNCBodyConteudoContentItemType];
+
+
+export const ComentarNCBodyConteudoContentItemType = {
+  paragraph: 'paragraph',
+} as const;
+
+export type ComentarNCBodyConteudoContentItemContentItemType = typeof ComentarNCBodyConteudoContentItemContentItemType[keyof typeof ComentarNCBodyConteudoContentItemContentItemType];
+
+
+export const ComentarNCBodyConteudoContentItemContentItemType = {
+  text: 'text',
+} as const;
+
+export type ComentarNCBodyConteudoContentItemContentItem = {
+  type: ComentarNCBodyConteudoContentItemContentItemType;
+  /**
+     * @minLength 1
+     * @maxLength 5000
+     */
+  text: string;
+};
+
+export type ComentarNCBodyConteudoContentItem = {
+  type: ComentarNCBodyConteudoContentItemType;
+  /** @maxItems 2000 */
+  content?: ComentarNCBodyConteudoContentItemContentItem[];
+};
+
+export type ComentarNCBodyConteudo = {
+  type: ComentarNCBodyConteudoType;
+  /**
+     * @minItems 1
+     * @maxItems 2000
+     */
+  content: ComentarNCBodyConteudoContentItem[];
+};
+
+export type ComentarNCBody = {
+  conteudo: ComentarNCBodyConteudo;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  respostaAId?: string;
+};
+
+export type ComentarNC201Autor = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  nome: string;
+};
+
+export type ComentarNC201ConteudoType = typeof ComentarNC201ConteudoType[keyof typeof ComentarNC201ConteudoType];
+
+
+export const ComentarNC201ConteudoType = {
+  doc: 'doc',
+} as const;
+
+export type ComentarNC201ConteudoContentItemType = typeof ComentarNC201ConteudoContentItemType[keyof typeof ComentarNC201ConteudoContentItemType];
+
+
+export const ComentarNC201ConteudoContentItemType = {
+  paragraph: 'paragraph',
+} as const;
+
+export type ComentarNC201ConteudoContentItemContentItemType = typeof ComentarNC201ConteudoContentItemContentItemType[keyof typeof ComentarNC201ConteudoContentItemContentItemType];
+
+
+export const ComentarNC201ConteudoContentItemContentItemType = {
+  text: 'text',
+} as const;
+
+export type ComentarNC201ConteudoContentItemContentItem = {
+  type: ComentarNC201ConteudoContentItemContentItemType;
+  /**
+     * @minLength 1
+     * @maxLength 5000
+     */
+  text: string;
+};
+
+export type ComentarNC201ConteudoContentItem = {
+  type: ComentarNC201ConteudoContentItemType;
+  /** @maxItems 2000 */
+  content?: ComentarNC201ConteudoContentItemContentItem[];
+};
+
+export type ComentarNC201Conteudo = {
+  type: ComentarNC201ConteudoType;
+  /**
+     * @minItems 1
+     * @maxItems 2000
+     */
+  content: ComentarNC201ConteudoContentItem[];
+};
+
+export type ComentarNC201 = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  naoConformidadeId: string;
+  autor: ComentarNC201Autor;
+  conteudo: ComentarNC201Conteudo;
+  respostaAId: string | null;
+  criadoEm: string;
+  editadoEm: string | null;
+};
+
+export type ComentarNC4xx = {
+  mensagem: string;
+  error?: unknown;
+};
+
+export type EditarComentarioBodyConteudoType = typeof EditarComentarioBodyConteudoType[keyof typeof EditarComentarioBodyConteudoType];
+
+
+export const EditarComentarioBodyConteudoType = {
+  doc: 'doc',
+} as const;
+
+export type EditarComentarioBodyConteudoContentItemType = typeof EditarComentarioBodyConteudoContentItemType[keyof typeof EditarComentarioBodyConteudoContentItemType];
+
+
+export const EditarComentarioBodyConteudoContentItemType = {
+  paragraph: 'paragraph',
+} as const;
+
+export type EditarComentarioBodyConteudoContentItemContentItemType = typeof EditarComentarioBodyConteudoContentItemContentItemType[keyof typeof EditarComentarioBodyConteudoContentItemContentItemType];
+
+
+export const EditarComentarioBodyConteudoContentItemContentItemType = {
+  text: 'text',
+} as const;
+
+export type EditarComentarioBodyConteudoContentItemContentItem = {
+  type: EditarComentarioBodyConteudoContentItemContentItemType;
+  /**
+     * @minLength 1
+     * @maxLength 5000
+     */
+  text: string;
+};
+
+export type EditarComentarioBodyConteudoContentItem = {
+  type: EditarComentarioBodyConteudoContentItemType;
+  /** @maxItems 2000 */
+  content?: EditarComentarioBodyConteudoContentItemContentItem[];
+};
+
+export type EditarComentarioBodyConteudo = {
+  type: EditarComentarioBodyConteudoType;
+  /**
+     * @minItems 1
+     * @maxItems 2000
+     */
+  content: EditarComentarioBodyConteudoContentItem[];
+};
+
+export type EditarComentarioBody = {
+  conteudo: EditarComentarioBodyConteudo;
+};
+
+export type EditarComentario200Autor = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  nome: string;
+};
+
+export type EditarComentario200ConteudoType = typeof EditarComentario200ConteudoType[keyof typeof EditarComentario200ConteudoType];
+
+
+export const EditarComentario200ConteudoType = {
+  doc: 'doc',
+} as const;
+
+export type EditarComentario200ConteudoContentItemType = typeof EditarComentario200ConteudoContentItemType[keyof typeof EditarComentario200ConteudoContentItemType];
+
+
+export const EditarComentario200ConteudoContentItemType = {
+  paragraph: 'paragraph',
+} as const;
+
+export type EditarComentario200ConteudoContentItemContentItemType = typeof EditarComentario200ConteudoContentItemContentItemType[keyof typeof EditarComentario200ConteudoContentItemContentItemType];
+
+
+export const EditarComentario200ConteudoContentItemContentItemType = {
+  text: 'text',
+} as const;
+
+export type EditarComentario200ConteudoContentItemContentItem = {
+  type: EditarComentario200ConteudoContentItemContentItemType;
+  /**
+     * @minLength 1
+     * @maxLength 5000
+     */
+  text: string;
+};
+
+export type EditarComentario200ConteudoContentItem = {
+  type: EditarComentario200ConteudoContentItemType;
+  /** @maxItems 2000 */
+  content?: EditarComentario200ConteudoContentItemContentItem[];
+};
+
+export type EditarComentario200Conteudo = {
+  type: EditarComentario200ConteudoType;
+  /**
+     * @minItems 1
+     * @maxItems 2000
+     */
+  content: EditarComentario200ConteudoContentItem[];
+};
+
+export type EditarComentario200 = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  naoConformidadeId: string;
+  autor: EditarComentario200Autor;
+  conteudo: EditarComentario200Conteudo;
+  respostaAId: string | null;
+  criadoEm: string;
+  editadoEm: string | null;
+};
+
+export type EditarComentario4xx = {
+  mensagem: string;
+  error?: unknown;
+};
+
+export type ExcluirComentario4xx = {
+  mensagem: string;
+  error?: unknown;
+};
+
+export type FeedNCParams = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  cursor?: string;
+  /**
+   * @maximum 100
+   * @exclusiveMinimum 0
+   */
+  limit?: number;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  item?: string;
+  tipo?: FeedNCTipo;
+};
+
+export type FeedNCTipo = typeof FeedNCTipo[keyof typeof FeedNCTipo];
+
+
+export const FeedNCTipo = {
+  TUDO: 'TUDO',
+  COMENTARIOS: 'COMENTARIOS',
+  EVENTOS: 'EVENTOS',
+} as const;
+
+export type FeedNC200ItensDaPaginaItem = {
+  tipo: 'EVENTO';
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  evento: {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  registradoEm: string;
+  acao: string;
+  tipo: 'NAO_CONFORMIDADE' | 'CLASSIFICACAO' | 'CONTENCAO' | 'INVESTIGACAO' | 'ACAO_CORRETIVA' | 'VERIFICACAO';
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  registroId: string;
+  /** @nullable */
+  codigo: string | null;
+  pessoa: string;
+};
+} | {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  naoConformidadeId: string;
+  autor: {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  nome: string;
+};
+  conteudo: {
+  type: 'doc';
+  /**
+     * @minItems 1
+     * @maxItems 2000
+     */
+  content: {
+  type: 'paragraph';
+  /** @maxItems 2000 */
+  content?: {
+  type: 'text';
+  /**
+     * @minLength 1
+     * @maxLength 5000
+     */
+  text: string;
+}[];
+}[];
+};
+  respostaAId: string | null;
+  criadoEm: string;
+  editadoEm: string | null;
+  tipo: 'COMENTARIO';
+  respostas: ({
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  naoConformidadeId: string;
+  autor: {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  nome: string;
+};
+  conteudo: {
+  type: 'doc';
+  /**
+     * @minItems 1
+     * @maxItems 2000
+     */
+  content: {
+  type: 'paragraph';
+  /** @maxItems 2000 */
+  content?: {
+  type: 'text';
+  /**
+     * @minLength 1
+     * @maxLength 5000
+     */
+  text: string;
+}[];
+}[];
+};
+  respostaAId: string | null;
+  criadoEm: string;
+  editadoEm: string | null;
+})[];
+};
+
+export type FeedNC200 = {
+  itensDaPagina: FeedNC200ItensDaPaginaItem[];
+  proximoCursor: string | null;
+};
+
+export type FeedNC4xx = {
+  mensagem: string;
+  error?: unknown;
+};
+
 export type ListarAtribuicoesParams = {
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   cursor?: string;
@@ -9301,6 +9658,425 @@ export function useContarNCPorEtapa<TData = Awaited<ReturnType<typeof contarNCPo
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getContarNCPorEtapaQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export type comentarNCResponse201 = {
+  data: ComentarNC201
+  status: 201
+}
+
+export type comentarNCResponse4xx = {
+  data: ComentarNC4xx
+  status: HTTPStatusCode4xx
+}
+
+export type comentarNCResponseSuccess = (comentarNCResponse201) & {
+  headers: Headers;
+};
+export type comentarNCResponseError = (comentarNCResponse4xx) & {
+  headers: Headers;
+};
+
+export type comentarNCResponse = (comentarNCResponseSuccess | comentarNCResponseError)
+
+export const getComentarNCUrl = (id: string,) => {
+
+
+
+
+  return `/api/nc/${id}/comentarios`
+}
+
+export const comentarNC = async (id: string,
+    comentarNCBody: ComentarNCBody, options?: RequestInit): Promise<comentarNCResponse> => {
+
+  const res = await fetch(getComentarNCUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(comentarNCBody)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: comentarNCResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as comentarNCResponse
+}
+
+
+
+
+
+export const getComentarNCMutationKey = () => ['comentarNC'] as const;
+
+export const getComentarNCMutationOptions = <TError = ComentarNC4xx,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof comentarNC>>, TError,ComentarNCMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof comentarNC>>, TError,ComentarNCMutationVariables, TContext> => {
+
+const mutationKey = getComentarNCMutationKey();
+const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, fetch: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof comentarNC>>, ComentarNCMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  comentarNC(id,data,fetchOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ComentarNCMutationResult = NonNullable<Awaited<ReturnType<typeof comentarNC>>>
+    export type ComentarNCMutationBody = ComentarNCBody
+    export type ComentarNCMutationError = ComentarNC4xx
+    export type ComentarNCMutationVariables = {id: string;data: ComentarNCBody}
+
+    export const useComentarNC = <TError = ComentarNC4xx,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof comentarNC>>, TError,ComentarNCMutationVariables, TContext>, fetch?: RequestInit}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof comentarNC>>,
+        TError,
+        ComentarNCMutationVariables,
+        TContext
+      > => {
+      return useMutation(getComentarNCMutationOptions(options), queryClient);
+    }
+
+export type editarComentarioResponse200 = {
+  data: EditarComentario200
+  status: 200
+}
+
+export type editarComentarioResponse4xx = {
+  data: EditarComentario4xx
+  status: HTTPStatusCode4xx
+}
+
+export type editarComentarioResponseSuccess = (editarComentarioResponse200) & {
+  headers: Headers;
+};
+export type editarComentarioResponseError = (editarComentarioResponse4xx) & {
+  headers: Headers;
+};
+
+export type editarComentarioResponse = (editarComentarioResponseSuccess | editarComentarioResponseError)
+
+export const getEditarComentarioUrl = (id: string,) => {
+
+
+
+
+  return `/api/comentarios/${id}`
+}
+
+export const editarComentario = async (id: string,
+    editarComentarioBody: EditarComentarioBody, options?: RequestInit): Promise<editarComentarioResponse> => {
+
+  const res = await fetch(getEditarComentarioUrl(id),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(editarComentarioBody)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: editarComentarioResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as editarComentarioResponse
+}
+
+
+
+
+
+export const getEditarComentarioMutationKey = () => ['editarComentario'] as const;
+
+export const getEditarComentarioMutationOptions = <TError = EditarComentario4xx,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof editarComentario>>, TError,EditarComentarioMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof editarComentario>>, TError,EditarComentarioMutationVariables, TContext> => {
+
+const mutationKey = getEditarComentarioMutationKey();
+const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, fetch: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof editarComentario>>, EditarComentarioMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  editarComentario(id,data,fetchOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type EditarComentarioMutationResult = NonNullable<Awaited<ReturnType<typeof editarComentario>>>
+    export type EditarComentarioMutationBody = EditarComentarioBody
+    export type EditarComentarioMutationError = EditarComentario4xx
+    export type EditarComentarioMutationVariables = {id: string;data: EditarComentarioBody}
+
+    export const useEditarComentario = <TError = EditarComentario4xx,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof editarComentario>>, TError,EditarComentarioMutationVariables, TContext>, fetch?: RequestInit}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof editarComentario>>,
+        TError,
+        EditarComentarioMutationVariables,
+        TContext
+      > => {
+      return useMutation(getEditarComentarioMutationOptions(options), queryClient);
+    }
+
+export type excluirComentarioResponse204 = {
+  data: void
+  status: 204
+}
+
+export type excluirComentarioResponse4xx = {
+  data: ExcluirComentario4xx
+  status: HTTPStatusCode4xx
+}
+
+export type excluirComentarioResponseSuccess = (excluirComentarioResponse204) & {
+  headers: Headers;
+};
+export type excluirComentarioResponseError = (excluirComentarioResponse4xx) & {
+  headers: Headers;
+};
+
+export type excluirComentarioResponse = (excluirComentarioResponseSuccess | excluirComentarioResponseError)
+
+export const getExcluirComentarioUrl = (id: string,) => {
+
+
+
+
+  return `/api/comentarios/${id}`
+}
+
+export const excluirComentario = async (id: string, options?: RequestInit): Promise<excluirComentarioResponse> => {
+
+  const res = await fetch(getExcluirComentarioUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: excluirComentarioResponse['data'] = body ? JSON.parse(body) : undefined
+  return { data, status: res.status, headers: res.headers } as excluirComentarioResponse
+}
+
+
+
+
+
+export const getExcluirComentarioMutationKey = () => ['excluirComentario'] as const;
+
+export const getExcluirComentarioMutationOptions = <TError = ExcluirComentario4xx,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof excluirComentario>>, TError,ExcluirComentarioMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof excluirComentario>>, TError,ExcluirComentarioMutationVariables, TContext> => {
+
+const mutationKey = getExcluirComentarioMutationKey();
+const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, fetch: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof excluirComentario>>, ExcluirComentarioMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  excluirComentario(id,fetchOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ExcluirComentarioMutationResult = NonNullable<Awaited<ReturnType<typeof excluirComentario>>>
+
+    export type ExcluirComentarioMutationError = ExcluirComentario4xx
+    export type ExcluirComentarioMutationVariables = {id: string}
+
+    export const useExcluirComentario = <TError = ExcluirComentario4xx,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof excluirComentario>>, TError,ExcluirComentarioMutationVariables, TContext>, fetch?: RequestInit}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof excluirComentario>>,
+        TError,
+        ExcluirComentarioMutationVariables,
+        TContext
+      > => {
+      return useMutation(getExcluirComentarioMutationOptions(options), queryClient);
+    }
+
+export type feedNCResponse200 = {
+  data: FeedNC200
+  status: 200
+}
+
+export type feedNCResponse4xx = {
+  data: FeedNC4xx
+  status: HTTPStatusCode4xx
+}
+
+export type feedNCResponseSuccess = (feedNCResponse200) & {
+  headers: Headers;
+};
+export type feedNCResponseError = (feedNCResponse4xx) & {
+  headers: Headers;
+};
+
+export type feedNCResponse = (feedNCResponseSuccess | feedNCResponseError)
+
+export const getFeedNCUrl = (id: string,
+    params?: FeedNCParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/nc/${id}/feed?${stringifiedParams}` : `/api/nc/${id}/feed`
+}
+
+export const feedNC = async (id: string,
+    params?: FeedNCParams, options?: RequestInit): Promise<feedNCResponse> => {
+
+  const res = await fetch(getFeedNCUrl(id,params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: feedNCResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as feedNCResponse
+}
+
+
+
+
+
+export const getFeedNCQueryKey = (id: string,
+    params?: FeedNCParams,) => {
+    return [
+    `/api/nc/${id}/feed`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getFeedNCQueryOptions = <TData = Awaited<ReturnType<typeof feedNC>>, TError = FeedNC4xx>(id: string,
+    params?: FeedNCParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof feedNC>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getFeedNCQueryKey(id,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof feedNC>>> = ({ signal }) => feedNC(id,params, { signal, ...fetchOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof feedNC>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type FeedNCQueryResult = NonNullable<Awaited<ReturnType<typeof feedNC>>>
+export type FeedNCQueryError = FeedNC4xx
+
+
+export function useFeedNC<TData = Awaited<ReturnType<typeof feedNC>>, TError = FeedNC4xx>(
+ id: string,
+    params: undefined |  FeedNCParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof feedNC>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof feedNC>>,
+          TError,
+          Awaited<ReturnType<typeof feedNC>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useFeedNC<TData = Awaited<ReturnType<typeof feedNC>>, TError = FeedNC4xx>(
+ id: string,
+    params?: FeedNCParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof feedNC>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof feedNC>>,
+          TError,
+          Awaited<ReturnType<typeof feedNC>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useFeedNC<TData = Awaited<ReturnType<typeof feedNC>>, TError = FeedNC4xx>(
+ id: string,
+    params?: FeedNCParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof feedNC>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useFeedNC<TData = Awaited<ReturnType<typeof feedNC>>, TError = FeedNC4xx>(
+ id: string,
+    params?: FeedNCParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof feedNC>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getFeedNCQueryOptions(id,params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
