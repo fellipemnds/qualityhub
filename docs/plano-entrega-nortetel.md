@@ -176,11 +176,13 @@ Antes: Matthew manda o e-mail (com o corte) e faz o merge do PR #16.
 
 ### Sábado 05/12 (`entrega/2026-12-05-sabado`): "tratar a NC até o fechamento"
 
-- **B1 · Anexos** (sem a M7). **Feito em parte** (2026-12-04, na nuvem; `f504374`, `fc9a600`, `3fd4ad7`): a M3, a
+- **B1 · Anexos** (sem a M7). **Feito** (2026-12-04, na nuvem; `f504374`, `fc9a600`, `3fd4ad7` e a restauração): a M3, a
   API (enviar com o arquivo cru, listar, baixar e remover; changelog, "Anexos: o arquivo cru no lugar do
   multipart"), o volume no Compose e no `Dockerfile` e a seção Anexos no detalhe da NC (câmera no celular, vários
-  arquivos, 3 novas tentativas). Conferida no navegador (1280 e 375 px). **Falta:** restaurar os anexos no
-  `restaurar.sh` e no `testar-restauracao.sh`, com ensaio, e a seção nas páginas dos filhos (vem com a T18). Fora:
+  arquivos, 3 novas tentativas). Conferida no navegador (1280 e 375 px). O backup: o `testar-restauracao.sh` confere
+  que todo anexo do banco tem o arquivo no backup, e o `restaurar.sh --substituir-producao` devolve os arquivos antes
+  do banco (`SETUP.md` §14.8); ensaiados na nuvem com a imagem real (o backup bom, a linha sem arquivo pega, o arquivo
+  perdido de volta com o dono do app). A seção nas páginas dos filhos vem com a T18. Fora:
   a limpeza de órfãos (nível C) e a foto HEIC do iPhone, não conferida num aparelho.
 
 - **T14 · `GET /pendencias`: Aprovar, Corrigir, Continuar rascunho, Triagem** (M). Matthew revisa as regras

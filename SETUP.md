@@ -863,13 +863,15 @@ O backup **antes** do `git pull` é o caminho de volta, se a versão nova tiver 
 
     ```bash
     docker compose stop app
-    docker compose run --rm backup restaurar.sh manual/<a pasta de antes do deploy> --substituir-producao
+    docker compose run --rm --user root -v anexos:/anexos-destino backup restaurar.sh manual/<a pasta de antes do deploy> --substituir-producao
     git checkout <o commit anterior>
     docker compose up -d --build
     ```
 
     O `restaurar.sh` recusa com o app ligado **ou subindo** (B38), pede que se digite `RESTAURAR` e faz um backup de
-    segurança antes de substituir. Para só conferir um backup, sem tocar na produção:
+    segurança antes de substituir. Os anexos voltam junto, antes do banco, por cima da pasta deles (nenhum arquivo é
+    apagado); o `--user root -v anexos:/anexos-destino` é o que deixa a pasta gravável, e sem ele o script para antes de
+    mexer em qualquer coisa. Para só conferir um backup, sem tocar na produção:
     `docker compose run --rm backup restaurar.sh` (restaura num banco novo, ao lado).
 
 ### 14.9 O dia a dia
@@ -888,4 +890,6 @@ o `curl` precisa do `-k`). Duas diferenças:
   os dois se misturam.
 - **O destino do backup:** sem um destino de verdade, o `.env.backup` do ensaio usa `RCLONE_CONFIG_DESTINO_TYPE=local`,
   que guarda **dentro** do contêiner do backup. Por isso, no ensaio, a restauração roda pelo `exec` (o contêiner que
-  existe), e não pelo `run --rm` (um contêiner novo, que não enxerga aquela pasta).
+  existe), e não pelo `run --rm` (um contêiner novo, que não enxerga aquela pasta). Com anexos no backup, o
+  `--substituir-producao` pelo `exec` para nos anexos (a pasta só se monta gravável no `run`): para ensaiá-lo, o destino
+  local vai num volume montado no serviço backup, como no ensaio de 04/12 na nuvem.
