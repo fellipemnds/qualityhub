@@ -1,3 +1,4 @@
+import { hojeEmSaoPaulo } from "../../compartilhado/datas/hoje-em-sao-paulo.js";
 import type { Ator } from "../../compartilhado/entidades/ator.js";
 import type { TipoRegistro } from "../../compartilhado/entidades/tipos-registro.js";
 import { SemPermissaoError } from "../../compartilhado/errors/errors.js";
@@ -5,8 +6,11 @@ import { temPapel } from "../../compartilhado/permissoes/pode-executar.js";
 import { prisma } from "../../compartilhado/prisma/cliente.js";
 import { portoesPorTipo } from "../../compartilhado/registro/portoes.js";
 import { telaInicial } from "../auth/tela-inicial.js";
+import { EtapaNC } from "../nc/nc/calcular-etapa.js";
+import { resumoDaNC } from "../nc/nc/resumo-da-nc.js";
 import { pendenciaRepository } from "./pendencia.repository.js";
 import type { TipoPendencia } from "./pendencia.schema.js";
+import { situacaoDoPrazo } from "./situacao-do-prazo.js";
 
 export const TETO_PENDENCIAS = 200;
 
@@ -27,7 +31,7 @@ export const pendenciaService = {
         }
 
         const leitura = TETO_PENDENCIAS + 1;
-        const [aprovar, abertos, rascunhos, triagem] = await Promise.all([
+        const [aprovar, abertos, rascunhos, triagem, executar, verificar, ncsAbertas] = await Promise.all([
             pendenciaRepository.aprovar(prisma, ator.id, leitura),
             pendenciaRepository.abertosComUltimaDecisao(prisma, ator.id),
             pendenciaRepository.rascunhos(prisma, ator.id, leitura),
@@ -35,7 +39,20 @@ export const pendenciaService = {
             temPapel(ator, "DEFINIR_APROVADOR")
                 ? pendenciaRepository.semAprovador(prisma, TIPOS_COM_APROVACAO, leitura)
                 : [],
+            pendenciaRepository.executar(prisma, ator.id, leitura),
+            pendenciaRepository.verificar(prisma, ator.id, leitura),
+            pendenciaRepository.ncsAbertasComFilhos(prisma, ator.id),
         ]);
+        const hoje = hojeEmSaoPaulo();
+
+        // Submeter para fechamento: a NC com a etapa "Pronta para fechamento", a mesma regra da lista de NCs (o grupo
+        // dos filhos da guarda, §4.3)
+        const prontas = ncsAbertas
+            .filter((nc) => resumoDaNC(nc, hoje).etapa === EtapaNC.PRONTA_PARA_FECHAMENTO)
+            .map((nc) => {
+                const { id, tipo, codigo, estado } = nc.registro;
+                return { registro: { id, tipo, codigo, estado }, nc: { id, codigo, titulo: nc.titulo }, prazo: null };
+            });
 
         // Corrigir: a última decisão do item é uma reprovação
         const corrigir = abertos
@@ -51,7 +68,10 @@ export const pendenciaService = {
             ...corrigir,
             ...comTipo("CONTINUAR_RASCUNHO", rascunhos),
             ...comTipo("TRIAGEM", triagem),
-        ];
+            ...comTipo("EXECUTAR", executar),
+            ...comTipo("VERIFICAR", verificar),
+            ...comTipo("SUBMETER_FECHAMENTO", prontas),
+        ].map((item) => ({ ...item, situacaoDoPrazo: situacaoDoPrazo(item.prazo, hoje) }));
 
         return { itens: itens.slice(0, TETO_PENDENCIAS), cortada: itens.length > TETO_PENDENCIAS };
     },

@@ -14070,7 +14070,10 @@
                               "APROVAR",
                               "CORRIGIR",
                               "CONTINUAR_RASCUNHO",
-                              "TRIAGEM"
+                              "TRIAGEM",
+                              "EXECUTAR",
+                              "VERIFICAR",
+                              "SUBMETER_FECHAMENTO"
                             ]
                           },
                           "registro": {
@@ -14150,13 +14153,41 @@
                               "string",
                               "null"
                             ]
+                          },
+                          "prazo": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "format": "date-time"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "situacaoDoPrazo": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "VENCIDO",
+                                  "VENCENDO",
+                                  "EM_DIA"
+                                ]
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
                           }
                         },
                         "required": [
                           "tipo",
                           "registro",
                           "nc",
-                          "motivo"
+                          "motivo",
+                          "prazo",
+                          "situacaoDoPrazo"
                         ],
                         "additionalProperties": false
                       }

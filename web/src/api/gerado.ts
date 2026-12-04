@@ -4969,6 +4969,9 @@ export const ListarPendencias200ItensItemTipo = {
   CORRIGIR: 'CORRIGIR',
   CONTINUAR_RASCUNHO: 'CONTINUAR_RASCUNHO',
   TRIAGEM: 'TRIAGEM',
+  EXECUTAR: 'EXECUTAR',
+  VERIFICAR: 'VERIFICAR',
+  SUBMETER_FECHAMENTO: 'SUBMETER_FECHAMENTO',
 } as const;
 
 export type ListarPendencias200ItensItemRegistroTipo = typeof ListarPendencias200ItensItemRegistroTipo[keyof typeof ListarPendencias200ItensItemRegistroTipo];
@@ -5012,12 +5015,23 @@ export type ListarPendencias200ItensItemNc = {
   titulo: string | null;
 };
 
+export type ListarPendencias200ItensItemSituacaoDoPrazo = typeof ListarPendencias200ItensItemSituacaoDoPrazo[keyof typeof ListarPendencias200ItensItemSituacaoDoPrazo] | null;
+
+
+export const ListarPendencias200ItensItemSituacaoDoPrazo = {
+  VENCIDO: 'VENCIDO',
+  VENCENDO: 'VENCENDO',
+  EM_DIA: 'EM_DIA',
+} as const;
+
 export type ListarPendencias200ItensItem = {
   tipo: ListarPendencias200ItensItemTipo;
   registro: ListarPendencias200ItensItemRegistro;
   nc: ListarPendencias200ItensItemNc;
   /** @nullable */
   motivo: string | null;
+  prazo: string | null;
+  situacaoDoPrazo: ListarPendencias200ItensItemSituacaoDoPrazo;
 };
 
 export type ListarPendencias200 = {

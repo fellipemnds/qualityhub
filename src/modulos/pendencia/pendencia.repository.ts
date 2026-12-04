@@ -1,10 +1,12 @@
 import type { TipoRegistro } from "../../compartilhado/entidades/tipos-registro.js";
 import type { ClientePrisma } from "../../compartilhado/prisma/tipos.js";
 import type { Prisma } from "../../generated/prisma/client.js";
+import { INCLUIR_FILHOS } from "../nc/nc/nc.repository.js";
 
 const NC = { select: { id: true, titulo: true, registro: { select: { codigo: true } } } } as const;
 
-// O item e a NC dele, por qualquer um dos seis tipos (a Verificação chega à NC pela ação corretiva)
+// O item e a NC dele, por qualquer um dos seis tipos (a Verificação chega à NC pela ação corretiva), e o prazo de quem
+// tem um (a ação corretiva e a verificação)
 const COMO_ITEM = {
     id: true,
     tipo: true,
@@ -14,8 +16,8 @@ const COMO_ITEM = {
     contencao: { select: { naoConformidade: NC } },
     classificacao: { select: { naoConformidade: NC } },
     investigacao: { select: { naoConformidade: NC } },
-    acaoCorretiva: { select: { naoConformidade: NC } },
-    verificacao: { select: { acaoCorretiva: { select: { naoConformidade: NC } } } },
+    acaoCorretiva: { select: { naoConformidade: NC, prazo: true } },
+    verificacao: { select: { prazo: true, acaoCorretiva: { select: { naoConformidade: NC } } } },
 } satisfies Prisma.RegistroSelect;
 
 type RegistroLido = Prisma.RegistroGetPayload<{ select: typeof COMO_ITEM }>;
@@ -37,6 +39,7 @@ export function paraItem(r: RegistroLido) {
     return {
         registro: { id: r.id, tipo: r.tipo, codigo: r.codigo, estado: r.estado },
         nc: { id: nc.id, codigo: nc.registro.codigo, titulo: nc.titulo },
+        prazo: r.acaoCorretiva?.prazo ?? r.verificacao?.prazo ?? null,
     };
 }
 
@@ -81,6 +84,42 @@ export const pendenciaRepository = {
             take: teto,
         });
         return registros.map(paraItem);
+    },
+
+    // A ação com o plano aprovado (a aprovação do portão PLANO, como no planoAprovado): falta executar
+    async executar(cliente: ClientePrisma, usuarioId: string, teto: number) {
+        const registros = await cliente.registro.findMany({
+            where: {
+                tipo: "ACAO_CORRETIVA",
+                estado: "ABERTO",
+                ...doColaborador(usuarioId),
+                aprovacoes: { some: { portao: "PLANO", decisao: "APROVADO" } },
+            },
+            select: COMO_ITEM,
+            orderBy: { id: "asc" },
+            take: teto,
+        });
+        return registros.map(paraItem);
+    },
+
+    async verificar(cliente: ClientePrisma, usuarioId: string, teto: number) {
+        const registros = await cliente.registro.findMany({
+            where: { tipo: "VERIFICACAO", estado: "ABERTO", ...doColaborador(usuarioId) },
+            select: COMO_ITEM,
+            orderBy: { id: "asc" },
+            take: teto,
+        });
+        return registros.map(paraItem);
+    },
+
+    // As NCs abertas da pessoa, com os filhos: o service fica com as prontas para fechamento (a etapa da lista de NCs).
+    // shortcut: lê todas as NCs abertas da pessoa, com os filhos; trocar por SQL se alguém colaborar em centenas
+    async ncsAbertasComFilhos(cliente: ClientePrisma, usuarioId: string) {
+        return cliente.naoConformidade.findMany({
+            where: { registro: { estado: "ABERTO", ...doColaborador(usuarioId) } },
+            include: INCLUIR_FILHOS,
+            orderBy: { id: "asc" },
+        });
     },
 
     // Publicados sem aprovador (RN-46), dos tipos que têm aprovação

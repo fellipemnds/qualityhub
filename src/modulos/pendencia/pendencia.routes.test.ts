@@ -1,13 +1,28 @@
 import { describe, expect, it } from "vitest";
 import { prisma } from "../../compartilhado/prisma/cliente.js";
-import { chamar, ncAbertaSemAprovador, ncPublicada, perfisDeFora } from "../../testes/cenarios.js";
+import {
+    chamar,
+    diaDaquiA,
+    executarAcao,
+    ncAbertaSemAprovador,
+    ncProntaParaFechar,
+    ncPublicada,
+    perfisDeFora,
+} from "../../testes/cenarios.js";
 import { loginComo } from "../../testes/fabricas.js";
 import { levarAcaoCorretivaAte } from "../../testes/levar-ate/acao-corretiva.js";
 import { levarVerificacaoAte } from "../../testes/levar-ate/verificacao.js";
 import { paraItem } from "./pendencia.repository.js";
 
 type Quem = Awaited<ReturnType<typeof loginComo>>;
-type Pendencia = { tipo: string; registro: { id: string; tipo: string }; nc: { id: string }; motivo: string | null };
+type Pendencia = {
+    tipo: string;
+    registro: { id: string; tipo: string };
+    nc: { id: string };
+    motivo: string | null;
+    prazo: string | null;
+    situacaoDoPrazo: string | null;
+};
 
 const pendencias = async (quem: Quem): Promise<{ itens: Pendencia[]; cortada: boolean }> =>
     chamar(quem, "GET", "/api/pendencias", 200);
@@ -52,6 +67,8 @@ describe("GET /pendencias", () => {
                     titulo: "Vazamento de óleo na linha 2",
                 },
                 motivo: null,
+                prazo: null,
+                situacaoDoPrazo: null,
             },
         ]);
         expect(cortada).toBe(false);
@@ -93,6 +110,18 @@ describe("GET /pendencias", () => {
         expect(resumo((await pendencias(editor)).itens)).not.toContain("CORRIGIR ACAO_CORRETIVA");
     });
 
+    it("o plano reprovado não é Executar, e a NC com a investigação aberta não é Submeter para fechamento", async () => {
+        // Prepara
+        const { editor, aprovador, acao } = await levarAcaoCorretivaAte("EM_APROVACAO");
+        await chamar(aprovador, "POST", `/api/acoes-corretivas/${acao.id}/decidir`, 200, {
+            decisao: "REPROVADO",
+            motivo: "O prazo é curto demais.",
+        });
+
+        // Chama e confere
+        expect(resumo((await pendencias(editor)).itens)).toEqual(["CORRIGIR ACAO_CORRETIVA"]);
+    });
+
     it("o rascunho de quem colabora aparece como Continuar rascunho; a NC dele é ela mesma", async () => {
         // Prepara
         const editor = await loginComo("editor");
@@ -108,6 +137,8 @@ describe("GET /pendencias", () => {
                 registro: { id: nc.id, tipo: "NAO_CONFORMIDADE", codigo: null, estado: "RASCUNHO" },
                 nc: { id: nc.id, codigo: null, titulo: "Rascunho de teste" },
                 motivo: null,
+                prazo: null,
+                situacaoDoPrazo: null,
             },
         ]);
         expect((await pendencias(await loginComo("qa"))).itens).toEqual([]);
@@ -166,6 +197,36 @@ describe("GET /pendencias", () => {
             "CORRIGIR CONTENCAO",
             "CONTINUAR_RASCUNHO NAO_CONFORMIDADE",
             "TRIAGEM NAO_CONFORMIDADE",
+        ]);
+    });
+
+    it("a ação com o plano aprovado é Executar, com o prazo; a NC pronta é Submeter para fechamento, por último", async () => {
+        // Prepara
+        const cenario = await ncProntaParaFechar();
+        const { editor, acao, nc } = cenario;
+
+        // Chama
+        const { itens } = await pendencias(editor);
+
+        // Confere: a ordem e o prazo (o do plano, daqui a 15 dias)
+        expect(resumo(itens)).toEqual(["EXECUTAR ACAO_CORRETIVA", "SUBMETER_FECHAMENTO NAO_CONFORMIDADE"]);
+        expect(itens[0]).toMatchObject({ registro: { id: acao.id }, nc: { id: nc.id }, situacaoDoPrazo: "EM_DIA" });
+        expect(itens[0]?.prazo).toBe(`${diaDaquiA(15)}T00:00:00.000Z`);
+        expect(itens[1]).toMatchObject({ registro: { id: nc.id }, prazo: null, situacaoDoPrazo: null });
+
+        // O prazo de ontem está vencido (direto no banco: o plano aprovado não se edita, B2)
+        await prisma.acaoCorretiva.update({
+            where: { id: acao.id },
+            data: { prazo: new Date(`${diaDaquiA(-1)}T00:00:00.000Z`) },
+        });
+        expect((await pendencias(editor)).itens[0]?.situacaoDoPrazo).toBe("VENCIDO");
+
+        // Executada, a ação sai; a verificação gerada é de quem aprovou a ação, colaborador dela, e entra como Verificar
+        const { verificacao } = await executarAcao(cenario);
+        expect(resumo((await pendencias(editor)).itens)).toEqual(["SUBMETER_FECHAMENTO NAO_CONFORMIDADE"]);
+        const verificar = (await pendencias(cenario.aprovador)).itens.filter((p) => p.tipo === "VERIFICAR");
+        expect(verificar).toMatchObject([
+            { registro: { id: verificacao.id, tipo: "VERIFICACAO" }, nc: { id: nc.id }, situacaoDoPrazo: "EM_DIA" },
         ]);
     });
 
