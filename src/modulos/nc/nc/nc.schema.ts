@@ -139,16 +139,14 @@ export const checklistFechamentoRespostaSchema = z.array(
     }),
 );
 
-// O histórico da NC (B7): uma linha por registro da auditoria da NC e dos filhos, do mais novo ao mais antigo. O código
-// é o de hoje (o rascunho não tem), e a pessoa vai pelo nome
-export const historicoNCRespostaSchema = z.array(
-    z.object({
-        id: z.uuid(),
-        registradoEm: z.date(),
-        acao: z.string(),
-        tipo: z.enum(TipoRegistro),
-        registroId: z.uuid(),
-        codigo: z.string().nullable(),
-        pessoa: z.string(),
-    }),
-);
+// Uma linha do histórico da NC (B7): um registro da auditoria da NC ou de um filho. O código é o de hoje (o rascunho
+// não tem), e a pessoa vai pelo nome. A rota devolve em páginas, do mais novo ao mais antigo
+export const historicoNCItemSchema = z.object({
+    id: z.uuid(),
+    registradoEm: z.date(),
+    acao: z.string(),
+    tipo: z.enum(TipoRegistro),
+    registroId: z.uuid(),
+    codigo: z.string().nullable(),
+    pessoa: z.string(),
+});

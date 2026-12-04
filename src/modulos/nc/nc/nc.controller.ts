@@ -1,6 +1,7 @@
 import type { FastifyReply, FastifyRequest } from "fastify";
 import type { DecisaoInput } from "../../../compartilhado/registro/decidir.schema.js";
 import type { MotivoInput } from "../../../compartilhado/registro/motivo.schema.js";
+import type { PaginacaoCursorInput } from "../../../compartilhado/registro/paginacao-cursor.js";
 import type { NCFiltrosListagemInput, NCRascunhoInput } from "./nc.schema.js";
 import { ncService } from "./nc.service.js";
 
@@ -87,8 +88,11 @@ export const ncController = {
         return reply.status(200).send(ncCancelada);
     },
 
-    async historicoNC(request: FastifyRequest<{ Params: { id: string } }>, reply: FastifyReply) {
-        const historico = await ncService.historicoNC(request.params.id, request.user);
+    async historicoNC(
+        request: FastifyRequest<{ Params: { id: string }; Querystring: PaginacaoCursorInput }>,
+        reply: FastifyReply,
+    ) {
+        const historico = await ncService.historicoNC(request.params.id, request.user, request.query);
 
         return reply.status(200).send(historico);
     },

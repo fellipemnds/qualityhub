@@ -1,4 +1,4 @@
-import type { HistoricoNC200Item } from "@/api/gerado";
+import type { HistoricoNC200ItensDaPaginaItem } from "@/api/gerado";
 import { GRUPOS } from "@/lib/itens-da-nc";
 import { ROTULO } from "@/lib/rotulos";
 
@@ -34,7 +34,7 @@ const QUANDO = new Intl.DateTimeFormat("pt-BR", {
 });
 
 // Uma linha do histórico: quando, quem fez o quê, e em qual item (com o endereço dele; a própria NC não tem)
-export function linhaDoHistorico(linha: HistoricoNC200Item) {
+export function linhaDoHistorico(linha: HistoricoNC200ItensDaPaginaItem) {
     const grupo = GRUPOS.find((g) => g.tipo === linha.tipo);
     return {
         quando: QUANDO.format(new Date(linha.registradoEm)),

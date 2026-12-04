@@ -14,7 +14,11 @@ import { buscarRegistroDoTipoOuFalhar } from "../../../compartilhado/registro/bu
 import { cicloVidaService } from "../../../compartilhado/registro/ciclo-vida.service.js";
 import type { DecisaoInput } from "../../../compartilhado/registro/decidir.schema.js";
 import { ESTADOS_EDITAVEIS } from "../../../compartilhado/registro/estados-editaveis.js";
-import { LIMITE_PADRAO_PAGINACAO, paginar } from "../../../compartilhado/registro/paginacao-cursor.js";
+import {
+    LIMITE_PADRAO_PAGINACAO,
+    type PaginacaoCursorInput,
+    paginar,
+} from "../../../compartilhado/registro/paginacao-cursor.js";
 import { registroRepository } from "../../../compartilhado/registro/registro.repository.js";
 import { conferirSetor } from "../../setor/conferir-setor.js";
 import { classificacaoRepository } from "../classificacao/classificacao.repository.js";
@@ -184,7 +188,7 @@ export const ncService = {
 
     // O que aconteceu na NC e nos filhos, pela auditoria (B7). Só os filhos que existem: o rascunho excluído some com o
     // registro, e a linha dele fica fora
-    async historicoNC(registroId: string, ator: Ator) {
+    async historicoNC(registroId: string, ator: Ator, pagina: PaginacaoCursorInput) {
         await buscarRegistroDoTipoOuFalhar(prisma, registroId, "NAO_CONFORMIDADE");
 
         if (!temPapel(ator, "VISUALIZAR")) {
@@ -203,9 +207,13 @@ export const ncService = {
             [nc.id, nc.registro.codigo],
             ...filhos.map((f): [string, string | null] => [f.id, f.registro.codigo]),
         ]);
-        const linhas = await auditoriaRepository.listarDosRegistros(prisma, [...codigos.keys()]);
+        const limit = pagina.limit ?? LIMITE_PADRAO_PAGINACAO;
+        const linhas = await auditoriaRepository.listarDosRegistros(prisma, [...codigos.keys()], {
+            cursor: pagina.cursor,
+            limit,
+        });
 
-        return linhas.map((linha) => ({
+        const historico = linhas.map((linha) => ({
             id: linha.id,
             registradoEm: linha.registradoEm,
             acao: linha.acao,
@@ -214,6 +222,7 @@ export const ncService = {
             codigo: codigos.get(linha.entidadeId) ?? null,
             pessoa: linha.usuario.nome,
         }));
+        return paginar(historico, limit);
     },
 
     // O colaborador desiste do envio: volta a ABERTO, sem decisão registrada (RN-48)

@@ -34,12 +34,12 @@ export const auditoriaRepository = {
     },
 
     // A trilha de vários registros juntos (o histórico da NC, B7), do mais novo ao mais antigo, com o nome de quem fez.
-    // shortcut: as 500 mais novas, sem paginação; paginar se uma NC passar disso
-    async listarDosRegistros(cliente: ClientePrisma, ids: string[]) {
+    // O id é uuid v7, em ordem de criação: serve de ordem e de cursor. Uma página com um item a mais, para o paginar()
+    async listarDosRegistros(cliente: ClientePrisma, ids: string[], pagina: { cursor?: string; limit: number }) {
         return cliente.auditoria.findMany({
-            where: { entidadeId: { in: ids } },
-            orderBy: [{ registradoEm: "desc" }, { id: "desc" }],
-            take: 500,
+            where: { entidadeId: { in: ids }, id: { lt: pagina.cursor } },
+            orderBy: { id: "desc" },
+            take: pagina.limit + 1,
             include: { usuario: { select: { nome: true } } },
         });
     },

@@ -328,9 +328,14 @@ describe("GET /nc/:id/historico", () => {
         await ncAbertaSemAprovador(editor, "Outra NC, que não entra no histórico");
 
         // Chama
-        const resposta = await chamar(editor, "GET", `/api/nc/${nc.id}/historico`, 200);
+        const { itensDaPagina: resposta, proximoCursor } = await chamar(
+            editor,
+            "GET",
+            `/api/nc/${nc.id}/historico`,
+            200,
+        );
 
-        // Confere: a contenção primeiro (a mais nova), sem código porque é rascunho; a NC desde o rascunho
+        // Confere: tudo numa página; a contenção primeiro (a mais nova), sem código porque é rascunho; a NC desde o rascunho
         expect(resposta[0]).toMatchObject({
             acao: "CRIAR_RASCUNHO",
             tipo: "CONTENCAO",
@@ -351,6 +356,29 @@ describe("GET /nc/:id/historico", () => {
             pessoa: gerente.usuario.nome,
         });
         expect(resposta).toHaveLength(daNC.length + 1);
+        expect(proximoCursor).toBeNull();
+    });
+
+    it("em páginas: o cursor continua de onde a anterior parou, sem repetir", async () => {
+        // Prepara: a NC tem quatro linhas (rascunho, edição, publicação e aprovador)
+        const { editor, nc } = await ncPublicada();
+
+        // Chama
+        const primeira = await chamar(editor, "GET", `/api/nc/${nc.id}/historico?limit=3`, 200);
+        const segunda = await chamar(
+            editor,
+            "GET",
+            `/api/nc/${nc.id}/historico?limit=3&cursor=${primeira.proximoCursor}`,
+            200,
+        );
+
+        // Confere
+        expect(primeira.itensDaPagina.map((l: { acao: string }) => l.acao)).toEqual([
+            "DEFINIR_APROVADOR",
+            "PUBLICAR",
+            "EDITAR",
+        ]);
+        expect(segunda).toMatchObject({ itensDaPagina: [{ acao: "CRIAR_RASCUNHO" }], proximoCursor: null });
     });
 
     it("recusa quem não tem papel de leitura", async () => {
