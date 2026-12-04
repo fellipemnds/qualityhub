@@ -95,7 +95,7 @@ const transicoes: {
             await chamar(aprovador, "POST", `/api/verificacoes/${verificacao.id}/concluir`, 200);
             return { id: verificacao.id, quem: aprovador };
         },
-        esperado: { entidade: "VERIFICACAO", acao: "CONCLUIR_VERIFICACAO", de: "ABERTO", para: "FECHADO" },
+        esperado: { entidade: "VERIFICACAO", acao: "CONCLUIR", de: "ABERTO", para: "FECHADO" },
     },
     {
         nome: "reabrir",
@@ -212,7 +212,7 @@ const transicoesSimultaneas: {
             });
             return { id: verificacao.id, quem: aprovador, url: `/api/verificacoes/${verificacao.id}/concluir` };
         },
-        acao: "CONCLUIR_VERIFICACAO",
+        acao: "CONCLUIR",
     },
     {
         nome: "reabrir",

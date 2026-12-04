@@ -236,7 +236,15 @@ export const cicloVidaService = {
         return aplicarTransicao(tx, registro, { estado }, aprovacao.decisao, ator);
     },
 
-    async concluir(tx: ClientePrisma, registroId: string, tipo: TipoRegistro, ator: Ator, validador: () => void) {
+    // O fechamento de um item sem portão: a ação de permissão é a do tipo (CLASSIFICAR na Classificação, RN-20)
+    async concluir(
+        tx: ClientePrisma,
+        registroId: string,
+        tipo: TipoRegistro,
+        ator: Ator,
+        validador: () => void,
+        acao: Acao = "CONCLUIR_VERIFICACAO",
+    ) {
         const registro = await buscarRegistroDoTipoOuFalhar(tx, registroId, tipo);
 
         if (registro.estado !== "ABERTO" || portoesPorTipo[registro.tipo].length !== 0) {
@@ -245,7 +253,7 @@ export const cicloVidaService = {
             );
         }
 
-        const papel = temPapel(ator, "CONCLUIR_VERIFICACAO");
+        const papel = temPapel(ator, acao);
 
         const atribuicao = await atribuicaoRepository.ehColaborador(tx, registroId, ator.id);
 
@@ -257,7 +265,7 @@ export const cicloVidaService = {
 
         validador();
 
-        return aplicarTransicao(tx, registro, { estado: "FECHADO" }, "CONCLUIR_VERIFICACAO", ator);
+        return aplicarTransicao(tx, registro, { estado: "FECHADO" }, "CONCLUIR", ator);
     },
 
     async reabrir(tx: ClientePrisma, registroId: string, tipo: TipoRegistro, ator: Ator, motivo: string) {

@@ -39,7 +39,7 @@ const REGRAS: Record<Exclude<TipoRegistro, "NAO_CONFORMIDADE">, Regras> = {
     },
     CLASSIFICACAO: {
         buscar: classificacaoRepository.buscarPorId,
-        schemas: { PUBLICAR: classificacaoPublicacaoSchema, SUBMETER: classificacaoFechamentoSchema },
+        schemas: { PUBLICAR: classificacaoPublicacaoSchema, CONCLUIR: classificacaoFechamentoSchema },
     },
     INVESTIGACAO: {
         buscar: investigacaoRepository.buscarPorId,

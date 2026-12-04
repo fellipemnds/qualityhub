@@ -39,7 +39,10 @@ export function PaginaClassificacao() {
     const consulta = useBuscarPorIdClassificacao(id);
     return (
         <TelaDaConsulta consulta={consulta} linkDoNaoEncontrado={voltar}>
-            {({ data }) => <PaginaDoItem key={data.id} item={data} config={CLASSIFICACAO} />}
+            {({ data }) => (
+                // Sem portão (Q22), nunca reprovada
+                <PaginaDoItem key={data.id} item={{ ...data, ultimoMotivoReprovacao: null }} config={CLASSIFICACAO} />
+            )}
         </TelaDaConsulta>
     );
 }

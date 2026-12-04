@@ -276,7 +276,8 @@ describe("PUT /registros/:id/aprovador", () => {
     });
 });
 
-// Cada filho criado pelo usuário: devolve o id. A ação corretiva precisa de uma investigação aberta (RN-49)
+// Cada filho com portão criado pelo usuário: devolve o id. A ação corretiva precisa de uma investigação aberta (RN-49).
+// A Classificação, sem portão (Q22), nasce sem aprovador: classificacao.routes.test.ts
 const FILHOS: { tipo: string; criar: (cenario: Cenario) => Promise<string> }[] = [
     {
         tipo: "Contenção",
@@ -284,17 +285,6 @@ const FILHOS: { tipo: string; criar: (cenario: Cenario) => Promise<string> }[] =
             (
                 await chamar(editor, "POST", `/api/nc/${nc.id}/contencoes`, 201, {
                     descricao: "Retrabalho realizado na peça com defeito, substituindo a vedação danificada.",
-                })
-            ).id,
-    },
-    {
-        tipo: "Classificação",
-        // Classifica o gerente: o aprovador da NC, se criasse, seria responsável e não herdaria (Q22)
-        criar: async ({ gerente, nc }) =>
-            (
-                await chamar(gerente, "POST", `/api/nc/${nc.id}/classificacoes`, 201, {
-                    valor: "MAIOR",
-                    justificativa: "Vazamento afeta a segurança operacional e a qualidade do produto entregue.",
                 })
             ).id,
     },

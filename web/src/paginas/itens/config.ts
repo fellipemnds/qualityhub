@@ -13,9 +13,9 @@ import {
     cancelarContencao,
     cancelarInvestigacao,
     cancelarVerificacao,
+    concluirClassificacao,
     concluirVerificacao,
     decidirAcaoCorretiva,
-    decidirClassificacao,
     decidirContencao,
     decidirInvestigacao,
     excluirRascunhoAcaoCorretiva,
@@ -28,11 +28,9 @@ import {
     publicarContencao,
     publicarInvestigacao,
     retirarAcaoCorretiva,
-    retirarClassificacao,
     retirarContencao,
     retirarInvestigacao,
     submeterAcaoCorretiva,
-    submeterClassificacao,
     submeterContencao,
     submeterInvestigacao,
 } from "@/api/gerado";
@@ -72,7 +70,7 @@ export type ConfigDoItem<Item, Corpo> = {
     corpo: (valores: Valores, item: Item) => Corpo;
     atualizar: (id: string, corpo: Corpo) => Promise<RespostaDaApi>;
     // As transições que o tipo tem: sem a chamada, a ação some da barra (a Verificação não tem portão nem rascunho; a
-    // Classificação não se cancela, fluxo-app.md §7)
+    // Classificação não tem portão, Q22, nem se cancela, fluxo-app.md §7)
     publicar?: (id: string) => Promise<RespostaDaApi>;
     submeter?: (id: string) => Promise<RespostaDaApi>;
     retirar?: (id: string) => Promise<RespostaDaApi>;
@@ -110,9 +108,8 @@ export const CLASSIFICACAO: ConfigDoItem<Classificacao, AtualizarClassificacaoBo
     corpo: (v) => ({ valor: opcao(v.valor), justificativa: opcional(v.justificativa) }),
     atualizar: atualizarClassificacao,
     publicar: publicarClassificacao,
-    submeter: submeterClassificacao,
-    retirar: retirarClassificacao,
-    decidir: decidirClassificacao,
+    // Sem portão (Q22): quem classificou conclui direto
+    concluir: concluirClassificacao,
     excluirRascunho: excluirRascunhoClassificacao,
 };
 

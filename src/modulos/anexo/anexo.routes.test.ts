@@ -6,6 +6,7 @@ import { prisma } from "../../compartilhado/prisma/cliente.js";
 import { chamar, ncPublicada, perfisDeFora } from "../../testes/cenarios.js";
 import { loginComo } from "../../testes/fabricas.js";
 import { levarClassificacaoAte } from "../../testes/levar-ate/classificacao.js";
+import { levarContencaoAte } from "../../testes/levar-ate/contencao.js";
 import { levarNCAte } from "../../testes/levar-ate/nc.js";
 import { anexoRepository } from "./anexo.repository.js";
 
@@ -123,11 +124,11 @@ describe("POST /registros/:id/anexos", () => {
     });
 
     it("item em aprovação responde 409: só o editável ganha anexo", async () => {
-        // Prepara
-        const { aprovador, classificacao } = await levarClassificacaoAte("EM_APROVACAO");
+        // Prepara (a Classificação não tem mais portão, Q22: a Contenção tem)
+        const { editor, contencao } = await levarContencaoAte("EM_APROVACAO");
 
         // Chama e confere
-        expect((await enviar(aprovador, classificacao.id, JPEG)).statusCode).toBe(409);
+        expect((await enviar(editor, contencao.id, JPEG)).statusCode).toBe(409);
     });
 
     it("item que não existe responde 404", async () => {
@@ -266,10 +267,9 @@ describe("DELETE /anexos/:id", () => {
 
     it("item fechado nunca perde anexo: 409 (RN-45)", async () => {
         // Prepara: o anexo entra com a classificação aberta, e ela fecha depois
-        const { aprovador, qa, classificacao } = await levarClassificacaoAte("ABERTO");
+        const { aprovador, classificacao } = await levarClassificacaoAte("ABERTO");
         const anexo = (await enviar(aprovador, classificacao.id, JPEG)).json();
-        await chamar(aprovador, "POST", `/api/classificacoes/${classificacao.id}/submeter`, 200);
-        await chamar(qa, "POST", `/api/classificacoes/${classificacao.id}/decidir`, 200, { decisao: "APROVADO" });
+        await chamar(aprovador, "POST", `/api/classificacoes/${classificacao.id}/concluir`, 200);
 
         // Chama e confere
         await chamar(aprovador, "DELETE", `/api/anexos/${anexo.id}`, 409);

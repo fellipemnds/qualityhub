@@ -2,8 +2,8 @@ import { describe, it } from "vitest";
 import { chamar, perfisDeFora } from "../../testes/cenarios.js";
 import { type EstadoAlcancavel, levarClassificacaoAte } from "../../testes/levar-ate/classificacao.js";
 
-// Atribuições do levarClassificacaoAte: o aprovador criou (colaborador), o qa é o designado; editor e gerente
-// não estão no item.
+// Atribuições do levarClassificacaoAte: o aprovador criou (colaborador); sem portão, ninguém aprova (Q22). O qa, o
+// editor e o gerente não estão no item.
 async function preparar(estado: EstadoAlcancavel) {
     return { ...(await levarClassificacaoAte(estado)), ...(await perfisDeFora()) };
 }
@@ -27,20 +27,14 @@ const acoes = {
         chamar(contexto[quem], "DELETE", `/api/classificacoes/${contexto.classificacao.id}`, 403),
     publicar: (contexto: Contexto, quem: Quem) =>
         chamar(contexto[quem], "POST", `/api/classificacoes/${contexto.classificacao.id}/publicar`, 403),
-    submeter: (contexto: Contexto, quem: Quem) =>
-        chamar(contexto[quem], "POST", `/api/classificacoes/${contexto.classificacao.id}/submeter`, 403),
-    decidir: (contexto: Contexto, quem: Quem) =>
-        chamar(contexto[quem], "POST", `/api/classificacoes/${contexto.classificacao.id}/decidir`, 403, {
-            decisao: "APROVADO",
-        }),
-    retirar: (contexto: Contexto, quem: Quem) =>
-        chamar(contexto[quem], "POST", `/api/classificacoes/${contexto.classificacao.id}/retirar`, 403),
+    concluir: (contexto: Contexto, quem: Quem) =>
+        chamar(contexto[quem], "POST", `/api/classificacoes/${contexto.classificacao.id}/concluir`, 403),
 };
 
 type NomeAcao = keyof typeof acoes;
 
-// RN-20: o editor não classifica — é recusado em tudo, mesmo sendo EDITOR. O qa fica de fora de excluir,
-// publicar e submeter: como aprovador designado, o podeExecutar aceita (colaborador ou aprovador).
+// RN-20: o editor não classifica — é recusado em tudo, mesmo sendo EDITOR. O qa e o gerente têm o papel, mas não estão
+// no item.
 const tabela: { estado: EstadoAlcancavel; recusas: [NomeAcao, Quem[]][] }[] = [
     {
         estado: "RASCUNHO",
@@ -48,22 +42,13 @@ const tabela: { estado: EstadoAlcancavel; recusas: [NomeAcao, Quem[]][] }[] = [
             ["ver", ["semPapel", "admin"]],
             ["criar", ["editor", "visualizador", "admin"]],
             ["editar", ["editor", "visualizador", "qa", "gerente"]],
-            ["excluir", ["editor", "gerente"]],
-            ["publicar", ["editor", "gerente"]],
+            ["excluir", ["editor", "qa", "gerente"]],
+            ["publicar", ["editor", "qa", "gerente"]],
         ],
     },
     {
         estado: "ABERTO",
-        recusas: [["submeter", ["editor", "gerente"]]],
-    },
-    {
-        estado: "EM_APROVACAO",
-        recusas: [
-            // Retirar (RN-48): quem não pode submeter também não pode retirar
-            ["retirar", ["editor", "gerente"]],
-            // O aprovador criou e tem o papel APROVADOR, mas o designado é o qa
-            ["decidir", ["editor", "admin", "aprovador", "gerente"]],
-        ],
+        recusas: [["concluir", ["editor", "qa", "gerente", "visualizador", "admin", "semPapel"]]],
     },
 ];
 

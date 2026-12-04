@@ -1,5 +1,4 @@
 import type { FastifyReply, FastifyRequest } from "fastify";
-import type { DecisaoInput } from "../../../compartilhado/registro/decidir.schema.js";
 import type { ClassificacaoFiltrosListagemInput, ClassificacaoRascunhoInput } from "./classificacao.schema.js";
 import { classificacaoService } from "./classificacao.service.js";
 
@@ -52,32 +51,10 @@ export const classificacaoController = {
         return reply.status(200).send(classificacaoPublicada);
     },
 
-    async submeterClassificacao(request: FastifyRequest<{ Params: { id: string } }>, reply: FastifyReply) {
-        const id = request.params.id;
-        const ator = request.user;
+    async concluirClassificacao(request: FastifyRequest<{ Params: { id: string } }>, reply: FastifyReply) {
+        const concluida = await classificacaoService.concluirClassificacao(request.params.id, request.user);
 
-        const classificacaoSubmetida = await classificacaoService.submeterClassificacao(id, ator);
-
-        return reply.status(200).send(classificacaoSubmetida);
-    },
-
-    async retirarClassificacao(request: FastifyRequest<{ Params: { id: string } }>, reply: FastifyReply) {
-        const retirado = await classificacaoService.retirarClassificacao(request.params.id, request.user);
-
-        return reply.status(200).send(retirado);
-    },
-
-    async decidirClassificacao(
-        request: FastifyRequest<{ Params: { id: string }; Body: DecisaoInput }>,
-        reply: FastifyReply,
-    ) {
-        const id = request.params.id;
-        const ator = request.user;
-        const dados = request.body;
-
-        const classificacaoDecidida = await classificacaoService.decidirClassificacao(id, ator, dados);
-
-        return reply.status(200).send(classificacaoDecidida);
+        return reply.status(200).send(concluida);
     },
 
     async buscarPorIdClassificacao(request: FastifyRequest<{ Params: { id: string } }>, reply: FastifyReply) {

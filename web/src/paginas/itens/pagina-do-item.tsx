@@ -166,10 +166,15 @@ export function PaginaDoItem<Item extends ItemBase, Corpo>({
                 );
             case "CONCLUIR": {
                 if (!concluir) return;
-                const { titulo, texto, destrutivo } = efeitoDaConclusao(
-                    valores.resultado ?? "",
-                    ncNaTela?.codigo ?? "NC",
-                );
+                // A Verificação explica o efeito do resultado; a Classificação só fecha (Q22)
+                const { titulo, texto, destrutivo } =
+                    config.tipo === "VERIFICACAO"
+                        ? efeitoDaConclusao(valores.resultado ?? "", ncNaTela?.codigo ?? "NC")
+                        : {
+                              titulo: `Concluir ${config.nome}?`,
+                              texto: "Fecha sem passar por aprovação e conta para o fechamento da NC. Depois, não se edita mais.",
+                              destrutivo: false,
+                          };
                 return setEfeito({
                     titulo,
                     texto,
@@ -232,7 +237,7 @@ export function PaginaDoItem<Item extends ItemBase, Corpo>({
                 estado={item.estado}
                 acoes={acoes}
                 aoFazer={fazer}
-                nomes={config.tipo === "ACAO_CORRETIVA" ? { SUBMETER: "Enviar o plano para aprovação" } : {}}
+                nomes={NOMES_NA_BARRA[config.tipo] ?? {}}
                 aoLadoDoEstado={aoLadoDoEstado}
             />
 
@@ -353,6 +358,12 @@ function BotaoSalvar({ sujo, salvo }: { sujo: boolean; salvo: boolean }) {
         </div>
     );
 }
+
+// O nome de uma ação no tipo, quando o da capa não serve (o "Concluir verificação…" é o padrão)
+const NOMES_NA_BARRA: Partial<Record<string, Partial<Record<AcaoDoItem, string>>>> = {
+    ACAO_CORRETIVA: { SUBMETER: "Enviar o plano para aprovação" },
+    CLASSIFICACAO: { CONCLUIR: "Concluir classificação…" },
+};
 
 // Que ação da barra o tipo tem: a que não tem chamada na tabela não aparece
 function temChamada<I, C>(config: ConfigDoItem<I, C>, acao: AcaoDoItem): boolean {

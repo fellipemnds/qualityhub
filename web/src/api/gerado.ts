@@ -2809,8 +2809,6 @@ export type BuscarPorIdClassificacao200 = {
   valor: BuscarPorIdClassificacao200Valor;
   /** @nullable */
   justificativa: string | null;
-  /** @nullable */
-  ultimoMotivoReprovacao: string | null;
 };
 
 export type BuscarPorIdClassificacao4xx = {
@@ -2872,10 +2870,10 @@ export type PublicarClassificacao4xx = {
   error?: unknown;
 };
 
-export type SubmeterClassificacao200Tipo = typeof SubmeterClassificacao200Tipo[keyof typeof SubmeterClassificacao200Tipo];
+export type ConcluirClassificacao200Tipo = typeof ConcluirClassificacao200Tipo[keyof typeof ConcluirClassificacao200Tipo];
 
 
-export const SubmeterClassificacao200Tipo = {
+export const ConcluirClassificacao200Tipo = {
   NAO_CONFORMIDADE: 'NAO_CONFORMIDADE',
   CLASSIFICACAO: 'CLASSIFICACAO',
   CONTENCAO: 'CONTENCAO',
@@ -2884,10 +2882,10 @@ export const SubmeterClassificacao200Tipo = {
   VERIFICACAO: 'VERIFICACAO',
 } as const;
 
-export type SubmeterClassificacao200Estado = typeof SubmeterClassificacao200Estado[keyof typeof SubmeterClassificacao200Estado];
+export type ConcluirClassificacao200Estado = typeof ConcluirClassificacao200Estado[keyof typeof ConcluirClassificacao200Estado];
 
 
-export const SubmeterClassificacao200Estado = {
+export const ConcluirClassificacao200Estado = {
   RASCUNHO: 'RASCUNHO',
   ABERTO: 'ABERTO',
   EM_APROVACAO: 'EM_APROVACAO',
@@ -2895,155 +2893,33 @@ export const SubmeterClassificacao200Estado = {
   CANCELADO: 'CANCELADO',
 } as const;
 
-export type SubmeterClassificacao200Valor = typeof SubmeterClassificacao200Valor[keyof typeof SubmeterClassificacao200Valor] | null;
+export type ConcluirClassificacao200Valor = typeof ConcluirClassificacao200Valor[keyof typeof ConcluirClassificacao200Valor] | null;
 
 
-export const SubmeterClassificacao200Valor = {
+export const ConcluirClassificacao200Valor = {
   MAIOR: 'MAIOR',
   MENOR: 'MENOR',
 } as const;
 
-export type SubmeterClassificacao200 = {
+export type ConcluirClassificacao200 = {
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   id: string;
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   criadoPorId: string;
-  tipo: SubmeterClassificacao200Tipo;
-  estado: SubmeterClassificacao200Estado;
+  tipo: ConcluirClassificacao200Tipo;
+  estado: ConcluirClassificacao200Estado;
   /** @nullable */
   codigo: string | null;
   criadoEm: string;
   atualizadoEm: string;
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   naoConformidadeId: string;
-  valor: SubmeterClassificacao200Valor;
+  valor: ConcluirClassificacao200Valor;
   /** @nullable */
   justificativa: string | null;
 };
 
-export type SubmeterClassificacao4xx = {
-  mensagem: string;
-  error?: unknown;
-};
-
-export type RetirarClassificacao200Tipo = typeof RetirarClassificacao200Tipo[keyof typeof RetirarClassificacao200Tipo];
-
-
-export const RetirarClassificacao200Tipo = {
-  NAO_CONFORMIDADE: 'NAO_CONFORMIDADE',
-  CLASSIFICACAO: 'CLASSIFICACAO',
-  CONTENCAO: 'CONTENCAO',
-  INVESTIGACAO: 'INVESTIGACAO',
-  ACAO_CORRETIVA: 'ACAO_CORRETIVA',
-  VERIFICACAO: 'VERIFICACAO',
-} as const;
-
-export type RetirarClassificacao200Estado = typeof RetirarClassificacao200Estado[keyof typeof RetirarClassificacao200Estado];
-
-
-export const RetirarClassificacao200Estado = {
-  RASCUNHO: 'RASCUNHO',
-  ABERTO: 'ABERTO',
-  EM_APROVACAO: 'EM_APROVACAO',
-  FECHADO: 'FECHADO',
-  CANCELADO: 'CANCELADO',
-} as const;
-
-export type RetirarClassificacao200Valor = typeof RetirarClassificacao200Valor[keyof typeof RetirarClassificacao200Valor] | null;
-
-
-export const RetirarClassificacao200Valor = {
-  MAIOR: 'MAIOR',
-  MENOR: 'MENOR',
-} as const;
-
-export type RetirarClassificacao200 = {
-  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  id: string;
-  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  criadoPorId: string;
-  tipo: RetirarClassificacao200Tipo;
-  estado: RetirarClassificacao200Estado;
-  /** @nullable */
-  codigo: string | null;
-  criadoEm: string;
-  atualizadoEm: string;
-  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  naoConformidadeId: string;
-  valor: RetirarClassificacao200Valor;
-  /** @nullable */
-  justificativa: string | null;
-};
-
-export type RetirarClassificacao4xx = {
-  mensagem: string;
-  error?: unknown;
-};
-
-export type DecidirClassificacaoBodyDecisao = typeof DecidirClassificacaoBodyDecisao[keyof typeof DecidirClassificacaoBodyDecisao];
-
-
-export const DecidirClassificacaoBodyDecisao = {
-  APROVADO: 'APROVADO',
-  REPROVADO: 'REPROVADO',
-} as const;
-
-export type DecidirClassificacaoBody = {
-  decisao: DecidirClassificacaoBodyDecisao;
-  /** @maxLength 5000 */
-  motivo?: string;
-};
-
-export type DecidirClassificacao200Tipo = typeof DecidirClassificacao200Tipo[keyof typeof DecidirClassificacao200Tipo];
-
-
-export const DecidirClassificacao200Tipo = {
-  NAO_CONFORMIDADE: 'NAO_CONFORMIDADE',
-  CLASSIFICACAO: 'CLASSIFICACAO',
-  CONTENCAO: 'CONTENCAO',
-  INVESTIGACAO: 'INVESTIGACAO',
-  ACAO_CORRETIVA: 'ACAO_CORRETIVA',
-  VERIFICACAO: 'VERIFICACAO',
-} as const;
-
-export type DecidirClassificacao200Estado = typeof DecidirClassificacao200Estado[keyof typeof DecidirClassificacao200Estado];
-
-
-export const DecidirClassificacao200Estado = {
-  RASCUNHO: 'RASCUNHO',
-  ABERTO: 'ABERTO',
-  EM_APROVACAO: 'EM_APROVACAO',
-  FECHADO: 'FECHADO',
-  CANCELADO: 'CANCELADO',
-} as const;
-
-export type DecidirClassificacao200Valor = typeof DecidirClassificacao200Valor[keyof typeof DecidirClassificacao200Valor] | null;
-
-
-export const DecidirClassificacao200Valor = {
-  MAIOR: 'MAIOR',
-  MENOR: 'MENOR',
-} as const;
-
-export type DecidirClassificacao200 = {
-  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  id: string;
-  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  criadoPorId: string;
-  tipo: DecidirClassificacao200Tipo;
-  estado: DecidirClassificacao200Estado;
-  /** @nullable */
-  codigo: string | null;
-  criadoEm: string;
-  atualizadoEm: string;
-  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  naoConformidadeId: string;
-  valor: DecidirClassificacao200Valor;
-  /** @nullable */
-  justificativa: string | null;
-};
-
-export type DecidirClassificacao4xx = {
+export type ConcluirClassificacao4xx = {
   mensagem: string;
   error?: unknown;
 };
@@ -10843,36 +10719,36 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       return useMutation(getPublicarClassificacaoMutationOptions(options), queryClient);
     }
 
-export type submeterClassificacaoResponse200 = {
-  data: SubmeterClassificacao200
+export type concluirClassificacaoResponse200 = {
+  data: ConcluirClassificacao200
   status: 200
 }
 
-export type submeterClassificacaoResponse4xx = {
-  data: SubmeterClassificacao4xx
+export type concluirClassificacaoResponse4xx = {
+  data: ConcluirClassificacao4xx
   status: HTTPStatusCode4xx
 }
 
-export type submeterClassificacaoResponseSuccess = (submeterClassificacaoResponse200) & {
+export type concluirClassificacaoResponseSuccess = (concluirClassificacaoResponse200) & {
   headers: Headers;
 };
-export type submeterClassificacaoResponseError = (submeterClassificacaoResponse4xx) & {
+export type concluirClassificacaoResponseError = (concluirClassificacaoResponse4xx) & {
   headers: Headers;
 };
 
-export type submeterClassificacaoResponse = (submeterClassificacaoResponseSuccess | submeterClassificacaoResponseError)
+export type concluirClassificacaoResponse = (concluirClassificacaoResponseSuccess | concluirClassificacaoResponseError)
 
-export const getSubmeterClassificacaoUrl = (id: string,) => {
-
-
+export const getConcluirClassificacaoUrl = (id: string,) => {
 
 
-  return `/api/classificacoes/${id}/submeter`
+
+
+  return `/api/classificacoes/${id}/concluir`
 }
 
-export const submeterClassificacao = async (id: string, options?: RequestInit): Promise<submeterClassificacaoResponse> => {
+export const concluirClassificacao = async (id: string, options?: RequestInit): Promise<concluirClassificacaoResponse> => {
 
-  const res = await fetch(getSubmeterClassificacaoUrl(id),
+  const res = await fetch(getConcluirClassificacaoUrl(id),
   {
     ...options,
     method: 'POST'
@@ -10884,21 +10760,21 @@ export const submeterClassificacao = async (id: string, options?: RequestInit): 
 
   const body = [204, 205, 304].includes(res.status) ? null : await res.text();
 
-  const data: submeterClassificacaoResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as submeterClassificacaoResponse
+  const data: concluirClassificacaoResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as concluirClassificacaoResponse
 }
 
 
 
 
 
-export const getSubmeterClassificacaoMutationKey = () => ['submeterClassificacao'] as const;
+export const getConcluirClassificacaoMutationKey = () => ['concluirClassificacao'] as const;
 
-export const getSubmeterClassificacaoMutationOptions = <TError = SubmeterClassificacao4xx,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof submeterClassificacao>>, TError,SubmeterClassificacaoMutationVariables, TContext>, fetch?: RequestInit}
-): UseMutationOptions<Awaited<ReturnType<typeof submeterClassificacao>>, TError,SubmeterClassificacaoMutationVariables, TContext> => {
+export const getConcluirClassificacaoMutationOptions = <TError = ConcluirClassificacao4xx,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof concluirClassificacao>>, TError,ConcluirClassificacaoMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof concluirClassificacao>>, TError,ConcluirClassificacaoMutationVariables, TContext> => {
 
-const mutationKey = getSubmeterClassificacaoMutationKey();
+const mutationKey = getConcluirClassificacaoMutationKey();
 const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -10908,10 +10784,10 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof submeterClassificacao>>, SubmeterClassificacaoMutationVariables> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof concluirClassificacao>>, ConcluirClassificacaoMutationVariables> = (props) => {
           const {id} = props ?? {};
 
-          return  submeterClassificacao(id,fetchOptions)
+          return  concluirClassificacao(id,fetchOptions)
         }
 
 
@@ -10921,209 +10797,20 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type SubmeterClassificacaoMutationResult = NonNullable<Awaited<ReturnType<typeof submeterClassificacao>>>
+    export type ConcluirClassificacaoMutationResult = NonNullable<Awaited<ReturnType<typeof concluirClassificacao>>>
 
-    export type SubmeterClassificacaoMutationError = SubmeterClassificacao4xx
-    export type SubmeterClassificacaoMutationVariables = {id: string}
+    export type ConcluirClassificacaoMutationError = ConcluirClassificacao4xx
+    export type ConcluirClassificacaoMutationVariables = {id: string}
 
-    export const useSubmeterClassificacao = <TError = SubmeterClassificacao4xx,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof submeterClassificacao>>, TError,SubmeterClassificacaoMutationVariables, TContext>, fetch?: RequestInit}
+    export const useConcluirClassificacao = <TError = ConcluirClassificacao4xx,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof concluirClassificacao>>, TError,ConcluirClassificacaoMutationVariables, TContext>, fetch?: RequestInit}
  , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof submeterClassificacao>>,
+        Awaited<ReturnType<typeof concluirClassificacao>>,
         TError,
-        SubmeterClassificacaoMutationVariables,
+        ConcluirClassificacaoMutationVariables,
         TContext
       > => {
-      return useMutation(getSubmeterClassificacaoMutationOptions(options), queryClient);
-    }
-
-export type retirarClassificacaoResponse200 = {
-  data: RetirarClassificacao200
-  status: 200
-}
-
-export type retirarClassificacaoResponse4xx = {
-  data: RetirarClassificacao4xx
-  status: HTTPStatusCode4xx
-}
-
-export type retirarClassificacaoResponseSuccess = (retirarClassificacaoResponse200) & {
-  headers: Headers;
-};
-export type retirarClassificacaoResponseError = (retirarClassificacaoResponse4xx) & {
-  headers: Headers;
-};
-
-export type retirarClassificacaoResponse = (retirarClassificacaoResponseSuccess | retirarClassificacaoResponseError)
-
-export const getRetirarClassificacaoUrl = (id: string,) => {
-
-
-
-
-  return `/api/classificacoes/${id}/retirar`
-}
-
-export const retirarClassificacao = async (id: string, options?: RequestInit): Promise<retirarClassificacaoResponse> => {
-
-  const res = await fetch(getRetirarClassificacaoUrl(id),
-  {
-    ...options,
-    method: 'POST'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: retirarClassificacaoResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as retirarClassificacaoResponse
-}
-
-
-
-
-
-export const getRetirarClassificacaoMutationKey = () => ['retirarClassificacao'] as const;
-
-export const getRetirarClassificacaoMutationOptions = <TError = RetirarClassificacao4xx,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof retirarClassificacao>>, TError,RetirarClassificacaoMutationVariables, TContext>, fetch?: RequestInit}
-): UseMutationOptions<Awaited<ReturnType<typeof retirarClassificacao>>, TError,RetirarClassificacaoMutationVariables, TContext> => {
-
-const mutationKey = getRetirarClassificacaoMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof retirarClassificacao>>, RetirarClassificacaoMutationVariables> = (props) => {
-          const {id} = props ?? {};
-
-          return  retirarClassificacao(id,fetchOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type RetirarClassificacaoMutationResult = NonNullable<Awaited<ReturnType<typeof retirarClassificacao>>>
-
-    export type RetirarClassificacaoMutationError = RetirarClassificacao4xx
-    export type RetirarClassificacaoMutationVariables = {id: string}
-
-    export const useRetirarClassificacao = <TError = RetirarClassificacao4xx,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof retirarClassificacao>>, TError,RetirarClassificacaoMutationVariables, TContext>, fetch?: RequestInit}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof retirarClassificacao>>,
-        TError,
-        RetirarClassificacaoMutationVariables,
-        TContext
-      > => {
-      return useMutation(getRetirarClassificacaoMutationOptions(options), queryClient);
-    }
-
-export type decidirClassificacaoResponse200 = {
-  data: DecidirClassificacao200
-  status: 200
-}
-
-export type decidirClassificacaoResponse4xx = {
-  data: DecidirClassificacao4xx
-  status: HTTPStatusCode4xx
-}
-
-export type decidirClassificacaoResponseSuccess = (decidirClassificacaoResponse200) & {
-  headers: Headers;
-};
-export type decidirClassificacaoResponseError = (decidirClassificacaoResponse4xx) & {
-  headers: Headers;
-};
-
-export type decidirClassificacaoResponse = (decidirClassificacaoResponseSuccess | decidirClassificacaoResponseError)
-
-export const getDecidirClassificacaoUrl = (id: string,) => {
-
-
-
-
-  return `/api/classificacoes/${id}/decidir`
-}
-
-export const decidirClassificacao = async (id: string,
-    decidirClassificacaoBody: DecidirClassificacaoBody, options?: RequestInit): Promise<decidirClassificacaoResponse> => {
-
-  const res = await fetch(getDecidirClassificacaoUrl(id),
-  {
-    ...options,
-    method: 'POST',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(decidirClassificacaoBody)
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: decidirClassificacaoResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as decidirClassificacaoResponse
-}
-
-
-
-
-
-export const getDecidirClassificacaoMutationKey = () => ['decidirClassificacao'] as const;
-
-export const getDecidirClassificacaoMutationOptions = <TError = DecidirClassificacao4xx,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof decidirClassificacao>>, TError,DecidirClassificacaoMutationVariables, TContext>, fetch?: RequestInit}
-): UseMutationOptions<Awaited<ReturnType<typeof decidirClassificacao>>, TError,DecidirClassificacaoMutationVariables, TContext> => {
-
-const mutationKey = getDecidirClassificacaoMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof decidirClassificacao>>, DecidirClassificacaoMutationVariables> = (props) => {
-          const {id,data} = props ?? {};
-
-          return  decidirClassificacao(id,data,fetchOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type DecidirClassificacaoMutationResult = NonNullable<Awaited<ReturnType<typeof decidirClassificacao>>>
-    export type DecidirClassificacaoMutationBody = DecidirClassificacaoBody
-    export type DecidirClassificacaoMutationError = DecidirClassificacao4xx
-    export type DecidirClassificacaoMutationVariables = {id: string;data: DecidirClassificacaoBody}
-
-    export const useDecidirClassificacao = <TError = DecidirClassificacao4xx,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof decidirClassificacao>>, TError,DecidirClassificacaoMutationVariables, TContext>, fetch?: RequestInit}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof decidirClassificacao>>,
-        TError,
-        DecidirClassificacaoMutationVariables,
-        TContext
-      > => {
-      return useMutation(getDecidirClassificacaoMutationOptions(options), queryClient);
+      return useMutation(getConcluirClassificacaoMutationOptions(options), queryClient);
     }
 
 export type listarClassificacoesResponse200 = {

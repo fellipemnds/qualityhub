@@ -471,21 +471,20 @@ describe("POST /contencoes/:id/retirar", () => {
         await chamar(editor, "POST", `/api/contencoes/${contencao.id}/submeter`, 200);
     });
 
-    it("recusa com 404 o id de uma classificação, que continua em aprovação (B23, RN-20)", async () => {
-        // Prepara (o editor entra como colaborador com a classificação aberta, RN-47; pela rota dela, retirar exige
-        // CLASSIFICAR, que ele não tem)
+    it("recusa com 404 o id de uma classificação, que continua aberta (B23, RN-20)", async () => {
+        // Prepara (o editor entra como colaborador com a classificação aberta, RN-47; sem a conferência do tipo, a rota
+        // da contenção responderia 409 pelo estado, e não 404)
         const { editor, aprovador, classificacao } = await levarClassificacaoAte("ABERTO");
         await chamar(editor, "POST", `/api/registros/${classificacao.id}/colaboradores`, 200, {
             colaboradores: [editor.usuario.id],
         });
-        await chamar(aprovador, "POST", `/api/classificacoes/${classificacao.id}/submeter`, 200);
 
         // Chama
         await chamar(editor, "POST", `/api/contencoes/${classificacao.id}/retirar`, 404);
 
         // Confere
         expect(await chamar(aprovador, "GET", `/api/classificacoes/${classificacao.id}`, 200)).toMatchObject({
-            estado: "EM_APROVACAO",
+            estado: "ABERTO",
         });
     });
 });

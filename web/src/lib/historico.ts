@@ -16,7 +16,7 @@ const FEZ: Record<string, string> = {
     REABRIR: "reabriu",
     FINALIZAR_EXECUCAO: "finalizou a execução",
     GERAR_VERIFICACAO: "gerou a verificação",
-    CONCLUIR_VERIFICACAO: "concluiu",
+    CONCLUIR: "concluiu",
     ADICIONAR_COLABORADORES: "adicionou responsáveis",
     REMOVER_COLABORADORES: "removeu um responsável",
     DEFINIR_APROVADOR: "definiu o aprovador",

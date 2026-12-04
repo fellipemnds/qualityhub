@@ -1,6 +1,4 @@
-import { aprovacaoRepository } from "../../../compartilhado/aprovacao/aprovacao.repository.js";
 import { atribuicaoRepository } from "../../../compartilhado/atribuicao/atribuicao.repository.js";
-import { herdarAprovadorDaNC } from "../../../compartilhado/atribuicao/herdar-aprovador.js";
 import { auditoriaRepository } from "../../../compartilhado/auditoria/auditoria.repository.js";
 import { EntidadeAuditada } from "../../../compartilhado/auditoria/entidades-auditadas.js";
 import type { Ator } from "../../../compartilhado/entidades/ator.js";
@@ -9,7 +7,6 @@ import { temPapel } from "../../../compartilhado/permissoes/pode-executar.js";
 import { prisma } from "../../../compartilhado/prisma/cliente.js";
 import { buscarRegistroDoTipoOuFalhar } from "../../../compartilhado/registro/buscar-registro-do-tipo.js";
 import { cicloVidaService } from "../../../compartilhado/registro/ciclo-vida.service.js";
-import type { DecisaoInput } from "../../../compartilhado/registro/decidir.schema.js";
 import { ESTADOS_EDITAVEIS } from "../../../compartilhado/registro/estados-editaveis.js";
 import { LIMITE_PADRAO_PAGINACAO, paginar } from "../../../compartilhado/registro/paginacao-cursor.js";
 import { registroRepository } from "../../../compartilhado/registro/registro.repository.js";
@@ -47,8 +44,8 @@ export const classificacaoService = {
                 ...dados,
             });
 
+            // Sem portão, sem aprovador (Q22): não herda o da NC
             await atribuicaoRepository.inserirAtribuicao(tx, registro.id, ator.id, ator.id, "COLABORADOR");
-            await herdarAprovadorDaNC(tx, naoConformidadeId, registro.id, ator.id);
 
             return { ...registro, ...classificacao };
         });
@@ -123,7 +120,9 @@ export const classificacaoService = {
         });
     },
 
-    async submeterClassificacao(registroId: string, ator: Ator) {
+    // Sem portão (Q22): quem classificou conclui direto, com os campos completos, e a classificação conta para o
+    // fechamento da NC (RN-21). Concluir também é CLASSIFICAR (RN-20)
+    async concluirClassificacao(registroId: string, ator: Ator) {
         return prisma.$transaction(async (tx) => {
             const classificacao = await classificacaoRepository.buscarPorId(tx, registroId);
 
@@ -131,7 +130,7 @@ export const classificacaoService = {
                 throw new NaoEncontradoError("Item não encontrado.");
             }
 
-            const registroSubmetido = await cicloVidaService.submeter(
+            const registroConcluido = await cicloVidaService.concluir(
                 tx,
                 registroId,
                 "CLASSIFICACAO",
@@ -140,32 +139,7 @@ export const classificacaoService = {
                 "CLASSIFICAR",
             );
 
-            return { ...registroSubmetido, ...classificacao };
-        });
-    },
-
-    // Quem classificou desiste do envio: volta a ABERTO, sem decisão registrada (RN-48, RN-20: a ação é CLASSIFICAR)
-    async retirarClassificacao(registroId: string, ator: Ator) {
-        return prisma.$transaction(async (tx) => {
-            const registroRetirado = await cicloVidaService.retirar(
-                tx,
-                registroId,
-                "CLASSIFICACAO",
-                ator,
-                "CLASSIFICAR",
-            );
-            const classificacao = await classificacaoRepository.buscarPorId(tx, registroId);
-
-            return { ...registroRetirado, ...classificacao };
-        });
-    },
-
-    async decidirClassificacao(registroId: string, ator: Ator, dados: DecisaoInput) {
-        return prisma.$transaction(async (tx) => {
-            const registroDecidido = await cicloVidaService.decidir(tx, registroId, "CLASSIFICACAO", ator, dados);
-            const classificacao = await classificacaoRepository.buscarPorId(tx, registroId);
-
-            return { ...registroDecidido, ...classificacao };
+            return { ...registroConcluido, ...classificacao };
         });
     },
 
@@ -179,8 +153,7 @@ export const classificacaoService = {
 
         const classificacao = await classificacaoRepository.buscarPorId(prisma, registroId);
 
-        const ultimoMotivoReprovacao = await aprovacaoRepository.ultimoMotivoReprovacao(prisma, registroId);
-        return { ...registro, ...classificacao, ultimoMotivoReprovacao };
+        return { ...registro, ...classificacao };
     },
 
     async listarClassificacoes(ator: Ator, filtros: ClassificacaoFiltrosListagemInput) {

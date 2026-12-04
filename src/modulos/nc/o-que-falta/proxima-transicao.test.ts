@@ -8,14 +8,15 @@ describe("proximaTransicao", () => {
     });
 
     it("o filho aberto com portão vai para o submeter", () => {
-        expect(proximaTransicao("CLASSIFICACAO", "ABERTO", false)).toBe("SUBMETER");
+        expect(proximaTransicao("CONTENCAO", "ABERTO", false)).toBe("SUBMETER");
         expect(proximaTransicao("INVESTIGACAO", "ABERTO", false)).toBe("SUBMETER");
         expect(proximaTransicao("ACAO_CORRETIVA", "ABERTO", false)).toBe("SUBMETER");
     });
 
-    it("a ação de plano aprovado vai para o finalizar, e a verificação aberta para o concluir", () => {
+    it("a ação de plano aprovado vai para o finalizar, e o filho aberto sem portão para o concluir (Q22)", () => {
         expect(proximaTransicao("ACAO_CORRETIVA", "ABERTO", true)).toBe("FINALIZAR_EXECUCAO");
         expect(proximaTransicao("VERIFICACAO", "ABERTO", false)).toBe("CONCLUIR");
+        expect(proximaTransicao("CLASSIFICACAO", "ABERTO", false)).toBe("CONCLUIR");
     });
 
     it("sem próximo passo de quem preenche: em aprovação, fechado, cancelado e a NC, que tem o checklist dela", () => {

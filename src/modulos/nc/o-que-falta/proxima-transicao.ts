@@ -1,5 +1,6 @@
 import type { EstadoRegistro } from "../../../compartilhado/entidades/estados.js";
 import type { TipoRegistro } from "../../../compartilhado/entidades/tipos-registro.js";
+import { portoesPorTipo } from "../../../compartilhado/registro/portoes.js";
 
 export const TransicaoComFalta = {
     PUBLICAR: "PUBLICAR",
@@ -20,7 +21,8 @@ export function proximaTransicao(
     if (tipo === "NAO_CONFORMIDADE") return null;
     if (estado === "RASCUNHO") return "PUBLICAR";
     if (estado !== "ABERTO") return null;
-    if (tipo === "VERIFICACAO") return "CONCLUIR";
+    // Sem portão (a Verificação, a Classificação, Q22), o item conclui direto
+    if (portoesPorTipo[tipo].length === 0) return "CONCLUIR";
     if (tipo === "ACAO_CORRETIVA" && planoAprovado) return "FINALIZAR_EXECUCAO";
     return "SUBMETER";
 }
