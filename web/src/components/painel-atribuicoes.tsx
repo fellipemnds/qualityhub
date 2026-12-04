@@ -28,11 +28,11 @@ export function PainelAtribuicoes({ registroId, estado }: { registroId: string; 
     const [aberto, setAberto] = useState<"responsavel" | "aprovador" | null>(null);
     const [confirmacao, setConfirmacao] = useState<PedidoDeConfirmacao | null>(null);
 
-    // As ações da NC dependem de quem está nela; a lista de NCs mostra os responsáveis
+    // As ações da NC dependem de quem está nela; a lista de NCs mostra os responsáveis, e o checklist, o aprovador
     const recarregar = () =>
         Promise.all([
             cache.invalidateQueries({ queryKey: [`/api/registros/${registroId}/atribuicoes`] }),
-            cache.invalidateQueries({ queryKey: ["/api/nc"] }),
+            cache.invalidateQueries({ predicate: (q) => String(q.queryKey[0]).startsWith("/api/nc") }),
             cache.invalidateQueries({ queryKey: ["/api/pendencias"] }),
         ]);
     const { recusa, executar } = useAcao(recarregar);

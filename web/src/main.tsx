@@ -8,6 +8,7 @@ import { ExigirTela } from "@/components/exigir-tela";
 import { Casca } from "@/components/shell/casca";
 import { seguirTemaDoAparelho } from "@/lib/tema";
 import { DefinirSenha } from "@/paginas/definir-senha";
+import { EmBreve } from "@/paginas/em-breve";
 import { Eu } from "@/paginas/eu";
 import { Login } from "@/paginas/login";
 import { DetalheNC } from "@/paginas/ncs/detalhe-nc";
@@ -59,6 +60,17 @@ const rotas = createBrowserRouter([
                     </ExigirTela>
                 ),
             },
+            // As páginas dos itens da NC (T-07) chegam na T18; até lá, o link dos itens não cai na raiz
+            ...["/classificacoes", "/contencoes", "/investigacoes", "/acoes-corretivas", "/verificacoes"].map(
+                (caminho) => ({
+                    path: `${caminho}/:id`,
+                    element: (
+                        <ExigirTela tela="NCS">
+                            <EmBreve titulo="Item da NC" />
+                        </ExigirTela>
+                    ),
+                }),
+            ),
             {
                 path: "/usuarios",
                 element: (

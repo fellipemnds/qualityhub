@@ -17,12 +17,14 @@ import {
     useListarAtribuicoes,
 } from "@/api/gerado";
 import { CampoSetor } from "@/components/campo-setor";
+import { ChecklistFechamento } from "@/components/checklist-fechamento";
 import { Confirmar, type PedidoDeConfirmacao } from "@/components/confirmar";
 import { DialogoMotivo, type PedidoDeMotivo } from "@/components/dialogo-motivo";
 import { EstadoBadge } from "@/components/estado-badge";
 import { TelaDaConsulta } from "@/components/estado-da-tela";
 import { EtapaNC, IndicadoresDaNC } from "@/components/etapa-nc";
 import { Campo, CampoOrigem, Grupo, type Origem } from "@/components/formulario";
+import { ItensDaNC } from "@/components/itens-da-nc";
 import { ListaDoQueFalta } from "@/components/lista-do-que-falta";
 import { PainelAtribuicoes } from "@/components/painel-atribuicoes";
 import { SecaoAnexos } from "@/components/secao-anexos";
@@ -44,8 +46,8 @@ import { useEu } from "@/lib/sessao";
 type NC = BuscarPorIdNC200;
 
 // T-06 Detalhe da NC (ui-ux.md §7.3), na T13 da entrega: a capa (código, título, estado, etapa, indicadores e as
-// ações) e os Dados, editáveis por quem colabora enquanto ela está em rascunho ou aberta. Os itens (T17), as
-// atribuições (T16), o checklist e o feed vêm depois
+// ações) e os Dados, editáveis por quem colabora enquanto ela está em rascunho ou aberta; o checklist e os itens
+// (T17), as atribuições (T16) e os anexos. O feed vem depois
 export function DetalheNC() {
     const { id = "" } = useParams();
     const nc = useBuscarPorIdNC(id);
@@ -101,10 +103,10 @@ function PaginaDaNC({ nc }: { nc: NC }) {
     const [motivo, setMotivo] = useState<PedidoDeMotivo | null>(null);
     const [confirmacao, setConfirmacao] = useState<PedidoDeConfirmacao | null>(null);
 
+    // Tudo o que começa por /api/nc: a lista, esta NC e o checklist dela
     const recarregar = () =>
         Promise.all([
-            cache.invalidateQueries({ queryKey: ["/api/nc"] }),
-            cache.invalidateQueries({ queryKey: [`/api/nc/${nc.id}`] }),
+            cache.invalidateQueries({ predicate: (q) => String(q.queryKey[0]).startsWith("/api/nc") }),
             cache.invalidateQueries({ queryKey: [`/api/registros/${nc.id}/atribuicoes`] }),
         ]);
     const { recusa, executar } = useAcao(recarregar);
@@ -367,6 +369,8 @@ function PaginaDaNC({ nc }: { nc: NC }) {
                 )}
             </section>
 
+            {nc.estado === "ABERTO" && <ChecklistFechamento ncId={nc.id} />}
+            <ItensDaNC nc={nc} />
             <PainelAtribuicoes registroId={nc.id} estado={nc.estado} />
             <SecaoAnexos registroId={nc.id} edita={edita} />
 
