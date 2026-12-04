@@ -268,6 +268,31 @@ Congelamento: nenhuma migration; a partir das 15h, só consertos; deploy final �
 - **T26 · Deploy final** (S; **nunca se corta**): backup, deploy, zerar o banco se decidido, restauração,
   teste a frio, o ADMIN cria as pessoas.
 
+### Sexta 04/12 e sábado 05/12 (`entrega/2026-12-04-nivel-b`): "o nível B que sobrou"
+
+Com o domingo adiantado (PR #20), Matthew mandou seguir com o resto (04/12, manhã): "pode seguir com todos". Uma
+branch a partir da do domingo, como a do sábado nasceu da sexta; o PR dela encolhe depois do merge do #20. **Nenhuma
+migration** (a regra do §1: só até o deploy de sábado, e nada aqui precisa). Todos 🤖, cada um com teste, a
+`/verificar` e um commit; conferidos no navegador a 1280 e a 375 px. **O código congela sábado às 15h**: o que não
+estiver verde até lá fica fora do deploy.
+
+| Ordem | Item                                                                                   | Tamanho | Backend                                                  |
+| ----- | -------------------------------------------------------------------------------------- | ------- | -------------------------------------------------------- |
+| 1     | B8 · link clicável nas descrições (só `http` e `https`)                                | S       | —                                                        |
+| 2     | Editar a hipótese depois de criada (descrição, causa, como verificar)                  | S       | — (o `PATCH /hipoteses/:id` já aceita)                   |
+| 3     | O **Assumir** da Triagem                                                               | S       | — (o `PUT /registros/:id/aprovador` já existe)           |
+| 4     | O contador da aba se atualiza sozinho; as gavetas fechadas no celular                  | S       | —                                                        |
+| 5     | O texto do Gerente na tela de usuários, igual ao guia (sem "relatórios")               | S       | —                                                        |
+| 6     | B6 · a lista do que falta **antes** do clique, nos filhos                              | M + S   | Um checklist de envio por tipo, como o da NC             |
+| 7     | B7 · o histórico da NC, só leitura                                                     | M + S   | Uma rota que lê a `Auditoria` da NC e dos filhos         |
+| 8     | B4 · os filtros da lista de NCs (busca, setor, sem aprovador, vencido)                 | M + S   | Quatro filtros novos no `GET /nc`                        |
+| 9     | B2 · Q23, o colaborador define o aprovador — **permissão: plano aprovado por Matthew** | S       | A ação de definir aprovador aceita o colaborador do item |
+| 10    | B5 · relatórios mínimos (abertas e atrasadas, em tabela)                               | 2M + S  | Duas rotas de contagem                                   |
+
+**Sexta:** de 1 a 8. **Sexta à noite:** o plano do B2 (permissão, `planejador` com esforço alto) para Matthew aprovar.
+**Sábado de manhã:** o B2, depois o B5. **Ordem de sacrifício** (se o tempo apertar): o B5, depois o B4, depois o B7.
+O resto (1 a 6) não sai. Fora de vez, antes de segunda: a C4, a M7 (migration) e a T-08 completa.
+
 ### Regra de corte diária
 
 **Ordem de sacrifício** (Matthew, 02/12; vale acima das regras abaixo): (1) a A3 completa; (2) a T15; (3) a
