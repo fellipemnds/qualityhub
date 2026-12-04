@@ -2574,6 +2574,14 @@
           },
           {
             "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "emAndamento",
+            "required": false
+          },
+          {
+            "schema": {
               "type": "string",
               "format": "uuid",
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
@@ -5365,6 +5373,14 @@
             "in": "query",
             "name": "semAprovador",
             "required": false
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "emAndamento",
+            "required": false
           }
         ],
         "responses": {
@@ -5571,6 +5587,14 @@
             },
             "in": "query",
             "name": "vencido",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "emAndamento",
             "required": false
           }
         ],
@@ -14800,6 +14824,37 @@
                                 "type": "null"
                               }
                             ]
+                          },
+                          "texto": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "atualizadoEm": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "responsaveis": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                },
+                                "nome": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "nome"
+                              ],
+                              "additionalProperties": false
+                            }
                           }
                         },
                         "required": [
@@ -14808,7 +14863,10 @@
                           "nc",
                           "motivo",
                           "prazo",
-                          "situacaoDoPrazo"
+                          "situacaoDoPrazo",
+                          "texto",
+                          "atualizadoEm",
+                          "responsaveis"
                         ],
                         "additionalProperties": false
                       }

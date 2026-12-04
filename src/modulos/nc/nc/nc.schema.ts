@@ -59,6 +59,8 @@ export const ncFiltrosListagemSchema = z
         setorId: z.coerce.number().int().positive().optional(),
         semAprovador: z.stringbool().optional(),
         vencido: z.stringbool().optional(),
+        // Publicada e ainda não terminada (Aberta ou Em aprovação): a coluna Suas NCs da T-03 (3.5)
+        emAndamento: z.stringbool().optional(),
     })
     .extend(paginacaoCursorSchema.shape);
 

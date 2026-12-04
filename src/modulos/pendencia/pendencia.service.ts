@@ -50,8 +50,15 @@ export const pendenciaService = {
         const prontas = ncsAbertas
             .filter((nc) => resumoDaNC(nc, hoje).etapa === EtapaNC.PRONTA_PARA_FECHAMENTO)
             .map((nc) => {
-                const { id, tipo, codigo, estado } = nc.registro;
-                return { registro: { id, tipo, codigo, estado }, nc: { id, codigo, titulo: nc.titulo }, prazo: null };
+                const { id, tipo, codigo, estado, atualizadoEm, atribuicoes } = nc.registro;
+                return {
+                    registro: { id, tipo, codigo, estado },
+                    nc: { id, codigo, titulo: nc.titulo },
+                    prazo: null,
+                    texto: nc.titulo,
+                    atualizadoEm,
+                    responsaveis: atribuicoes.map((a) => a.usuario),
+                };
             });
 
         // Corrigir: a última decisão do item é uma reprovação

@@ -518,6 +518,22 @@ describe("GET /nc, os filtros da T-04 (B4)", () => {
         expect(codigos(await chamar(editor, "GET", "/api/nc?semAprovador=true", 200))).toEqual([outra.codigo]);
     });
 
+    it("em andamento: só as publicadas e ainda não terminadas, a regra do 'abertas' (a coluna Suas NCs da T-03)", async () => {
+        // Prepara: uma aberta, um rascunho e uma em aprovação (direto no banco: o filtro só olha o estado)
+        const { editor, nc } = await ncPublicada();
+        await chamar(editor, "POST", "/api/nc", 201, { titulo: "NC que fica em rascunho" });
+        const { id: pronta } = await ncAbertaSemAprovador(editor, "Rebarba na peça usinada");
+        await prisma.registro.update({ where: { id: pronta }, data: { estado: "EM_APROVACAO" } });
+
+        // Chama
+        const resposta = await chamar(editor, "GET", "/api/nc?emAndamento=true", 200);
+        const soAbertas = await chamar(editor, "GET", "/api/nc?emAndamento=true&estado=ABERTO", 200);
+
+        // Confere
+        expect(resposta.itensDaPagina.map((item: { id: string }) => item.id).sort()).toEqual([nc.id, pronta].sort());
+        expect(soAbertas.itensDaPagina.map((item: { id: string }) => item.id)).toEqual([nc.id]);
+    });
+
     it("vencido: a NC com uma ação em aberto de prazo passado, a mesma regra do indicador", async () => {
         // Prepara: a ação aberta, com o prazo de ontem; e uma NC sem ação
         const { editor, nc, acao } = await levarAcaoCorretivaAte("ABERTO");

@@ -866,6 +866,7 @@ export type ListarNCParams = {
   setorId?: number;
   semAprovador?: string;
   vencido?: string;
+  emAndamento?: string;
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   cursor?: string;
   /**
@@ -1917,6 +1918,7 @@ export type ContarNCParams = {
    */
   setorId?: number;
   semAprovador?: string;
+  emAndamento?: string;
 };
 
 export type ContarNCEstado = typeof ContarNCEstado[keyof typeof ContarNCEstado];
@@ -2022,6 +2024,7 @@ export type ContarNCPorEtapaParams = {
   setorId?: number;
   semAprovador?: string;
   vencido?: string;
+  emAndamento?: string;
 };
 
 export type ContarNCPorEtapaEstado = typeof ContarNCPorEtapaEstado[keyof typeof ContarNCPorEtapaEstado];
@@ -5265,6 +5268,12 @@ export const ListarPendencias200ItensItemSituacaoDoPrazo = {
   EM_DIA: 'EM_DIA',
 } as const;
 
+export type ListarPendencias200ItensItemResponsaveisItem = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  nome: string;
+};
+
 export type ListarPendencias200ItensItem = {
   tipo: ListarPendencias200ItensItemTipo;
   registro: ListarPendencias200ItensItemRegistro;
@@ -5273,6 +5282,10 @@ export type ListarPendencias200ItensItem = {
   motivo: string | null;
   prazo: string | null;
   situacaoDoPrazo: ListarPendencias200ItensItemSituacaoDoPrazo;
+  /** @nullable */
+  texto: string | null;
+  atualizadoEm: string;
+  responsaveis: ListarPendencias200ItensItemResponsaveisItem[];
 };
 
 export type ListarPendencias200 = {

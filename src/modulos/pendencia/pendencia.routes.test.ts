@@ -22,6 +22,8 @@ type Pendencia = {
     motivo: string | null;
     prazo: string | null;
     situacaoDoPrazo: string | null;
+    texto: string | null;
+    atualizadoEm: string;
 };
 
 const pendencias = async (quem: Quem): Promise<{ itens: Pendencia[]; cortada: boolean }> =>
@@ -69,6 +71,9 @@ describe("GET /pendencias", () => {
                 motivo: null,
                 prazo: null,
                 situacaoDoPrazo: null,
+                texto: "Retrabalho realizado na peça com defeito, substituindo a vedação danificada.",
+                atualizadoEm: expect.any(String),
+                responsaveis: [{ id: cenario.editor.usuario.id, nome: cenario.editor.usuario.nome }],
             },
         ]);
         expect(cortada).toBe(false);
@@ -139,6 +144,9 @@ describe("GET /pendencias", () => {
                 motivo: null,
                 prazo: null,
                 situacaoDoPrazo: null,
+                texto: "Rascunho de teste",
+                atualizadoEm: expect.any(String),
+                responsaveis: [{ id: editor.usuario.id, nome: editor.usuario.nome }],
             },
         ]);
         expect((await pendencias(await loginComo("qa"))).itens).toEqual([]);
@@ -234,6 +242,33 @@ describe("GET /pendencias", () => {
         ]);
     });
 
+    it("cada pendência traz o texto do item, quando ele mudou e os responsáveis (a T-03, 3.5)", async () => {
+        // Prepara: a ação a executar e a NC pronta, as duas com o editor de responsável
+        const cenario = await ncProntaParaFechar();
+        const { editor, acao, nc } = cenario;
+        const responsaveis = [{ id: editor.usuario.id, nome: editor.usuario.nome }];
+
+        // Chama
+        const { itens } = await pendencias(editor);
+
+        // Confere: o texto principal de cada tipo (a descrição da ação, o título da NC)
+        expect(itens).toMatchObject([
+            {
+                registro: { id: acao.id },
+                texto: "Atualizar o procedimento de manutenção para especificar o material correto de vedação.",
+                responsaveis,
+            },
+            { registro: { id: nc.id }, texto: "Vazamento de óleo na linha 2", responsaveis },
+        ]);
+        expect(itens.map((p) => Number.isNaN(Date.parse(p.atualizadoEm)))).toEqual([false, false]);
+
+        // A verificação não tem texto próprio: o dela é o código da ação de onde veio
+        const { verificacao } = await executarAcao(cenario);
+        const [verificar] = (await pendencias(cenario.aprovador)).itens.filter((p) => p.tipo === "VERIFICAR");
+        const { codigo } = await chamar(editor, "GET", `/api/acoes-corretivas/${acao.id}`, 200);
+        expect(verificar).toMatchObject({ registro: { id: verificacao.id }, texto: codigo });
+    });
+
     it("passa de 200 e corta no teto, dizendo que cortou", async () => {
         // Prepara: 201 rascunhos do editor, direto no banco (pela API levaria minutos)
         const editor = await loginComo("editor");
@@ -282,6 +317,8 @@ describe("paraItem", () => {
                 tipo: "CONTENCAO",
                 codigo: null,
                 estado: "ABERTO",
+                atualizadoEm: new Date(),
+                atribuicoes: [],
                 naoConformidade: null,
                 contencao: null,
                 classificacao: null,

@@ -5,6 +5,9 @@ import type { Prisma } from "../../../generated/prisma/client.js";
 import type { EtapaNC } from "./calcular-etapa.js";
 import type { NCFiltrosListagemInput, NCRascunhoInput } from "./nc.schema.js";
 
+// Publicada e ainda não terminada: o "38 abertas" da T-04 e o filtro emAndamento
+const EM_ANDAMENTO: EstadoRegistro[] = ["ABERTO", "EM_APROVACAO"];
+
 type FiltrosDaLista = Omit<NCFiltrosListagemInput, "cursor" | "limit">;
 
 const comRegistro = { include: { registro: { select: { id: true, codigo: true, estado: true, criadoEm: true } } } };
@@ -33,19 +36,18 @@ export const INCLUIR_FILHOS = {
 } as const;
 
 // A lista leva também o setor e os responsáveis (a coluna "Com quem" da T-04 e o B39); o detalhe já os tem por fora
-const INCLUIR_NA_LISTA = {
+// Os responsáveis de um item (os colaboradores, sem o aprovador), por ordem de chegada: o "Com quem" da lista e as
+// pessoas das pendências
+export const RESPONSAVEIS = {
+    where: { funcao: "COLABORADOR" },
+    select: { usuario: { select: { id: true, nome: true } } },
+    orderBy: { atribuidoEm: "asc" },
+} as const;
+
+export const INCLUIR_NA_LISTA = {
     ...INCLUIR_FILHOS,
     setor: { select: { id: true, nome: true } },
-    registro: {
-        include: {
-            _count: { select: { reaberturas: true } },
-            atribuicoes: {
-                where: { funcao: "COLABORADOR" },
-                select: { usuario: { select: { id: true, nome: true } } },
-                orderBy: { atribuidoEm: "asc" },
-            },
-        },
-    },
+    registro: { include: { _count: { select: { reaberturas: true } }, atribuicoes: RESPONSAVEIS } },
 } as const;
 
 export const ncRepository = {
@@ -86,7 +88,7 @@ export const ncRepository = {
 
     // O "38 abertas" do topo: publicadas e ainda não terminadas
     async contarAbertas(tx: ClientePrisma) {
-        return tx.naoConformidade.count({ where: { registro: { estado: { in: ["ABERTO", "EM_APROVACAO"] } } } });
+        return tx.naoConformidade.count({ where: { registro: { estado: { in: EM_ANDAMENTO } } } });
     },
 };
 
@@ -97,7 +99,7 @@ function ondeDaLista(atorId: string, filtros: FiltrosDaLista, hoje: Date): Prism
     const vencida = { prazo: { lt: hoje }, registro: { estado: { notIn: terminados } } };
     return {
         registro: {
-            estado: filtros.estado,
+            estado: filtros.emAndamento ? { equals: filtros.estado, in: EM_ANDAMENTO } : filtros.estado,
             ...(filtros.minhas ? { atribuicoes: { some: { usuarioId: atorId } } } : {}),
             // A mesma regra da triagem (pendencia.repository.ts): publicada e ainda sem aprovador
             ...(filtros.semAprovador

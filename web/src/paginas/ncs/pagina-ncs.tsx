@@ -1,6 +1,6 @@
 import { ChevronDown, ListFilter, Plus, Search, TriangleAlert } from "lucide-react";
 import { useState } from "react";
-import { Link } from "react-router";
+import { Link, useSearchParams } from "react-router";
 import {
     type ContarNCEtapa,
     type ListarNC200ItensDaPaginaItem,
@@ -61,7 +61,9 @@ const COLUNAS =
 // entra se a analista pedir
 export function PaginaNCs() {
     const eu = useEu();
-    const [visao, setVisao] = useState<Visao>("todas");
+    // A aba pode vir no link: o "Ver todas as suas NCs" da T-03 abre a Minhas
+    const [busca] = useSearchParams();
+    const [visao, setVisao] = useState<Visao>(() => (busca.get("visao") === "minhas" ? "minhas" : "todas"));
     const [filtros, setFiltros] = useState<Filtros>(SEM_FILTRO);
     const [texto, setTexto] = useState("");
     const [agrupado, setAgrupado] = useState(false);
