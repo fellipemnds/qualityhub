@@ -8,18 +8,19 @@ import { ColunasDoItem } from "@/components/colunas-do-item";
 import { Confirmar, type PedidoDeConfirmacao } from "@/components/confirmar";
 import { DialogoEfeito, type PedidoDeEfeito } from "@/components/dialogo-efeito";
 import { DialogoMotivo, type PedidoDeMotivo } from "@/components/dialogo-motivo";
-import { Campo, Grupo } from "@/components/formulario";
+import { Campo } from "@/components/formulario";
 import { ListaDoQueFalta } from "@/components/lista-do-que-falta";
 import { PainelAtribuicoes } from "@/components/painel-atribuicoes";
 import { SecaoAnexos } from "@/components/secao-anexos";
 import { SobreANC } from "@/components/sobre-a-nc";
 import { TextoComLinks } from "@/components/texto-com-links";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { type RespostaDaApi, useAcao } from "@/lib/acao";
 import { type AcaoDoItem, acoesDisponiveis } from "@/lib/acoes-disponiveis";
-import { diaNaTela, hojeEmSaoPaulo } from "@/lib/datas";
+import { diaNaTela, hojeEmSaoPaulo, ontemEmSaoPaulo } from "@/lib/datas";
 import { itensDoQueFalta } from "@/lib/o-que-falta";
 import { textoDoPrazo } from "@/lib/pendencias";
 import { ROTULO } from "@/lib/rotulos";
@@ -277,11 +278,11 @@ export function PaginaDoItem<Item extends ItemBase, Corpo>({
                     </div>
                 )}
 
-                <section aria-labelledby="titulo-dados" className="rounded-xl border bg-card p-5 sm:p-6">
-                    <h2 id="titulo-dados" className="text-lg font-semibold">
-                        {formulario?.titulo ?? "Dados"}
-                    </h2>
-                    {formulario ? (
+                {formulario ? (
+                    <section aria-labelledby="titulo-dados" className="rounded-xl border bg-card p-5 sm:p-6">
+                        <h2 id="titulo-dados" className="text-lg font-semibold">
+                            {formulario.titulo}
+                        </h2>
                         <form id={FORMULARIO} onSubmit={enviar} className="mt-6 flex flex-col gap-8" noValidate>
                             {formulario.render({
                                 edita,
@@ -292,50 +293,17 @@ export function PaginaDoItem<Item extends ItemBase, Corpo>({
                                 },
                             })}
                         </form>
-                    ) : edita ? (
-                        <form id={FORMULARIO} onSubmit={enviar} className="mt-6 flex flex-col gap-8" noValidate>
-                            {grupos(config.campos).map(([grupo, campos]) => {
-                                const lista = campos.map((campo) =>
-                                    editaveis.includes(campo.id) ? (
-                                        <CampoEditavel
-                                            key={campo.id}
-                                            campo={campo}
-                                            valor={valores[campo.id] ?? ""}
-                                            aoMudar={(v) => mudar(campo.id, v)}
-                                        />
-                                    ) : (
-                                        <div key={campo.id} className="flex flex-col gap-1">
-                                            <p className="text-sm font-medium">{campo.rotulo}</p>
-                                            <p className="text-sm break-words whitespace-pre-line text-muted-foreground">
-                                                <TextoComLinks texto={naLeitura(campo, valores[campo.id] ?? "")} />
-                                            </p>
-                                        </div>
-                                    ),
-                                );
-                                return grupo ? (
-                                    <Grupo key={grupo} titulo={grupo}>
-                                        {lista}
-                                    </Grupo>
-                                ) : (
-                                    <div key="campos" className="flex flex-col gap-5">
-                                        {lista}
-                                    </div>
-                                );
-                            })}
-                        </form>
-                    ) : (
-                        <dl className="mt-4 grid gap-x-6 gap-y-4 sm:grid-cols-[12rem_minmax(0,1fr)]">
-                            {config.campos.map((campo) => (
-                                <div key={campo.id} className="contents">
-                                    <dt className="text-sm text-muted-foreground">{campo.rotulo}</dt>
-                                    <dd className="text-sm break-words whitespace-pre-line">
-                                        <TextoComLinks texto={naLeitura(campo, valores[campo.id] ?? "")} />
-                                    </dd>
-                                </div>
-                            ))}
-                        </dl>
-                    )}
-                </section>
+                    </section>
+                ) : (
+                    <CartoesDosCampos
+                        config={config}
+                        edita={edita}
+                        editaveis={editaveis}
+                        valores={valores}
+                        aoMudar={mudar}
+                        aoEnviar={enviar}
+                    />
+                )}
 
                 {extra}
             </ColunasDoItem>
@@ -345,6 +313,76 @@ export function PaginaDoItem<Item extends ItemBase, Corpo>({
             <DialogoEfeito pedido={efeito} aoFechar={() => setEfeito(null)} />
             <Confirmar pedido={confirmacao} aoFechar={() => setConfirmacao(null)} />
         </article>
+    );
+}
+
+// Os campos do tipo em cartões, um por bloco ("Ação imediata", "Execução"; 510:66145), com a ajuda do bloco; sem bloco,
+// um cartão "Dados". Para quem edita, um formulário só em volta dos cartões (o Salvar da capa o envia pelo id)
+function CartoesDosCampos<I, C>({
+    config,
+    edita,
+    editaveis,
+    valores,
+    aoMudar,
+    aoEnviar,
+}: {
+    config: ConfigDoItem<I, C>;
+    edita: boolean;
+    editaveis: string[];
+    valores: Valores;
+    aoMudar: (campo: string, valor: string) => void;
+    aoEnviar: (evento: FormEvent) => void;
+}) {
+    const cartoes = grupos(config.campos).map(([grupo, campos], i) => {
+        const titulo = `titulo-bloco-${i}`;
+        const ajuda = grupo && config.ajudaDosGrupos?.[grupo];
+        return (
+            <section key={grupo ?? "dados"} aria-labelledby={titulo} className="rounded-xl border bg-card p-5 sm:p-6">
+                <h2 id={titulo} className="text-lg font-semibold">
+                    {grupo ?? "Dados"}
+                </h2>
+                {ajuda && <p className="mt-1 text-sm text-muted-foreground">{ajuda}</p>}
+                {edita ? (
+                    <div className="mt-6 flex flex-col gap-5">
+                        {campos.map((campo) =>
+                            editaveis.includes(campo.id) ? (
+                                <CampoEditavel
+                                    key={campo.id}
+                                    campo={campo}
+                                    valor={valores[campo.id] ?? ""}
+                                    aoMudar={(v) => aoMudar(campo.id, v)}
+                                />
+                            ) : (
+                                <div key={campo.id} className="flex flex-col gap-1">
+                                    <p className="text-sm font-medium">{campo.rotulo}</p>
+                                    <p className="text-sm break-words whitespace-pre-line text-muted-foreground">
+                                        <TextoComLinks texto={naLeitura(campo, valores[campo.id] ?? "")} />
+                                    </p>
+                                </div>
+                            ),
+                        )}
+                    </div>
+                ) : (
+                    <dl className="mt-4 grid gap-x-6 gap-y-4 sm:grid-cols-[12rem_minmax(0,1fr)]">
+                        {campos.map((campo) => (
+                            <div key={campo.id} className="contents">
+                                <dt className="text-sm text-muted-foreground">{campo.rotulo}</dt>
+                                <dd className="text-sm break-words whitespace-pre-line">
+                                    <TextoComLinks texto={naLeitura(campo, valores[campo.id] ?? "")} />
+                                </dd>
+                            </div>
+                        ))}
+                    </dl>
+                )}
+            </section>
+        );
+    });
+    return edita ? (
+        <form id={FORMULARIO} onSubmit={aoEnviar} className="flex flex-col gap-6" noValidate>
+            {cartoes}
+        </form>
+    ) : (
+        cartoes
     );
 }
 
@@ -411,19 +449,44 @@ function CampoEditavel({
     valor: Valores[string];
     aoMudar: (valor: string) => void;
 }) {
+    if (campo.tipo === "opcao" && campo.explicacoes) {
+        return <CartoesDeOpcao campo={campo} valor={valor} aoMudar={aoMudar} />;
+    }
     return (
         <Campo id={campo.id} rotulo={campo.rotulo} ajuda={campo.ajuda}>
             {campo.tipo === "texto-longo" ? (
                 <Textarea id={campo.id} rows={4} value={valor} onChange={(e) => aoMudar(e.target.value)} />
             ) : campo.tipo === "data" ? (
-                <Input
-                    id={campo.id}
-                    type="date"
-                    className="w-fit"
-                    max={campo.futuro ? undefined : hojeEmSaoPaulo()}
-                    value={valor}
-                    onChange={(e) => aoMudar(e.target.value)}
-                />
+                <div className="flex flex-wrap items-center gap-2">
+                    <Input
+                        id={campo.id}
+                        type="date"
+                        className="w-fit"
+                        max={campo.futuro ? undefined : hojeEmSaoPaulo()}
+                        value={valor}
+                        onChange={(e) => aoMudar(e.target.value)}
+                    />
+                    {/* Os atalhos só na data do passado (quando foi executada); o prazo é escolhido no calendário */}
+                    {!campo.futuro &&
+                        (
+                            [
+                                ["Hoje", hojeEmSaoPaulo()],
+                                ["Ontem", ontemEmSaoPaulo()],
+                            ] as const
+                        ).map(([rotulo, dia]) => (
+                            <Button
+                                key={rotulo}
+                                type="button"
+                                variant="outline"
+                                className="rounded-full"
+                                aria-label={`${campo.rotulo}: ${rotulo.toLowerCase()}`}
+                                aria-pressed={valor === dia}
+                                onClick={() => aoMudar(dia)}
+                            >
+                                {rotulo}
+                            </Button>
+                        ))}
+                </div>
             ) : (
                 <Select value={valor} onValueChange={aoMudar}>
                     <SelectTrigger id={campo.id} className="w-full sm:w-72">
@@ -439,5 +502,45 @@ function CampoEditavel({
                 </Select>
             )}
         </Campo>
+    );
+}
+
+// A opção com a explicação de cada valor (a Disposição; 510:66145): cartões de rádio nativos, que guardam as setas do
+// teclado; em duas colunas no computador
+function CartoesDeOpcao({
+    campo,
+    valor,
+    aoMudar,
+}: {
+    campo: CampoDoItem;
+    valor: string;
+    aoMudar: (valor: string) => void;
+}) {
+    return (
+        <fieldset className="flex flex-col gap-2">
+            <legend className="mb-2 text-sm font-medium">{campo.rotulo}</legend>
+            <div className="grid gap-3 sm:grid-cols-2">
+                {Object.entries(campo.opcoes ?? {}).map(([chave, rotulo]) => (
+                    <label
+                        key={chave}
+                        className="flex cursor-pointer gap-3 rounded-lg border p-3 has-checked:border-foreground has-focus-visible:outline-2 has-focus-visible:outline-ring"
+                    >
+                        <input
+                            type="radio"
+                            name={campo.id}
+                            value={chave}
+                            checked={valor === chave}
+                            onChange={() => aoMudar(chave)}
+                            className="mt-0.5 size-4 shrink-0 accent-foreground"
+                        />
+                        <span className="flex flex-col gap-0.5">
+                            <span className="text-sm font-medium">{rotulo}</span>
+                            <span className="text-xs text-muted-foreground">{campo.explicacoes?.[chave]}</span>
+                        </span>
+                    </label>
+                ))}
+            </div>
+            {campo.ajuda && <p className="text-sm text-muted-foreground">{campo.ajuda}</p>}
+        </fieldset>
     );
 }

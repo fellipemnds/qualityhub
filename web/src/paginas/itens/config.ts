@@ -52,6 +52,8 @@ export type CampoDoItem = {
     futuro?: boolean;
     // O nome do bloco no formulário ("Plano", "Execução"), quando o tipo tem blocos
     grupo?: string;
+    // A explicação de cada opção: a opção vira cartões de rádio (a Disposição)
+    explicacoes?: Record<string, string>;
 };
 
 type Decisao = { decisao: "APROVADO" | "REPROVADO"; motivo?: string };
@@ -64,6 +66,8 @@ export type ConfigDoItem<Item, Corpo> = {
     nome: string;
     caminho: string;
     campos: CampoDoItem[];
+    // A ajuda embaixo do título de um bloco, pelo nome dele
+    ajudaDosGrupos?: Record<string, string>;
     // Os campos que se editam agora (a Ação Corretiva trava o plano depois de aprovado); sem ela, todos
     editaveis?: (item: Item) => string[];
     valores: (item: Item) => Valores;
@@ -118,10 +122,30 @@ export const CONTENCAO: ConfigDoItem<Contencao, AtualizarContencaoBody> = {
     nome: "a contenção",
     caminho: "/contencoes",
     campos: [
-        { id: "descricao", rotulo: "Descrição", ajuda: "Pelo menos 20 caracteres.", tipo: "texto-longo" },
-        { id: "executadaEm", rotulo: "Executada em", tipo: "data" },
-        { id: "disposicao", rotulo: "Disposição", tipo: "opcao", opcoes: ROTULO.disposicao },
+        {
+            id: "descricao",
+            rotulo: "Descrição",
+            ajuda: "Pelo menos 20 caracteres.",
+            tipo: "texto-longo",
+            grupo: "Ação imediata",
+        },
+        { id: "executadaEm", rotulo: "Executada em", tipo: "data", grupo: "Execução" },
+        {
+            id: "disposicao",
+            rotulo: "Disposição",
+            tipo: "opcao",
+            opcoes: ROTULO.disposicao,
+            // Proposta do ui-ux.md §7.10, a conferir com a analista (o PRD só diz que os termos são genéricos)
+            explicacoes: {
+                ACEITO: "Usado como está, com a liberação de quem pode autorizar",
+                CORRIGIDO: "Ajustado ou refeito até atender ao requisito",
+                ANULADO: "Descartado, cancelado ou recolhido",
+                EM_ANALISE: "Separado, esperando a decisão",
+            },
+            grupo: "Execução",
+        },
     ],
+    ajudaDosGrupos: { Execução: "Preencha depois de executar: as duas são necessárias para enviar." },
     valores: (c) => ({
         descricao: c.descricao ?? "",
         executadaEm: c.executadaEm ?? "",
