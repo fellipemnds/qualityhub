@@ -110,8 +110,6 @@ export const comentarioRepository = {
         return tx.registro.findMany({ where: { id: { in: ids } }, select: { id: true, estado: true, codigo: true } });
     },
 
-    // Trava os anexos mencionados até o fim da transação (A7): quem exclui um deles espera a menção gravar, em vez de a
-    // chave estrangeira recusar a menção no meio. Devolve quantos são da NC ou dos filhos dela (D-7)
     // Os anexos que ainda existem, travados contra a exclusão até a transação acabar (A7)
     async travarAnexosQueExistem(tx: ClientePrisma, ids: string[]) {
         if (ids.length === 0) return [];
@@ -121,6 +119,8 @@ export const comentarioRepository = {
         return linhas.map((linha) => linha.id);
     },
 
+    // Trava os anexos mencionados até o fim da transação (A7): quem exclui um deles espera a menção gravar, em vez de a
+    // chave estrangeira recusar a menção no meio. Devolve quantos são da NC ou dos filhos dela (D-7)
     async travarAnexosDaNC(tx: ClientePrisma, ncId: string, ids: string[]) {
         await tx.$queryRaw`SELECT "id" FROM "Anexo" WHERE "id" = ANY(${ids}) FOR KEY SHARE`;
         return tx.anexo.count({ where: { id: { in: ids }, registro: daNC(ncId) } });
