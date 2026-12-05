@@ -341,6 +341,39 @@ describe("GET /pendencias", () => {
         expect((await pendencias(gerente)).itens.filter((p) => p.tipo === "CRIAR_ACAO_SEGUINTE")).toEqual([]);
     });
 
+    it("a menção não vista é Mencionado, uma por NC e por último; marcar como vista a tira (4.5)", async () => {
+        // Prepara: o editor menciona o aprovador duas vezes na mesma NC
+        const { editor, aprovador, nc } = await ncPublicada();
+        const conteudo = {
+            type: "doc",
+            content: [
+                {
+                    type: "paragraph",
+                    content: [
+                        { type: "text", text: "Veja " },
+                        { type: "mencaoPessoa", attrs: { id: aprovador.usuario.id } },
+                    ],
+                },
+            ],
+        };
+        await chamar(editor, "POST", `/api/nc/${nc.id}/comentarios`, 201, { conteudo });
+        await chamar(editor, "POST", `/api/nc/${nc.id}/comentarios`, 201, { conteudo });
+        const mencionado = async (quem: Quem) => (await pendencias(quem)).itens.filter((p) => p.tipo === "MENCIONADO");
+
+        // Chama e confere: uma só, a da NC, no fim da lista; o autor não ganha nenhuma
+        expect((await pendencias(aprovador)).itens.at(-1)).toMatchObject({
+            tipo: "MENCIONADO",
+            registro: { id: nc.id, tipo: "NAO_CONFORMIDADE" },
+            nc: { id: nc.id },
+        });
+        expect(await mencionado(aprovador)).toHaveLength(1);
+        expect(await mencionado(editor)).toEqual([]);
+
+        // Abrir o feed marca como vistas: a pendência sai
+        await chamar(aprovador, "POST", `/api/nc/${nc.id}/mencoes/vistas`, 204);
+        expect(await mencionado(aprovador)).toEqual([]);
+    });
+
     it("quem não tem a tela de pendências (só leitura, ADMIN, sem papel) recebe 403", async () => {
         // Prepara
         const { admin, visualizador, semPapel } = await perfisDeFora();

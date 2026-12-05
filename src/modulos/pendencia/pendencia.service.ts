@@ -31,8 +31,8 @@ export const pendenciaService = {
         }
 
         const leitura = TETO_PENDENCIAS + 1;
-        const [aprovar, abertos, rascunhos, triagem, executar, verificar, ncsAbertas, acaoSeguinte] = await Promise.all(
-            [
+        const [aprovar, abertos, rascunhos, triagem, executar, verificar, ncsAbertas, acaoSeguinte, mencionado] =
+            await Promise.all([
                 pendenciaRepository.aprovar(prisma, ator.id, leitura),
                 pendenciaRepository.abertosComUltimaDecisao(prisma, ator.id),
                 pendenciaRepository.rascunhos(prisma, ator.id, leitura),
@@ -49,8 +49,8 @@ export const pendenciaService = {
                     : temPapel(ator, "GERENCIAR_RASCUNHO")
                       ? pendenciaRepository.acaoSeguinte(prisma, ator.id, leitura)
                       : [],
-            ],
-        );
+                pendenciaRepository.mencionado(prisma, ator.id, leitura),
+            ]);
         const hoje = hojeEmSaoPaulo();
 
         // Submeter para fechamento: a NC com a etapa "Pronta para fechamento", a mesma regra da lista de NCs (o grupo
@@ -87,6 +87,7 @@ export const pendenciaService = {
             ...comTipo("EXECUTAR", executar),
             ...comTipo("VERIFICAR", verificar),
             ...comTipo("SUBMETER_FECHAMENTO", prontas),
+            ...comTipo("MENCIONADO", mencionado),
         ].map((item) => ({ ...item, situacaoDoPrazo: situacaoDoPrazo(item.prazo, hoje) }));
 
         return { itens: itens.slice(0, TETO_PENDENCIAS), cortada: itens.length > TETO_PENDENCIAS };

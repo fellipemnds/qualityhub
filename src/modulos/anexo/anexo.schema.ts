@@ -1,8 +1,16 @@
 import z from "zod";
+import { paginacaoCursorSchema } from "../../compartilhado/registro/paginacao-cursor.js";
 import { TEXTO_CURTO } from "../../compartilhado/validacao/tetos.js";
 
 // O envio é o arquivo cru, um por requisição (decisão de Matthew, 2026-12-04, no lugar do multipart do TRD §8.2): o
 // corpo é o arquivo, e o nome original vem na URL
+// Os anexos da NC e dos filhos, pelo nome: o # do comentário sugere a evidência da própria NC (spec C-4, D-7)
+export const anexosDaNCQuerySchema = paginacaoCursorSchema.extend({
+    busca: z.string().trim().max(TEXTO_CURTO).optional(),
+});
+
+export type AnexosDaNCQuery = z.infer<typeof anexosDaNCQuerySchema>;
+
 export const enviarAnexoQuerySchema = z.object({ nome: z.string().trim().min(1).max(TEXTO_CURTO) }).strict();
 
 export type EnviarAnexoQuery = z.infer<typeof enviarAnexoQuerySchema>;

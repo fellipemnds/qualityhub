@@ -65,4 +65,17 @@ export async function comentarioRoutes(app: FastifyInstance) {
         },
         handler: comentarioController.feed,
     });
+
+    // O front chama ao abrir o feed: as menções à pessoa nesta NC viram vistas, e a pendência "Mencionado" sai
+    app.withTypeProvider<ZodTypeProvider>().route({
+        method: "POST",
+        url: "/nc/:id/mencoes/vistas",
+        onRequest: [autenticar],
+        schema: {
+            operationId: "marcarMencoesVistas",
+            params: z.object({ id: z.uuid() }),
+            response: { 204: z.null(), "4xx": erroSchema },
+        },
+        handler: comentarioController.marcarMencoesVistas,
+    });
 }

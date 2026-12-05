@@ -2,7 +2,7 @@ import type { FastifyReply, FastifyRequest } from "fastify";
 import { armazenamento } from "../../compartilhado/armazenamento/armazenamento.js";
 import { ValidacaoError } from "../../compartilhado/errors/errors.js";
 import type { PaginacaoCursorInput } from "../../compartilhado/registro/paginacao-cursor.js";
-import type { EnviarAnexoQuery } from "./anexo.schema.js";
+import type { AnexosDaNCQuery, EnviarAnexoQuery } from "./anexo.schema.js";
 import { anexoService } from "./anexo.service.js";
 import { TipoDeAnexo } from "./tipo-do-arquivo.js";
 
@@ -33,6 +33,10 @@ export const anexoController = {
 
     async listar(request: FastifyRequest<{ Params: { id: string }; Querystring: PaginacaoCursorInput }>) {
         return anexoService.listar(request.params.id, request.user, request.query);
+    },
+
+    async listarDaNC(request: FastifyRequest<{ Params: { id: string }; Querystring: AnexosDaNCQuery }>) {
+        return anexoService.listarDaNC(request.params.id, request.user, request.query);
     },
 
     async baixar(request: FastifyRequest<{ Params: { id: string } }>, reply: FastifyReply) {

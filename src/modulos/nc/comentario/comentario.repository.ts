@@ -1,4 +1,5 @@
 import type { ClientePrisma } from "../../../compartilhado/prisma/tipos.js";
+import { daNC } from "../../../compartilhado/registro/registro.repository.js";
 import { Prisma } from "../../../generated/prisma/client.js";
 import type { Conteudo, mencoesDoConteudo } from "./conteudo.schema.js";
 
@@ -18,19 +19,6 @@ const COMO_RESPOSTA = {
 } as const satisfies Prisma.ComentarioSelect;
 
 type Mencoes = ReturnType<typeof mencoesDoConteudo>;
-
-// O registro da NC ou de um filho dela (a verificação chega à NC pela ação corretiva): o anexo mencionável (D-7)
-export const daNC = (ncId: string) =>
-    ({
-        OR: [
-            { id: ncId },
-            { contencao: { naoConformidadeId: ncId } },
-            { classificacao: { naoConformidadeId: ncId } },
-            { investigacao: { naoConformidadeId: ncId } },
-            { acaoCorretiva: { naoConformidadeId: ncId } },
-            { verificacao: { acaoCorretiva: { naoConformidadeId: ncId } } },
-        ],
-    }) satisfies Prisma.RegistroWhereInput;
 
 // As menções a criar. Na edição, as que ficam já existem, e o skipDuplicates as deixa como estão: a da pessoa
 // mantida guarda o vistaEm (RN-35, só a nova vira pendência). Quem se menciona já nasce visto
@@ -82,6 +70,14 @@ export const comentarioRepository = {
     // exclusão dar 409 (RN-33)
     async travar(tx: ClientePrisma, id: string) {
         await tx.$queryRaw`SELECT "id" FROM "Comentario" WHERE "id" = ${id} FOR NO KEY UPDATE`;
+    },
+
+    // Abrir o feed marca como vistas as menções à pessoa nesta NC: a pendência "Mencionado" sai
+    async marcarMencoesVistas(cliente: ClientePrisma, ncId: string, usuarioId: string) {
+        await cliente.mencaoUsuario.updateMany({
+            where: { usuarioId, vistaEm: null, comentario: { naoConformidadeId: ncId } },
+            data: { vistaEm: new Date() },
+        });
     },
 
     async atualizar(tx: ClientePrisma, id: string, autorId: string, conteudo: Conteudo, mencoes: Mencoes) {

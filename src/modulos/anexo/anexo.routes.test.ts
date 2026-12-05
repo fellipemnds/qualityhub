@@ -3,7 +3,7 @@ import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { app } from "../../app.js";
 import { prisma } from "../../compartilhado/prisma/cliente.js";
-import { chamar, ncPublicada, perfisDeFora } from "../../testes/cenarios.js";
+import { chamar, ncAbertaSemAprovador, ncPublicada, perfisDeFora } from "../../testes/cenarios.js";
 import { loginComo } from "../../testes/fabricas.js";
 import { levarClassificacaoAte } from "../../testes/levar-ate/classificacao.js";
 import { levarContencaoAte } from "../../testes/levar-ate/contencao.js";
@@ -182,6 +182,37 @@ describe("GET /registros/:id/anexos", () => {
         // Chama e confere
         await chamar(semPapel, "GET", `/api/registros/${nc.id}/anexos`, 403);
         await chamar(editor, "GET", `/api/registros/${ID_INEXISTENTE}/anexos`, 404);
+    });
+});
+
+describe("GET /nc/:id/anexos", () => {
+    it("traz os anexos da NC e dos filhos, filtrando pelo nome; os de outra NC não vêm (o # do comentário, D-7)", async () => {
+        // Prepara: um anexo na NC, um na contenção e um numa NC de fora
+        const { editor, nc, contencao } = await levarContencaoAte("ABERTO");
+        await enviar(editor, nc.id, JPEG, "foto-da-linha.jpg");
+        await enviar(editor, contencao.id, PDF, "Laudo-tecnico.pdf");
+        const outra = await ncAbertaSemAprovador(editor, "Outra NC");
+        await enviar(editor, outra.id, PDF, "laudo-de-fora.pdf");
+        const { visualizador } = await perfisDeFora();
+
+        // Chama
+        const todos = await chamar(visualizador, "GET", `/api/nc/${nc.id}/anexos`, 200);
+        const laudos = await chamar(visualizador, "GET", `/api/nc/${nc.id}/anexos?busca=LAUDO`, 200);
+
+        // Confere
+        const nomes = (pagina: { itensDaPagina: { nomeOriginal: string }[] }) =>
+            pagina.itensDaPagina.map((a) => a.nomeOriginal);
+        expect(nomes(todos)).toEqual(["foto-da-linha.jpg", "Laudo-tecnico.pdf"]);
+        expect(nomes(laudos)).toEqual(["Laudo-tecnico.pdf"]);
+    });
+
+    it("quem não vê NC recebe 403", async () => {
+        // Prepara
+        const { nc } = await ncPublicada();
+        const { semPapel } = await perfisDeFora();
+
+        // Chama e confere
+        await chamar(semPapel, "GET", `/api/nc/${nc.id}/anexos`, 403);
     });
 });
 

@@ -15,6 +15,8 @@ export const TipoPendencia = {
     EXECUTAR: "EXECUTAR",
     VERIFICAR: "VERIFICAR",
     SUBMETER_FECHAMENTO: "SUBMETER_FECHAMENTO",
+    // Alguém mencionou a pessoa num comentário da NC, e ela ainda não abriu o feed (4.5): uma por NC
+    MENCIONADO: "MENCIONADO",
 } as const;
 
 export type TipoPendencia = (typeof TipoPendencia)[keyof typeof TipoPendencia];

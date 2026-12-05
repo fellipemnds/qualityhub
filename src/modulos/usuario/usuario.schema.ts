@@ -26,6 +26,8 @@ export const pessoaFiltrosListagemSchema = z
     .object({
         busca: z.string().trim().max(TEXTO_CURTO).optional(),
         papel: z.enum(Papel).optional(),
+        // Só quem vê as NCs: as pessoas que o @ do comentário pode mencionar (spec C-4, D-6)
+        veNC: z.stringbool().optional(),
     })
     .extend(paginacaoCursorSchema.shape);
 

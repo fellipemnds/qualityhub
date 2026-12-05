@@ -19,6 +19,12 @@ export const comentarioController = {
         return reply.status(204).send();
     },
 
+    async marcarMencoesVistas(request: FastifyRequest<{ Params: { id: string } }>, reply: FastifyReply) {
+        await comentarioService.marcarMencoesVistas(request.params.id, request.user);
+
+        return reply.status(204).send();
+    },
+
     async feed(request: FastifyRequest<{ Params: { id: string }; Querystring: FeedQuery }>) {
         return comentarioService.feed(request.params.id, request.user, request.query);
     },

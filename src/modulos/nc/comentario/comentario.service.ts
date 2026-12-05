@@ -144,6 +144,16 @@ export const comentarioService = {
         });
     },
 
+    async marcarMencoesVistas(ncId: string, ator: Ator) {
+        await buscarRegistroDoTipoOuFalhar(prisma, ncId, "NAO_CONFORMIDADE");
+
+        if (!temPapel(ator, "VISUALIZAR")) {
+            throw new SemPermissaoError("Você não tem permissões suficientes para visualizar.");
+        }
+
+        await comentarioRepository.marcarMencoesVistas(prisma, ncId, ator.id);
+    },
+
     // A linha do tempo da NC (RF-11, Q25): os eventos da auditoria e os comentários, juntos pelo id. Os dois são UUIDv7,
     // então o id é a ordem do tempo e serve de cursor único: cada fonte traz até limit + 1 linhas antes do cursor, e a
     // junção corta no limit

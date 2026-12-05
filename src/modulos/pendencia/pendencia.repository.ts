@@ -174,6 +174,22 @@ export const pendenciaRepository = {
         }));
     },
 
+    // As NCs com menção à pessoa ainda não vista (esquema §4.4): uma por NC, por mais menções que tenha
+    async mencionado(cliente: ClientePrisma, usuarioId: string, teto: number) {
+        const registros = await cliente.registro.findMany({
+            where: {
+                tipo: "NAO_CONFORMIDADE",
+                naoConformidade: {
+                    comentarios: { some: { mencoesDeUsuario: { some: { usuarioId, vistaEm: null } } } },
+                },
+            },
+            select: COMO_ITEM,
+            orderBy: { id: "asc" },
+            take: teto,
+        });
+        return registros.map(paraItem);
+    },
+
     // Publicados sem aprovador (RN-46), dos tipos que têm aprovação
     async semAprovador(cliente: ClientePrisma, tipos: TipoRegistro[], teto: number) {
         const registros = await cliente.registro.findMany({

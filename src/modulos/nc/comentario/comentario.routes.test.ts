@@ -709,3 +709,49 @@ describe("GET /nc/:id/feed", () => {
         expect((await feed(visualizador, nc.id, "&tipo=COMENTARIOS")).length).toBe(1);
     });
 });
+
+describe("POST /nc/:id/mencoes/vistas", () => {
+    const mencionando = (id: string) => ({
+        conteudo: {
+            type: "doc",
+            content: [{ type: "paragraph", content: [{ type: "mencaoPessoa", attrs: { id } }] }],
+        },
+    });
+
+    it("marca só as menções à pessoa nesta NC: a de outra pessoa e a de outra NC continuam não vistas", async () => {
+        // Prepara
+        const { editor, aprovador, gerente, nc } = await ncPublicada();
+        const outra = await ncAbertaSemAprovador(editor, "Outra NC");
+        await chamar(editor, "POST", `/api/nc/${nc.id}/comentarios`, 201, mencionando(aprovador.usuario.id));
+        await chamar(editor, "POST", `/api/nc/${nc.id}/comentarios`, 201, mencionando(gerente.usuario.id));
+        await chamar(editor, "POST", `/api/nc/${outra.id}/comentarios`, 201, mencionando(aprovador.usuario.id));
+
+        // Chama
+        await chamar(aprovador, "POST", `/api/nc/${nc.id}/mencoes/vistas`, 204);
+
+        // Confere
+        const naoVistas = await prisma.mencaoUsuario.findMany({
+            where: { vistaEm: null },
+            select: { usuarioId: true, comentario: { select: { naoConformidadeId: true } } },
+        });
+        expect(naoVistas).toEqual(
+            expect.arrayContaining([
+                { usuarioId: gerente.usuario.id, comentario: { naoConformidadeId: nc.id } },
+                { usuarioId: aprovador.usuario.id, comentario: { naoConformidadeId: outra.id } },
+            ]),
+        );
+        expect(naoVistas).toHaveLength(2);
+    });
+
+    it("o visualizador marca as dele (204); quem não vê NC recebe 403", async () => {
+        // Prepara
+        const { editor, nc } = await ncPublicada();
+        const { visualizador, semPapel } = await perfisDeFora();
+        await chamar(editor, "POST", `/api/nc/${nc.id}/comentarios`, 201, mencionando(visualizador.usuario.id));
+
+        // Chama e confere
+        await chamar(semPapel, "POST", `/api/nc/${nc.id}/mencoes/vistas`, 403);
+        await chamar(visualizador, "POST", `/api/nc/${nc.id}/mencoes/vistas`, 204);
+        expect(await prisma.mencaoUsuario.count({ where: { vistaEm: null } })).toBe(0);
+    });
+});

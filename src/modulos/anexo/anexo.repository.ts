@@ -1,4 +1,5 @@
 import type { ClientePrisma } from "../../compartilhado/prisma/tipos.js";
+import { daNC } from "../../compartilhado/registro/registro.repository.js";
 
 const COMO_RESPOSTA = {
     id: true,
@@ -37,6 +38,23 @@ export const anexoRepository = {
             select: COMO_RESPOSTA,
             orderBy: { id: "asc" },
             take: limit + 1,
+        });
+    },
+
+    async listarDaNC(
+        cliente: ClientePrisma,
+        ncId: string,
+        filtros: { busca?: string; cursor?: string; limit: number },
+    ) {
+        return cliente.anexo.findMany({
+            where: {
+                registro: daNC(ncId),
+                nomeOriginal: filtros.busca ? { contains: filtros.busca, mode: "insensitive" } : undefined,
+                id: { gt: filtros.cursor },
+            },
+            select: COMO_RESPOSTA,
+            orderBy: { id: "asc" },
+            take: filtros.limit + 1,
         });
     },
 
