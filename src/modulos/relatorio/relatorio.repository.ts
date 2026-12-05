@@ -26,6 +26,55 @@ export const relatorioRepository = {
         return _min.detectadoEm;
     },
 
+    // shortcut: traz os fechamentos dos dois períodos e a média sai no service; trocar por SQL se passarem de milhares
+    // Os fechamentos aprovados de NC entre os instantes (o service recorta pelo dia em São Paulo), com a detecção e a
+    // última classificação concluída
+    async fechamentosDeNC(cliente: ClientePrisma, desde: Date, antes: Date) {
+        return cliente.aprovacao.findMany({
+            where: {
+                portao: "FECHAMENTO",
+                decisao: "APROVADO",
+                decididoEm: { gte: desde, lt: antes },
+                registro: { naoConformidade: { detectadoEm: { not: null } } },
+            },
+            select: {
+                registroId: true,
+                decididoEm: true,
+                registro: {
+                    select: {
+                        naoConformidade: {
+                            select: {
+                                detectadoEm: true,
+                                classificacoes: {
+                                    where: { registro: { estado: "FECHADO" } },
+                                    select: { valor: true },
+                                    orderBy: { registro: { criadoEm: "desc" } },
+                                    take: 1,
+                                },
+                            },
+                        },
+                    },
+                },
+            },
+        });
+    },
+
+    // As verificações concluídas com o dia da verificação entre os dois (o verificadoEm é dia de calendário)
+    async verificacoesConcluidas(cliente: ClientePrisma, de: Date, ate: Date) {
+        return cliente.verificacao.findMany({
+            where: { verificadoEm: { gte: de, lte: ate }, resultado: { not: null }, registro: { estado: "FECHADO" } },
+            select: { resultado: true, verificadoEm: true },
+        });
+    },
+
+    // As reaberturas de NC entre os instantes (o service recorta pelo dia em São Paulo)
+    async reaberturasDeNC(cliente: ClientePrisma, desde: Date, antes: Date) {
+        return cliente.reabertura.findMany({
+            where: { registro: { tipo: "NAO_CONFORMIDADE" }, reabertoEm: { gte: desde, lt: antes } },
+            select: { registroId: true, reabertoEm: true },
+        });
+    },
+
     // Pela ordem de criação, com o teto que o service passar; o service ordena pelo prazo
     async atrasados(cliente: ClientePrisma, hoje: Date, teto: number) {
         const vencido = { prazo: { lt: hoje } };

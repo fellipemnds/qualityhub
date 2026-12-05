@@ -6414,6 +6414,188 @@ export type RelatorioAtrasados4xx = {
   error?: unknown;
 };
 
+export type RelatorioTempoFechamentoParams = {
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$ */
+  de?: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$ */
+  ate?: string;
+};
+
+export type RelatorioTempoFechamento200Periodo = {
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$ */
+  de: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$ */
+  ate: string;
+};
+
+export type RelatorioTempoFechamento200PorClassificacaoItemClassificacao = typeof RelatorioTempoFechamento200PorClassificacaoItemClassificacao[keyof typeof RelatorioTempoFechamento200PorClassificacaoItemClassificacao] | null;
+
+
+export const RelatorioTempoFechamento200PorClassificacaoItemClassificacao = {
+  MAIOR: 'MAIOR',
+  MENOR: 'MENOR',
+} as const;
+
+export type RelatorioTempoFechamento200PorClassificacaoItem = {
+  classificacao: RelatorioTempoFechamento200PorClassificacaoItemClassificacao;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  fechadas: number;
+  /** @nullable */
+  mediaDias: number | null;
+};
+
+export type RelatorioTempoFechamento200PorMesItemPorClassificacaoItemClassificacao = typeof RelatorioTempoFechamento200PorMesItemPorClassificacaoItemClassificacao[keyof typeof RelatorioTempoFechamento200PorMesItemPorClassificacaoItemClassificacao] | null;
+
+
+export const RelatorioTempoFechamento200PorMesItemPorClassificacaoItemClassificacao = {
+  MAIOR: 'MAIOR',
+  MENOR: 'MENOR',
+} as const;
+
+export type RelatorioTempoFechamento200PorMesItemPorClassificacaoItem = {
+  classificacao: RelatorioTempoFechamento200PorMesItemPorClassificacaoItemClassificacao;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  fechadas: number;
+  /** @nullable */
+  mediaDias: number | null;
+};
+
+export type RelatorioTempoFechamento200PorMesItem = {
+  /** @pattern ^\d{4}-\d{2}$ */
+  mes: string;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  fechadas: number;
+  /** @nullable */
+  mediaDias: number | null;
+  porClassificacao: RelatorioTempoFechamento200PorMesItemPorClassificacaoItem[];
+};
+
+export type RelatorioTempoFechamento200AnteriorPeriodo = {
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$ */
+  de: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$ */
+  ate: string;
+};
+
+export type RelatorioTempoFechamento200Anterior = {
+  periodo: RelatorioTempoFechamento200AnteriorPeriodo;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  fechadas: number;
+  /** @nullable */
+  mediaDias: number | null;
+};
+
+export type RelatorioTempoFechamento200 = {
+  periodo: RelatorioTempoFechamento200Periodo;
+  inicioDoHistorico: string | null;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  fechadas: number;
+  /** @nullable */
+  mediaDias: number | null;
+  porClassificacao: RelatorioTempoFechamento200PorClassificacaoItem[];
+  porMes: RelatorioTempoFechamento200PorMesItem[];
+  anterior: RelatorioTempoFechamento200Anterior;
+};
+
+export type RelatorioTempoFechamento4xx = {
+  mensagem: string;
+  error?: unknown;
+};
+
+export type RelatorioEficaciaParams = {
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$ */
+  de?: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$ */
+  ate?: string;
+};
+
+export type RelatorioEficacia200Periodo = {
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$ */
+  de: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$ */
+  ate: string;
+};
+
+export type RelatorioEficacia200PorResultadoItemResultado = typeof RelatorioEficacia200PorResultadoItemResultado[keyof typeof RelatorioEficacia200PorResultadoItemResultado];
+
+
+export const RelatorioEficacia200PorResultadoItemResultado = {
+  EFICAZ: 'EFICAZ',
+  PARCIALMENTE_EFICAZ: 'PARCIALMENTE_EFICAZ',
+  NAO_EFICAZ: 'NAO_EFICAZ',
+} as const;
+
+export type RelatorioEficacia200PorResultadoItem = {
+  resultado: RelatorioEficacia200PorResultadoItemResultado;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  quantidade: number;
+};
+
+export type RelatorioEficacia200AnteriorPeriodo = {
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$ */
+  de: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$ */
+  ate: string;
+};
+
+export type RelatorioEficacia200Anterior = {
+  periodo: RelatorioEficacia200AnteriorPeriodo;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  verificacoes: number;
+  /** @nullable */
+  percentualEficaz: number | null;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  ncsReabertas: number;
+};
+
+export type RelatorioEficacia200 = {
+  periodo: RelatorioEficacia200Periodo;
+  inicioDoHistorico: string | null;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  verificacoes: number;
+  /** @nullable */
+  percentualEficaz: number | null;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  ncsReabertas: number;
+  porResultado: RelatorioEficacia200PorResultadoItem[];
+  anterior: RelatorioEficacia200Anterior;
+};
+
+export type RelatorioEficacia4xx = {
+  mensagem: string;
+  error?: unknown;
+};
+
 export type HTTPStatusCode1xx = 100 | 101 | 102 | 103;
 export type HTTPStatusCode2xx = 200 | 201 | 202 | 203 | 204 | 205 | 206 | 207;
 export type HTTPStatusCode3xx = 300 | 301 | 302 | 303 | 304 | 305 | 307 | 308;
@@ -17304,6 +17486,260 @@ export function useRelatorioAtrasados<TData = Awaited<ReturnType<typeof relatori
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getRelatorioAtrasadosQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export type relatorioTempoFechamentoResponse200 = {
+  data: RelatorioTempoFechamento200
+  status: 200
+}
+
+export type relatorioTempoFechamentoResponse4xx = {
+  data: RelatorioTempoFechamento4xx
+  status: HTTPStatusCode4xx
+}
+
+export type relatorioTempoFechamentoResponseSuccess = (relatorioTempoFechamentoResponse200) & {
+  headers: Headers;
+};
+export type relatorioTempoFechamentoResponseError = (relatorioTempoFechamentoResponse4xx) & {
+  headers: Headers;
+};
+
+export type relatorioTempoFechamentoResponse = (relatorioTempoFechamentoResponseSuccess | relatorioTempoFechamentoResponseError)
+
+export const getRelatorioTempoFechamentoUrl = (params?: RelatorioTempoFechamentoParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/relatorios/tempo-fechamento?${stringifiedParams}` : `/api/relatorios/tempo-fechamento`
+}
+
+export const relatorioTempoFechamento = async (params?: RelatorioTempoFechamentoParams, options?: RequestInit): Promise<relatorioTempoFechamentoResponse> => {
+
+  const res = await fetch(getRelatorioTempoFechamentoUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: relatorioTempoFechamentoResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as relatorioTempoFechamentoResponse
+}
+
+
+
+
+
+export const getRelatorioTempoFechamentoQueryKey = (params?: RelatorioTempoFechamentoParams,) => {
+    return [
+    `/api/relatorios/tempo-fechamento`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getRelatorioTempoFechamentoQueryOptions = <TData = Awaited<ReturnType<typeof relatorioTempoFechamento>>, TError = RelatorioTempoFechamento4xx>(params?: RelatorioTempoFechamentoParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof relatorioTempoFechamento>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getRelatorioTempoFechamentoQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof relatorioTempoFechamento>>> = ({ signal }) => relatorioTempoFechamento(params, { signal, ...fetchOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof relatorioTempoFechamento>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type RelatorioTempoFechamentoQueryResult = NonNullable<Awaited<ReturnType<typeof relatorioTempoFechamento>>>
+export type RelatorioTempoFechamentoQueryError = RelatorioTempoFechamento4xx
+
+
+export function useRelatorioTempoFechamento<TData = Awaited<ReturnType<typeof relatorioTempoFechamento>>, TError = RelatorioTempoFechamento4xx>(
+ params: undefined |  RelatorioTempoFechamentoParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof relatorioTempoFechamento>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof relatorioTempoFechamento>>,
+          TError,
+          Awaited<ReturnType<typeof relatorioTempoFechamento>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useRelatorioTempoFechamento<TData = Awaited<ReturnType<typeof relatorioTempoFechamento>>, TError = RelatorioTempoFechamento4xx>(
+ params?: RelatorioTempoFechamentoParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof relatorioTempoFechamento>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof relatorioTempoFechamento>>,
+          TError,
+          Awaited<ReturnType<typeof relatorioTempoFechamento>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useRelatorioTempoFechamento<TData = Awaited<ReturnType<typeof relatorioTempoFechamento>>, TError = RelatorioTempoFechamento4xx>(
+ params?: RelatorioTempoFechamentoParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof relatorioTempoFechamento>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useRelatorioTempoFechamento<TData = Awaited<ReturnType<typeof relatorioTempoFechamento>>, TError = RelatorioTempoFechamento4xx>(
+ params?: RelatorioTempoFechamentoParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof relatorioTempoFechamento>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getRelatorioTempoFechamentoQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export type relatorioEficaciaResponse200 = {
+  data: RelatorioEficacia200
+  status: 200
+}
+
+export type relatorioEficaciaResponse4xx = {
+  data: RelatorioEficacia4xx
+  status: HTTPStatusCode4xx
+}
+
+export type relatorioEficaciaResponseSuccess = (relatorioEficaciaResponse200) & {
+  headers: Headers;
+};
+export type relatorioEficaciaResponseError = (relatorioEficaciaResponse4xx) & {
+  headers: Headers;
+};
+
+export type relatorioEficaciaResponse = (relatorioEficaciaResponseSuccess | relatorioEficaciaResponseError)
+
+export const getRelatorioEficaciaUrl = (params?: RelatorioEficaciaParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/relatorios/eficacia?${stringifiedParams}` : `/api/relatorios/eficacia`
+}
+
+export const relatorioEficacia = async (params?: RelatorioEficaciaParams, options?: RequestInit): Promise<relatorioEficaciaResponse> => {
+
+  const res = await fetch(getRelatorioEficaciaUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: relatorioEficaciaResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as relatorioEficaciaResponse
+}
+
+
+
+
+
+export const getRelatorioEficaciaQueryKey = (params?: RelatorioEficaciaParams,) => {
+    return [
+    `/api/relatorios/eficacia`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getRelatorioEficaciaQueryOptions = <TData = Awaited<ReturnType<typeof relatorioEficacia>>, TError = RelatorioEficacia4xx>(params?: RelatorioEficaciaParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof relatorioEficacia>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getRelatorioEficaciaQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof relatorioEficacia>>> = ({ signal }) => relatorioEficacia(params, { signal, ...fetchOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof relatorioEficacia>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type RelatorioEficaciaQueryResult = NonNullable<Awaited<ReturnType<typeof relatorioEficacia>>>
+export type RelatorioEficaciaQueryError = RelatorioEficacia4xx
+
+
+export function useRelatorioEficacia<TData = Awaited<ReturnType<typeof relatorioEficacia>>, TError = RelatorioEficacia4xx>(
+ params: undefined |  RelatorioEficaciaParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof relatorioEficacia>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof relatorioEficacia>>,
+          TError,
+          Awaited<ReturnType<typeof relatorioEficacia>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useRelatorioEficacia<TData = Awaited<ReturnType<typeof relatorioEficacia>>, TError = RelatorioEficacia4xx>(
+ params?: RelatorioEficaciaParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof relatorioEficacia>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof relatorioEficacia>>,
+          TError,
+          Awaited<ReturnType<typeof relatorioEficacia>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useRelatorioEficacia<TData = Awaited<ReturnType<typeof relatorioEficacia>>, TError = RelatorioEficacia4xx>(
+ params?: RelatorioEficaciaParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof relatorioEficacia>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useRelatorioEficacia<TData = Awaited<ReturnType<typeof relatorioEficacia>>, TError = RelatorioEficacia4xx>(
+ params?: RelatorioEficaciaParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof relatorioEficacia>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getRelatorioEficaciaQueryOptions(params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

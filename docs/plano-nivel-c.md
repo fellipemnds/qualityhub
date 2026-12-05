@@ -112,7 +112,7 @@ Skills: `spec-driven-development` (a regra do "O que mudou" com a analista), `da
 
 | #   | Tarefa                                                                                                                | Pronto quando                                                              | Depende | Tamanho |
 | --- | --------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- | ------- | ------- |
-| 5.1 | A régua do período e a comparação com o período anterior nas rotas do B5 (5.1a ✅ `ncs-abertas`; 5.1b as rotas novas) | Teste das datas na virada do mês e no fuso de São Paulo (`hojeEmSaoPaulo`) | B5      | M       |
+| 5.1 | A régua do período e a comparação com o período anterior nas rotas do B5 ✅ (5.1a `ncs-abertas`; 5.1b `tempo-fechamento` e `eficacia`) | Teste das datas na virada do mês e no fuso de São Paulo (`hojeEmSaoPaulo`) | B5      | M       |
 | 5.2 | O "O que mudou" com a regra da analista                                                                               | Regra escrita no PRD antes do código; teste                                | 5.1     | M       |
 | 5.3 | O gráfico de linha (`Chart` do shadcn, Recharts), sem cor, com a dica no ↗                                            | O changelog com a dependência; o peso do pacote medido                     | 5.1     | M       |
 | 5.4 | Os números levam à lista filtrada (usa os filtros da C-3)                                                             | Clique e teclado                                                           | 3.3     | S       |

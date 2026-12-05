@@ -4,6 +4,7 @@ import { prisma } from "../../compartilhado/prisma/cliente.js";
 import { chamar, diaDaquiA, ncAbertaSemAprovador, ncPublicada, perfisDeFora } from "../../testes/cenarios.js";
 import { loginComo } from "../../testes/fabricas.js";
 import { levarAcaoCorretivaAte } from "../../testes/levar-ate/acao-corretiva.js";
+import { levarNCAte } from "../../testes/levar-ate/nc.js";
 import { levarVerificacaoAte } from "../../testes/levar-ate/verificacao.js";
 import { periodoPadrao } from "./periodo.js";
 
@@ -171,8 +172,210 @@ describe("GET /relatorios/atrasados", () => {
     });
 });
 
+describe("GET /relatorios/tempo-fechamento", () => {
+    // O fechamento aprovado da NC, gravado direto no banco: o instante decide o dia, no fuso de São Paulo
+    const aprovarFechamento = (
+        registroId: string,
+        aprovadorId: string,
+        instante: string,
+        decisao: "APROVADO" | "REPROVADO" = "APROVADO",
+    ) =>
+        prisma.aprovacao.create({
+            data: {
+                registroId,
+                aprovadorId,
+                portao: "FECHAMENTO",
+                decisao,
+                autoAprovacao: false,
+                decididoEm: new Date(instante),
+            },
+        });
+
+    it("a média de dias da detecção ao fechamento, no total, por classificação e mês a mês, e a do anterior", async () => {
+        // Prepara: a NC do cenário (MAIOR, detectada em 10/09) fechou duas vezes no período; vale a última, 20/10
+        // (40 dias). Outra, sem classificação, fechou às 23 h de 01/11 em São Paulo, já 02/11 em UTC (52 dias). Uma
+        // fechou no anterior (20 dias), uma à 00h30 de 01/12 em São Paulo (fora), e uma teve o fechamento reprovado
+        const { editor, aprovador, gerente, nc } = await levarNCAte("FECHADO");
+        await prisma.aprovacao.updateMany({
+            where: { registroId: nc.id },
+            data: { decididoEm: new Date("2026-10-20T15:00:00Z") },
+        });
+        await aprovarFechamento(nc.id, aprovador.usuario.id, "2026-10-05T15:00:00Z");
+        const fechadaEm = async (titulo: string, instante: string, decisao?: "REPROVADO") => {
+            const outra = await ncAbertaSemAprovador(editor, titulo);
+            await aprovarFechamento(outra.id, aprovador.usuario.id, instante, decisao);
+        };
+        await fechadaEm("Rebarba no furo da tampa", "2026-11-02T02:00:00Z");
+        await fechadaEm("Peça riscada no transporte", "2026-09-30T12:00:00Z");
+        await fechadaEm("Etiqueta trocada no lote", "2026-12-01T03:30:00Z");
+        await fechadaEm("Registro de calibração vencido", "2026-10-15T12:00:00Z", "REPROVADO");
+
+        // Chama
+        const resposta = await chamar(
+            gerente,
+            "GET",
+            "/api/relatorios/tempo-fechamento?de=2026-10-01&ate=2026-11-30",
+            200,
+        );
+
+        // Confere
+        expect(resposta).toEqual({
+            periodo: { de: "2026-10-01", ate: "2026-11-30" },
+            inicioDoHistorico: "2026-09-10",
+            fechadas: 2,
+            mediaDias: 46,
+            porClassificacao: [
+                { classificacao: "MAIOR", fechadas: 1, mediaDias: 40 },
+                { classificacao: "MENOR", fechadas: 0, mediaDias: null },
+                { classificacao: null, fechadas: 1, mediaDias: 52 },
+            ],
+            porMes: [
+                {
+                    mes: "2026-10",
+                    fechadas: 1,
+                    mediaDias: 40,
+                    porClassificacao: [
+                        { classificacao: "MAIOR", fechadas: 1, mediaDias: 40 },
+                        { classificacao: "MENOR", fechadas: 0, mediaDias: null },
+                        { classificacao: null, fechadas: 0, mediaDias: null },
+                    ],
+                },
+                {
+                    mes: "2026-11",
+                    fechadas: 1,
+                    mediaDias: 52,
+                    porClassificacao: [
+                        { classificacao: "MAIOR", fechadas: 0, mediaDias: null },
+                        { classificacao: "MENOR", fechadas: 0, mediaDias: null },
+                        { classificacao: null, fechadas: 1, mediaDias: 52 },
+                    ],
+                },
+            ],
+            anterior: { periodo: { de: "2026-08-01", ate: "2026-09-30" }, fechadas: 1, mediaDias: 20 },
+        });
+    });
+
+    it("o mês sem fechamento entra na linha, sem média; a média tem uma casa decimal", async () => {
+        // Prepara: duas NCs, 40 e 41 dias, fechadas em outubro
+        const { editor, aprovador, gerente } = await ncPublicada();
+        const fechamentos: [string, string][] = [
+            ["Rebarba no furo da tampa", "2026-10-20T15:00:00Z"],
+            ["Peça riscada no transporte", "2026-10-21T15:00:00Z"],
+        ];
+        for (const [titulo, instante] of fechamentos) {
+            const outra = await ncAbertaSemAprovador(editor, titulo);
+            await aprovarFechamento(outra.id, aprovador.usuario.id, instante);
+        }
+
+        // Chama
+        const resposta = await chamar(
+            gerente,
+            "GET",
+            "/api/relatorios/tempo-fechamento?de=2026-09-15&ate=2026-11-02",
+            200,
+        );
+
+        // Confere
+        expect(resposta).toMatchObject({
+            mediaDias: 40.5,
+            porMes: [
+                { mes: "2026-09", fechadas: 0, mediaDias: null },
+                { mes: "2026-10", fechadas: 2, mediaDias: 40.5 },
+                { mes: "2026-11", fechadas: 0, mediaDias: null },
+            ],
+            anterior: { fechadas: 0, mediaDias: null },
+        });
+    });
+});
+
+describe("GET /relatorios/eficacia", () => {
+    it("as verificações concluídas no período por resultado, a % de eficazes e as NCs reabertas, e o anterior", async () => {
+        // Prepara: a verificação do cenário (EFICAZ) e mais três no período, uma de cada resultado, uma delas ainda
+        // aberta (não conta); uma no anterior. A NC foi reaberta duas vezes no período (conta uma) e uma no anterior
+        const { gerente, aprovador, nc, verificacao } = await levarVerificacaoAte("FECHADO");
+        await prisma.verificacao.update({
+            where: { id: verificacao.id },
+            data: { verificadoEm: new Date("2026-10-10T00:00:00Z") },
+        });
+        const { acaoCorretivaId } = await prisma.verificacao.findUniqueOrThrow({ where: { id: verificacao.id } });
+        const verificada = (
+            resultado: "EFICAZ" | "PARCIALMENTE_EFICAZ" | "NAO_EFICAZ",
+            dia: string,
+            estado: "FECHADO" | "ABERTO" = "FECHADO",
+        ) =>
+            prisma.verificacao.create({
+                data: {
+                    registro: { create: { tipo: "VERIFICACAO", estado, criadoPorId: aprovador.usuario.id } },
+                    acaoCorretiva: { connect: { id: acaoCorretivaId } },
+                    resultado,
+                    verificadoEm: new Date(`${dia}T00:00:00Z`),
+                },
+            });
+        await verificada("PARCIALMENTE_EFICAZ", "2026-11-30");
+        await verificada("NAO_EFICAZ", "2026-10-01");
+        await verificada("EFICAZ", "2026-10-15", "ABERTO");
+        await verificada("NAO_EFICAZ", "2026-09-30");
+        const reaberta = (instante: string) =>
+            prisma.reabertura.create({
+                data: {
+                    registroId: nc.id,
+                    reabertoPorId: gerente.usuario.id,
+                    motivo: "Não eficaz.",
+                    reabertoEm: new Date(instante),
+                },
+            });
+        await reaberta("2026-10-02T12:00:00Z");
+        await reaberta("2026-11-20T12:00:00Z");
+        await reaberta("2026-10-01T02:00:00Z");
+
+        // Chama
+        const resposta = await chamar(gerente, "GET", "/api/relatorios/eficacia?de=2026-10-01&ate=2026-11-30", 200);
+
+        // Confere: a reabertura das 23 h de 30/09 em São Paulo é do anterior
+        expect(resposta).toEqual({
+            periodo: { de: "2026-10-01", ate: "2026-11-30" },
+            inicioDoHistorico: "2026-09-10",
+            verificacoes: 3,
+            porResultado: [
+                { resultado: "EFICAZ", quantidade: 1 },
+                { resultado: "PARCIALMENTE_EFICAZ", quantidade: 1 },
+                { resultado: "NAO_EFICAZ", quantidade: 1 },
+            ],
+            percentualEficaz: 33.3,
+            ncsReabertas: 1,
+            anterior: {
+                periodo: { de: "2026-08-01", ate: "2026-09-30" },
+                verificacoes: 1,
+                percentualEficaz: 0,
+                ncsReabertas: 1,
+            },
+        });
+    });
+
+    it("sem verificação no período, a % é nula", async () => {
+        // Prepara
+        const gerente = await loginComo("gerente");
+
+        // Chama
+        const resposta = await chamar(gerente, "GET", "/api/relatorios/eficacia?de=2026-10-01&ate=2026-11-30", 200);
+
+        // Confere
+        expect(resposta).toMatchObject({
+            verificacoes: 0,
+            percentualEficaz: null,
+            ncsReabertas: 0,
+            anterior: { percentualEficaz: null },
+        });
+    });
+});
+
 describe("Relatórios: só o GERENTE (RF-19)", () => {
-    it.each(["/api/relatorios/ncs-abertas", "/api/relatorios/atrasados"])("%s recusa os outros papéis", async (url) => {
+    it.each([
+        "/api/relatorios/ncs-abertas",
+        "/api/relatorios/tempo-fechamento",
+        "/api/relatorios/atrasados",
+        "/api/relatorios/eficacia",
+    ])("%s recusa os outros papéis", async (url) => {
         // Prepara
         const quem = [await loginComo("editor"), await loginComo("aprovador"), ...Object.values(await perfisDeFora())];
 
