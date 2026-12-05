@@ -9,6 +9,16 @@ documento de arquitetura.
 
 ## Decisões já aplicadas
 
+### Os relatórios completos: Recharts (2026-12-05, C-5 5.3)
+
+A linha do tempo médio da T-08 usa o **Recharts** (`recharts` 3, aprovado por
+Matthew na decisão da C-5; `npm audit`: 0), direto, sem o `Chart` do shadcn
+(que é uma casca sobre ele): um gráfico só, sem cor, com a classificação no
+traço. Ele entra só nos relatórios, num pedaço à parte (`React.lazy`): **116,5
+kB gzip**, baixados quando a pessoa abre a tela. As barras por setor, a régua
+e a barra da eficácia são HTML e CSS (o hachurado é a utilidade `hachura` do
+`index.css`).
+
 ### As menções do feed: rotas e dependências (2026-12-05, C-4 4.5)
 
 O editor ganhou o `@` e o `#` com duas extensões **oficiais** do Tiptap,
