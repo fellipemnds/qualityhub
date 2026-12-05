@@ -110,13 +110,13 @@ Skills: `spec-driven-development` (a spec primeiro), `planejador` (xhigh: migrat
 Skills: `spec-driven-development` (a regra do "O que mudou" com a analista), `dataviz`, `source-driven-development`
 (Recharts, entra no changelog). **🧑?** o primeiro gráfico.
 
-| #   | Tarefa                                                                     | Pronto quando                                                              | Depende | Tamanho |
-| --- | -------------------------------------------------------------------------- | -------------------------------------------------------------------------- | ------- | ------- |
+| #   | Tarefa                                                                                                                | Pronto quando                                                              | Depende | Tamanho |
+| --- | --------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- | ------- | ------- |
 | 5.1 | A régua do período e a comparação com o período anterior nas rotas do B5 (5.1a ✅ `ncs-abertas`; 5.1b as rotas novas) | Teste das datas na virada do mês e no fuso de São Paulo (`hojeEmSaoPaulo`) | B5      | M       |
-| 5.2 | O "O que mudou" com a regra da analista                                    | Regra escrita no PRD antes do código; teste                                | 5.1     | M       |
-| 5.3 | O gráfico de linha (`Chart` do shadcn, Recharts), sem cor, com a dica no ↗ | O changelog com a dependência; o peso do pacote medido                     | 5.1     | M       |
-| 5.4 | Os números levam à lista filtrada (usa os filtros da C-3)                  | Clique e teclado                                                           | 3.3     | S       |
-| 5.5 | O PDF com o logo em vetor                                                  | Bloqueado até a empresa mandar o vetor (ou vetorizar, `docs/marca.md`)     | 5.3     | M       |
+| 5.2 | O "O que mudou" com a regra da analista                                                                               | Regra escrita no PRD antes do código; teste                                | 5.1     | M       |
+| 5.3 | O gráfico de linha (`Chart` do shadcn, Recharts), sem cor, com a dica no ↗                                            | O changelog com a dependência; o peso do pacote medido                     | 5.1     | M       |
+| 5.4 | Os números levam à lista filtrada (usa os filtros da C-3)                                                             | Clique e teclado                                                           | 3.3     | S       |
+| 5.5 | O PDF com o logo em vetor                                                                                             | Bloqueado até a empresa mandar o vetor (ou vetorizar, `docs/marca.md`)     | 5.3     | M       |
 
 **Decisões de Matthew (2026-12-05):**
 

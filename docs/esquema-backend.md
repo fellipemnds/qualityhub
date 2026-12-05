@@ -539,15 +539,15 @@ a lista dela filtra por `acaoCorretivaId`. A Ação Corretiva tem ainda
 
 ### 6.6 Pendências, relatórios, sistema
 
-|       | Método e caminho                   | Quem                           | O que faz                                                                                                                                                             |
-| ----- | ---------------------------------- | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| ＋    | `GET /pendencias`                  | `EDITOR`/`APROVADOR`/`GERENTE` | Todas as pendências da pessoa (§4.4), com prazo; o contador do menu é o tamanho da lista. Cada uma traz o texto do item, o `atualizadoEm` e os responsáveis (C-3 3.5) |
+|       | Método e caminho                   | Quem                           | O que faz                                                                                                                                                                            |
+| ----- | ---------------------------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| ＋    | `GET /pendencias`                  | `EDITOR`/`APROVADOR`/`GERENTE` | Todas as pendências da pessoa (§4.4), com prazo; o contador do menu é o tamanho da lista. Cada uma traz o texto do item, o `atualizadoEm` e os responsáveis (C-3 3.5)                |
 | ✅    | `GET /relatorios/ncs-abertas`      | `GERENTE`                      | As NCs **detectadas** no período (`?de=&ate=`, padrão 12 meses; publicadas e não canceladas), por setor e por origem, o mesmo no período anterior e o `inicioDoHistorico` (C-5 5.1a) |
-| ＋    | `GET /relatorios/tempo-fechamento` | `GERENTE`                      | Média detecção → fechamento, por período e classificação                                                                                                              |
-| ✅    | `GET /relatorios/atrasados`        | `GERENTE`                      | Ações e verificações vencidas, com responsáveis                                                                                                                       |
-| ＋    | `GET /relatorios/eficacia`         | `GERENTE`                      | Resultados de verificação, NCs reabertas, causas-raiz recorrentes                                                                                                     |
-| Δ     | `GET /` → `GET /saude`             | Público                        | Confere banco e armazenamento. **Existe** desde a A5 (`src/app.ts`), mas só responde `ok`: conferir o banco e o armazenamento fica para a D1                          |
-| ＋ ✅ | `GET /docs`                        | Só em desenvolvimento          | OpenAPI navegável (`src/interface-documentacao.ts`)                                                                                                                   |
+| ＋    | `GET /relatorios/tempo-fechamento` | `GERENTE`                      | Média detecção → fechamento, por período e classificação                                                                                                                             |
+| ✅    | `GET /relatorios/atrasados`        | `GERENTE`                      | Ações e verificações vencidas, com responsáveis                                                                                                                                      |
+| ＋    | `GET /relatorios/eficacia`         | `GERENTE`                      | Resultados de verificação, NCs reabertas, causas-raiz recorrentes                                                                                                                    |
+| Δ     | `GET /` → `GET /saude`             | Público                        | Confere banco e armazenamento. **Existe** desde a A5 (`src/app.ts`), mas só responde `ok`: conferir o banco e o armazenamento fica para a D1                                         |
+| ＋ ✅ | `GET /docs`                        | Só em desenvolvimento          | OpenAPI navegável (`src/interface-documentacao.ts`)                                                                                                                                  |
 
 **O que a T-08 pede** (decisão (k) da B2, `ui-ux.md` §7.12), a decidir na
 C7: as quatro rotas recebem o período (`de`/`ate`, dias de calendário) e
@@ -827,4 +827,4 @@ Com Matthew, em 2026-09-24.
 | 2026-12-05 | v1.85 — B42 registrado e corrigido (C-4): a busca do caractere nulo sem recursão; o corpo aninhado fundo responde 400                                                                                                            |
 | 2026-12-05 | v1.86 — o feed lê só a `Auditoria` (M4) e o aviso das verificações parcialmente eficazes antigas (M8)                                                                                                                            |
 | 2026-12-05 | v1.87 — o `@` sem o visualizador (Matthew): `?mencionavel=true` no `GET /pessoas`; a menção confere `COMENTAR`                                                                                                                   |
-| 2026-12-05 | v1.89 — C-5 5.1a: `GET /relatorios/ncs-abertas` com o período (`?de=&ate=`), o anterior e o `inicioDoHistorico`; passa a contar as NCs detectadas no período, não as abertas agora (spec C-5 §2, Matthew) |
+| 2026-12-05 | v1.89 — C-5 5.1a: `GET /relatorios/ncs-abertas` com o período (`?de=&ate=`), o anterior e o `inicioDoHistorico`; passa a contar as NCs detectadas no período, não as abertas agora (spec C-5 §2, Matthew)                        |
