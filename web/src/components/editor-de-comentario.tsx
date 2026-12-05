@@ -1,21 +1,103 @@
+import { mergeAttributes } from "@tiptap/core";
+import Mention, { type MentionOptions } from "@tiptap/extension-mention";
 import { EditorContent, useEditor, useEditorState } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
-import { Bold, Italic } from "lucide-react";
-import type { ComentarNCBodyConteudo } from "@/api/gerado";
+import type { SuggestionKeyDownProps, SuggestionOptions, SuggestionProps } from "@tiptap/suggestion";
+import { Bold, Italic, Paperclip } from "lucide-react";
+import { useRef, useState } from "react";
+import { buscarRegistros, type ComentarNCBodyConteudo, listarAnexosDaNC, listarPessoas } from "@/api/gerado";
 import { Button } from "@/components/ui/button";
 import { ehEnderecoWeb, limparConteudo } from "@/lib/conteudo";
+import { proximoIndice, type Sugestao, sugestoesDeItensEAnexos, sugestoesDePessoas } from "@/lib/sugestoes-de-mencao";
+import { cn } from "@/lib/utils";
+
+const NO_MENU = 8;
+
+type Menu = { itens: Sugestao[]; escolher: (s: Sugestao) => void };
+
+// Um nó de menção (spec D-6, D-7): a pessoa com @, o item e o anexo com #. No editor, o rótulo vem do que foi escolhido;
+// no comentário gravado, só o id (limparConteudo), e o nome sai da resposta da API
+function noDeMencao(
+    nome: Sugestao["no"],
+    simbolo: "@" | "#",
+    sugestao: Omit<SuggestionOptions<Sugestao, Sugestao>, "editor"> | null,
+) {
+    return Mention.extend<MentionOptions<Sugestao, Sugestao>>({
+        name: nome,
+        // O anexo entra pelo menu do #, que é do item: sem menu próprio
+        ...(sugestao ? {} : { addProseMirrorPlugins: () => [] }),
+    }).configure({
+        renderText: ({ node }) => `${simbolo}${node.attrs.label ?? ""}`,
+        renderHTML: ({ options, node }) => [
+            "span",
+            mergeAttributes({ class: "font-medium" }, options.HTMLAttributes),
+            `${simbolo}${node.attrs.label ?? ""}`,
+        ],
+        ...(sugestao ? { suggestion: sugestao } : {}),
+    });
+}
 
 // O editor do comentário (Tiptap, spec D-1 e D-2): parágrafo, quebra de linha (Shift+Enter), negrito, itálico e link.
 // Os outros nós do StarterKit ficam desligados, então nem o colar os traz. O link nasce do endereço digitado ou colado
-// (autolink), só http e https; o backend confere de novo
+// (autolink), só http e https; o backend confere de novo. O @ menciona quem vê as NCs; o #, um item com código ou um
+// anexo desta NC (4.5): o menu abre embaixo do campo, com setas, Enter ou Tab e Esc
 export function EditorDeComentario({
+    ncId,
     rotulo,
     aoEnviar,
 }: {
+    ncId: string;
     rotulo: string;
     // Devolve se gravou: só então o campo esvazia
     aoEnviar: (conteudo: ComentarNCBodyConteudo) => Promise<boolean>;
 }) {
+    // O menu vive no React; o editor fala com ele pelo ref (as funções da sugestão são criadas uma vez só)
+    const [menu, setMenu] = useState<{ menu: Menu; indice: number } | null>(null);
+    const atual = useRef(menu);
+    const mostrar = (novo: typeof menu) => {
+        atual.current = novo;
+        setMenu(novo);
+    };
+    const teclar = ({ event }: SuggestionKeyDownProps) => {
+        const aberto = atual.current;
+        if (!aberto) return false;
+        const total = aberto.menu.itens.length;
+        if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+            mostrar({ ...aberto, indice: proximoIndice(aberto.indice, total, event.key === "ArrowDown" ? 1 : -1) });
+            return true;
+        }
+        const escolhido = aberto.menu.itens[aberto.indice];
+        if ((event.key === "Enter" || event.key === "Tab") && escolhido) {
+            aberto.menu.escolher(escolhido);
+            return true;
+        }
+        if (event.key === "Escape") {
+            mostrar(null);
+            return true;
+        }
+        return false;
+    };
+    const abrir = (p: SuggestionProps<Sugestao, Sugestao>) =>
+        mostrar({ menu: { itens: p.items, escolher: p.command }, indice: 0 });
+    const sugestao = (
+        simbolo: "@" | "#",
+        buscar: (texto: string) => Promise<Sugestao[]>,
+    ): Omit<SuggestionOptions<Sugestao, Sugestao>, "editor"> => ({
+        char: simbolo,
+        // shortcut: uma busca por tecla, sem esperar a pessoa parar de digitar; se pesar no servidor, um debounce aqui
+        items: ({ query }) => buscar(query.slice(0, 200)),
+        command: ({ editor: e, range, props }) =>
+            e
+                .chain()
+                .focus()
+                .insertContentAt(range, [
+                    { type: props.no, attrs: { id: props.id, label: props.rotulo } },
+                    { type: "text", text: " " },
+                ])
+                .run(),
+        render: () => ({ onStart: abrir, onUpdate: abrir, onExit: () => mostrar(null), onKeyDown: teclar }),
+    });
+
     const editor = useEditor({
         extensions: [
             StarterKit.configure({
@@ -37,6 +119,29 @@ export function EditorDeComentario({
                     isAllowedUri: (url) => ehEnderecoWeb(url),
                 },
             }),
+            noDeMencao(
+                "mencaoPessoa",
+                "@",
+                sugestao("@", async (busca) => {
+                    const r = await listarPessoas({ busca: busca || undefined, veNC: "true", limit: NO_MENU });
+                    return r.status === 200 ? sugestoesDePessoas(r.data.itensDaPagina) : [];
+                }),
+            ),
+            noDeMencao(
+                "mencaoItem",
+                "#",
+                sugestao("#", async (busca) => {
+                    const [itens, anexos] = await Promise.all([
+                        buscarRegistros({ q: busca || undefined }),
+                        listarAnexosDaNC(ncId, { busca: busca || undefined, limit: 5 }),
+                    ]);
+                    return sugestoesDeItensEAnexos(
+                        itens.status === 200 ? itens.data.itens : [],
+                        anexos.status === 200 ? anexos.data.itensDaPagina : [],
+                    ).slice(0, NO_MENU);
+                }),
+            ),
+            noDeMencao("mencaoAnexo", "#", null),
         ],
         editorProps: {
             attributes: {
@@ -73,6 +178,40 @@ export function EditorDeComentario({
                     </span>
                 )}
                 <EditorContent editor={editor} />
+                {menu && (
+                    <div
+                        role="listbox"
+                        aria-label="Sugestões"
+                        className="absolute top-full left-0 z-10 mt-1 flex w-full max-w-sm flex-col rounded-md border bg-popover p-1 text-popover-foreground shadow-md"
+                    >
+                        {menu.menu.itens.length === 0 ? (
+                            <p className="px-2 py-1.5 text-sm text-muted-foreground">Nada encontrado</p>
+                        ) : (
+                            menu.menu.itens.map((s, i) => (
+                                <div
+                                    key={`${s.no}-${s.id}`}
+                                    role="option"
+                                    // O foco fica no editor (as setas mexem aqui); o tabIndex é para o leitor de tela
+                                    tabIndex={-1}
+                                    aria-selected={i === menu.indice}
+                                    // mousedown, não click: o foco fica no editor
+                                    onMouseDown={(e) => {
+                                        e.preventDefault();
+                                        menu.menu.escolher(s);
+                                    }}
+                                    className={cn(
+                                        "flex min-h-11 cursor-pointer items-center gap-2 rounded-sm px-2 text-sm",
+                                        i === menu.indice && "bg-accent text-accent-foreground",
+                                    )}
+                                >
+                                    {s.no === "mencaoAnexo" && <Paperclip className="size-3.5 shrink-0" aria-hidden />}
+                                    <span className="shrink-0 font-medium">{s.rotulo}</span>
+                                    <span className="min-w-0 truncate text-xs text-muted-foreground">{s.detalhe}</span>
+                                </div>
+                            ))
+                        )}
+                    </div>
+                )}
             </div>
             <div className="flex items-center gap-1">
                 <Button

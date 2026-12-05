@@ -1,0 +1,54 @@
+import type {
+    BuscarRegistros200ItensItem,
+    ListarAnexosDaNC200ItensDaPaginaItem,
+    ListarPessoas200ItensDaPaginaItem,
+} from "@/api/gerado";
+import { ROTULO } from "@/lib/rotulos";
+
+// Uma linha do menu do @ ou do #: o nó que entra no comentário (conteudo.schema.ts, NOS_DE_MENCAO), o id e o que a
+// linha mostra
+export type Sugestao = {
+    no: "mencaoPessoa" | "mencaoItem" | "mencaoAnexo";
+    id: string;
+    rotulo: string;
+    detalhe: string;
+};
+
+// O @: quem vê as NCs (o GET /pessoas?veNC=true já filtra), com o setor embaixo
+export function sugestoesDePessoas(pessoas: ListarPessoas200ItensDaPaginaItem[]): Sugestao[] {
+    return pessoas.map((p) => ({ no: "mencaoPessoa", id: p.id, rotulo: p.nome, detalhe: p.setor.nome }));
+}
+
+// A classificação tem por texto o valor (MAIOR), que a tela escreve "Maior"; sem texto, o tipo do item
+function textoDoItem(i: BuscarRegistros200ItensItem): string {
+    const texto = i.texto?.trim();
+    if (!texto) return ROTULO.tipo[i.tipo];
+    return i.tipo === "CLASSIFICACAO" && texto in ROTULO.classificacao
+        ? ROTULO.classificacao[texto as keyof typeof ROTULO.classificacao]
+        : texto;
+}
+
+// O #: os itens com código (spec D-6) e, depois, os anexos desta NC (D-7)
+export function sugestoesDeItensEAnexos(
+    itens: BuscarRegistros200ItensItem[],
+    anexos: ListarAnexosDaNC200ItensDaPaginaItem[],
+): Sugestao[] {
+    return [
+        ...itens
+            .filter((i) => i.codigo)
+            .map(
+                (i): Sugestao => ({
+                    no: "mencaoItem",
+                    id: i.id,
+                    rotulo: i.codigo ?? "",
+                    detalhe: textoDoItem(i),
+                }),
+            ),
+        ...anexos.map((a): Sugestao => ({ no: "mencaoAnexo", id: a.id, rotulo: a.nomeOriginal, detalhe: "Anexo" })),
+    ];
+}
+
+// As setas andam em volta da lista; sem itens, fica no 0
+export function proximoIndice(atual: number, total: number, passo: 1 | -1): number {
+    return total === 0 ? 0 : (atual + passo + total) % total;
+}

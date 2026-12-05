@@ -1,10 +1,17 @@
 import { renderToStaticMarkup } from "react-dom/server";
+import { MemoryRouter } from "react-router";
 import { describe, expect, it } from "vitest";
 import type { ComentarNCBodyConteudo } from "@/api/gerado";
-import { ConteudoDoComentario } from "./conteudo-do-comentario";
+import { ConteudoDoComentario, type Mencoes } from "./conteudo-do-comentario";
 
-const html = (content: unknown[]) =>
-    renderToStaticMarkup(<ConteudoDoComentario conteudo={{ type: "doc", content } as ComentarNCBodyConteudo} />);
+const SEM_MENCOES = { pessoas: [], itens: [], anexos: [] };
+
+const html = (content: unknown[], mencoes: Mencoes = SEM_MENCOES) =>
+    renderToStaticMarkup(
+        <MemoryRouter>
+            <ConteudoDoComentario conteudo={{ type: "doc", content } as ComentarNCBodyConteudo} mencoes={mencoes} />
+        </MemoryRouter>,
+    );
 
 // O comentário vira elementos do React, nunca HTML: o risco de XSS do feed (plano §7)
 describe("ConteudoDoComentario", () => {
@@ -39,5 +46,35 @@ describe("ConteudoDoComentario", () => {
             },
         ]);
         expect(saida).toContain("<strong><em>forte</em></strong><br/>fim");
+    });
+});
+
+describe("ConteudoDoComentario, as menções (4.5)", () => {
+    const PESSOA = "0190a2b3-c4d5-7e6f-8a9b-000000000001";
+    const ITEM = "0190a2b3-c4d5-7e6f-8a9b-000000000002";
+    const ANEXO = "0190a2b3-c4d5-7e6f-8a9b-000000000003";
+    const nos = [
+        { type: "mencaoPessoa", attrs: { id: PESSOA } },
+        { type: "mencaoItem", attrs: { id: ITEM } },
+        { type: "mencaoAnexo", attrs: { id: ANEXO } },
+    ];
+
+    it("a pessoa pelo nome, o item com o link da página dele e o anexo com o link do arquivo", () => {
+        const saida = html([{ type: "paragraph", content: nos }], {
+            pessoas: [{ id: PESSOA, nome: "Ana <b>" }],
+            itens: [{ id: ITEM, tipo: "ACAO_CORRETIVA", codigo: "AC-2026-0001" }],
+            anexos: [{ id: ANEXO, nome: "laudo.pdf" }],
+        });
+        expect(saida).toContain("@Ana &lt;b&gt;");
+        expect(saida).toContain(`href="/acoes-corretivas/${ITEM}"`);
+        expect(saida).toContain("#AC-2026-0001");
+        expect(saida).toContain(`href="/api/anexos/${ANEXO}"`);
+        expect(saida).toContain("laudo.pdf");
+    });
+
+    it("o anexo excluído aparece como removido, sem link; o que a API não resolveu não vira link", () => {
+        const saida = html([{ type: "paragraph", content: nos }]);
+        expect(saida).toContain("anexo removido");
+        expect(saida).not.toContain("<a");
     });
 });

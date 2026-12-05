@@ -1,5 +1,6 @@
 import { ChevronDown, MessageSquare, Paperclip } from "lucide-react";
 import { type ReactNode, useState } from "react";
+import { useSearchParams } from "react-router";
 import { AvatarDaPessoa } from "@/components/shell/avatar-da-pessoa";
 import { Button } from "@/components/ui/button";
 
@@ -22,7 +23,9 @@ export function ColunasDoItem({
     faixa?: boolean;
     children: ReactNode;
 }) {
-    const [aberta, setAberta] = useState(false);
+    // Vindo da gaveta Mencionado (?atividade), a página já abre com a Atividade (4.5)
+    const [busca] = useSearchParams();
+    const [aberta, setAberta] = useState(() => busca.has("atividade"));
     const botao = atividade && (
         <Button
             type="button"

@@ -2,7 +2,14 @@ import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 import { X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
-import { comentarNC, excluirComentario, type FeedNC200ItensDaPaginaItem, type FeedNCTipo, feedNC } from "@/api/gerado";
+import {
+    comentarNC,
+    excluirComentario,
+    type FeedNC200ItensDaPaginaItem,
+    type FeedNCTipo,
+    feedNC,
+    marcarMencoesVistas,
+} from "@/api/gerado";
 import { Confirmar, type PedidoDeConfirmacao } from "@/components/confirmar";
 import { ConteudoDoComentario } from "@/components/conteudo-do-comentario";
 import { EditorDeComentario } from "@/components/editor-de-comentario";
@@ -75,13 +82,21 @@ export function PainelAtividade({
     const painel = useRef<HTMLElement>(null);
     useEffect(() => painel.current?.focus(), []);
 
+    // Abrir a atividade é ver as menções desta NC: a gaveta Mencionado das Pendências esvazia (4.5)
+    useEffect(() => {
+        void marcarMencoesVistas(ncId).then(() =>
+            cache.invalidateQueries({ predicate: (q) => String(q.queryKey[0]).startsWith("/api/pendencias") }),
+        );
+    }, [ncId, cache]);
+
     const linhas = feed.data?.pages.flatMap((p) => (p.status === 200 ? p.data.itensDaPagina : [])) ?? [];
 
     return (
         <section
             ref={painel}
             tabIndex={-1}
-            onKeyDown={(e) => e.key === "Escape" && aoFechar()}
+            // O Esc que fechou o menu do @ (o editor marca preventDefault) não fecha o painel
+            onKeyDown={(e) => e.key === "Escape" && !e.defaultPrevented && aoFechar()}
             aria-labelledby="titulo-atividade"
             className="fixed inset-0 z-50 flex flex-col gap-4 overflow-y-auto bg-background p-5 lg:sticky lg:top-4 lg:inset-auto lg:z-auto lg:max-h-[calc(100dvh-2rem)] lg:rounded-xl lg:border lg:bg-card"
         >
@@ -200,7 +215,7 @@ function Evento({ linha }: { linha: Extract<Linha, { tipo: "EVENTO" }> }) {
     );
 }
 
-type Mensagem = Pick<Comentario, "id" | "autor" | "conteudo" | "criadoEm" | "editadoEm">;
+type Mensagem = Pick<Comentario, "id" | "autor" | "conteudo" | "mencoes" | "criadoEm" | "editadoEm">;
 
 // O comentário em cartão, com as respostas dentro (um nível só, RN-34). O conteúdo é montado a partir do JSON, nunca
 // como HTML (spec, 4.4)
@@ -252,7 +267,7 @@ function Mensagem({ mensagem }: { mensagem: Mensagem }) {
                         {mensagem.editadoEm && " · editado"}
                     </span>
                 </p>
-                <ConteudoDoComentario conteudo={mensagem.conteudo} />
+                <ConteudoDoComentario conteudo={mensagem.conteudo} mencoes={mensagem.mencoes} />
             </div>
         </div>
     );
@@ -264,6 +279,7 @@ function CampoDeComentario({ ncId, aoComentar }: { ncId: string; aoComentar: () 
     return (
         <div className="flex flex-col gap-2">
             <EditorDeComentario
+                ncId={ncId}
                 rotulo="Comentário"
                 aoEnviar={(conteudo) => executar(() => comentarNC(ncId, { conteudo }))}
             />

@@ -1,5 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
 import {
+    AtSign,
     ChevronDown,
     ChevronRight,
     CircleCheck,
@@ -54,6 +55,7 @@ const ICONE: Record<IdDoGrupo, LucideIcon> = {
     SUBMETER_FECHAMENTO: Send,
     TRIAGEM: UserPlus,
     CONTINUAR_RASCUNHO: FilePen,
+    MENCIONADO: AtSign,
 };
 
 // A T-03 (ui-ux.md §7.1, Figma 542:18539): o brilho, a saudação com o avatar, o mais urgente, as gavetas com o "em dia"
@@ -224,6 +226,8 @@ function Contexto({ pendencia, comOQueFazer }: { pendencia: Pendencia; comOQueFa
     } else if (pendencia.tipo === "CRIAR_ACAO_SEGUINTE") {
         // O texto da verificação é o código da ação de onde ela veio (docs/specs/acao-seguinte.md)
         texto = `${pendencia.texto ?? "A ação"} foi parcialmente eficaz: falta criar outra ação`;
+    } else if (pendencia.tipo === "MENCIONADO") {
+        texto = "Você foi mencionado num comentário";
     } else if (comOQueFazer) {
         texto = [ROTULO_DO_TIPO[pendencia.tipo], daNC].filter(Boolean).join(" · ");
     } else if (pendencia.tipo === "TRIAGEM") {
@@ -413,4 +417,5 @@ const ROTULO_DO_TIPO: Record<Pendencia["tipo"], string> = {
     EXECUTAR: "Executar a ação",
     VERIFICAR: "Verificar a eficácia",
     SUBMETER_FECHAMENTO: "Enviar para fechamento",
+    MENCIONADO: "Ver a menção",
 };

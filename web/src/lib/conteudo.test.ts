@@ -63,3 +63,36 @@ describe("limparConteudo", () => {
         ]);
     });
 });
+
+describe("limparConteudo, as menções (4.5)", () => {
+    const ID = "0190a2b3-c4d5-7e6f-8a9b-0c1d2e3f4a5b";
+
+    it("a menção fica só com o id: o rótulo e o caractere do editor caem (o nome vem do banco)", () => {
+        const doEditor = {
+            type: "doc",
+            content: [
+                paragrafo(texto("Veja "), {
+                    type: "mencaoPessoa",
+                    attrs: { id: ID, label: "Ana", mentionSuggestionChar: "@" },
+                }),
+            ],
+        };
+        expect(limparConteudo(doEditor).content).toEqual([
+            paragrafo(texto("Veja "), { type: "mencaoPessoa", attrs: { id: ID } }),
+        ]);
+    });
+
+    it("o parágrafo só com uma menção não é linha em branco; a menção sem id cai", () => {
+        const doEditor = {
+            type: "doc",
+            content: [
+                paragrafo({ type: "mencaoItem", attrs: { id: ID } }),
+                paragrafo({ type: "mencaoAnexo", attrs: { id: null } }, texto("ok")),
+            ],
+        };
+        expect(limparConteudo(doEditor).content).toEqual([
+            paragrafo({ type: "mencaoItem", attrs: { id: ID } }),
+            paragrafo(texto("ok")),
+        ]);
+    });
+});

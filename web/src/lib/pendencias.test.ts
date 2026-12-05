@@ -110,6 +110,13 @@ describe("caminhoDaPendencia", () => {
         });
         expect(caminhoDaPendencia(nc)).toBe(`/ncs/${ID}`);
     });
+
+    it("a menção abre a NC com a Atividade aberta (4.5)", () => {
+        const mencionado = pendencia("MENCIONADO", {
+            registro: { id: ID, tipo: "NAO_CONFORMIDADE", codigo: "NC-1", estado: "ABERTO" },
+        });
+        expect(caminhoDaPendencia(mencionado)).toBe(`/ncs/${ID}?atividade=1`);
+    });
 });
 
 describe("rotuloDaPendencia", () => {
