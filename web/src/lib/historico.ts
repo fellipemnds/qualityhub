@@ -22,6 +22,7 @@ const FEZ: Record<string, string> = {
     DEFINIR_APROVADOR: "definiu o aprovador",
     ADICIONAR_ANEXO: "anexou um arquivo",
     REMOVER_ANEXO: "removeu um anexo",
+    EXCLUIR_COMENTARIO: "excluiu um comentário",
 };
 
 const QUANDO = new Intl.DateTimeFormat("pt-BR", {

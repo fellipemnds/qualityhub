@@ -329,6 +329,7 @@ export type ListarPessoasParams = {
   /** @maxLength 200 */
   busca?: string;
   papel?: ListarPessoasPapel;
+  veNC?: string;
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   cursor?: string;
   /**
@@ -2072,6 +2073,836 @@ export const ContarNCPorEtapaEtapa = {
 } as const;
 
 export type ContarNCPorEtapa4xx = {
+  mensagem: string;
+  error?: unknown;
+};
+
+export type ComentarNCBodyConteudoType = typeof ComentarNCBodyConteudoType[keyof typeof ComentarNCBodyConteudoType];
+
+
+export const ComentarNCBodyConteudoType = {
+  doc: 'doc',
+} as const;
+
+export type ComentarNCBodyConteudoContentItemType = typeof ComentarNCBodyConteudoContentItemType[keyof typeof ComentarNCBodyConteudoContentItemType];
+
+
+export const ComentarNCBodyConteudoContentItemType = {
+  paragraph: 'paragraph',
+} as const;
+
+export type ComentarNCBodyConteudoContentItemContentItem = {
+  type: 'text';
+  /**
+     * @minLength 1
+     * @maxLength 5000
+     */
+  text: string;
+  /** @maxItems 3 */
+  marks?: ({
+  type: 'bold';
+} | {
+  type: 'italic';
+} | {
+  type: 'link';
+  attrs: {
+  /** @maxLength 2000 */
+  href: string;
+};
+})[];
+} | {
+  type: 'hardBreak';
+} | {
+  type: 'mencaoPessoa';
+  attrs: {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+};
+} | {
+  type: 'mencaoItem';
+  attrs: {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+};
+} | {
+  type: 'mencaoAnexo';
+  attrs: {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+};
+};
+
+export type ComentarNCBodyConteudoContentItem = {
+  type: ComentarNCBodyConteudoContentItemType;
+  /** @maxItems 2000 */
+  content?: ComentarNCBodyConteudoContentItemContentItem[];
+};
+
+export type ComentarNCBodyConteudo = {
+  type: ComentarNCBodyConteudoType;
+  /**
+     * @minItems 1
+     * @maxItems 2000
+     */
+  content: ComentarNCBodyConteudoContentItem[];
+};
+
+export type ComentarNCBody = {
+  conteudo: ComentarNCBodyConteudo;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  respostaAId?: string;
+};
+
+export type ComentarNC201Autor = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  nome: string;
+};
+
+export type ComentarNC201ConteudoType = typeof ComentarNC201ConteudoType[keyof typeof ComentarNC201ConteudoType];
+
+
+export const ComentarNC201ConteudoType = {
+  doc: 'doc',
+} as const;
+
+export type ComentarNC201ConteudoContentItemType = typeof ComentarNC201ConteudoContentItemType[keyof typeof ComentarNC201ConteudoContentItemType];
+
+
+export const ComentarNC201ConteudoContentItemType = {
+  paragraph: 'paragraph',
+} as const;
+
+export type ComentarNC201ConteudoContentItemContentItem = {
+  type: 'text';
+  /**
+     * @minLength 1
+     * @maxLength 5000
+     */
+  text: string;
+  /** @maxItems 3 */
+  marks?: ({
+  type: 'bold';
+} | {
+  type: 'italic';
+} | {
+  type: 'link';
+  attrs: {
+  /** @maxLength 2000 */
+  href: string;
+};
+})[];
+} | {
+  type: 'hardBreak';
+} | {
+  type: 'mencaoPessoa';
+  attrs: {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+};
+} | {
+  type: 'mencaoItem';
+  attrs: {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+};
+} | {
+  type: 'mencaoAnexo';
+  attrs: {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+};
+};
+
+export type ComentarNC201ConteudoContentItem = {
+  type: ComentarNC201ConteudoContentItemType;
+  /** @maxItems 2000 */
+  content?: ComentarNC201ConteudoContentItemContentItem[];
+};
+
+export type ComentarNC201Conteudo = {
+  type: ComentarNC201ConteudoType;
+  /**
+     * @minItems 1
+     * @maxItems 2000
+     */
+  content: ComentarNC201ConteudoContentItem[];
+};
+
+export type ComentarNC201MencoesPessoasItem = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  nome: string;
+};
+
+export type ComentarNC201MencoesItensItemTipo = typeof ComentarNC201MencoesItensItemTipo[keyof typeof ComentarNC201MencoesItensItemTipo];
+
+
+export const ComentarNC201MencoesItensItemTipo = {
+  NAO_CONFORMIDADE: 'NAO_CONFORMIDADE',
+  CLASSIFICACAO: 'CLASSIFICACAO',
+  CONTENCAO: 'CONTENCAO',
+  INVESTIGACAO: 'INVESTIGACAO',
+  ACAO_CORRETIVA: 'ACAO_CORRETIVA',
+  VERIFICACAO: 'VERIFICACAO',
+} as const;
+
+export type ComentarNC201MencoesItensItem = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  tipo: ComentarNC201MencoesItensItemTipo;
+  /** @nullable */
+  codigo: string | null;
+};
+
+export type ComentarNC201MencoesAnexosItem = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  nome: string;
+};
+
+export type ComentarNC201Mencoes = {
+  pessoas: ComentarNC201MencoesPessoasItem[];
+  itens: ComentarNC201MencoesItensItem[];
+  anexos: ComentarNC201MencoesAnexosItem[];
+};
+
+export type ComentarNC201 = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  naoConformidadeId: string;
+  autor: ComentarNC201Autor;
+  conteudo: ComentarNC201Conteudo;
+  respostaAId: string | null;
+  criadoEm: string;
+  editadoEm: string | null;
+  mencoes: ComentarNC201Mencoes;
+};
+
+export type ComentarNC4xx = {
+  mensagem: string;
+  error?: unknown;
+};
+
+export type EditarComentarioBodyConteudoType = typeof EditarComentarioBodyConteudoType[keyof typeof EditarComentarioBodyConteudoType];
+
+
+export const EditarComentarioBodyConteudoType = {
+  doc: 'doc',
+} as const;
+
+export type EditarComentarioBodyConteudoContentItemType = typeof EditarComentarioBodyConteudoContentItemType[keyof typeof EditarComentarioBodyConteudoContentItemType];
+
+
+export const EditarComentarioBodyConteudoContentItemType = {
+  paragraph: 'paragraph',
+} as const;
+
+export type EditarComentarioBodyConteudoContentItemContentItem = {
+  type: 'text';
+  /**
+     * @minLength 1
+     * @maxLength 5000
+     */
+  text: string;
+  /** @maxItems 3 */
+  marks?: ({
+  type: 'bold';
+} | {
+  type: 'italic';
+} | {
+  type: 'link';
+  attrs: {
+  /** @maxLength 2000 */
+  href: string;
+};
+})[];
+} | {
+  type: 'hardBreak';
+} | {
+  type: 'mencaoPessoa';
+  attrs: {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+};
+} | {
+  type: 'mencaoItem';
+  attrs: {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+};
+} | {
+  type: 'mencaoAnexo';
+  attrs: {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+};
+};
+
+export type EditarComentarioBodyConteudoContentItem = {
+  type: EditarComentarioBodyConteudoContentItemType;
+  /** @maxItems 2000 */
+  content?: EditarComentarioBodyConteudoContentItemContentItem[];
+};
+
+export type EditarComentarioBodyConteudo = {
+  type: EditarComentarioBodyConteudoType;
+  /**
+     * @minItems 1
+     * @maxItems 2000
+     */
+  content: EditarComentarioBodyConteudoContentItem[];
+};
+
+export type EditarComentarioBody = {
+  conteudo: EditarComentarioBodyConteudo;
+};
+
+export type EditarComentario200Autor = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  nome: string;
+};
+
+export type EditarComentario200ConteudoType = typeof EditarComentario200ConteudoType[keyof typeof EditarComentario200ConteudoType];
+
+
+export const EditarComentario200ConteudoType = {
+  doc: 'doc',
+} as const;
+
+export type EditarComentario200ConteudoContentItemType = typeof EditarComentario200ConteudoContentItemType[keyof typeof EditarComentario200ConteudoContentItemType];
+
+
+export const EditarComentario200ConteudoContentItemType = {
+  paragraph: 'paragraph',
+} as const;
+
+export type EditarComentario200ConteudoContentItemContentItem = {
+  type: 'text';
+  /**
+     * @minLength 1
+     * @maxLength 5000
+     */
+  text: string;
+  /** @maxItems 3 */
+  marks?: ({
+  type: 'bold';
+} | {
+  type: 'italic';
+} | {
+  type: 'link';
+  attrs: {
+  /** @maxLength 2000 */
+  href: string;
+};
+})[];
+} | {
+  type: 'hardBreak';
+} | {
+  type: 'mencaoPessoa';
+  attrs: {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+};
+} | {
+  type: 'mencaoItem';
+  attrs: {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+};
+} | {
+  type: 'mencaoAnexo';
+  attrs: {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+};
+};
+
+export type EditarComentario200ConteudoContentItem = {
+  type: EditarComentario200ConteudoContentItemType;
+  /** @maxItems 2000 */
+  content?: EditarComentario200ConteudoContentItemContentItem[];
+};
+
+export type EditarComentario200Conteudo = {
+  type: EditarComentario200ConteudoType;
+  /**
+     * @minItems 1
+     * @maxItems 2000
+     */
+  content: EditarComentario200ConteudoContentItem[];
+};
+
+export type EditarComentario200MencoesPessoasItem = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  nome: string;
+};
+
+export type EditarComentario200MencoesItensItemTipo = typeof EditarComentario200MencoesItensItemTipo[keyof typeof EditarComentario200MencoesItensItemTipo];
+
+
+export const EditarComentario200MencoesItensItemTipo = {
+  NAO_CONFORMIDADE: 'NAO_CONFORMIDADE',
+  CLASSIFICACAO: 'CLASSIFICACAO',
+  CONTENCAO: 'CONTENCAO',
+  INVESTIGACAO: 'INVESTIGACAO',
+  ACAO_CORRETIVA: 'ACAO_CORRETIVA',
+  VERIFICACAO: 'VERIFICACAO',
+} as const;
+
+export type EditarComentario200MencoesItensItem = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  tipo: EditarComentario200MencoesItensItemTipo;
+  /** @nullable */
+  codigo: string | null;
+};
+
+export type EditarComentario200MencoesAnexosItem = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  nome: string;
+};
+
+export type EditarComentario200Mencoes = {
+  pessoas: EditarComentario200MencoesPessoasItem[];
+  itens: EditarComentario200MencoesItensItem[];
+  anexos: EditarComentario200MencoesAnexosItem[];
+};
+
+export type EditarComentario200 = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  naoConformidadeId: string;
+  autor: EditarComentario200Autor;
+  conteudo: EditarComentario200Conteudo;
+  respostaAId: string | null;
+  criadoEm: string;
+  editadoEm: string | null;
+  mencoes: EditarComentario200Mencoes;
+};
+
+export type EditarComentario4xx = {
+  mensagem: string;
+  error?: unknown;
+};
+
+export type ExcluirComentario4xx = {
+  mensagem: string;
+  error?: unknown;
+};
+
+export type FeedNCParams = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  cursor?: string;
+  /**
+   * @maximum 100
+   * @exclusiveMinimum 0
+   */
+  limit?: number;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  item?: string;
+  tipo?: FeedNCTipo;
+};
+
+export type FeedNCTipo = typeof FeedNCTipo[keyof typeof FeedNCTipo];
+
+
+export const FeedNCTipo = {
+  TUDO: 'TUDO',
+  COMENTARIOS: 'COMENTARIOS',
+  EVENTOS: 'EVENTOS',
+} as const;
+
+export type FeedNC200ItensDaPaginaItem = {
+  tipo: 'EVENTO';
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  evento: {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  registradoEm: string;
+  acao: string;
+  tipo: 'NAO_CONFORMIDADE' | 'CLASSIFICACAO' | 'CONTENCAO' | 'INVESTIGACAO' | 'ACAO_CORRETIVA' | 'VERIFICACAO';
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  registroId: string;
+  /** @nullable */
+  codigo: string | null;
+  pessoa: string;
+};
+} | {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  naoConformidadeId: string;
+  autor: {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  nome: string;
+};
+  conteudo: {
+  type: 'doc';
+  /**
+     * @minItems 1
+     * @maxItems 2000
+     */
+  content: ({
+  type: 'paragraph';
+  /** @maxItems 2000 */
+  content?: ({
+  type: 'text';
+  /**
+     * @minLength 1
+     * @maxLength 5000
+     */
+  text: string;
+  /** @maxItems 3 */
+  marks?: ({
+  type: 'bold';
+} | {
+  type: 'italic';
+} | {
+  type: 'link';
+  attrs: {
+  /** @maxLength 2000 */
+  href: string;
+};
+})[];
+} | {
+  type: 'hardBreak';
+} | {
+  type: 'mencaoPessoa';
+  attrs: {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+};
+} | {
+  type: 'mencaoItem';
+  attrs: {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+};
+} | {
+  type: 'mencaoAnexo';
+  attrs: {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+};
+})[];
+})[];
+};
+  respostaAId: string | null;
+  criadoEm: string;
+  editadoEm: string | null;
+  mencoes: {
+  pessoas: ({
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  nome: string;
+})[];
+  itens: ({
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  tipo: 'NAO_CONFORMIDADE' | 'CLASSIFICACAO' | 'CONTENCAO' | 'INVESTIGACAO' | 'ACAO_CORRETIVA' | 'VERIFICACAO';
+  /** @nullable */
+  codigo: string | null;
+})[];
+  anexos: ({
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  nome: string;
+})[];
+};
+  tipo: 'COMENTARIO';
+  respostas: ({
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  naoConformidadeId: string;
+  autor: {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  nome: string;
+};
+  conteudo: {
+  type: 'doc';
+  /**
+     * @minItems 1
+     * @maxItems 2000
+     */
+  content: ({
+  type: 'paragraph';
+  /** @maxItems 2000 */
+  content?: ({
+  type: 'text';
+  /**
+     * @minLength 1
+     * @maxLength 5000
+     */
+  text: string;
+  /** @maxItems 3 */
+  marks?: ({
+  type: 'bold';
+} | {
+  type: 'italic';
+} | {
+  type: 'link';
+  attrs: {
+  /** @maxLength 2000 */
+  href: string;
+};
+})[];
+} | {
+  type: 'hardBreak';
+} | {
+  type: 'mencaoPessoa';
+  attrs: {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+};
+} | {
+  type: 'mencaoItem';
+  attrs: {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+};
+} | {
+  type: 'mencaoAnexo';
+  attrs: {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+};
+})[];
+})[];
+};
+  respostaAId: string | null;
+  criadoEm: string;
+  editadoEm: string | null;
+  mencoes: {
+  pessoas: ({
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  nome: string;
+})[];
+  itens: ({
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  tipo: 'NAO_CONFORMIDADE' | 'CLASSIFICACAO' | 'CONTENCAO' | 'INVESTIGACAO' | 'ACAO_CORRETIVA' | 'VERIFICACAO';
+  /** @nullable */
+  codigo: string | null;
+})[];
+  anexos: ({
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  nome: string;
+})[];
+};
+})[];
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  totalDeRespostas: number;
+};
+
+export type FeedNC200 = {
+  itensDaPagina: FeedNC200ItensDaPaginaItem[];
+  proximoCursor: string | null;
+};
+
+export type FeedNC4xx = {
+  mensagem: string;
+  error?: unknown;
+};
+
+export type ListarRespostasParams = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  cursor?: string;
+  /**
+   * @maximum 100
+   * @exclusiveMinimum 0
+   */
+  limit?: number;
+};
+
+export type ListarRespostas200ItensDaPaginaItemAutor = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  nome: string;
+};
+
+export type ListarRespostas200ItensDaPaginaItemConteudoType = typeof ListarRespostas200ItensDaPaginaItemConteudoType[keyof typeof ListarRespostas200ItensDaPaginaItemConteudoType];
+
+
+export const ListarRespostas200ItensDaPaginaItemConteudoType = {
+  doc: 'doc',
+} as const;
+
+export type ListarRespostas200ItensDaPaginaItemConteudoContentItemType = typeof ListarRespostas200ItensDaPaginaItemConteudoContentItemType[keyof typeof ListarRespostas200ItensDaPaginaItemConteudoContentItemType];
+
+
+export const ListarRespostas200ItensDaPaginaItemConteudoContentItemType = {
+  paragraph: 'paragraph',
+} as const;
+
+export type ListarRespostas200ItensDaPaginaItemConteudoContentItemContentItem = {
+  type: 'text';
+  /**
+     * @minLength 1
+     * @maxLength 5000
+     */
+  text: string;
+  /** @maxItems 3 */
+  marks?: ({
+  type: 'bold';
+} | {
+  type: 'italic';
+} | {
+  type: 'link';
+  attrs: {
+  /** @maxLength 2000 */
+  href: string;
+};
+})[];
+} | {
+  type: 'hardBreak';
+} | {
+  type: 'mencaoPessoa';
+  attrs: {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+};
+} | {
+  type: 'mencaoItem';
+  attrs: {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+};
+} | {
+  type: 'mencaoAnexo';
+  attrs: {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+};
+};
+
+export type ListarRespostas200ItensDaPaginaItemConteudoContentItem = {
+  type: ListarRespostas200ItensDaPaginaItemConteudoContentItemType;
+  /** @maxItems 2000 */
+  content?: ListarRespostas200ItensDaPaginaItemConteudoContentItemContentItem[];
+};
+
+export type ListarRespostas200ItensDaPaginaItemConteudo = {
+  type: ListarRespostas200ItensDaPaginaItemConteudoType;
+  /**
+     * @minItems 1
+     * @maxItems 2000
+     */
+  content: ListarRespostas200ItensDaPaginaItemConteudoContentItem[];
+};
+
+export type ListarRespostas200ItensDaPaginaItemMencoesPessoasItem = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  nome: string;
+};
+
+export type ListarRespostas200ItensDaPaginaItemMencoesItensItemTipo = typeof ListarRespostas200ItensDaPaginaItemMencoesItensItemTipo[keyof typeof ListarRespostas200ItensDaPaginaItemMencoesItensItemTipo];
+
+
+export const ListarRespostas200ItensDaPaginaItemMencoesItensItemTipo = {
+  NAO_CONFORMIDADE: 'NAO_CONFORMIDADE',
+  CLASSIFICACAO: 'CLASSIFICACAO',
+  CONTENCAO: 'CONTENCAO',
+  INVESTIGACAO: 'INVESTIGACAO',
+  ACAO_CORRETIVA: 'ACAO_CORRETIVA',
+  VERIFICACAO: 'VERIFICACAO',
+} as const;
+
+export type ListarRespostas200ItensDaPaginaItemMencoesItensItem = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  tipo: ListarRespostas200ItensDaPaginaItemMencoesItensItemTipo;
+  /** @nullable */
+  codigo: string | null;
+};
+
+export type ListarRespostas200ItensDaPaginaItemMencoesAnexosItem = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  nome: string;
+};
+
+export type ListarRespostas200ItensDaPaginaItemMencoes = {
+  pessoas: ListarRespostas200ItensDaPaginaItemMencoesPessoasItem[];
+  itens: ListarRespostas200ItensDaPaginaItemMencoesItensItem[];
+  anexos: ListarRespostas200ItensDaPaginaItemMencoesAnexosItem[];
+};
+
+export type ListarRespostas200ItensDaPaginaItem = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  naoConformidadeId: string;
+  autor: ListarRespostas200ItensDaPaginaItemAutor;
+  conteudo: ListarRespostas200ItensDaPaginaItemConteudo;
+  respostaAId: string | null;
+  criadoEm: string;
+  editadoEm: string | null;
+  mencoes: ListarRespostas200ItensDaPaginaItemMencoes;
+};
+
+export type ListarRespostas200 = {
+  itensDaPagina: ListarRespostas200ItensDaPaginaItem[];
+  proximoCursor: string | null;
+};
+
+export type ListarRespostas4xx = {
+  mensagem: string;
+  error?: unknown;
+};
+
+export type MarcarMencoesVistas4xx = {
+  mensagem: string;
+  error?: unknown;
+};
+
+export type BuscarRegistrosParams = {
+  /** @maxLength 200 */
+  q?: string;
+};
+
+export type BuscarRegistros200ItensItemTipo = typeof BuscarRegistros200ItensItemTipo[keyof typeof BuscarRegistros200ItensItemTipo];
+
+
+export const BuscarRegistros200ItensItemTipo = {
+  NAO_CONFORMIDADE: 'NAO_CONFORMIDADE',
+  CLASSIFICACAO: 'CLASSIFICACAO',
+  CONTENCAO: 'CONTENCAO',
+  INVESTIGACAO: 'INVESTIGACAO',
+  ACAO_CORRETIVA: 'ACAO_CORRETIVA',
+  VERIFICACAO: 'VERIFICACAO',
+} as const;
+
+export type BuscarRegistros200ItensItem = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  tipo: BuscarRegistros200ItensItemTipo;
+  /** @nullable */
+  codigo: string | null;
+  /** @nullable */
+  texto: string | null;
+};
+
+export type BuscarRegistros200 = {
+  itens: BuscarRegistros200ItensItem[];
+};
+
+export type BuscarRegistros4xx = {
   mensagem: string;
   error?: unknown;
 };
@@ -4538,6 +5369,7 @@ export type FinalizarExecucaoAcaoCorretiva200VerificacaoGerada = {
   /** @nullable */
   conclusao: string | null;
   verificadoEm: string | null;
+  acaoSeguinteId: string | null;
 };
 
 export type FinalizarExecucaoAcaoCorretiva200 = {
@@ -4786,6 +5618,7 @@ export type AtualizarVerificacao200 = {
   /** @nullable */
   conclusao: string | null;
   verificadoEm: string | null;
+  acaoSeguinteId: string | null;
 };
 
 export type AtualizarVerificacao4xx = {
@@ -4845,6 +5678,7 @@ export type BuscarPorIdVerificacao200 = {
   /** @nullable */
   conclusao: string | null;
   verificadoEm: string | null;
+  acaoSeguinteId: string | null;
 };
 
 export type BuscarPorIdVerificacao4xx = {
@@ -4904,9 +5738,64 @@ export type ConcluirVerificacao200 = {
   /** @nullable */
   conclusao: string | null;
   verificadoEm: string | null;
+  acaoSeguinteId: string | null;
 };
 
 export type ConcluirVerificacao4xx = {
+  mensagem: string;
+  error?: unknown;
+};
+
+export type CriarAcaoSeguinte201Tipo = typeof CriarAcaoSeguinte201Tipo[keyof typeof CriarAcaoSeguinte201Tipo];
+
+
+export const CriarAcaoSeguinte201Tipo = {
+  NAO_CONFORMIDADE: 'NAO_CONFORMIDADE',
+  CLASSIFICACAO: 'CLASSIFICACAO',
+  CONTENCAO: 'CONTENCAO',
+  INVESTIGACAO: 'INVESTIGACAO',
+  ACAO_CORRETIVA: 'ACAO_CORRETIVA',
+  VERIFICACAO: 'VERIFICACAO',
+} as const;
+
+export type CriarAcaoSeguinte201Estado = typeof CriarAcaoSeguinte201Estado[keyof typeof CriarAcaoSeguinte201Estado];
+
+
+export const CriarAcaoSeguinte201Estado = {
+  RASCUNHO: 'RASCUNHO',
+  ABERTO: 'ABERTO',
+  EM_APROVACAO: 'EM_APROVACAO',
+  FECHADO: 'FECHADO',
+  CANCELADO: 'CANCELADO',
+} as const;
+
+export type CriarAcaoSeguinte201 = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  criadoPorId: string;
+  tipo: CriarAcaoSeguinte201Tipo;
+  estado: CriarAcaoSeguinte201Estado;
+  /** @nullable */
+  codigo: string | null;
+  criadoEm: string;
+  atualizadoEm: string;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  naoConformidadeId: string;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  investigacaoId: string;
+  /** @nullable */
+  descricao: string | null;
+  prazo: string | null;
+  executadoEm: string | null;
+  /** @nullable */
+  evidencia: string | null;
+  /** @nullable */
+  instrucoesVerificacao: string | null;
+  planoAprovado: boolean;
+};
+
+export type CriarAcaoSeguinte4xx = {
   mensagem: string;
   error?: unknown;
 };
@@ -4971,6 +5860,7 @@ export type CancelarVerificacao200 = {
   /** @nullable */
   conclusao: string | null;
   verificadoEm: string | null;
+  acaoSeguinteId: string | null;
 };
 
 export type CancelarVerificacao4xx = {
@@ -5054,6 +5944,7 @@ export type ListarVerificacoes200ItensDaPaginaItem = {
   /** @nullable */
   conclusao: string | null;
   verificadoEm: string | null;
+  acaoSeguinteId: string | null;
 };
 
 export type ListarVerificacoes200 = {
@@ -5143,6 +6034,50 @@ export type ListarAnexos4xx = {
   error?: unknown;
 };
 
+export type ListarAnexosDaNCParams = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  cursor?: string;
+  /**
+   * @maximum 100
+   * @exclusiveMinimum 0
+   */
+  limit?: number;
+  /** @maxLength 200 */
+  busca?: string;
+};
+
+export type ListarAnexosDaNC200ItensDaPaginaItemEnviadoPor = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  nome: string;
+};
+
+export type ListarAnexosDaNC200ItensDaPaginaItem = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  registroId: string;
+  nomeOriginal: string;
+  tipoMime: string;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  tamanhoBytes: number;
+  enviadoEm: string;
+  enviadoPor: ListarAnexosDaNC200ItensDaPaginaItemEnviadoPor;
+};
+
+export type ListarAnexosDaNC200 = {
+  itensDaPagina: ListarAnexosDaNC200ItensDaPaginaItem[];
+  proximoCursor: string | null;
+};
+
+export type ListarAnexosDaNC4xx = {
+  mensagem: string;
+  error?: unknown;
+};
+
 export type BaixarAnexo4xx = {
   mensagem: string;
   error?: unknown;
@@ -5211,11 +6146,13 @@ export type ListarPendencias200ItensItemTipo = typeof ListarPendencias200ItensIt
 export const ListarPendencias200ItensItemTipo = {
   APROVAR: 'APROVAR',
   CORRIGIR: 'CORRIGIR',
+  CRIAR_ACAO_SEGUINTE: 'CRIAR_ACAO_SEGUINTE',
   CONTINUAR_RASCUNHO: 'CONTINUAR_RASCUNHO',
   TRIAGEM: 'TRIAGEM',
   EXECUTAR: 'EXECUTAR',
   VERIFICAR: 'VERIFICAR',
   SUBMETER_FECHAMENTO: 'SUBMETER_FECHAMENTO',
+  MENCIONADO: 'MENCIONADO',
 } as const;
 
 export type ListarPendencias200ItensItemRegistroTipo = typeof ListarPendencias200ItensItemRegistroTipo[keyof typeof ListarPendencias200ItensItemRegistroTipo];
@@ -9301,6 +10238,781 @@ export function useContarNCPorEtapa<TData = Awaited<ReturnType<typeof contarNCPo
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getContarNCPorEtapaQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export type comentarNCResponse201 = {
+  data: ComentarNC201
+  status: 201
+}
+
+export type comentarNCResponse4xx = {
+  data: ComentarNC4xx
+  status: HTTPStatusCode4xx
+}
+
+export type comentarNCResponseSuccess = (comentarNCResponse201) & {
+  headers: Headers;
+};
+export type comentarNCResponseError = (comentarNCResponse4xx) & {
+  headers: Headers;
+};
+
+export type comentarNCResponse = (comentarNCResponseSuccess | comentarNCResponseError)
+
+export const getComentarNCUrl = (id: string,) => {
+
+
+
+
+  return `/api/nc/${id}/comentarios`
+}
+
+export const comentarNC = async (id: string,
+    comentarNCBody: ComentarNCBody, options?: RequestInit): Promise<comentarNCResponse> => {
+
+  const res = await fetch(getComentarNCUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(comentarNCBody)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: comentarNCResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as comentarNCResponse
+}
+
+
+
+
+
+export const getComentarNCMutationKey = () => ['comentarNC'] as const;
+
+export const getComentarNCMutationOptions = <TError = ComentarNC4xx,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof comentarNC>>, TError,ComentarNCMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof comentarNC>>, TError,ComentarNCMutationVariables, TContext> => {
+
+const mutationKey = getComentarNCMutationKey();
+const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, fetch: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof comentarNC>>, ComentarNCMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  comentarNC(id,data,fetchOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ComentarNCMutationResult = NonNullable<Awaited<ReturnType<typeof comentarNC>>>
+    export type ComentarNCMutationBody = ComentarNCBody
+    export type ComentarNCMutationError = ComentarNC4xx
+    export type ComentarNCMutationVariables = {id: string;data: ComentarNCBody}
+
+    export const useComentarNC = <TError = ComentarNC4xx,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof comentarNC>>, TError,ComentarNCMutationVariables, TContext>, fetch?: RequestInit}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof comentarNC>>,
+        TError,
+        ComentarNCMutationVariables,
+        TContext
+      > => {
+      return useMutation(getComentarNCMutationOptions(options), queryClient);
+    }
+
+export type editarComentarioResponse200 = {
+  data: EditarComentario200
+  status: 200
+}
+
+export type editarComentarioResponse4xx = {
+  data: EditarComentario4xx
+  status: HTTPStatusCode4xx
+}
+
+export type editarComentarioResponseSuccess = (editarComentarioResponse200) & {
+  headers: Headers;
+};
+export type editarComentarioResponseError = (editarComentarioResponse4xx) & {
+  headers: Headers;
+};
+
+export type editarComentarioResponse = (editarComentarioResponseSuccess | editarComentarioResponseError)
+
+export const getEditarComentarioUrl = (id: string,) => {
+
+
+
+
+  return `/api/comentarios/${id}`
+}
+
+export const editarComentario = async (id: string,
+    editarComentarioBody: EditarComentarioBody, options?: RequestInit): Promise<editarComentarioResponse> => {
+
+  const res = await fetch(getEditarComentarioUrl(id),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(editarComentarioBody)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: editarComentarioResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as editarComentarioResponse
+}
+
+
+
+
+
+export const getEditarComentarioMutationKey = () => ['editarComentario'] as const;
+
+export const getEditarComentarioMutationOptions = <TError = EditarComentario4xx,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof editarComentario>>, TError,EditarComentarioMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof editarComentario>>, TError,EditarComentarioMutationVariables, TContext> => {
+
+const mutationKey = getEditarComentarioMutationKey();
+const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, fetch: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof editarComentario>>, EditarComentarioMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  editarComentario(id,data,fetchOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type EditarComentarioMutationResult = NonNullable<Awaited<ReturnType<typeof editarComentario>>>
+    export type EditarComentarioMutationBody = EditarComentarioBody
+    export type EditarComentarioMutationError = EditarComentario4xx
+    export type EditarComentarioMutationVariables = {id: string;data: EditarComentarioBody}
+
+    export const useEditarComentario = <TError = EditarComentario4xx,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof editarComentario>>, TError,EditarComentarioMutationVariables, TContext>, fetch?: RequestInit}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof editarComentario>>,
+        TError,
+        EditarComentarioMutationVariables,
+        TContext
+      > => {
+      return useMutation(getEditarComentarioMutationOptions(options), queryClient);
+    }
+
+export type excluirComentarioResponse204 = {
+  data: void
+  status: 204
+}
+
+export type excluirComentarioResponse4xx = {
+  data: ExcluirComentario4xx
+  status: HTTPStatusCode4xx
+}
+
+export type excluirComentarioResponseSuccess = (excluirComentarioResponse204) & {
+  headers: Headers;
+};
+export type excluirComentarioResponseError = (excluirComentarioResponse4xx) & {
+  headers: Headers;
+};
+
+export type excluirComentarioResponse = (excluirComentarioResponseSuccess | excluirComentarioResponseError)
+
+export const getExcluirComentarioUrl = (id: string,) => {
+
+
+
+
+  return `/api/comentarios/${id}`
+}
+
+export const excluirComentario = async (id: string, options?: RequestInit): Promise<excluirComentarioResponse> => {
+
+  const res = await fetch(getExcluirComentarioUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: excluirComentarioResponse['data'] = body ? JSON.parse(body) : undefined
+  return { data, status: res.status, headers: res.headers } as excluirComentarioResponse
+}
+
+
+
+
+
+export const getExcluirComentarioMutationKey = () => ['excluirComentario'] as const;
+
+export const getExcluirComentarioMutationOptions = <TError = ExcluirComentario4xx,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof excluirComentario>>, TError,ExcluirComentarioMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof excluirComentario>>, TError,ExcluirComentarioMutationVariables, TContext> => {
+
+const mutationKey = getExcluirComentarioMutationKey();
+const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, fetch: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof excluirComentario>>, ExcluirComentarioMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  excluirComentario(id,fetchOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ExcluirComentarioMutationResult = NonNullable<Awaited<ReturnType<typeof excluirComentario>>>
+
+    export type ExcluirComentarioMutationError = ExcluirComentario4xx
+    export type ExcluirComentarioMutationVariables = {id: string}
+
+    export const useExcluirComentario = <TError = ExcluirComentario4xx,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof excluirComentario>>, TError,ExcluirComentarioMutationVariables, TContext>, fetch?: RequestInit}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof excluirComentario>>,
+        TError,
+        ExcluirComentarioMutationVariables,
+        TContext
+      > => {
+      return useMutation(getExcluirComentarioMutationOptions(options), queryClient);
+    }
+
+export type feedNCResponse200 = {
+  data: FeedNC200
+  status: 200
+}
+
+export type feedNCResponse4xx = {
+  data: FeedNC4xx
+  status: HTTPStatusCode4xx
+}
+
+export type feedNCResponseSuccess = (feedNCResponse200) & {
+  headers: Headers;
+};
+export type feedNCResponseError = (feedNCResponse4xx) & {
+  headers: Headers;
+};
+
+export type feedNCResponse = (feedNCResponseSuccess | feedNCResponseError)
+
+export const getFeedNCUrl = (id: string,
+    params?: FeedNCParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/nc/${id}/feed?${stringifiedParams}` : `/api/nc/${id}/feed`
+}
+
+export const feedNC = async (id: string,
+    params?: FeedNCParams, options?: RequestInit): Promise<feedNCResponse> => {
+
+  const res = await fetch(getFeedNCUrl(id,params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: feedNCResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as feedNCResponse
+}
+
+
+
+
+
+export const getFeedNCQueryKey = (id: string,
+    params?: FeedNCParams,) => {
+    return [
+    `/api/nc/${id}/feed`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getFeedNCQueryOptions = <TData = Awaited<ReturnType<typeof feedNC>>, TError = FeedNC4xx>(id: string,
+    params?: FeedNCParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof feedNC>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getFeedNCQueryKey(id,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof feedNC>>> = ({ signal }) => feedNC(id,params, { signal, ...fetchOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof feedNC>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type FeedNCQueryResult = NonNullable<Awaited<ReturnType<typeof feedNC>>>
+export type FeedNCQueryError = FeedNC4xx
+
+
+export function useFeedNC<TData = Awaited<ReturnType<typeof feedNC>>, TError = FeedNC4xx>(
+ id: string,
+    params: undefined |  FeedNCParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof feedNC>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof feedNC>>,
+          TError,
+          Awaited<ReturnType<typeof feedNC>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useFeedNC<TData = Awaited<ReturnType<typeof feedNC>>, TError = FeedNC4xx>(
+ id: string,
+    params?: FeedNCParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof feedNC>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof feedNC>>,
+          TError,
+          Awaited<ReturnType<typeof feedNC>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useFeedNC<TData = Awaited<ReturnType<typeof feedNC>>, TError = FeedNC4xx>(
+ id: string,
+    params?: FeedNCParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof feedNC>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useFeedNC<TData = Awaited<ReturnType<typeof feedNC>>, TError = FeedNC4xx>(
+ id: string,
+    params?: FeedNCParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof feedNC>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getFeedNCQueryOptions(id,params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export type listarRespostasResponse200 = {
+  data: ListarRespostas200
+  status: 200
+}
+
+export type listarRespostasResponse4xx = {
+  data: ListarRespostas4xx
+  status: HTTPStatusCode4xx
+}
+
+export type listarRespostasResponseSuccess = (listarRespostasResponse200) & {
+  headers: Headers;
+};
+export type listarRespostasResponseError = (listarRespostasResponse4xx) & {
+  headers: Headers;
+};
+
+export type listarRespostasResponse = (listarRespostasResponseSuccess | listarRespostasResponseError)
+
+export const getListarRespostasUrl = (id: string,
+    params?: ListarRespostasParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/comentarios/${id}/respostas?${stringifiedParams}` : `/api/comentarios/${id}/respostas`
+}
+
+export const listarRespostas = async (id: string,
+    params?: ListarRespostasParams, options?: RequestInit): Promise<listarRespostasResponse> => {
+
+  const res = await fetch(getListarRespostasUrl(id,params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: listarRespostasResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as listarRespostasResponse
+}
+
+
+
+
+
+export const getListarRespostasQueryKey = (id: string,
+    params?: ListarRespostasParams,) => {
+    return [
+    `/api/comentarios/${id}/respostas`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getListarRespostasQueryOptions = <TData = Awaited<ReturnType<typeof listarRespostas>>, TError = ListarRespostas4xx>(id: string,
+    params?: ListarRespostasParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listarRespostas>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListarRespostasQueryKey(id,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listarRespostas>>> = ({ signal }) => listarRespostas(id,params, { signal, ...fetchOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listarRespostas>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListarRespostasQueryResult = NonNullable<Awaited<ReturnType<typeof listarRespostas>>>
+export type ListarRespostasQueryError = ListarRespostas4xx
+
+
+export function useListarRespostas<TData = Awaited<ReturnType<typeof listarRespostas>>, TError = ListarRespostas4xx>(
+ id: string,
+    params: undefined |  ListarRespostasParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listarRespostas>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listarRespostas>>,
+          TError,
+          Awaited<ReturnType<typeof listarRespostas>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListarRespostas<TData = Awaited<ReturnType<typeof listarRespostas>>, TError = ListarRespostas4xx>(
+ id: string,
+    params?: ListarRespostasParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listarRespostas>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listarRespostas>>,
+          TError,
+          Awaited<ReturnType<typeof listarRespostas>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListarRespostas<TData = Awaited<ReturnType<typeof listarRespostas>>, TError = ListarRespostas4xx>(
+ id: string,
+    params?: ListarRespostasParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listarRespostas>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListarRespostas<TData = Awaited<ReturnType<typeof listarRespostas>>, TError = ListarRespostas4xx>(
+ id: string,
+    params?: ListarRespostasParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listarRespostas>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListarRespostasQueryOptions(id,params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export type marcarMencoesVistasResponse204 = {
+  data: void
+  status: 204
+}
+
+export type marcarMencoesVistasResponse4xx = {
+  data: MarcarMencoesVistas4xx
+  status: HTTPStatusCode4xx
+}
+
+export type marcarMencoesVistasResponseSuccess = (marcarMencoesVistasResponse204) & {
+  headers: Headers;
+};
+export type marcarMencoesVistasResponseError = (marcarMencoesVistasResponse4xx) & {
+  headers: Headers;
+};
+
+export type marcarMencoesVistasResponse = (marcarMencoesVistasResponseSuccess | marcarMencoesVistasResponseError)
+
+export const getMarcarMencoesVistasUrl = (id: string,) => {
+
+
+
+
+  return `/api/nc/${id}/mencoes/vistas`
+}
+
+export const marcarMencoesVistas = async (id: string, options?: RequestInit): Promise<marcarMencoesVistasResponse> => {
+
+  const res = await fetch(getMarcarMencoesVistasUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: marcarMencoesVistasResponse['data'] = body ? JSON.parse(body) : undefined
+  return { data, status: res.status, headers: res.headers } as marcarMencoesVistasResponse
+}
+
+
+
+
+
+export const getMarcarMencoesVistasMutationKey = () => ['marcarMencoesVistas'] as const;
+
+export const getMarcarMencoesVistasMutationOptions = <TError = MarcarMencoesVistas4xx,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marcarMencoesVistas>>, TError,MarcarMencoesVistasMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof marcarMencoesVistas>>, TError,MarcarMencoesVistasMutationVariables, TContext> => {
+
+const mutationKey = getMarcarMencoesVistasMutationKey();
+const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, fetch: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof marcarMencoesVistas>>, MarcarMencoesVistasMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  marcarMencoesVistas(id,fetchOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type MarcarMencoesVistasMutationResult = NonNullable<Awaited<ReturnType<typeof marcarMencoesVistas>>>
+
+    export type MarcarMencoesVistasMutationError = MarcarMencoesVistas4xx
+    export type MarcarMencoesVistasMutationVariables = {id: string}
+
+    export const useMarcarMencoesVistas = <TError = MarcarMencoesVistas4xx,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marcarMencoesVistas>>, TError,MarcarMencoesVistasMutationVariables, TContext>, fetch?: RequestInit}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof marcarMencoesVistas>>,
+        TError,
+        MarcarMencoesVistasMutationVariables,
+        TContext
+      > => {
+      return useMutation(getMarcarMencoesVistasMutationOptions(options), queryClient);
+    }
+
+export type buscarRegistrosResponse200 = {
+  data: BuscarRegistros200
+  status: 200
+}
+
+export type buscarRegistrosResponse4xx = {
+  data: BuscarRegistros4xx
+  status: HTTPStatusCode4xx
+}
+
+export type buscarRegistrosResponseSuccess = (buscarRegistrosResponse200) & {
+  headers: Headers;
+};
+export type buscarRegistrosResponseError = (buscarRegistrosResponse4xx) & {
+  headers: Headers;
+};
+
+export type buscarRegistrosResponse = (buscarRegistrosResponseSuccess | buscarRegistrosResponseError)
+
+export const getBuscarRegistrosUrl = (params?: BuscarRegistrosParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/registros/busca?${stringifiedParams}` : `/api/registros/busca`
+}
+
+export const buscarRegistros = async (params?: BuscarRegistrosParams, options?: RequestInit): Promise<buscarRegistrosResponse> => {
+
+  const res = await fetch(getBuscarRegistrosUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: buscarRegistrosResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as buscarRegistrosResponse
+}
+
+
+
+
+
+export const getBuscarRegistrosQueryKey = (params?: BuscarRegistrosParams,) => {
+    return [
+    `/api/registros/busca`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getBuscarRegistrosQueryOptions = <TData = Awaited<ReturnType<typeof buscarRegistros>>, TError = BuscarRegistros4xx>(params?: BuscarRegistrosParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof buscarRegistros>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getBuscarRegistrosQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof buscarRegistros>>> = ({ signal }) => buscarRegistros(params, { signal, ...fetchOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof buscarRegistros>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type BuscarRegistrosQueryResult = NonNullable<Awaited<ReturnType<typeof buscarRegistros>>>
+export type BuscarRegistrosQueryError = BuscarRegistros4xx
+
+
+export function useBuscarRegistros<TData = Awaited<ReturnType<typeof buscarRegistros>>, TError = BuscarRegistros4xx>(
+ params: undefined |  BuscarRegistrosParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof buscarRegistros>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof buscarRegistros>>,
+          TError,
+          Awaited<ReturnType<typeof buscarRegistros>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useBuscarRegistros<TData = Awaited<ReturnType<typeof buscarRegistros>>, TError = BuscarRegistros4xx>(
+ params?: BuscarRegistrosParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof buscarRegistros>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof buscarRegistros>>,
+          TError,
+          Awaited<ReturnType<typeof buscarRegistros>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useBuscarRegistros<TData = Awaited<ReturnType<typeof buscarRegistros>>, TError = BuscarRegistros4xx>(
+ params?: BuscarRegistrosParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof buscarRegistros>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useBuscarRegistros<TData = Awaited<ReturnType<typeof buscarRegistros>>, TError = BuscarRegistros4xx>(
+ params?: BuscarRegistrosParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof buscarRegistros>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getBuscarRegistrosQueryOptions(params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -14149,6 +15861,100 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       return useMutation(getConcluirVerificacaoMutationOptions(options), queryClient);
     }
 
+export type criarAcaoSeguinteResponse201 = {
+  data: CriarAcaoSeguinte201
+  status: 201
+}
+
+export type criarAcaoSeguinteResponse4xx = {
+  data: CriarAcaoSeguinte4xx
+  status: HTTPStatusCode4xx
+}
+
+export type criarAcaoSeguinteResponseSuccess = (criarAcaoSeguinteResponse201) & {
+  headers: Headers;
+};
+export type criarAcaoSeguinteResponseError = (criarAcaoSeguinteResponse4xx) & {
+  headers: Headers;
+};
+
+export type criarAcaoSeguinteResponse = (criarAcaoSeguinteResponseSuccess | criarAcaoSeguinteResponseError)
+
+export const getCriarAcaoSeguinteUrl = (id: string,) => {
+
+
+
+
+  return `/api/verificacoes/${id}/acao-seguinte`
+}
+
+export const criarAcaoSeguinte = async (id: string, options?: RequestInit): Promise<criarAcaoSeguinteResponse> => {
+
+  const res = await fetch(getCriarAcaoSeguinteUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: criarAcaoSeguinteResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as criarAcaoSeguinteResponse
+}
+
+
+
+
+
+export const getCriarAcaoSeguinteMutationKey = () => ['criarAcaoSeguinte'] as const;
+
+export const getCriarAcaoSeguinteMutationOptions = <TError = CriarAcaoSeguinte4xx,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof criarAcaoSeguinte>>, TError,CriarAcaoSeguinteMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof criarAcaoSeguinte>>, TError,CriarAcaoSeguinteMutationVariables, TContext> => {
+
+const mutationKey = getCriarAcaoSeguinteMutationKey();
+const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, fetch: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof criarAcaoSeguinte>>, CriarAcaoSeguinteMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  criarAcaoSeguinte(id,fetchOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CriarAcaoSeguinteMutationResult = NonNullable<Awaited<ReturnType<typeof criarAcaoSeguinte>>>
+
+    export type CriarAcaoSeguinteMutationError = CriarAcaoSeguinte4xx
+    export type CriarAcaoSeguinteMutationVariables = {id: string}
+
+    export const useCriarAcaoSeguinte = <TError = CriarAcaoSeguinte4xx,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof criarAcaoSeguinte>>, TError,CriarAcaoSeguinteMutationVariables, TContext>, fetch?: RequestInit}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof criarAcaoSeguinte>>,
+        TError,
+        CriarAcaoSeguinteMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCriarAcaoSeguinteMutationOptions(options), queryClient);
+    }
+
 export type cancelarVerificacaoResponse200 = {
   data: CancelarVerificacao200
   status: 200
@@ -14597,6 +16403,141 @@ export function useListarAnexos<TData = Awaited<ReturnType<typeof listarAnexos>>
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getListarAnexosQueryOptions(id,params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export type listarAnexosDaNCResponse200 = {
+  data: ListarAnexosDaNC200
+  status: 200
+}
+
+export type listarAnexosDaNCResponse4xx = {
+  data: ListarAnexosDaNC4xx
+  status: HTTPStatusCode4xx
+}
+
+export type listarAnexosDaNCResponseSuccess = (listarAnexosDaNCResponse200) & {
+  headers: Headers;
+};
+export type listarAnexosDaNCResponseError = (listarAnexosDaNCResponse4xx) & {
+  headers: Headers;
+};
+
+export type listarAnexosDaNCResponse = (listarAnexosDaNCResponseSuccess | listarAnexosDaNCResponseError)
+
+export const getListarAnexosDaNCUrl = (id: string,
+    params?: ListarAnexosDaNCParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/nc/${id}/anexos?${stringifiedParams}` : `/api/nc/${id}/anexos`
+}
+
+export const listarAnexosDaNC = async (id: string,
+    params?: ListarAnexosDaNCParams, options?: RequestInit): Promise<listarAnexosDaNCResponse> => {
+
+  const res = await fetch(getListarAnexosDaNCUrl(id,params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: listarAnexosDaNCResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as listarAnexosDaNCResponse
+}
+
+
+
+
+
+export const getListarAnexosDaNCQueryKey = (id: string,
+    params?: ListarAnexosDaNCParams,) => {
+    return [
+    `/api/nc/${id}/anexos`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getListarAnexosDaNCQueryOptions = <TData = Awaited<ReturnType<typeof listarAnexosDaNC>>, TError = ListarAnexosDaNC4xx>(id: string,
+    params?: ListarAnexosDaNCParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listarAnexosDaNC>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListarAnexosDaNCQueryKey(id,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listarAnexosDaNC>>> = ({ signal }) => listarAnexosDaNC(id,params, { signal, ...fetchOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listarAnexosDaNC>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListarAnexosDaNCQueryResult = NonNullable<Awaited<ReturnType<typeof listarAnexosDaNC>>>
+export type ListarAnexosDaNCQueryError = ListarAnexosDaNC4xx
+
+
+export function useListarAnexosDaNC<TData = Awaited<ReturnType<typeof listarAnexosDaNC>>, TError = ListarAnexosDaNC4xx>(
+ id: string,
+    params: undefined |  ListarAnexosDaNCParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listarAnexosDaNC>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listarAnexosDaNC>>,
+          TError,
+          Awaited<ReturnType<typeof listarAnexosDaNC>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListarAnexosDaNC<TData = Awaited<ReturnType<typeof listarAnexosDaNC>>, TError = ListarAnexosDaNC4xx>(
+ id: string,
+    params?: ListarAnexosDaNCParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listarAnexosDaNC>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listarAnexosDaNC>>,
+          TError,
+          Awaited<ReturnType<typeof listarAnexosDaNC>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListarAnexosDaNC<TData = Awaited<ReturnType<typeof listarAnexosDaNC>>, TError = ListarAnexosDaNC4xx>(
+ id: string,
+    params?: ListarAnexosDaNCParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listarAnexosDaNC>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListarAnexosDaNC<TData = Awaited<ReturnType<typeof listarAnexosDaNC>>, TError = ListarAnexosDaNC4xx>(
+ id: string,
+    params?: ListarAnexosDaNCParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listarAnexosDaNC>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListarAnexosDaNCQueryOptions(id,params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

@@ -1,3 +1,4 @@
+import { diaEmSaoPaulo } from "../../compartilhado/datas/hoje-em-sao-paulo.js";
 import type { TipoRegistro } from "../../compartilhado/entidades/tipos-registro.js";
 import type { ClientePrisma } from "../../compartilhado/prisma/tipos.js";
 import type { Prisma } from "../../generated/prisma/client.js";
@@ -63,6 +64,9 @@ export function paraItem(r: RegistroLido) {
         responsaveis: r.atribuicoes.map((a) => a.usuario),
     };
 }
+
+const DIAS_PARA_A_ACAO_SEGUINTE = 7;
+const UM_DIA_MS = 24 * 60 * 60 * 1000;
 
 const doColaborador = (usuarioId: string) => ({ atribuicoes: { some: { usuarioId, funcao: "COLABORADOR" as const } } });
 
@@ -141,6 +145,49 @@ export const pendenciaRepository = {
             include: INCLUIR_NA_LISTA,
             orderBy: { id: "asc" },
         });
+    },
+
+    // A verificação parcialmente eficaz sem a ação seguinte, numa NC não cancelada (docs/specs/acao-seguinte.md): do
+    // responsável pela ação anterior, ou todas (usuarioId nulo: o gerente). O prazo é de 7 dias depois da conclusão (o
+    // atualizadoEm: a verificação fechada não muda mais)
+    async acaoSeguinte(cliente: ClientePrisma, usuarioId: string | null, teto: number) {
+        const registros = await cliente.registro.findMany({
+            where: {
+                tipo: "VERIFICACAO",
+                estado: "FECHADO",
+                verificacao: {
+                    resultado: "PARCIALMENTE_EFICAZ",
+                    acaoSeguinte: { is: null },
+                    acaoCorretiva: {
+                        naoConformidade: { registro: { estado: { not: "CANCELADO" } } },
+                        ...(usuarioId !== null && { registro: doColaborador(usuarioId) }),
+                    },
+                },
+            },
+            select: COMO_ITEM,
+            orderBy: { id: "asc" },
+            take: teto,
+        });
+        return registros.map((r) => ({
+            ...paraItem(r),
+            prazo: new Date(Date.parse(diaEmSaoPaulo(r.atualizadoEm)) + DIAS_PARA_A_ACAO_SEGUINTE * UM_DIA_MS),
+        }));
+    },
+
+    // As NCs com menção à pessoa ainda não vista (esquema §4.4): uma por NC, por mais menções que tenha
+    async mencionado(cliente: ClientePrisma, usuarioId: string, teto: number) {
+        const registros = await cliente.registro.findMany({
+            where: {
+                tipo: "NAO_CONFORMIDADE",
+                naoConformidade: {
+                    comentarios: { some: { mencoesDeUsuario: { some: { usuarioId, vistaEm: null } } } },
+                },
+            },
+            select: COMO_ITEM,
+            orderBy: { id: "asc" },
+            take: teto,
+        });
+        return registros.map(paraItem);
     },
 
     // Publicados sem aprovador (RN-46), dos tipos que têm aprovação

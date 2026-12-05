@@ -241,7 +241,14 @@ export const atribuicaoService = {
                 throw new ValidacaoError('Este usuário não pode ser atribuído pois não tem o papel "APROVADOR".');
             }
 
-            // Quem trabalha no item não o aprova, nem em férias, nem quem o criou (Q22): sai dos responsáveis antes
+            // Quem criou o item nunca o aprova, nem saindo dos responsáveis (RN-27, Matthew, 2026-12-05)
+            if (registro.criadoPorId === aprovadorId) {
+                throw new TransicaoInvalidaError(
+                    `${dadosAprovador.nome} criou este item e não pode aprová-lo: escolha outra pessoa.`,
+                );
+            }
+
+            // Quem trabalha no item não o aprova, nem em férias (Q22): sai dos responsáveis antes
             if (await atribuicaoRepository.ehColaborador(tx, registroId, aprovadorId)) {
                 throw new TransicaoInvalidaError(
                     `${dadosAprovador.nome} é responsável por este item. Para aprovar, precisa sair dos responsáveis antes (se não houver outro responsável, inclua alguém primeiro).`,

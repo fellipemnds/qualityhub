@@ -5,6 +5,7 @@ import { erroSchema } from "../../../compartilhado/errors/erro.schema.js";
 import { motivoSchema } from "../../../compartilhado/registro/motivo.schema.js";
 import { paginaSchema } from "../../../compartilhado/registro/paginacao-cursor.js";
 import { autenticar } from "../../../middlewares/autenticar.js";
+import { acaoCorretivaRespostaSchema } from "../acao-corretiva/acao-corretiva.schema.js";
 import { verificacaoController } from "./verificacao.controller.js";
 import {
     verificacaoFiltrosListagemSchema,
@@ -36,6 +37,18 @@ export async function verificacaoRoutes(app: FastifyInstance) {
             response: { 200: verificacaoRespostaSchema, "4xx": erroSchema },
         },
         handler: verificacaoController.concluirVerificacao,
+    });
+
+    app.withTypeProvider<ZodTypeProvider>().route({
+        method: "POST",
+        url: "/verificacoes/:id/acao-seguinte",
+        onRequest: [autenticar],
+        schema: {
+            operationId: "criarAcaoSeguinte",
+            params: z.object({ id: z.uuid() }),
+            response: { 201: acaoCorretivaRespostaSchema, "4xx": erroSchema },
+        },
+        handler: verificacaoController.criarAcaoSeguinte,
     });
 
     app.withTypeProvider<ZodTypeProvider>().route({

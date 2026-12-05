@@ -1,10 +1,11 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { ChevronRight, CircleCheck, Plus } from "lucide-react";
+import { ChevronRight, CircleCheck, Plus, RotateCcw } from "lucide-react";
 import { Link, useNavigate, useParams } from "react-router";
 import {
     type BuscarPorIdAcaoCorretiva200,
     type BuscarPorIdInvestigacao200,
     type BuscarPorIdVerificacao200,
+    criarAcaoSeguinte,
     criarRascunhoAcaoCorretiva,
     useBuscarPorIdAcaoCorretiva,
     useBuscarPorIdClassificacao,
@@ -12,6 +13,7 @@ import {
     useBuscarPorIdInvestigacao,
     useBuscarPorIdNC,
     useBuscarPorIdVerificacao,
+    useListarAtribuicoes,
 } from "@/api/gerado";
 import { EstadoBadge } from "@/components/estado-badge";
 import { EsqueletoDeLista, TelaDaConsulta } from "@/components/estado-da-tela";
@@ -127,10 +129,67 @@ function VerificacaoComAcao({ verificacao }: { verificacao: BuscarPorIdVerificac
                         ultimoMotivoReprovacao: null,
                     }}
                     config={VERIFICACAO}
-                    sobre={<SobreAAcao acao={acao} />}
+                    sobre={
+                        <>
+                            <AcaoSeguinte verificacao={verificacao} acaoId={acao.id} />
+                            <SobreAAcao acao={acao} />
+                        </>
+                    }
                 />
             )}
         </TelaDaConsulta>
+    );
+}
+
+// A verificação parcialmente eficaz pede outra ação (docs/specs/acao-seguinte.md): ela não nasce sozinha. Um responsável
+// pela ação anterior (ou o gerente) olha o que aconteceu e a cria aqui; criada, a faixa leva a ela. O backend confere
+// quem pode (403 com o motivo)
+function AcaoSeguinte({ verificacao, acaoId }: { verificacao: BuscarPorIdVerificacao200; acaoId: string }) {
+    const eu = useEu();
+    const navegar = useNavigate();
+    const cache = useQueryClient();
+    const { recusa, executar } = useAcao(() => cache.invalidateQueries());
+    const pendente = verificacao.estado === "FECHADO" && verificacao.resultado === "PARCIALMENTE_EFICAZ";
+    const atribuicoes = useListarAtribuicoes(acaoId, { limit: 100 }, { query: { enabled: pendente } });
+    if (!pendente) return null;
+    // A regra do backend (verificacao.service.ts): o gerente, ou o editor que é responsável ativo da ação anterior
+    const papeis = eu?.papeis ?? [];
+    const responsavel =
+        atribuicoes.data?.status === 200 &&
+        atribuicoes.data.data.itensDaPagina.some(
+            (a) => a.id === eu?.id && a.ativo && a.funcoes.some((f) => f.funcao === "COLABORADOR"),
+        );
+    const cria = papeis.includes("GERENTE") || (papeis.includes("EDITOR") && responsavel);
+
+    function criar() {
+        void executar(
+            () => criarAcaoSeguinte(verificacao.id),
+            (resposta) => void navegar(`/acoes-corretivas/${(resposta.data as { id: string }).id}`),
+        );
+    }
+
+    return (
+        <section aria-label="Ação seguinte" className="flex flex-col gap-3 rounded-xl border bg-card p-5 sm:p-6">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+                <p className="flex items-start gap-3 text-sm">
+                    <RotateCcw className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
+                    {verificacao.acaoSeguinteId
+                        ? "Esta ação foi parcialmente eficaz. A ação seguinte já foi criada."
+                        : "Esta ação foi parcialmente eficaz. Falta criar outra ação para completar a correção."}
+                </p>
+                {verificacao.acaoSeguinteId ? (
+                    <Button variant="outline" asChild>
+                        <Link to={`/acoes-corretivas/${verificacao.acaoSeguinteId}`}>
+                            Abrir a ação seguinte
+                            <ChevronRight aria-hidden />
+                        </Link>
+                    </Button>
+                ) : (
+                    cria && <Button onClick={criar}>Criar outra ação</Button>
+                )}
+            </div>
+            {recusa && <ListaDoQueFalta status={recusa.status} corpo={recusa.corpo} />}
+        </section>
     );
 }
 

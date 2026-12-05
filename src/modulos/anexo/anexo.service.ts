@@ -15,6 +15,7 @@ import {
 import { temPapel } from "../../compartilhado/permissoes/pode-executar.js";
 import { prisma } from "../../compartilhado/prisma/cliente.js";
 import type { ClientePrisma } from "../../compartilhado/prisma/tipos.js";
+import { buscarRegistroDoTipoOuFalhar } from "../../compartilhado/registro/buscar-registro-do-tipo.js";
 import { ESTADOS_EDITAVEIS } from "../../compartilhado/registro/estados-editaveis.js";
 import {
     LIMITE_PADRAO_PAGINACAO,
@@ -23,6 +24,7 @@ import {
 } from "../../compartilhado/registro/paginacao-cursor.js";
 import { registroRepository } from "../../compartilhado/registro/registro.repository.js";
 import { anexoRepository } from "./anexo.repository.js";
+import type { AnexosDaNCQuery } from "./anexo.schema.js";
 import { detectarTipoDoArquivo } from "./tipo-do-arquivo.js";
 
 // Quem preenche cada tipo: anexar e remover é editar o item (TRD §8.2), com o mesmo papel da edição dele
@@ -118,6 +120,19 @@ export const anexoService = {
 
         const limit = paginacao.limit ?? LIMITE_PADRAO_PAGINACAO;
         const anexos = await anexoRepository.listarDoRegistro(prisma, registroId, paginacao.cursor, limit);
+
+        return paginar(anexos.map(semChave), limit);
+    },
+
+    async listarDaNC(ncId: string, ator: Ator, { busca, cursor, limit: pedido }: AnexosDaNCQuery) {
+        await buscarRegistroDoTipoOuFalhar(prisma, ncId, "NAO_CONFORMIDADE");
+
+        if (!temPapel(ator, "VISUALIZAR")) {
+            throw new SemPermissaoError("Você não tem permissões suficientes para visualizar.");
+        }
+
+        const limit = pedido ?? LIMITE_PADRAO_PAGINACAO;
+        const anexos = await anexoRepository.listarDaNC(prisma, ncId, { busca, cursor, limit });
 
         return paginar(anexos.map(semChave), limit);
     },

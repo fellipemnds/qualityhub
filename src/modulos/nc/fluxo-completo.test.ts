@@ -32,16 +32,18 @@ describe("Fluxo completo da NC", () => {
         });
     });
 
-    it("PARCIALMENTE_EFICAZ cria sozinha uma nova ação corretiva em rascunho, na mesma investigação", async () => {
+    // A ação nova não nasce sozinha (docs/specs/acao-seguinte.md, Matthew, 2026-12-05): um responsável a cria
+    it("PARCIALMENTE_EFICAZ: o responsável cria a ação seguinte, em rascunho, na mesma investigação", async () => {
         // Prepara
         const cenario = await fecharNC();
         const { editor, nc, investigacao } = cenario;
         const { acao, verificacao } = await executarAcao(cenario);
-
-        // Chama
         await concluirVerificacao(cenario, verificacao.id, "PARCIALMENTE_EFICAZ");
 
-        // Confere (o autor e os colaboradores da ação nova: verificacao.routes.test.ts, B3 e B6)
+        // Chama
+        await chamar(editor, "POST", `/api/verificacoes/${verificacao.id}/acao-seguinte`, 201);
+
+        // Confere (o autor, os colaboradores e o aprovador da ação nova: verificacao.routes.test.ts)
         const rascunhos = (
             await chamar(editor, "GET", `/api/acoes-corretivas?naoConformidadeId=${nc.id}&estado=RASCUNHO`, 200)
         ).itensDaPagina;

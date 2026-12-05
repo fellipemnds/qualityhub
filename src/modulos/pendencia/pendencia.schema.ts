@@ -8,11 +8,15 @@ import { SituacaoDoPrazo } from "./situacao-do-prazo.js";
 export const TipoPendencia = {
     APROVAR: "APROVAR",
     CORRIGIR: "CORRIGIR",
+    // A verificação parcialmente eficaz espera a ação seguinte (docs/specs/acao-seguinte.md)
+    CRIAR_ACAO_SEGUINTE: "CRIAR_ACAO_SEGUINTE",
     CONTINUAR_RASCUNHO: "CONTINUAR_RASCUNHO",
     TRIAGEM: "TRIAGEM",
     EXECUTAR: "EXECUTAR",
     VERIFICAR: "VERIFICAR",
     SUBMETER_FECHAMENTO: "SUBMETER_FECHAMENTO",
+    // Alguém mencionou a pessoa num comentário da NC, e ela ainda não abriu o feed (4.5): uma por NC
+    MENCIONADO: "MENCIONADO",
 } as const;
 
 export type TipoPendencia = (typeof TipoPendencia)[keyof typeof TipoPendencia];
@@ -29,7 +33,8 @@ export const pendenciaSchema = z.object({
     nc: z.object({ id: z.uuid(), codigo: z.string().nullable(), titulo: z.string().nullable() }),
     // Só no Corrigir: o motivo da reprovação (§4.5, L7)
     motivo: z.string().nullable(),
-    // Só na ação corretiva e na verificação: o dia do prazo e a situação dele no dia de hoje em São Paulo
+    // Só na ação corretiva e na verificação: o dia do prazo e a situação dele no dia de hoje em São Paulo (na ação
+    // seguinte, 7 dias depois da conclusão da verificação)
     prazo: z.date().nullable(),
     situacaoDoPrazo: z.enum(SituacaoDoPrazo).nullable(),
     // A T-03 (3.5): o texto principal do item (o título da NC, a descrição da ação; na classificação, o valor; na

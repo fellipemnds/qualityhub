@@ -319,8 +319,11 @@ aprovador e aparece na triagem até alguém definir (RN-46).
    **resultado**, **conclusão** e **data da verificação**.
 3. **Concluir**. Antes de confirmar, a tela explica o que vai acontecer:
     - _Eficaz_ → nada mais.
-    - _Parcialmente eficaz_ → "Uma nova Ação Corretiva será criada em
-      rascunho para os mesmos colaboradores."
+    - _Parcialmente eficaz_ → "A ação não é criada sozinha: os
+      responsáveis recebem a pendência para criar outra ação em até 7
+      dias, pelo botão "Criar outra ação"." (desde 2026-12-05: a
+      pendência "Parcialmente eficaz" e o aviso na página da verificação,
+      `docs/specs/acao-seguinte.md`)
     - _Não eficaz_ → "A investigação e a NC serão reabertas" (só as que
       estiverem fechadas).
 4. Confirmação obrigatória, porque a ação dispara efeitos automáticos.

@@ -25,6 +25,8 @@ export type AcaoAuditada =
     // Anexos (TRD §8): na trilha do item
     | "ADICIONAR_ANEXO"
     | "REMOVER_ANEXO"
+    // Comentários (C-4): só a exclusão, na trilha da NC; o texto excluído fica só aqui
+    | "EXCLUIR_COMENTARIO"
     // Usuários e sessão
     | "CRIAR_USUARIO"
     | "GERAR_CONVITE"

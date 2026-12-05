@@ -24,7 +24,7 @@ próprio, com aprovação de Matthew (`CONSTRAINTS.md` §6).
 | `DESIGN.md`                     | O sistema de design como contrato (fim da B3): as regras de toda tela, os tokens, a tabela componente do Figma → arquivo React e o histórico. **Ler antes de montar uma tela**                      |
 | `docs/marca.md`                 | A marca Andon: ideia, nome, paleta (o **Grafite**, sem cor de destaque), fonte (Figtree), logotipo provisório e a assinatura da empresa                                                             |
 | `docs/trd.md`                   | Stack, sessão, API, anexos, testes, infraestrutura, hospedagem, ADR-33 a ADR-38                                                                                                                     |
-| `docs/esquema-backend.md`       | Modelo de dados, mudanças M1–M5, valores calculados, contrato da API, correções B1–B39                                                                                                              |
+| `docs/esquema-backend.md`       | Modelo de dados, mudanças M1–M5, valores calculados, contrato da API, correções B1–B42                                                                                                              |
 | `docs/plano-implementacao.md`   | **Ordem de execução**: fases A0–A7 (fundação do backend), B (design), C0–C8 (frontend em fatias), D (produção)                                                                                      |
 | `docs/fluxo-de-trabalho.md`     | Quem faz o quê com qual modelo e esforço (os degraus, do automático ao Opus), a delegação, o protocolo do limite de 5 horas, a passagem para o Antigravity e o que falta construir (v1, 2026-10-30) |
 | `docs/changelog-arquitetura.md` | Registro de toda decisão de arquitetura e divergência do documento original. **Leia antes de propor mudança estrutural**                                                                            |
@@ -49,7 +49,7 @@ assinatura dela (fase B1, `docs/marca.md`). O nome **Andon** é
 o nome e o símbolo são uma pendência só, sem prazo. No front, o nome é
 uma constante só; o código continua `qualityhub`.
 
-**Bugs conhecidos:** `docs/esquema-backend.md` §7 (B1–B39; os corrigidos
+**Bugs conhecidos:** `docs/esquema-backend.md` §7 (B1–B42; os corrigidos
 têm ✅, com a fase e o teste). **Nenhum bug aberto.** O bloco A fechou
 em 2026-10-13 (portão "fundação pronta"); o passeio guiado (Matthew explicar a
 A4, a A6 e a A7), condição para o C0, foi concluído em 2026-11-03 (o detalhe no
@@ -269,6 +269,11 @@ Matthew usa a extensão do Biome no VS Code (Prettier desinstalado).
   `herdarAprovadorDaNC` não herda quem já é colaborador do filho (chamar
   depois de gravar os colaboradores). Sem exceção. No banco, o índice
   único `atribuicao_uma_funcao_por_pessoa` (`registroId`, `usuarioId`).
+  E **quem criou o item nunca o aprova** (RN-27, 2026-12-05), nem saindo
+  dos responsáveis: o `definirAprovador` recusa (409), a herança não o
+  traz (a ação seguinte do `PARCIALMENTE_EFICAZ`, criada por quem
+  clicou, vem com o aprovador da anterior ou, se não der, o da NC) e o
+  `decidir` recusa o caso antigo.
 - **`Classificacao`**: só `APROVADOR`/`GERENTE` cria/edita/publica/
   conclui/exclui (RN-20) — usa a ação `CLASSIFICAR`, não as genéricas.
   **Sem portão (Q22)**: conclui direto (`POST /classificacoes/:id/concluir`,
@@ -297,10 +302,13 @@ Matthew usa a extensão do Biome no VS Code (Prettier desinstalado).
 - **`Verificacao`**: nunca criada diretamente pelo usuário — só nasce
   via `finalizarExecucaoAcaoCorretiva`, só com o colaborador (Q22). Sem
   portão, conclui direto (`concluir()`, ação `CONCLUIR_VERIFICACAO`; a
-  auditoria grava `CONCLUIR`). O `resultado` da conclusão dispara lógica automática:
-  `PARCIALMENTE_EFICAZ` cria nova `AcaoCorretiva` (mesma investigação);
-  `NAO_EFICAZ` reabre a `Investigacao` e a `NaoConformidade`
-  automaticamente.
+  auditoria grava `CONCLUIR`). O `resultado` da conclusão:
+  `PARCIALMENTE_EFICAZ` **não cria a ação** (2026-12-05): gera a pendência
+  "Parcialmente eficaz" (7 dias), e um responsável ativo da anterior (ou
+  o gerente) a cria pelo `POST /verificacoes/:id/acao-seguinte`
+  (`criarAcaoSeguinte`; mesma investigação, uma só por verificação pelo
+  `verificacaoOrigemId` único, M8); `NAO_EFICAZ` reabre a `Investigacao`
+  e a `NaoConformidade` automaticamente.
 - **Guarda de fechamento da NC** (`submeterNC`, RN-21 revista na PRD
   Q17): a função pura `avaliarFechamentoNC`
   (`nc/nc/avaliar-fechamento.ts`, escrita por Matthew) devolve um item
@@ -324,8 +332,8 @@ Matthew usa a extensão do Biome no VS Code (Prettier desinstalado).
   validador opcional, chamado depois de estado e permissão, como o do
   `submeter`).
   `NAO_EFICAZ` reabre só o que estiver fechado (B4) e
-  `PARCIALMENTE_EFICAZ` copia todos os colaboradores da ação anterior
-  (B6).
+  a ação seguinte copia todos os responsáveis ativos da anterior (B6,
+  B28).
 
 ## Testes
 

@@ -580,6 +580,20 @@ describe("GET /pessoas", () => {
         );
     });
 
+    it("veNC=true traz só quem vê as NCs: as pessoas que o @ do comentário pode mencionar (D-6)", async () => {
+        // Prepara
+        const editor = await loginComo("editor");
+        const { visualizador } = await perfisDeFora();
+
+        // Chama
+        const resposta = await chamar(editor, "GET", "/api/pessoas?veNC=true", 200);
+
+        // Confere: o admin e quem não tem papel ficam de fora
+        expect(resposta.itensDaPagina.map((p: { id: string }) => p.id).sort()).toEqual(
+            [editor.usuario.id, visualizador.usuario.id].sort(),
+        );
+    });
+
     it("traz só o id, o nome e o setor: e-mail e papéis são do ADMIN (E3)", async () => {
         // Prepara
         const editor = await loginComo("editor");

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { prisma } from "../../compartilhado/prisma/cliente.js";
 import {
     chamar,
+    concluirVerificacao,
     diaDaquiA,
     executarAcao,
     ncAbertaSemAprovador,
@@ -295,6 +296,82 @@ describe("GET /pendencias", () => {
         // Confere
         expect(itens).toHaveLength(200);
         expect(cortada).toBe(true);
+    });
+
+    // A ação seguinte (docs/specs/acao-seguinte.md): a verificação parcialmente eficaz espera um responsável criar a
+    // ação nova, com 7 dias de prazo a partir da conclusão
+    it("a verificação parcialmente eficaz é Parcialmente eficaz para os responsáveis e o gerente; criada a ação, sai", async () => {
+        // Prepara
+        const cenario = await ncProntaParaFechar();
+        const { editor, gerente, aprovador, nc } = cenario;
+        const { verificacao } = await executarAcao(cenario);
+        await concluirVerificacao(cenario, verificacao.id, "PARCIALMENTE_EFICAZ");
+        const daAcaoSeguinte = async (quem: Quem) =>
+            (await pendencias(quem)).itens.filter((p) => p.tipo === "CRIAR_ACAO_SEGUINTE");
+
+        // Chama e confere: o responsável e o gerente veem, com o prazo de 7 dias; quem verificou, não
+        const [doEditor] = await daAcaoSeguinte(editor);
+        expect(doEditor).toMatchObject({
+            registro: { id: verificacao.id, tipo: "VERIFICACAO" },
+            nc: { id: nc.id },
+            situacaoDoPrazo: "VENCENDO",
+        });
+        expect(doEditor?.prazo).toBe(`${diaDaquiA(7)}T00:00:00.000Z`);
+        expect(await daAcaoSeguinte(gerente)).toHaveLength(1);
+        expect(await daAcaoSeguinte(aprovador)).toEqual([]);
+
+        // Criada a ação, sai para todos
+        await chamar(editor, "POST", `/api/verificacoes/${verificacao.id}/acao-seguinte`, 201);
+        expect(await daAcaoSeguinte(editor)).toEqual([]);
+        expect(await daAcaoSeguinte(gerente)).toEqual([]);
+    });
+
+    it("a verificação parcialmente eficaz de uma NC cancelada não vira pendência", async () => {
+        // Prepara
+        const cenario = await ncProntaParaFechar();
+        const { editor, gerente, nc } = cenario;
+        const { verificacao } = await executarAcao(cenario);
+        await concluirVerificacao(cenario, verificacao.id, "PARCIALMENTE_EFICAZ");
+        await chamar(gerente, "POST", `/api/nc/${nc.id}/cancelar`, 200, {
+            motivo: "A NC foi aberta em duplicidade com outra do mesmo lote.",
+        });
+
+        // Chama e confere
+        expect((await pendencias(editor)).itens.filter((p) => p.tipo === "CRIAR_ACAO_SEGUINTE")).toEqual([]);
+        expect((await pendencias(gerente)).itens.filter((p) => p.tipo === "CRIAR_ACAO_SEGUINTE")).toEqual([]);
+    });
+
+    it("a menção não vista é Mencionado, uma por NC e por último; marcar como vista a tira (4.5)", async () => {
+        // Prepara: o editor menciona o aprovador duas vezes na mesma NC
+        const { editor, aprovador, nc } = await ncPublicada();
+        const conteudo = {
+            type: "doc",
+            content: [
+                {
+                    type: "paragraph",
+                    content: [
+                        { type: "text", text: "Veja " },
+                        { type: "mencaoPessoa", attrs: { id: aprovador.usuario.id } },
+                    ],
+                },
+            ],
+        };
+        await chamar(editor, "POST", `/api/nc/${nc.id}/comentarios`, 201, { conteudo });
+        await chamar(editor, "POST", `/api/nc/${nc.id}/comentarios`, 201, { conteudo });
+        const mencionado = async (quem: Quem) => (await pendencias(quem)).itens.filter((p) => p.tipo === "MENCIONADO");
+
+        // Chama e confere: uma só, a da NC, no fim da lista; o autor não ganha nenhuma
+        expect((await pendencias(aprovador)).itens.at(-1)).toMatchObject({
+            tipo: "MENCIONADO",
+            registro: { id: nc.id, tipo: "NAO_CONFORMIDADE" },
+            nc: { id: nc.id },
+        });
+        expect(await mencionado(aprovador)).toHaveLength(1);
+        expect(await mencionado(editor)).toEqual([]);
+
+        // Abrir o feed marca como vistas: a pendência sai
+        await chamar(aprovador, "POST", `/api/nc/${nc.id}/mencoes/vistas`, 204);
+        expect(await mencionado(aprovador)).toEqual([]);
     });
 
     it("quem não tem a tela de pendências (só leitura, ADMIN, sem papel) recebe 403", async () => {

@@ -39,3 +39,9 @@ export function podeCriar(
     if (tipo === "ACAO_CORRETIVA") return tem("EDITOR", "GERENTE") && investigacoesAbertas > 0;
     return tem("EDITOR", "GERENTE");
 }
+
+// A página de um item, pelo tipo: a NC ou a do filho
+export function caminhoDoItem(tipo: TipoDoFilho | "NAO_CONFORMIDADE", id: string): string {
+    if (tipo === "NAO_CONFORMIDADE") return `/ncs/${id}`;
+    return `${GRUPOS.find((g) => g.tipo === tipo)?.caminho ?? "/ncs"}/${id}`;
+}

@@ -85,7 +85,10 @@ describe("a tabela dos itens (T-07)", () => {
             texto: "Nada mais acontece.",
             destrutivo: false,
         });
-        expect(efeitoDaConclusao("PARCIALMENTE_EFICAZ", "NC-2026-0001").texto).toMatch(/nova ação corretiva/);
+        // A ação seguinte não nasce sozinha (spec acao-seguinte): o diálogo não pode prometer que nasce
+        expect(efeitoDaConclusao("PARCIALMENTE_EFICAZ", "NC-2026-0001").texto).toBe(
+            'A ação não é criada sozinha: os responsáveis recebem a pendência para criar outra ação em até 7 dias, pelo botão "Criar outra ação".',
+        );
         expect(efeitoDaConclusao("NAO_EFICAZ", "NC-2026-0001")).toMatchObject({
             texto: expect.stringContaining("NC-2026-0001 serão reabertas"),
             destrutivo: true,

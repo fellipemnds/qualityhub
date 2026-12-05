@@ -8,9 +8,12 @@ import {
     executarAcao,
     investigacaoAberta,
     ncProntaParaFechar,
+    pausarNoMeio,
+    statusDe,
 } from "../../../testes/cenarios.js";
 import { loginComo } from "../../../testes/fabricas.js";
 import { levarVerificacaoAte } from "../../../testes/levar-ate/verificacao.js";
+import { acaoCorretivaRepository } from "../acao-corretiva/acao-corretiva.repository.js";
 
 const ID_INEXISTENTE = "00000000-0000-0000-0000-000000000000";
 
@@ -230,104 +233,163 @@ describe("POST /verificacoes/:id/concluir com NAO_EFICAZ", () => {
     });
 });
 
+// A ação seguinte do PARCIALMENTE_EFICAZ (docs/specs/acao-seguinte.md, Matthew, 2026-12-05): concluir não cria mais a
+// ação nova. Um responsável da anterior (ou o gerente) olha o que aconteceu e cria, e o aprovador vem da anterior. Antes,
+// a ação nascia sozinha, criada por quem concluiu a verificação (o aprovador da anterior), e a RN-27 a deixava sem
+// aprovador: os testes de antes (B6, B28, Q22, B3) passaram para a rota nova
 describe("POST /verificacoes/:id/concluir com PARCIALMENTE_EFICAZ", () => {
-    it("a ação nova recebe todos os colaboradores da anterior (B6, PRD Q3)", async () => {
-        // Prepara: a ação com dois colaboradores — o editor, que a criou, e o gerente, posto depois
+    it("não cria a ação nova: ela espera um responsável", async () => {
+        // Prepara
         const cenario = await ncProntaParaFechar();
-        const { editor, gerente, nc, acao } = cenario;
+        const { verificacao } = await executarAcao(cenario);
+
+        // Chama
+        await concluirVerificacao(cenario, verificacao.id, "PARCIALMENTE_EFICAZ");
+
+        // Confere
+        expect(await prisma.acaoCorretiva.count({ where: { naoConformidadeId: cenario.nc.id } })).toBe(1);
+        expect(await chamar(cenario.editor, "GET", `/api/verificacoes/${verificacao.id}`, 200)).toMatchObject({
+            acaoSeguinteId: null,
+        });
+    });
+});
+
+// A verificação concluída como parcialmente eficaz, pronta para a ação seguinte
+async function parcialmenteEficaz() {
+    const cenario = await ncProntaParaFechar();
+    const { verificacao } = await executarAcao(cenario);
+    await concluirVerificacao(cenario, verificacao.id, "PARCIALMENTE_EFICAZ");
+    const url = `/api/verificacoes/${verificacao.id}/acao-seguinte`;
+    return { ...cenario, verificacao, url };
+}
+
+const aprovadorDe = async (registroId: string) =>
+    (await prisma.atribuicao.findFirst({ where: { registroId, funcao: "APROVADOR" } }))?.usuarioId ?? null;
+
+describe("POST /verificacoes/:id/acao-seguinte", () => {
+    it("o responsável cria: rascunho, ligado à verificação, com todos os responsáveis e o aprovador da anterior (B6)", async () => {
+        // Prepara: a ação anterior com dois responsáveis (o editor, que a criou, e o gerente, posto depois)
+        const cenario = await ncProntaParaFechar();
+        const { editor, gerente, aprovador, acao, investigacao } = cenario;
         await chamar(gerente, "POST", `/api/registros/${acao.id}/colaboradores`, 200, {
             colaboradores: [gerente.usuario.id],
         });
         const { verificacao } = await executarAcao(cenario);
-
-        // Chama
         await concluirVerificacao(cenario, verificacao.id, "PARCIALMENTE_EFICAZ");
 
-        // Confere
-        const [nova] = (
-            await chamar(editor, "GET", `/api/acoes-corretivas?naoConformidadeId=${nc.id}&estado=RASCUNHO`, 200)
-        ).itensDaPagina;
+        // Chama
+        const nova = await chamar(editor, "POST", `/api/verificacoes/${verificacao.id}/acao-seguinte`, 201);
+
+        // Confere: quem clicou é o autor, também na auditoria; o aprovador é o da anterior (o que verificou)
+        expect(nova).toMatchObject({
+            estado: "RASCUNHO",
+            criadoPorId: editor.usuario.id,
+            investigacaoId: investigacao.id,
+        });
+        expect(await prisma.acaoCorretiva.findUniqueOrThrow({ where: { id: nova.id } })).toMatchObject({
+            verificacaoOrigemId: verificacao.id,
+        });
         expect(await colaboradoresDe(nova.id)).toEqual([editor.usuario.id, gerente.usuario.id].sort());
+        expect(await aprovadorDe(nova.id)).toBe(aprovador.usuario.id);
+        expect(
+            await prisma.auditoria.findMany({ where: { entidadeId: nova.id, acao: "CRIAR_RASCUNHO" } }),
+        ).toMatchObject([{ usuarioId: editor.usuario.id }]);
+        expect(await chamar(editor, "GET", `/api/verificacoes/${verificacao.id}`, 200)).toMatchObject({
+            acaoSeguinteId: nova.id,
+        });
     });
 
-    // Q22: a ação nova copia os colaboradores antes de herdar; o aprovador da NC que já é colaborador dela não a aprova
-    it("o aprovador da NC que vem entre os colaboradores não é herdado como aprovador (Q22)", async () => {
-        // Prepara: o qa passa a aprovar a ação, e o aprovador (o da NC) entra nos responsáveis dela
-        const cenario = await ncProntaParaFechar();
-        const { editor, gerente, aprovador, qa, nc, acao } = cenario;
-        await chamar(gerente, "PUT", `/api/registros/${acao.id}/aprovador`, 200, { usuarioId: qa.usuario.id });
-        await chamar(gerente, "POST", `/api/registros/${acao.id}/colaboradores`, 200, {
-            colaboradores: [aprovador.usuario.id],
-        });
-        const { verificacao } = await executarAcao(cenario);
+    it("o gerente cria em nome do time: não entra nos responsáveis", async () => {
+        // Prepara
+        const { editor, gerente, aprovador, url } = await parcialmenteEficaz();
 
-        // Chama (a verificação nasce com o qa, o aprovador da ação)
-        await concluirVerificacao({ ...cenario, aprovador: qa }, verificacao.id, "PARCIALMENTE_EFICAZ");
+        // Chama
+        const nova = await chamar(gerente, "POST", url, 201);
 
         // Confere
-        const [nova] = (
-            await chamar(editor, "GET", `/api/acoes-corretivas?naoConformidadeId=${nc.id}&estado=RASCUNHO`, 200)
-        ).itensDaPagina;
-        expect(await colaboradoresDe(nova.id)).toEqual([editor.usuario.id, aprovador.usuario.id].sort());
-        expect(await prisma.atribuicao.count({ where: { registroId: nova.id, funcao: "APROVADOR" } })).toBe(0);
+        expect(nova.criadoPorId).toBe(gerente.usuario.id);
+        expect(await colaboradoresDe(nova.id)).toEqual([editor.usuario.id]);
+        expect(await aprovadorDe(nova.id)).toBe(aprovador.usuario.id);
     });
 
-    // Entre a execução e a verificação passam semanas: quem saiu da empresa nesse meio não volta como colaborador
-    it("a ação nova não recebe o colaborador que foi inativado (B28)", async () => {
-        // Prepara: o qa entra na ação e é inativado depois de ela fechar (não aprova nada: a trava da RN-43 deixa)
+    // Entre a execução e a verificação passam semanas: quem saiu da empresa nesse meio não volta
+    it("o responsável inativado não entra, e o aprovador inativado dá lugar ao da NC (B28)", async () => {
+        // Prepara: o qa aprova a ação (e verifica), e é inativado depois de concluir a verificação
         const cenario = await ncProntaParaFechar();
-        const { editor, gerente, qa, nc, acao } = cenario;
-        await chamar(gerente, "POST", `/api/registros/${acao.id}/colaboradores`, 200, {
-            colaboradores: [qa.usuario.id],
-        });
+        const { editor, gerente, aprovador, qa, acao } = cenario;
+        await chamar(gerente, "PUT", `/api/registros/${acao.id}/aprovador`, 200, { usuarioId: qa.usuario.id });
         const { verificacao } = await executarAcao(cenario);
+        await concluirVerificacao({ ...cenario, aprovador: qa }, verificacao.id, "PARCIALMENTE_EFICAZ");
         await chamar(await loginComo("admin"), "POST", `/api/usuarios/${qa.usuario.id}/inativar`, 200);
 
         // Chama
-        await concluirVerificacao(cenario, verificacao.id, "PARCIALMENTE_EFICAZ");
+        const nova = await chamar(editor, "POST", `/api/verificacoes/${verificacao.id}/acao-seguinte`, 201);
 
         // Confere
-        const [nova] = (
-            await chamar(editor, "GET", `/api/acoes-corretivas?naoConformidadeId=${nc.id}&estado=RASCUNHO`, 200)
-        ).itensDaPagina;
         expect(await colaboradoresDe(nova.id)).toEqual([editor.usuario.id]);
+        expect(await aprovadorDe(nova.id)).toBe(aprovador.usuario.id);
     });
 
-    it("a ação nova nasce com o aprovador da NC (B13, RN-46)", async () => {
+    it("quem não é responsável da anterior nem gerente não cria: 403", async () => {
+        // Prepara: o aprovador verificou, mas não é responsável pela ação
+        const { aprovador, qa, url } = await parcialmenteEficaz();
+
+        // Chama e confere
+        await chamar(aprovador, "POST", url, 403);
+        await chamar(qa, "POST", url, 403);
+        await chamar(await loginComo("visualizador"), "POST", url, 403);
+        expect(await prisma.acaoCorretiva.count({ where: { verificacaoOrigemId: { not: null } } })).toBe(0);
+    });
+
+    it("a segunda vez responde 409: uma ação seguinte por verificação", async () => {
         // Prepara
-        const cenario = await ncProntaParaFechar();
-        const { editor, aprovador, nc } = cenario;
-        const { verificacao } = await executarAcao(cenario);
+        const { editor, gerente, url } = await parcialmenteEficaz();
+        await chamar(editor, "POST", url, 201);
 
         // Chama
-        await concluirVerificacao(cenario, verificacao.id, "PARCIALMENTE_EFICAZ");
+        const resposta = await chamar(gerente, "POST", url, 409);
 
         // Confere
-        const [nova] = (
-            await chamar(editor, "GET", `/api/acoes-corretivas?naoConformidadeId=${nc.id}&estado=RASCUNHO`, 200)
-        ).itensDaPagina;
-        const aprovadores = await prisma.atribuicao.findMany({ where: { registroId: nova.id, funcao: "APROVADOR" } });
-        expect(aprovadores.map((atribuicao) => atribuicao.usuarioId)).toEqual([aprovador.usuario.id]);
+        expect(resposta.mensagem).toContain("já tem");
+        expect(await prisma.acaoCorretiva.count({ where: { verificacaoOrigemId: { not: null } } })).toBe(1);
     });
 
-    // Quem dispara a ação automática é o QA que concluiu a verificação, não quem criou a ação anterior (B3)
-    it("o autor da ação nova é quem concluiu a verificação (B3)", async () => {
+    it("a verificação eficaz ou ainda aberta não tem ação seguinte: 409", async () => {
         // Prepara
         const cenario = await ncProntaParaFechar();
-        const { editor, aprovador, nc } = cenario;
         const { verificacao } = await executarAcao(cenario);
+        const url = `/api/verificacoes/${verificacao.id}/acao-seguinte`;
 
-        // Chama (o concluirVerificacao conclui como o aprovador)
-        await concluirVerificacao(cenario, verificacao.id, "PARCIALMENTE_EFICAZ");
+        // Chama e confere: aberta, e depois eficaz
+        await chamar(cenario.editor, "POST", url, 409);
+        await concluirVerificacao(cenario, verificacao.id, "EFICAZ");
+        const resposta = await chamar(cenario.editor, "POST", url, 409);
+        expect(resposta.mensagem).toContain("parcialmente eficaz");
+    });
 
-        // Confere: no registro e na auditoria
-        const [nova] = (
-            await chamar(editor, "GET", `/api/acoes-corretivas?naoConformidadeId=${nc.id}&estado=RASCUNHO`, 200)
-        ).itensDaPagina;
-        expect(nova).toMatchObject({ criadoPorId: aprovador.usuario.id });
-        expect(
-            await prisma.auditoria.findMany({ where: { entidadeId: nova.id, acao: "CRIAR_RASCUNHO" } }),
-        ).toMatchObject([{ usuarioId: aprovador.usuario.id }]);
+    it("a NC cancelada não recebe a ação seguinte: 409", async () => {
+        // Prepara
+        const { editor, gerente, nc, url } = await parcialmenteEficaz();
+        await chamar(gerente, "POST", `/api/nc/${nc.id}/cancelar`, 200, {
+            motivo: "A NC foi aberta em duplicidade com outra do mesmo lote.",
+        });
+
+        // Chama e confere
+        await chamar(editor, "POST", url, 409);
+    });
+
+    // Dois cliques ao mesmo tempo (o editor e o gerente): a trava da verificação faz a segunda esperar e ver a primeira
+    it("dois pedidos ao mesmo tempo criam uma ação só: o segundo recebe 409", async () => {
+        // Prepara
+        const { editor, gerente, url } = await parcialmenteEficaz();
+        const pausa = pausarNoMeio(acaoCorretivaRepository, "criar", () => statusDe(gerente, "POST", url));
+
+        // Chama
+        await chamar(editor, "POST", url, 201);
+
+        // Confere
+        expect(await pausa.outra()).toBe(409);
+        expect(await prisma.acaoCorretiva.count({ where: { verificacaoOrigemId: { not: null } } })).toBe(1);
     });
 });
 

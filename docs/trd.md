@@ -71,7 +71,7 @@ Monólito modular por domínio (ADR-06), como está hoje:
 ```
 src/
   modulos/
-    auth/ · usuario/ · setor/ (novo) · feed/ (novo) · anexo/ (novo)
+    auth/ · usuario/ · setor/ (novo) · nc/comentario/ (o feed, C-4) · anexo/ (novo)
     pendencias/ (novo) · relatorio/ (novo)
     nc/  nc/ · classificacao/ · contencao/ · investigacao/ (+ hipotese.*)
          acao-corretiva/ · verificacao/

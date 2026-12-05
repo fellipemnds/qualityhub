@@ -1,6 +1,6 @@
 import type { BuscarEu200PapeisItem, ListarPendencias200ItensItem } from "@/api/gerado";
 import { diaNaTela, hojeEmSaoPaulo } from "@/lib/datas";
-import { GRUPOS as ITENS } from "@/lib/itens-da-nc";
+import { caminhoDoItem } from "@/lib/itens-da-nc";
 import { rotuloDoItem } from "@/lib/rotulos";
 
 export type Pendencia = ListarPendencias200ItensItem;
@@ -13,19 +13,31 @@ export const GRUPOS_DE_PENDENCIA: { id: IdDoGrupo; nome: string }[] = [
     { id: "VENCIDAS", nome: "Vencidas" },
     { id: "APROVAR", nome: "Aprovar" },
     { id: "CORRIGIR", nome: "Corrigir" },
+    { id: "CRIAR_ACAO_SEGUINTE", nome: "Parcialmente eficaz" },
     { id: "VERIFICAR", nome: "Verificar" },
     { id: "EXECUTAR", nome: "Executar" },
     { id: "SUBMETER_FECHAMENTO", nome: "Enviar para fechamento" },
     { id: "TRIAGEM", nome: "Triagem" },
     { id: "CONTINUAR_RASCUNHO", nome: "Rascunhos" },
+    { id: "MENCIONADO", nome: "Mencionado" },
 ];
 
 // Os tipos que cada papel pode receber, para a linha "em dia" (os mesmos limites do pendencia.service: a Triagem é de
-// quem define aprovador; Aprovar e Verificar, de quem aprova; o resto, de quem edita)
+// quem define aprovador; Aprovar e Verificar, de quem aprova; o resto, de quem edita). O "Parcialmente eficaz" e o
+// "Mencionado" ficam de fora: são exceção, e "em dia" neles não diz nada; a gaveta só aparece quando tem item
 const TIPOS_DO_PAPEL: Partial<Record<Papel, TipoPendencia[]>> = {
     EDITOR: ["CORRIGIR", "EXECUTAR", "SUBMETER_FECHAMENTO", "CONTINUAR_RASCUNHO"],
     APROVADOR: ["APROVAR", "VERIFICAR", "TRIAGEM"],
-    GERENTE: ["APROVAR", "CORRIGIR", "VERIFICAR", "EXECUTAR", "SUBMETER_FECHAMENTO", "TRIAGEM", "CONTINUAR_RASCUNHO"],
+    GERENTE: [
+        "APROVAR",
+        "CORRIGIR",
+        "CRIAR_ACAO_SEGUINTE",
+        "VERIFICAR",
+        "EXECUTAR",
+        "SUBMETER_FECHAMENTO",
+        "TRIAGEM",
+        "CONTINUAR_RASCUNHO",
+    ],
 };
 
 // A lista da API (já na ordem da urgência) nas gavetas, só as que têm itens. A vencida vai só para Vencidas: em duas
@@ -88,9 +100,9 @@ export function saudacao(agora = new Date()): string {
 
 // Para onde a linha leva: a página do item (a NC, se o item é ela)
 export function caminhoDaPendencia(p: Pendencia): string {
-    if (p.registro.tipo === "NAO_CONFORMIDADE") return `/ncs/${p.registro.id}`;
-    const item = ITENS.find((i) => i.tipo === p.registro.tipo);
-    return `${item?.caminho ?? "/ncs"}/${p.registro.id}`;
+    // A menção abre a NC já com a Atividade aberta: é lá que está o comentário
+    if (p.tipo === "MENCIONADO") return `/ncs/${p.registro.id}?atividade=1`;
+    return caminhoDoItem(p.registro.tipo, p.registro.id);
 }
 
 // O rótulo da linha (ui-ux.md §10.3): o código e o começo do texto do item, que a API manda pronto em "texto"

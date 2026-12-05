@@ -50,6 +50,8 @@ export const verificacaoRespostaSchema = z.object({
     resultado: z.enum(ResultadoVerificacao).nullable(),
     conclusao: z.string().nullable(),
     verificadoEm: diaDeCalendario().nullable(),
+    // A ação seguinte do PARCIALMENTE_EFICAZ, depois de criada (docs/specs/acao-seguinte.md)
+    acaoSeguinteId: z.uuid().nullable(),
 });
 
 // Os filtros da lista, com a paginação por cursor (L4): a mesma da lista de NCs

@@ -11,7 +11,12 @@ const formatador = new Intl.DateTimeFormat("pt-BR", {
 // roda em UTC e, entre 21 h e meia-noite de Brasília, ele já está no dia seguinte.
 // Com o Node 26 (Temporal), o corpo vira: Temporal.Now.plainDateISO("America/Sao_Paulo").toString()
 export function hojeEmSaoPaulo(): string {
-    const partes = formatador.formatToParts(new Date());
+    return diaEmSaoPaulo(new Date());
+}
+
+// O dia de um instante no fuso do negócio, como "AAAA-MM-DD" (o mesmo cálculo do hoje)
+export function diaEmSaoPaulo(instante: Date): string {
+    const partes = formatador.formatToParts(instante);
 
     const peca = (tipo: Intl.DateTimeFormatPartTypes) => {
         const valor = partes.find((parte) => parte.type === tipo)?.value;

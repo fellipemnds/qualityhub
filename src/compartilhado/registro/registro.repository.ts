@@ -1,3 +1,4 @@
+import type { Prisma } from "../../generated/prisma/client.js";
 import type { EstadoRegistro } from "../entidades/estados.js";
 import type { TipoRegistro } from "../entidades/tipos-registro.js";
 import { TransicaoInvalidaError } from "../errors/errors.js";
@@ -5,6 +6,20 @@ import { TransicaoInvalidaError } from "../errors/errors.js";
 const ITEM_MUDOU = "O item mudou enquanto a ação era feita. Atualize a página e tente de novo.";
 
 import type { ClientePrisma } from "../prisma/tipos.js";
+
+// O registro da NC ou de um filho dela (a verificação chega à NC pela ação corretiva): o anexo que o comentário pode
+// mencionar (spec C-4, D-7) e a lista dos anexos da NC
+export const daNC = (ncId: string) =>
+    ({
+        OR: [
+            { id: ncId },
+            { contencao: { naoConformidadeId: ncId } },
+            { classificacao: { naoConformidadeId: ncId } },
+            { investigacao: { naoConformidadeId: ncId } },
+            { acaoCorretiva: { naoConformidadeId: ncId } },
+            { verificacao: { acaoCorretiva: { naoConformidadeId: ncId } } },
+        ],
+    }) satisfies Prisma.RegistroWhereInput;
 
 export const registroRepository = {
     async criar(

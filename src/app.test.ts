@@ -71,6 +71,39 @@ describe("Corpo da requisição (B20, B21)", () => {
         expect(resposta.json()).toEqual({ mensagem: "Corpo da requisição grande demais." });
     });
 
+    it("o caractere nulo, no corpo ou na busca, responde 400, não 500: o Postgres não o grava (B40)", async () => {
+        // Prepara
+        const { editor, nc } = await ncPublicada();
+
+        // Chama e confere: num campo de texto, numa lista aninhada e no texto da busca
+        await chamar(editor, "PATCH", `/api/nc/${nc.id}`, 400, {
+            descricao: "Vazamento na linha 2 com \u0000 no meio.",
+        });
+        await chamar(editor, "GET", `/api/nc?busca=${encodeURIComponent("a\u0000b")}`, 400);
+        // O texto que só fala do caractere (a barra, o u e os zeros) não é o caractere: passa
+        await chamar(editor, "PATCH", `/api/nc/${nc.id}`, 200, {
+            descricao: "O log mostrava \\u0000 no lugar do nome.",
+        });
+    });
+
+    it("o corpo aninhado fundo, sem login, responde 400, não 500 (B42: a busca do nulo não estoura a pilha)", async () => {
+        // Prepara: 5.000 listas uma dentro da outra (10 KB), e o nulo lá no fundo
+        const fundo = (miolo: string) => `${"[".repeat(5000)}${miolo}${"]".repeat(5000)}`;
+
+        // Chama e confere: sem o nulo, o Zod recusa o corpo; com ele, o hook do B40 o acha
+        // E uma lista larga, de 300.000 itens
+        const largo = `[${Array(300_000).fill("0").join(",")}]`;
+        for (const payload of [fundo(""), fundo('"a\\u0000b"'), largo]) {
+            const resposta = await app.inject({
+                method: "POST",
+                url: "/api/auth/login",
+                headers: { "content-type": "application/json" },
+                payload,
+            });
+            expect(resposta.statusCode).toBe(400);
+        }
+    });
+
     it("JSON malformado responde 400, não 500 (B21)", async () => {
         // Chama
         const resposta = await app.inject({
@@ -313,6 +346,7 @@ describe("Documentação da API (OpenAPI)", () => {
                     operacao,
                 })),
             );
+        const DOC_B23 = { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "B23" }] }] };
         // Um corpo válido por ação, para a requisição passar da validação (400) e chegar ao service. Rota com corpo
         // obrigatório que não estiver aqui falha a trava, em vez de passar sem ser testada
         const corpos: Record<string, object> = {
@@ -323,6 +357,9 @@ describe("Documentação da API (OpenAPI)", () => {
             "finalizar-execucao": { diasParaVerificar: 30 },
             papeis: { papel: "EDITOR" },
             hipoteses: {},
+            comentarios: { conteudo: DOC_B23 },
+            // O PATCH que não é o genérico vai pela rota inteira
+            "PATCH /api/comentarios/{id}": { conteudo: DOC_B23 },
         };
 
         // O "id de outro tipo" de cada rota: a de NC recebe o da contenção; a de setor, que tem id numérico, um número que
@@ -337,7 +374,8 @@ describe("Documentação da API (OpenAPI)", () => {
         const fora404: string[] = [];
         for (const { metodo, caminho, operacao } of rotas) {
             const outroTipo = idDeOutroTipo(caminho);
-            const acao = metodo === "PATCH" ? "PATCH" : caminho.split("/").at(-1);
+            const rotaInteira = `${metodo} ${caminho}`;
+            const acao = rotaInteira in corpos ? rotaInteira : metodo === "PATCH" ? "PATCH" : caminho.split("/").at(-1);
             const comCorpo = (operacao as { requestBody?: { required?: boolean } }).requestBody?.required === true;
             const resposta = await app.inject({
                 method: metodo as Metodo,

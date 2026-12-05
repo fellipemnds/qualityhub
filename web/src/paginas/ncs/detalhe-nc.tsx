@@ -26,9 +26,9 @@ import { DialogoMotivo, type PedidoDeMotivo } from "@/components/dialogo-motivo"
 import { TelaDaConsulta } from "@/components/estado-da-tela";
 import { EtapaNC, IndicadoresDaNC } from "@/components/etapa-nc";
 import { Campo, CampoOrigem, Grupo, type Origem } from "@/components/formulario";
-import { HistoricoNC } from "@/components/historico-nc";
 import { ItensDaNC } from "@/components/itens-da-nc";
 import { ListaDoQueFalta } from "@/components/lista-do-que-falta";
+import { PainelAtividade } from "@/components/painel-atividade";
 import { PainelAtribuicoes } from "@/components/painel-atribuicoes";
 import { SecaoAnexos } from "@/components/secao-anexos";
 import { TextoComLinks } from "@/components/texto-com-links";
@@ -257,6 +257,12 @@ function PaginaDaNC({ nc }: { nc: NC }) {
             />
 
             <ColunasDoItem
+                atividade={{
+                    rotulo: "Atividade",
+                    painel: (aoFechar) => (
+                        <PainelAtividade ncId={nc.id} ncEmRascunho={nc.estado === "RASCUNHO"} aoFechar={aoFechar} />
+                    ),
+                }}
                 lateral={
                     <>
                         {nc.estado === "ABERTO" && <ChecklistFechamento ncId={nc.id} className="hidden lg:block" />}
@@ -410,7 +416,6 @@ function PaginaDaNC({ nc }: { nc: NC }) {
                         )}
                     </section>
                 )}
-                <HistoricoNC ncId={nc.id} />
             </ColunasDoItem>
             <AcoesNoCelular {...barra} />
 

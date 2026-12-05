@@ -57,6 +57,7 @@ model Registro {
   reaberturas     Reabertura[]
   cancelamentos   Cancelamento[]
   anexos          Anexo[]
+  mencoes         MencaoRegistro[]
 }
 
 // Não Conformidade
@@ -93,6 +94,7 @@ model NaoConformidade {
   classificacoes  Classificacao[]
   investigacoes   Investigacao[]
   acoesCorretivas AcaoCorretiva[]
+  comentarios     Comentario[]
 }
 
 // Classificação
@@ -166,14 +168,16 @@ model Usuario {
 
   registros Registro[]
 
-  atribuicoesRecebidas  Atribuicao[]   @relation("atribuicoesRecebidas")
-  atribuicoesConcedidas Atribuicao[]   @relation("atribuicoesConcedidas")
+  atribuicoesRecebidas  Atribuicao[]    @relation("atribuicoesRecebidas")
+  atribuicoesConcedidas Atribuicao[]    @relation("atribuicoesConcedidas")
   tokensAcesso          TokenAcesso[]
   registrosAuditoria    Auditoria[]
   aprovacoes            Aprovacao[]
   reaberturas           Reabertura[]
   cancelamentos         Cancelamento[]
   anexosEnviados        Anexo[]
+  comentarios           Comentario[]
+  mencoesRecebidas      MencaoUsuario[]
 }
 
 enum TipoTokenAcesso {
@@ -373,7 +377,12 @@ model AcaoCorretiva {
   evidencia             String?
   instrucoesVerificacao String?
 
-  verificacoes Verificacao[]
+  // A verificação PARCIALMENTE_EFICAZ de onde esta ação veio (a ação seguinte, criada por um responsável): única, uma
+  // ação seguinte por verificação. Nula nas outras
+  verificacaoOrigemId String?      @unique
+  verificacaoOrigem   Verificacao? @relation("AcaoSeguinte", fields: [verificacaoOrigemId], references: [id], onDelete: Restrict)
+
+  verificacoes Verificacao[] @relation("VerificacoesDaAcao")
 }
 
 // Verificação
@@ -385,10 +394,11 @@ enum ResultadoVerificacao {
 }
 
 model Verificacao {
-  id              String        @id
-  registro        Registro      @relation(fields: [id], references: [id], onDelete: Cascade)
+  id              String         @id
+  registro        Registro       @relation(fields: [id], references: [id], onDelete: Cascade)
   acaoCorretivaId String
-  acaoCorretiva   AcaoCorretiva @relation(fields: [acaoCorretivaId], references: [id])
+  acaoCorretiva   AcaoCorretiva  @relation("VerificacoesDaAcao", fields: [acaoCorretivaId], references: [id])
+  acaoSeguinte    AcaoCorretiva? @relation("AcaoSeguinte")
 
   instrucoesVerificacao String?
   prazo                 DateTime?             @db.Date
@@ -399,18 +409,70 @@ model Verificacao {
 
 // Anexo (M3, TRD §8): o arquivo fica no disco, com a chave como nome; aqui, só os metadados
 model Anexo {
-  id           String   @id @default(uuid(7))
+  id           String        @id @default(uuid(7))
   registroId   String
-  registro     Registro @relation(fields: [registroId], references: [id], onDelete: Cascade)
+  registro     Registro      @relation(fields: [registroId], references: [id], onDelete: Cascade)
   nomeOriginal String
   // O tipo detectado pelos primeiros bytes, não o declarado (TRD §8.2)
   tipoMime     String
   tamanhoBytes Int
   // O nome do arquivo no disco: um UUID, nunca o nome original
-  chave        String   @unique
+  chave        String        @unique
   enviadoPorId String
-  enviadoPor   Usuario  @relation(fields: [enviadoPorId], references: [id])
-  enviadoEm    DateTime @default(now())
+  enviadoPor   Usuario       @relation(fields: [enviadoPorId], references: [id])
+  enviadoEm    DateTime      @default(now())
+  mencoes      MencaoAnexo[]
 
   @@index([registroId])
+}
+
+// O feed (C-4, esquema M4): o comentário só existe na NC (Q25), guardado como o JSON do editor (spec D-1)
+model Comentario {
+  id                String           @id @default(uuid(7))
+  naoConformidadeId String
+  naoConformidade   NaoConformidade  @relation(fields: [naoConformidadeId], references: [id], onDelete: Cascade)
+  autorId           String
+  autor             Usuario          @relation(fields: [autorId], references: [id])
+  conteudo          Json
+  // A resposta aponta sempre para o raiz (RN-34). Restrict explícito: o padrão da relação opcional é SET NULL, que
+  // viraria as respostas em raízes ao excluir o raiz (RN-33)
+  respostaAId       String?
+  respostaA         Comentario?      @relation("Respostas", fields: [respostaAId], references: [id], onDelete: Restrict)
+  respostas         Comentario[]     @relation("Respostas")
+  criadoEm          DateTime         @default(now())
+  // Sem @updatedAt: só a edição do conteúdo preenche (RN-31)
+  editadoEm         DateTime?
+  mencoesDeUsuario  MencaoUsuario[]
+  mencoesDeRegistro MencaoRegistro[]
+  mencoesDeAnexo    MencaoAnexo[]
+}
+
+// A pendência "Mencionado" é a menção com vistaEm nulo (esquema §4.4)
+model MencaoUsuario {
+  comentarioId String
+  comentario   Comentario @relation(fields: [comentarioId], references: [id], onDelete: Cascade)
+  usuarioId    String
+  usuario      Usuario    @relation(fields: [usuarioId], references: [id])
+  vistaEm      DateTime?
+
+  @@id([comentarioId, usuarioId])
+}
+
+model MencaoRegistro {
+  comentarioId String
+  comentario   Comentario @relation(fields: [comentarioId], references: [id], onDelete: Cascade)
+  registroId   String
+  registro     Registro   @relation(fields: [registroId], references: [id], onDelete: Cascade)
+
+  @@id([comentarioId, registroId])
+}
+
+// O anexo excluído leva a menção; o comentário fica e mostra "anexo removido" (spec D-7)
+model MencaoAnexo {
+  comentarioId String
+  comentario   Comentario @relation(fields: [comentarioId], references: [id], onDelete: Cascade)
+  anexoId      String
+  anexo        Anexo      @relation(fields: [anexoId], references: [id], onDelete: Cascade)
+
+  @@id([comentarioId, anexoId])
 }
