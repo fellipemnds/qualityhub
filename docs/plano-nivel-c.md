@@ -225,3 +225,6 @@ C-2 e C-3:
 | 2026-12-04 | v1.5 — a 10.1 e a 10.2 feitas (o levantamento e a regra 9 do DESIGN.md); a 10.3 fica no fim      |
 | 2026-12-04 | v1.6 — a 4.2 feita (o plano em `docs/specs/c4-plano-4.2.md`), na NC só                           |
 | 2026-12-05 | v1.7 — a 4.3 feita: o painel Atividade na NC e nos filhos                                        |
+| 2026-12-05 | v1.8 — a 4.4 feita: o editor Tiptap, com o JSON validado só pelos nós da D-2                     |
+| 2026-12-05 | v1.9 — a 4.5 e a 4.6 feitas: as menções, a pendência Mencionado e as respostas em fio            |
+| 2026-12-05 | v1.10 — a revisão da fase: B41, B42, a edição do comentário na tela e o Criar outra ação         |

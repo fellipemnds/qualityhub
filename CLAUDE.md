@@ -24,7 +24,7 @@ próprio, com aprovação de Matthew (`CONSTRAINTS.md` §6).
 | `DESIGN.md`                     | O sistema de design como contrato (fim da B3): as regras de toda tela, os tokens, a tabela componente do Figma → arquivo React e o histórico. **Ler antes de montar uma tela**                      |
 | `docs/marca.md`                 | A marca Andon: ideia, nome, paleta (o **Grafite**, sem cor de destaque), fonte (Figtree), logotipo provisório e a assinatura da empresa                                                             |
 | `docs/trd.md`                   | Stack, sessão, API, anexos, testes, infraestrutura, hospedagem, ADR-33 a ADR-38                                                                                                                     |
-| `docs/esquema-backend.md`       | Modelo de dados, mudanças M1–M5, valores calculados, contrato da API, correções B1–B41                                                                                                              |
+| `docs/esquema-backend.md`       | Modelo de dados, mudanças M1–M5, valores calculados, contrato da API, correções B1–B42                                                                                                              |
 | `docs/plano-implementacao.md`   | **Ordem de execução**: fases A0–A7 (fundação do backend), B (design), C0–C8 (frontend em fatias), D (produção)                                                                                      |
 | `docs/fluxo-de-trabalho.md`     | Quem faz o quê com qual modelo e esforço (os degraus, do automático ao Opus), a delegação, o protocolo do limite de 5 horas, a passagem para o Antigravity e o que falta construir (v1, 2026-10-30) |
 | `docs/changelog-arquitetura.md` | Registro de toda decisão de arquitetura e divergência do documento original. **Leia antes de propor mudança estrutural**                                                                            |
@@ -49,7 +49,7 @@ assinatura dela (fase B1, `docs/marca.md`). O nome **Andon** é
 o nome e o símbolo são uma pendência só, sem prazo. No front, o nome é
 uma constante só; o código continua `qualityhub`.
 
-**Bugs conhecidos:** `docs/esquema-backend.md` §7 (B1–B41; os corrigidos
+**Bugs conhecidos:** `docs/esquema-backend.md` §7 (B1–B42; os corrigidos
 têm ✅, com a fase e o teste). **Nenhum bug aberto.** O bloco A fechou
 em 2026-10-13 (portão "fundação pronta"); o passeio guiado (Matthew explicar a
 A4, a A6 e a A7), condição para o C0, foi concluído em 2026-11-03 (o detalhe no

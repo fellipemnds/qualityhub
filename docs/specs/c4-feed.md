@@ -37,7 +37,7 @@ conversa e a evidência morarem no mesmo lugar: quem abre a NC entende o que aco
 | Editar recalcula as menções; só as **novas** viram pendência                                                              | RN-35                      |
 | Editar não reordena o feed                                                                                                | RN-36                      |
 | Depois do fechamento, o comentário continua editável                                                                      | RN-37                      |
-| Os eventos vêm da `Auditoria` (e da `Aprovacao`, para o "Aprovado pelo próprio autor")                                    | esquema M4, RN-28          |
+| Os eventos vêm só da `Auditoria` (o "Aprovado pelo próprio autor" da RN-28 saiu com a RN-27, em 2026-12-05)               | esquema M4, RN-27          |
 | As tabelas `Comentario`, `MencaoUsuario`, `MencaoRegistro`                                                                | esquema M4                 |
 | As rotas `GET /nc/:id/feed`, `POST /nc/:id/comentarios`, `PATCH`/`DELETE /comentarios/:id`, `POST /nc/:id/mencoes/vistas` | esquema §6.5               |
 | A pendência "Mencionado": `MencaoUsuario` da pessoa com `vistaEm` nulo                                                    | esquema §4.4               |
@@ -100,9 +100,11 @@ corrida, com o `pausarNoMeio` (`CLAUDE.md`, "Trava entre linhas").
 ## 5. Onde fica e como se roda
 
 O padrão de módulo do `CLAUDE.md` ("Todo módulo de entidade segue"): `src/modulos/nc/comentario/` com
-`comentario.schema.ts` (o JSON do Tiptap validado em Zod, com a lista fechada), `.repository.ts`, `.service.ts`,
-`.controller.ts`, `.routes.ts` e os testes ao lado. O feed mora no módulo da NC (`nc.service.ts`), ao lado do
-`historicoNC`, que ele reaproveita. No front, `web/src/components/atividade/` (o painel, a linha, o editor). Os
+`comentario.schema.ts`, `conteudo.schema.ts` (o JSON do Tiptap validado em Zod, com a lista fechada),
+`.repository.ts`, `.service.ts`, `.controller.ts`, `.routes.ts` e os testes ao lado. O feed ficou no módulo do
+comentário (`comentarioService.feed`), e os eventos vêm do `eventosDaNC` (`nc/nc/eventos-da-nc.ts`), que o histórico
+da NC também usa. No front, `web/src/components/painel-atividade.tsx` (o painel, o cartão, as respostas e a edição) e
+`editor-de-comentario.tsx` (o Tiptap com o `@` e o `#`). Os
 comandos são os do `CLAUDE.md` ("Comandos"): `npm test`, `npm run test:cobertura`, `npm run lint`,
 `npm run typecheck`, e no front `npx tsc -b --noEmit` e `npx vitest run`; depois do schema, `npm run openapi` e
 `npm run cliente` no `web/`.
