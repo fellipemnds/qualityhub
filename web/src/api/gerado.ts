@@ -2702,6 +2702,11 @@ export type FeedNC200ItensDaPaginaItem = {
 })[];
 };
 })[];
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  totalDeRespostas: number;
 };
 
 export type FeedNC200 = {
@@ -2710,6 +2715,153 @@ export type FeedNC200 = {
 };
 
 export type FeedNC4xx = {
+  mensagem: string;
+  error?: unknown;
+};
+
+export type ListarRespostasParams = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  cursor?: string;
+  /**
+   * @maximum 100
+   * @exclusiveMinimum 0
+   */
+  limit?: number;
+};
+
+export type ListarRespostas200ItensDaPaginaItemAutor = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  nome: string;
+};
+
+export type ListarRespostas200ItensDaPaginaItemConteudoType = typeof ListarRespostas200ItensDaPaginaItemConteudoType[keyof typeof ListarRespostas200ItensDaPaginaItemConteudoType];
+
+
+export const ListarRespostas200ItensDaPaginaItemConteudoType = {
+  doc: 'doc',
+} as const;
+
+export type ListarRespostas200ItensDaPaginaItemConteudoContentItemType = typeof ListarRespostas200ItensDaPaginaItemConteudoContentItemType[keyof typeof ListarRespostas200ItensDaPaginaItemConteudoContentItemType];
+
+
+export const ListarRespostas200ItensDaPaginaItemConteudoContentItemType = {
+  paragraph: 'paragraph',
+} as const;
+
+export type ListarRespostas200ItensDaPaginaItemConteudoContentItemContentItem = {
+  type: 'text';
+  /**
+     * @minLength 1
+     * @maxLength 5000
+     */
+  text: string;
+  /** @maxItems 3 */
+  marks?: ({
+  type: 'bold';
+} | {
+  type: 'italic';
+} | {
+  type: 'link';
+  attrs: {
+  /** @maxLength 2000 */
+  href: string;
+};
+})[];
+} | {
+  type: 'hardBreak';
+} | {
+  type: 'mencaoPessoa';
+  attrs: {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+};
+} | {
+  type: 'mencaoItem';
+  attrs: {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+};
+} | {
+  type: 'mencaoAnexo';
+  attrs: {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+};
+};
+
+export type ListarRespostas200ItensDaPaginaItemConteudoContentItem = {
+  type: ListarRespostas200ItensDaPaginaItemConteudoContentItemType;
+  /** @maxItems 2000 */
+  content?: ListarRespostas200ItensDaPaginaItemConteudoContentItemContentItem[];
+};
+
+export type ListarRespostas200ItensDaPaginaItemConteudo = {
+  type: ListarRespostas200ItensDaPaginaItemConteudoType;
+  /**
+     * @minItems 1
+     * @maxItems 2000
+     */
+  content: ListarRespostas200ItensDaPaginaItemConteudoContentItem[];
+};
+
+export type ListarRespostas200ItensDaPaginaItemMencoesPessoasItem = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  nome: string;
+};
+
+export type ListarRespostas200ItensDaPaginaItemMencoesItensItemTipo = typeof ListarRespostas200ItensDaPaginaItemMencoesItensItemTipo[keyof typeof ListarRespostas200ItensDaPaginaItemMencoesItensItemTipo];
+
+
+export const ListarRespostas200ItensDaPaginaItemMencoesItensItemTipo = {
+  NAO_CONFORMIDADE: 'NAO_CONFORMIDADE',
+  CLASSIFICACAO: 'CLASSIFICACAO',
+  CONTENCAO: 'CONTENCAO',
+  INVESTIGACAO: 'INVESTIGACAO',
+  ACAO_CORRETIVA: 'ACAO_CORRETIVA',
+  VERIFICACAO: 'VERIFICACAO',
+} as const;
+
+export type ListarRespostas200ItensDaPaginaItemMencoesItensItem = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  tipo: ListarRespostas200ItensDaPaginaItemMencoesItensItemTipo;
+  /** @nullable */
+  codigo: string | null;
+};
+
+export type ListarRespostas200ItensDaPaginaItemMencoesAnexosItem = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  nome: string;
+};
+
+export type ListarRespostas200ItensDaPaginaItemMencoes = {
+  pessoas: ListarRespostas200ItensDaPaginaItemMencoesPessoasItem[];
+  itens: ListarRespostas200ItensDaPaginaItemMencoesItensItem[];
+  anexos: ListarRespostas200ItensDaPaginaItemMencoesAnexosItem[];
+};
+
+export type ListarRespostas200ItensDaPaginaItem = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  naoConformidadeId: string;
+  autor: ListarRespostas200ItensDaPaginaItemAutor;
+  conteudo: ListarRespostas200ItensDaPaginaItemConteudo;
+  respostaAId: string | null;
+  criadoEm: string;
+  editadoEm: string | null;
+  mencoes: ListarRespostas200ItensDaPaginaItemMencoes;
+};
+
+export type ListarRespostas200 = {
+  itensDaPagina: ListarRespostas200ItensDaPaginaItem[];
+  proximoCursor: string | null;
+};
+
+export type ListarRespostas4xx = {
   mensagem: string;
   error?: unknown;
 };
@@ -10505,6 +10657,141 @@ export function useFeedNC<TData = Awaited<ReturnType<typeof feedNC>>, TError = F
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getFeedNCQueryOptions(id,params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export type listarRespostasResponse200 = {
+  data: ListarRespostas200
+  status: 200
+}
+
+export type listarRespostasResponse4xx = {
+  data: ListarRespostas4xx
+  status: HTTPStatusCode4xx
+}
+
+export type listarRespostasResponseSuccess = (listarRespostasResponse200) & {
+  headers: Headers;
+};
+export type listarRespostasResponseError = (listarRespostasResponse4xx) & {
+  headers: Headers;
+};
+
+export type listarRespostasResponse = (listarRespostasResponseSuccess | listarRespostasResponseError)
+
+export const getListarRespostasUrl = (id: string,
+    params?: ListarRespostasParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/comentarios/${id}/respostas?${stringifiedParams}` : `/api/comentarios/${id}/respostas`
+}
+
+export const listarRespostas = async (id: string,
+    params?: ListarRespostasParams, options?: RequestInit): Promise<listarRespostasResponse> => {
+
+  const res = await fetch(getListarRespostasUrl(id,params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: listarRespostasResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as listarRespostasResponse
+}
+
+
+
+
+
+export const getListarRespostasQueryKey = (id: string,
+    params?: ListarRespostasParams,) => {
+    return [
+    `/api/comentarios/${id}/respostas`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getListarRespostasQueryOptions = <TData = Awaited<ReturnType<typeof listarRespostas>>, TError = ListarRespostas4xx>(id: string,
+    params?: ListarRespostasParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listarRespostas>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListarRespostasQueryKey(id,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listarRespostas>>> = ({ signal }) => listarRespostas(id,params, { signal, ...fetchOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listarRespostas>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListarRespostasQueryResult = NonNullable<Awaited<ReturnType<typeof listarRespostas>>>
+export type ListarRespostasQueryError = ListarRespostas4xx
+
+
+export function useListarRespostas<TData = Awaited<ReturnType<typeof listarRespostas>>, TError = ListarRespostas4xx>(
+ id: string,
+    params: undefined |  ListarRespostasParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listarRespostas>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listarRespostas>>,
+          TError,
+          Awaited<ReturnType<typeof listarRespostas>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListarRespostas<TData = Awaited<ReturnType<typeof listarRespostas>>, TError = ListarRespostas4xx>(
+ id: string,
+    params?: ListarRespostasParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listarRespostas>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listarRespostas>>,
+          TError,
+          Awaited<ReturnType<typeof listarRespostas>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListarRespostas<TData = Awaited<ReturnType<typeof listarRespostas>>, TError = ListarRespostas4xx>(
+ id: string,
+    params?: ListarRespostasParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listarRespostas>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListarRespostas<TData = Awaited<ReturnType<typeof listarRespostas>>, TError = ListarRespostas4xx>(
+ id: string,
+    params?: ListarRespostasParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listarRespostas>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListarRespostasQueryOptions(id,params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

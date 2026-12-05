@@ -1,4 +1,5 @@
 import type { FastifyReply, FastifyRequest } from "fastify";
+import type { PaginacaoCursorInput } from "../../../compartilhado/registro/paginacao-cursor.js";
 import type { ComentarInput, EditarComentarioInput, FeedQuery } from "./comentario.schema.js";
 import { comentarioService } from "./comentario.service.js";
 
@@ -23,6 +24,10 @@ export const comentarioController = {
         await comentarioService.marcarMencoesVistas(request.params.id, request.user);
 
         return reply.status(204).send();
+    },
+
+    async respostas(request: FastifyRequest<{ Params: { id: string }; Querystring: PaginacaoCursorInput }>) {
+        return comentarioService.respostas(request.params.id, request.user, request.query);
     },
 
     async feed(request: FastifyRequest<{ Params: { id: string }; Querystring: FeedQuery }>) {

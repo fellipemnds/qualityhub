@@ -51,6 +51,9 @@ const paraResposta = ({ mencoesDeUsuario, mencoesDeRegistro, mencoesDeAnexo, ...
     },
 });
 
+// O teto de respostas por raiz no feed (L4): o resto, a tela pede ao abrir o fio
+export const RESPOSTAS_NO_FEED = 20;
+
 export const comentarioRepository = {
     async criar(
         tx: ClientePrisma,
@@ -118,19 +121,36 @@ export const comentarioRepository = {
         await tx.comentario.delete({ where: { id } });
     },
 
-    // Os raízes da NC, do mais novo ao mais antigo, até limit + 1, cada um com as respostas na ordem em que chegaram
-    // (RN-34: um nível só, então a página nunca corta um fio ao meio). Um include só, sem uma consulta por raiz
+    // Os raízes da NC, do mais novo ao mais antigo, até limit + 1, cada um com as primeiras respostas na ordem em que
+    // chegaram e o total delas (RN-34: um nível só, então a página nunca corta um fio ao meio; L4: o teto). Um include
+    // só, sem uma consulta por raiz; o resto do fio vem pelo listarRespostas
     async listarRaizesDaNC(cliente: ClientePrisma, ncId: string, pagina: { cursor?: string; limit: number }) {
         const linhas = await cliente.comentario.findMany({
             where: { naoConformidadeId: ncId, respostaAId: null, id: { lt: pagina.cursor } },
             orderBy: { id: "desc" },
             take: pagina.limit + 1,
-            select: { ...COMO_RESPOSTA, respostas: { select: COMO_RESPOSTA, orderBy: { id: "asc" } } },
+            select: {
+                ...COMO_RESPOSTA,
+                respostas: { select: COMO_RESPOSTA, orderBy: { id: "asc" }, take: RESPOSTAS_NO_FEED },
+                _count: { select: { respostas: true } },
+            },
         });
-        return linhas.map(({ respostas, ...linha }) => ({
+        return linhas.map(({ respostas, _count, ...linha }) => ({
             ...paraResposta(linha),
             respostas: respostas.map(paraResposta),
+            totalDeRespostas: _count.respostas,
         }));
+    },
+
+    // As respostas de um raiz depois do cursor, na ordem em que chegaram, até limit + 1
+    async listarRespostas(cliente: ClientePrisma, raizId: string, pagina: { cursor?: string; limit: number }) {
+        const linhas = await cliente.comentario.findMany({
+            where: { respostaAId: raizId, id: { gt: pagina.cursor } },
+            orderBy: { id: "asc" },
+            take: pagina.limit + 1,
+            select: COMO_RESPOSTA,
+        });
+        return linhas.map(paraResposta);
     },
 
     async buscarPorId(cliente: ClientePrisma, id: string) {

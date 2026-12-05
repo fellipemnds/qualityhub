@@ -710,6 +710,81 @@ describe("GET /nc/:id/feed", () => {
     });
 });
 
+describe("GET /comentarios/:id/respostas", () => {
+    // Um raiz com n respostas, gravadas direto no banco (a rota de comentar já tem os testes dela)
+    async function fioCom(n: number) {
+        const cenario = await comentarioDoEditor();
+        for (let i = 0; i < n; i++) {
+            await prisma.comentario.create({
+                data: {
+                    naoConformidadeId: cenario.nc.id,
+                    autorId: cenario.aprovador.usuario.id,
+                    conteudo: doc(`R${i}`),
+                    respostaAId: cenario.comentario.id,
+                },
+            });
+        }
+        return cenario;
+    }
+    type Resposta = { id: string; conteudo: ReturnType<typeof doc> };
+    const texto = (r: Resposta) => r.conteudo.content[0]?.content[0]?.text;
+
+    it("o feed traz as 20 primeiras respostas de cada raiz e o total; a rota traz o resto, na ordem (L4)", async () => {
+        // Prepara: 21 respostas
+        const { editor, nc, comentario } = await fioCom(21);
+
+        // Chama
+        const feed = await chamar(editor, "GET", `/api/nc/${nc.id}/feed?tipo=COMENTARIOS`, 200);
+        const raiz = feed.itensDaPagina[0];
+        const resto = await chamar(
+            editor,
+            "GET",
+            `/api/comentarios/${comentario.id}/respostas?cursor=${raiz.respostas.at(-1).id}`,
+            200,
+        );
+
+        // Confere
+        expect(raiz.respostas.map(texto)).toEqual(Array.from({ length: 20 }, (_, i) => `R${i}`));
+        expect(raiz.totalDeRespostas).toBe(21);
+        expect(resto.itensDaPagina.map(texto)).toEqual(["R20"]);
+        expect(resto.proximoCursor).toBeNull();
+    });
+
+    it("em páginas, percorre todas as respostas sem repetir nem pular", async () => {
+        // Prepara
+        const { editor, comentario } = await fioCom(5);
+
+        // Chama: de 2 em 2
+        const vistas: string[] = [];
+        let cursor: string | null = null;
+        do {
+            const pagina = await chamar(
+                editor,
+                "GET",
+                `/api/comentarios/${comentario.id}/respostas?limit=2${cursor ? `&cursor=${cursor}` : ""}`,
+                200,
+            );
+            vistas.push(...pagina.itensDaPagina.map(texto));
+            cursor = pagina.proximoCursor;
+        } while (cursor !== null);
+
+        // Confere
+        expect(vistas).toEqual(["R0", "R1", "R2", "R3", "R4"]);
+    });
+
+    it("quem não vê as NCs recebe 403; o comentário que não existe, 404", async () => {
+        // Prepara
+        const { comentario, editor } = await fioCom(1);
+        const { admin, semPapel } = await perfisDeFora();
+
+        // Chama e confere
+        for (const quem of [admin, semPapel]) {
+            await chamar(quem, "GET", `/api/comentarios/${comentario.id}/respostas`, 403);
+        }
+        await chamar(editor, "GET", "/api/comentarios/00000000-0000-4000-8000-000000000000/respostas", 404);
+    });
+});
+
 describe("POST /nc/:id/mencoes/vistas", () => {
     const mencionando = (id: string) => ({
         conteudo: {

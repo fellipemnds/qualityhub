@@ -44,10 +44,17 @@ function noDeMencao(
 export function EditorDeComentario({
     ncId,
     rotulo,
+    textoDoBotao = "Comentar",
+    dica = "Escreva um comentário",
+    focar = false,
     aoEnviar,
 }: {
     ncId: string;
     rotulo: string;
+    textoDoBotao?: string;
+    dica?: string;
+    // A resposta abre longe do botão (depois do fio): o foco a leva para a tela
+    focar?: boolean;
     // Devolve se gravou: só então o campo esvazia
     aoEnviar: (conteudo: ComentarNCBodyConteudo) => Promise<boolean>;
 }) {
@@ -99,6 +106,7 @@ export function EditorDeComentario({
     });
 
     const editor = useEditor({
+        autofocus: focar ? "end" : false,
         extensions: [
             StarterKit.configure({
                 blockquote: false,
@@ -163,7 +171,8 @@ export function EditorDeComentario({
 
     async function enviar() {
         if (estado.vazio) return;
-        if (await aoEnviar(limparConteudo(editor.getJSON()))) editor.commands.clearContent();
+        // Quem envia pode fechar o editor (a resposta): aí ele já foi desmontado, e não há o que limpar
+        if ((await aoEnviar(limparConteudo(editor.getJSON()))) && !editor.isDestroyed) editor.commands.clearContent();
     }
 
     return (
@@ -174,7 +183,7 @@ export function EditorDeComentario({
                         aria-hidden
                         className="pointer-events-none absolute top-2 left-3 text-sm text-muted-foreground"
                     >
-                        Escreva um comentário
+                        {dica}
                     </span>
                 )}
                 <EditorContent editor={editor} />
@@ -235,7 +244,7 @@ export function EditorDeComentario({
                     <Italic className="size-4" aria-hidden />
                 </Button>
                 <Button type="button" className="ml-auto" disabled={estado.vazio} onClick={() => void enviar()}>
-                    Comentar
+                    {textoDoBotao}
                 </Button>
             </div>
         </div>

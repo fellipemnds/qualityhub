@@ -2,7 +2,7 @@ import type { FastifyInstance } from "fastify";
 import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import z from "zod";
 import { erroSchema } from "../../../compartilhado/errors/erro.schema.js";
-import { paginaSchema } from "../../../compartilhado/registro/paginacao-cursor.js";
+import { paginacaoCursorSchema, paginaSchema } from "../../../compartilhado/registro/paginacao-cursor.js";
 import { autenticar } from "../../../middlewares/autenticar.js";
 import { comentarioController } from "./comentario.controller.js";
 import {
@@ -64,6 +64,20 @@ export async function comentarioRoutes(app: FastifyInstance) {
             response: { 200: paginaSchema(linhaDoFeedSchema), "4xx": erroSchema },
         },
         handler: comentarioController.feed,
+    });
+
+    // O resto de um fio: o feed traz só as primeiras respostas de cada raiz (L4)
+    app.withTypeProvider<ZodTypeProvider>().route({
+        method: "GET",
+        url: "/comentarios/:id/respostas",
+        onRequest: [autenticar],
+        schema: {
+            operationId: "listarRespostas",
+            params: z.object({ id: z.uuid() }),
+            querystring: paginacaoCursorSchema,
+            response: { 200: paginaSchema(comentarioRespostaSchema), "4xx": erroSchema },
+        },
+        handler: comentarioController.respostas,
     });
 
     // O front chama ao abrir o feed: as menções à pessoa nesta NC viram vistas, e a pendência "Mencionado" sai

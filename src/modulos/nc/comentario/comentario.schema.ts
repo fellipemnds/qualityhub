@@ -49,5 +49,10 @@ export type FeedQuery = z.infer<typeof feedQuerySchema>;
 // comentário raiz com as respostas dentro
 export const linhaDoFeedSchema = z.discriminatedUnion("tipo", [
     z.object({ tipo: z.literal("EVENTO"), id: z.uuid(), evento: historicoNCItemSchema }),
-    comentarioRespostaSchema.extend({ tipo: z.literal("COMENTARIO"), respostas: z.array(comentarioRespostaSchema) }),
+    // As primeiras respostas (o teto do feed, L4) e o total: o resto vem do GET /comentarios/:id/respostas
+    comentarioRespostaSchema.extend({
+        tipo: z.literal("COMENTARIO"),
+        respostas: z.array(comentarioRespostaSchema),
+        totalDeRespostas: z.number().int(),
+    }),
 ]);

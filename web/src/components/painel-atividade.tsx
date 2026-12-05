@@ -8,6 +8,7 @@ import {
     type FeedNC200ItensDaPaginaItem,
     type FeedNCTipo,
     feedNC,
+    listarRespostas,
     marcarMencoesVistas,
 } from "@/api/gerado";
 import { Confirmar, type PedidoDeConfirmacao } from "@/components/confirmar";
@@ -158,6 +159,9 @@ export function PainelAtividade({
                                 ) : (
                                     <CartaoDoComentario
                                         comentario={linha}
+                                        ncId={ncId}
+                                        responde={comenta}
+                                        aoResponder={recarregar}
                                         exclui={exclui}
                                         aoExcluir={(c) =>
                                             setConfirmacao({
@@ -217,39 +221,104 @@ function Evento({ linha }: { linha: Extract<Linha, { tipo: "EVENTO" }> }) {
 
 type Mensagem = Pick<Comentario, "id" | "autor" | "conteudo" | "mencoes" | "criadoEm" | "editadoEm">;
 
-// O comentário em cartão, com as respostas dentro (um nível só, RN-34). O conteúdo é montado a partir do JSON, nunca
-// como HTML (spec, 4.4)
+// O comentário em cartão, com as respostas dentro (um nível só, RN-34: o Responder fica só no raiz, e a resposta de uma
+// resposta seria gravada nele de todo jeito). O feed traz as primeiras respostas (L4); o resto, o "Ver mais" pede. O
+// conteúdo é montado a partir do JSON, nunca como HTML (spec, 4.4)
 function CartaoDoComentario({
     comentario,
+    ncId,
+    responde,
+    aoResponder,
     exclui,
     aoExcluir,
 }: {
     comentario: Comentario;
+    ncId: string;
+    responde: boolean;
+    aoResponder: () => Promise<unknown>;
     exclui: (c: Comentario) => boolean;
     aoExcluir: (c: Comentario) => void;
 }) {
+    const [respondendo, setRespondendo] = useState(false);
+    const [maisRespostas, setMaisRespostas] = useState<Mensagem[]>([]);
+    const [carregando, setCarregando] = useState(false);
+    const { recusa, executar } = useAcao(aoResponder);
+    const respostas = [...comentario.respostas, ...maisRespostas];
+    const faltam = comentario.totalDeRespostas - respostas.length;
+
+    // Depois da última resposta à vista: as do feed e as já pedidas. Uma resposta nova entra no fim, e o cursor a pega
+    async function verMais() {
+        setCarregando(true);
+        const r = await listarRespostas(comentario.id, { cursor: respostas.at(-1)?.id, limit: 100 }).catch(() => null);
+        if (r?.status === 200) setMaisRespostas((antes) => [...antes, ...r.data.itensDaPagina]);
+        setCarregando(false);
+    }
+
     return (
         <article className="flex flex-col gap-3 rounded-xl border bg-card p-4">
             <Mensagem mensagem={comentario} />
-            {exclui(comentario) && comentario.respostas.length === 0 && (
-                <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    className="self-start"
-                    onClick={() => aoExcluir(comentario)}
-                >
-                    Excluir
-                </Button>
+            {(responde || (exclui(comentario) && comentario.totalDeRespostas === 0)) && (
+                <div className="flex gap-1">
+                    {responde && (
+                        <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            aria-expanded={respondendo}
+                            onClick={() => setRespondendo((r) => !r)}
+                        >
+                            Responder
+                        </Button>
+                    )}
+                    {exclui(comentario) && comentario.totalDeRespostas === 0 && (
+                        <Button type="button" variant="ghost" size="sm" onClick={() => aoExcluir(comentario)}>
+                            Excluir
+                        </Button>
+                    )}
+                </div>
             )}
-            {comentario.respostas.length > 0 && (
+            {respostas.length > 0 && (
                 <ol className="flex flex-col gap-3 border-l-2 pl-3">
-                    {comentario.respostas.map((resposta) => (
+                    {respostas.map((resposta) => (
                         <li key={resposta.id}>
                             <Mensagem mensagem={resposta} />
                         </li>
                     ))}
                 </ol>
+            )}
+            {faltam > 0 && (
+                <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    className="self-start"
+                    disabled={carregando}
+                    onClick={() => void verMais()}
+                >
+                    {carregando ? "Carregando…" : `Ver mais ${faltam} ${faltam === 1 ? "resposta" : "respostas"}`}
+                </Button>
+            )}
+            {respondendo && (
+                <div className="flex flex-col gap-2 border-l-2 pl-3">
+                    <EditorDeComentario
+                        ncId={ncId}
+                        rotulo={`Resposta a ${comentario.autor.nome}`}
+                        textoDoBotao="Responder"
+                        dica="Escreva uma resposta"
+                        focar
+                        aoEnviar={(conteudo) =>
+                            executar(
+                                () => comentarNC(ncId, { conteudo, respostaAId: comentario.id }),
+                                () => {
+                                    setRespondendo(false);
+                                    // Com o fio aberto até o fim, a resposta nova (a última) já aparece
+                                    if (maisRespostas.length > 0 && faltam === 0) void verMais();
+                                },
+                            )
+                        }
+                    />
+                    {recusa && <ListaDoQueFalta status={recusa.status} corpo={recusa.corpo} />}
+                </div>
             )}
         </article>
     );

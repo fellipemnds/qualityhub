@@ -6,7 +6,11 @@ import { temPapel } from "../../../compartilhado/permissoes/pode-executar.js";
 import { prisma } from "../../../compartilhado/prisma/cliente.js";
 import type { ClientePrisma } from "../../../compartilhado/prisma/tipos.js";
 import { buscarRegistroDoTipoOuFalhar } from "../../../compartilhado/registro/buscar-registro-do-tipo.js";
-import { LIMITE_PADRAO_PAGINACAO, paginar } from "../../../compartilhado/registro/paginacao-cursor.js";
+import {
+    LIMITE_PADRAO_PAGINACAO,
+    type PaginacaoCursorInput,
+    paginar,
+} from "../../../compartilhado/registro/paginacao-cursor.js";
 import { usuarioRepository } from "../../usuario/usuario.repository.js";
 import { eventosDaNC } from "../nc/eventos-da-nc.js";
 import { comentarioRepository, violouChaveEstrangeira } from "./comentario.repository.js";
@@ -152,6 +156,20 @@ export const comentarioService = {
         }
 
         await comentarioRepository.marcarMencoesVistas(prisma, ncId, ator.id);
+    },
+
+    // O resto de um fio, depois das respostas que o feed já trouxe (L4). O comentário vem antes do papel, como no feed
+    async respostas(id: string, ator: Ator, { cursor, limit: pedido }: PaginacaoCursorInput) {
+        if ((await comentarioRepository.buscarPorId(prisma, id)) === null) {
+            throw new NaoEncontradoError("Comentário não encontrado.");
+        }
+
+        if (!temPapel(ator, "VISUALIZAR")) {
+            throw new SemPermissaoError("Você não tem permissões suficientes para visualizar.");
+        }
+
+        const limit = pedido ?? LIMITE_PADRAO_PAGINACAO;
+        return paginar(await comentarioRepository.listarRespostas(prisma, id, { cursor, limit }), limit);
     },
 
     // A linha do tempo da NC (RF-11, Q25): os eventos da auditoria e os comentários, juntos pelo id. Os dois são UUIDv7,
