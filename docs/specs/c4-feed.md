@@ -88,7 +88,10 @@ Todas atrás do `autenticar`; o `:id` da NC passa pela `buscarRegistroDoTipoOuFa
 o `GET /registros/busca?q=` (os itens com código) e o `GET /nc/:id/anexos?busca=` (os anexos da NC e dos filhos). Uma
 menção a si mesmo já nasce vista; cada comentário aceita até 50 menções.
 
-As respostas vêm **dentro** do comentário raiz (um nível só, RN-34), então uma página nunca corta um fio ao meio.
+As respostas vêm **dentro** do comentário raiz (um nível só, RN-34), então uma página nunca corta um fio ao meio. **O
+teto (4.6, L4):** o feed traz as 20 primeiras respostas de cada raiz e o `totalDeRespostas`; o
+`GET /comentarios/:id/respostas?cursor=` traz as seguintes, e a tela mostra "Ver mais N respostas". O botão Responder
+fica só no raiz.
 
 **A trava da RN-33 (A7):** a chave estrangeira `respostaAId` é `ON DELETE RESTRICT`. Se uma resposta chega enquanto o
 raiz é excluído, o banco recusa a exclusão, e a rota responde 409, nunca deixa uma resposta órfã. O teste é de
