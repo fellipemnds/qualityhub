@@ -131,6 +131,18 @@ export function Pendencias() {
                                 />
                             )}
 
+                            {/* Abaixo de 1024 px, as Suas NCs ficam no fim, depois de todas as gavetas: o caminho para
+                                elas sobe para cá (C-10, 10.3) */}
+                            {grupos.length > 0 && (
+                                <Link
+                                    to="/ncs?visao=minhas"
+                                    className="-mt-2 flex min-h-11 items-center gap-2 self-start text-sm underline underline-offset-4 hover:text-foreground lg:hidden"
+                                >
+                                    Suas NCs em andamento
+                                    <ChevronRight aria-hidden className="size-4" />
+                                </Link>
+                            )}
+
                             <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
                                 {grupos.length > 0 && (
                                     <section aria-labelledby="titulo-hoje" className="flex flex-col gap-3">
@@ -256,7 +268,8 @@ function Linha({
             className="flex min-h-11 items-center gap-3 px-4 py-2 hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
         >
             <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                <span className="truncate text-sm">{rotuloDaPendencia(pendencia)}</span>
+                {/* No celular, até duas linhas: numa só, o código ocupava a linha e o título não aparecia (C-10, 10.3) */}
+                <span className="line-clamp-2 text-sm sm:truncate">{rotuloDaPendencia(pendencia)}</span>
                 <Contexto pendencia={pendencia} comOQueFazer={naGavetaDasVencidas} />
             </span>
             {pendencia.prazo ? (
