@@ -5,7 +5,7 @@
 > computador". Aqui fica só o que muda de sessão para sessão; o que é
 > estável mora nos documentos apontados.
 
-**Última atualização:** 2026-12-04, fim da tarde (na **nuvem**, com Matthew). A **C-3 fechou** (PR #23 mesclado em `34e0249`) e a **C-10 parcial** (10.1 e 10.2, PR #24) está pronta para o merge; Claude mescla com o ok de Matthew. Depois, a C-4. Suíte: 702 testes no backend e 150 no front. O resto desta seção e as seções abaixo guardam o estado de antes, para referência.
+**Última atualização:** 2026-12-05, noite (na **nuvem**). A **C-4** anda na `entrega/2026-12-05-c4-feed` (**PR #25, rascunho**): a 4.1 a 4.4 feitas, mais o B40 e a RN-27 revista. Suíte: 746 testes no backend e 156 no front. O resto desta seção e as seções abaixo guardam o estado de antes, para referência.
 
 ## 1. Objetivo
 
@@ -402,6 +402,8 @@ com a coleção "Tema" (19 cores, 4 modos) e as páginas "Marca", "Fonte" e
   configurações do trabalho.
 
 ## 6. Próximo passo
+
+**Agora (2026-12-05, noite, na nuvem):** a C-4 na `entrega/2026-12-05-c4-feed` (PR #25, rascunho). Feitos: a 4.2 (o backend do feed: `Comentario` e as tabelas de menção, migration `20261204182751`, que **sobe no deploy final, com o `backup.sh agora` antes**); o **B40** (o caractere nulo dava 500; o `preValidation` da `/api` responde 400); a **RN-27 revista** por Matthew (quem criou nunca aprova: `definirAprovador` e `decidir` recusam com 409, a herança não traz o criador; a ação do `PARCIALMENTE_EFICAZ` nasce sem aprovador e o gerente define um); a 4.3 (o painel Atividade na NC e nos filhos, `web/src/components/painel-atividade.tsx`; o `HistoricoNC` saiu); a 4.4 (o editor Tiptap 3.35.1, o JSON da D-2 validado no backend, o comentário montado como React). **Próximo:** a 4.5 (as menções `@`/`#`, a `GET /registros/busca`, a pendência "Mencionado", `POST /nc/:id/mencoes/vistas`) e a 4.6 (as respostas, com teto de respostas no feed); depois o `/abrir-pr` com as revisões da fase e o merge; a C-10 10.3 no fim do nível C. **Conhecido:** o botão Assumir das Pendências ainda aparece para quem criou a NC (a pendência não traz o `criadoPorId`) e responde com a mensagem do 409. **De Matthew:** `backup.sh agora` e o deploy; `npm run preparar` e `npm ci --prefix web` nos PCs (dependências novas do Tiptap).
 
 **Agora (2026-12-04, fim da tarde, na nuvem):** a **C-3 fechou** (PR #23, `34e0249`): a lista de NCs (setor e responsáveis, contagens, pílulas, filtro de etapa no SQL, agrupar por etapa) e a T-03 igual ao Figma; o detalhe na mensagem do merge e no `docs/plano-nivel-c.md` (checkpoint C-3). A branch remota `entrega/2026-12-05-c3-lista` continua no GitHub (não apagada sem pedido). **Depois (mesmo dia):** a **C-10 parcial** na `entrega/2026-12-05-c10-telas-medias` (PR #24): a 10.1 (`docs/c10/levantamento.md`, com as capturas em `docs/c10/capturas/`) e a 10.2 (a regra 9 do `DESIGN.md`: a troca em 1024 px e a conferência em 375, 1024 e 1440 px), as duas aprovadas por Matthew; a 10.3 (os consertos) fica no fim do nível C. **Próximo:** a **C-4** (o feed, os comentários e as menções) pelo `/comecar-fase`: a spec primeiro, o `planejador` em xhigh (migration e XSS) e a pergunta 🧑? do schema do JSON do Tiptap (`docs/plano-nivel-c.md`, Fase C-4).
 
