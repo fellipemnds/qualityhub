@@ -1,0 +1,65 @@
+import { describe, expect, it } from "vitest";
+import { limparConteudo } from "./conteudo";
+
+const texto = (text: string, marks?: object[]) => ({ type: "text", text, ...(marks && { marks }) });
+const paragrafo = (...content: object[]) => ({ type: "paragraph", content });
+
+// O JSON do Tiptap vira o que a D-2 aceita: sem isso o backend recusa o comentário (400)
+describe("limparConteudo", () => {
+    it("o link fica só com o href: o Tiptap grava target, rel, class e title", () => {
+        const doEditor = {
+            type: "doc",
+            content: [
+                paragrafo(
+                    texto("laudo", [
+                        { type: "bold" },
+                        {
+                            type: "link",
+                            attrs: {
+                                href: "https://x.com",
+                                target: "_blank",
+                                rel: "noopener",
+                                class: null,
+                                title: null,
+                            },
+                        },
+                    ]),
+                ),
+            ],
+        };
+        expect(limparConteudo(doEditor).content).toEqual([
+            paragrafo(texto("laudo", [{ type: "bold" }, { type: "link", attrs: { href: "https://x.com" } }])),
+        ]);
+    });
+
+    it("o link que não é http(s) e a marca ou o nó fora da D-2 caem, o texto fica", () => {
+        const doEditor = {
+            type: "doc",
+            content: [
+                paragrafo(
+                    texto("clique", [{ type: "link", attrs: { href: "javascript:alert(1)" } }, { type: "code" }]),
+                ),
+                { type: "heading", content: [texto("título")] },
+            ],
+        };
+        expect(limparConteudo(doEditor).content).toEqual([paragrafo(texto("clique"))]);
+    });
+
+    it("a quebra de linha fica; as linhas em branco das pontas saem, as do meio ficam", () => {
+        const doEditor = {
+            type: "doc",
+            content: [
+                { type: "paragraph" },
+                paragrafo(texto("um"), { type: "hardBreak" }, texto("dois")),
+                { type: "paragraph" },
+                paragrafo(texto("três")),
+                paragrafo(texto("   ")),
+            ],
+        };
+        expect(limparConteudo(doEditor).content).toEqual([
+            paragrafo(texto("um"), { type: "hardBreak" }, texto("dois")),
+            { type: "paragraph" },
+            paragrafo(texto("três")),
+        ]);
+    });
+});

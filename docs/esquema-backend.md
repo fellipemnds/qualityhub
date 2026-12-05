@@ -170,7 +170,7 @@ erDiagram
 
 **O comentário é o JSON do editor (C-4, spec D-1), não texto com tokens:**
 a menção é um nó com o `id` (`mencaoPessoa`, `mencaoItem`, `mencaoAnexo`,
-na 4.4), o mesmo efeito dos tokens `@[<usuarioId>]` e `#[<registroId>]`
+na 4.5), o mesmo efeito dos tokens `@[<usuarioId>]` e `#[<registroId>]`
 do ADR-27 sem um analisador de texto. O nome da pessoa ou o código do
 item continua resolvido na hora de exibir — renomear alguém não quebra
 comentários antigos. Ao salvar, o service lê os nós de menção e reescreve
@@ -792,3 +792,4 @@ Com Matthew, em 2026-09-24.
 | 2026-12-05 | v1.77 — B40 registrado (o caractere nulo num texto dava 500; o conserto na C-4)                                                                                                                                                  |
 | 2026-12-05 | v1.78 — B40 corrigido (C-4): o `preValidation` da API recusa o nulo com 400                                                                                                                                                      |
 | 2026-12-05 | v1.79 — RN-27: quem criou nunca aprova; o `autoAprovacao` fica sempre falso, e a RN-28 saiu do feed                                                                                                                              |
+| 2026-12-05 | v1.80 — C-4 4.4: o JSON do comentário aceita a quebra de linha e as marcas `bold`, `italic` e `link` (só `http`/`https`, até 2.000 caracteres, só o `href`); as menções ficam na 4.5                                             |

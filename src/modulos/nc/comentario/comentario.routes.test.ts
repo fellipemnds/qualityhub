@@ -182,6 +182,27 @@ describe("POST /nc/:id/comentarios", () => {
         expect(await prisma.comentario.count()).toBe(0);
     });
 
+    it("o nó proibido e o link javascript: respondem 400 e não gravam; o texto formatado grava (D-2, 4.4)", async () => {
+        // Prepara
+        const { editor, nc } = await ncPublicada();
+        const comMarca = (marks: object[]) => ({
+            type: "doc",
+            content: [{ type: "paragraph", content: [{ type: "text", text: "Veja o laudo", marks }] }],
+        });
+
+        // Chama e confere
+        const url = `/api/nc/${nc.id}/comentarios`;
+        const imagem = { type: "doc", content: [{ type: "image", attrs: { src: "https://x.com/a.png" } }] };
+        await chamar(editor, "POST", url, 400, { conteudo: imagem });
+        await chamar(editor, "POST", url, 400, {
+            conteudo: comMarca([{ type: "link", attrs: { href: "javascript:alert(1)" } }]),
+        });
+        expect(await prisma.comentario.count()).toBe(0);
+        const formatado = comMarca([{ type: "bold" }, { type: "link", attrs: { href: "https://x.com/laudo" } }]);
+        await chamar(editor, "POST", url, 201, { conteudo: formatado });
+        expect((await prisma.comentario.findFirstOrThrow()).conteudo).toEqual(formatado);
+    });
+
     it("o conteúdo acima do teto responde 400 e não grava (spec D-3)", async () => {
         // Prepara
         const { editor, nc } = await ncPublicada();

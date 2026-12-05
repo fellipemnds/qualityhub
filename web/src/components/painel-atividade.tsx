@@ -1,27 +1,19 @@
 import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 import { X } from "lucide-react";
-import { type FormEvent, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
-import {
-    type ComentarNCBodyConteudo,
-    comentarNC,
-    excluirComentario,
-    type FeedNC200ItensDaPaginaItem,
-    type FeedNCTipo,
-    feedNC,
-} from "@/api/gerado";
+import { comentarNC, excluirComentario, type FeedNC200ItensDaPaginaItem, type FeedNCTipo, feedNC } from "@/api/gerado";
 import { Confirmar, type PedidoDeConfirmacao } from "@/components/confirmar";
+import { ConteudoDoComentario } from "@/components/conteudo-do-comentario";
+import { EditorDeComentario } from "@/components/editor-de-comentario";
 import { ListaDoQueFalta } from "@/components/lista-do-que-falta";
 import { AvatarDaPessoa } from "@/components/shell/avatar-da-pessoa";
 import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
 import { useAcao } from "@/lib/acao";
 import { linhaDoHistorico } from "@/lib/historico";
 import { useEu } from "@/lib/sessao";
 
 const POR_PAGINA = 30;
-// O mesmo teto do backend (TEXTO_LONGO, spec D-3)
-const TETO = 5000;
 
 type Linha = FeedNC200ItensDaPaginaItem;
 type Comentario = Extract<Linha, { tipo: "COMENTARIO" }>;
@@ -41,20 +33,6 @@ const DIA = new Intl.DateTimeFormat("pt-BR", {
 const HORA = new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", hour: "2-digit", minute: "2-digit" });
 
 const quandoDa = (linha: Linha) => new Date(linha.tipo === "EVENTO" ? linha.evento.registradoEm : linha.criadoEm);
-
-// O texto do comentário vira o JSON do editor (spec D-1): uma linha, um parágrafo; a linha em branco, um parágrafo
-// vazio. A 4.4 troca o campo pelo editor, que já produz o JSON
-export function paraConteudo(texto: string): ComentarNCBodyConteudo {
-    return {
-        type: "doc",
-        content: texto
-            .trim()
-            .split("\n")
-            .map((linha) =>
-                linha === "" ? { type: "paragraph" } : { type: "paragraph", content: [{ type: "text", text: linha }] },
-            ),
-    } as ComentarNCBodyConteudo;
-}
 
 // O feed da NC (RF-11, Q25) num painel à direita, que empurra a página no computador e ocupa a tela no celular: os
 // eventos da NC e dos filhos e os comentários, do mais novo ao mais antigo, com Tudo · Comentários · Histórico. Aberto
@@ -274,44 +252,22 @@ function Mensagem({ mensagem }: { mensagem: Mensagem }) {
                         {mensagem.editadoEm && " · editado"}
                     </span>
                 </p>
-                <p className="text-sm break-words whitespace-pre-wrap">
-                    {mensagem.conteudo.content.map((p) => p.content?.map((t) => t.text).join("") ?? "").join("\n")}
-                </p>
+                <ConteudoDoComentario conteudo={mensagem.conteudo} />
             </div>
         </div>
     );
 }
 
-// O campo de comentário em texto simples (4.3); a 4.4 o troca pelo editor
+// O editor e a recusa do backend, se houver (o 400 de um link fora da regra, o 409 da NC em rascunho)
 function CampoDeComentario({ ncId, aoComentar }: { ncId: string; aoComentar: () => Promise<unknown> }) {
-    const [texto, setTexto] = useState("");
     const { recusa, executar } = useAcao(aoComentar);
-
-    async function enviar(evento: FormEvent) {
-        evento.preventDefault();
-        if (texto.trim() === "") return;
-        await executar(
-            () => comentarNC(ncId, { conteudo: paraConteudo(texto) }),
-            () => setTexto(""),
-        );
-    }
-
     return (
-        <form onSubmit={(e) => void enviar(e)} className="flex flex-col gap-2">
-            <label htmlFor="novo-comentario" className="sr-only">
-                Comentário
-            </label>
-            <Textarea
-                id="novo-comentario"
-                value={texto}
-                maxLength={TETO}
-                placeholder="Escreva um comentário"
-                onChange={(e) => setTexto(e.target.value)}
+        <div className="flex flex-col gap-2">
+            <EditorDeComentario
+                rotulo="Comentário"
+                aoEnviar={(conteudo) => executar(() => comentarNC(ncId, { conteudo }))}
             />
             {recusa && <ListaDoQueFalta status={recusa.status} corpo={recusa.corpo} />}
-            <Button type="submit" className="self-end" disabled={texto.trim() === ""}>
-                Comentar
-            </Button>
-        </form>
+        </div>
     );
 }

@@ -2090,20 +2090,27 @@ export const ComentarNCBodyConteudoContentItemType = {
   paragraph: 'paragraph',
 } as const;
 
-export type ComentarNCBodyConteudoContentItemContentItemType = typeof ComentarNCBodyConteudoContentItemContentItemType[keyof typeof ComentarNCBodyConteudoContentItemContentItemType];
-
-
-export const ComentarNCBodyConteudoContentItemContentItemType = {
-  text: 'text',
-} as const;
-
 export type ComentarNCBodyConteudoContentItemContentItem = {
-  type: ComentarNCBodyConteudoContentItemContentItemType;
+  type: 'text';
   /**
      * @minLength 1
      * @maxLength 5000
      */
   text: string;
+  /** @maxItems 3 */
+  marks?: ({
+  type: 'bold';
+} | {
+  type: 'italic';
+} | {
+  type: 'link';
+  attrs: {
+  /** @maxLength 2000 */
+  href: string;
+};
+})[];
+} | {
+  type: 'hardBreak';
 };
 
 export type ComentarNCBodyConteudoContentItem = {
@@ -2147,20 +2154,27 @@ export const ComentarNC201ConteudoContentItemType = {
   paragraph: 'paragraph',
 } as const;
 
-export type ComentarNC201ConteudoContentItemContentItemType = typeof ComentarNC201ConteudoContentItemContentItemType[keyof typeof ComentarNC201ConteudoContentItemContentItemType];
-
-
-export const ComentarNC201ConteudoContentItemContentItemType = {
-  text: 'text',
-} as const;
-
 export type ComentarNC201ConteudoContentItemContentItem = {
-  type: ComentarNC201ConteudoContentItemContentItemType;
+  type: 'text';
   /**
      * @minLength 1
      * @maxLength 5000
      */
   text: string;
+  /** @maxItems 3 */
+  marks?: ({
+  type: 'bold';
+} | {
+  type: 'italic';
+} | {
+  type: 'link';
+  attrs: {
+  /** @maxLength 2000 */
+  href: string;
+};
+})[];
+} | {
+  type: 'hardBreak';
 };
 
 export type ComentarNC201ConteudoContentItem = {
@@ -2209,20 +2223,27 @@ export const EditarComentarioBodyConteudoContentItemType = {
   paragraph: 'paragraph',
 } as const;
 
-export type EditarComentarioBodyConteudoContentItemContentItemType = typeof EditarComentarioBodyConteudoContentItemContentItemType[keyof typeof EditarComentarioBodyConteudoContentItemContentItemType];
-
-
-export const EditarComentarioBodyConteudoContentItemContentItemType = {
-  text: 'text',
-} as const;
-
 export type EditarComentarioBodyConteudoContentItemContentItem = {
-  type: EditarComentarioBodyConteudoContentItemContentItemType;
+  type: 'text';
   /**
      * @minLength 1
      * @maxLength 5000
      */
   text: string;
+  /** @maxItems 3 */
+  marks?: ({
+  type: 'bold';
+} | {
+  type: 'italic';
+} | {
+  type: 'link';
+  attrs: {
+  /** @maxLength 2000 */
+  href: string;
+};
+})[];
+} | {
+  type: 'hardBreak';
 };
 
 export type EditarComentarioBodyConteudoContentItem = {
@@ -2264,20 +2285,27 @@ export const EditarComentario200ConteudoContentItemType = {
   paragraph: 'paragraph',
 } as const;
 
-export type EditarComentario200ConteudoContentItemContentItemType = typeof EditarComentario200ConteudoContentItemContentItemType[keyof typeof EditarComentario200ConteudoContentItemContentItemType];
-
-
-export const EditarComentario200ConteudoContentItemContentItemType = {
-  text: 'text',
-} as const;
-
 export type EditarComentario200ConteudoContentItemContentItem = {
-  type: EditarComentario200ConteudoContentItemContentItemType;
+  type: 'text';
   /**
      * @minLength 1
      * @maxLength 5000
      */
   text: string;
+  /** @maxItems 3 */
+  marks?: ({
+  type: 'bold';
+} | {
+  type: 'italic';
+} | {
+  type: 'link';
+  attrs: {
+  /** @maxLength 2000 */
+  href: string;
+};
+})[];
+} | {
+  type: 'hardBreak';
 };
 
 export type EditarComentario200ConteudoContentItem = {
@@ -2371,18 +2399,32 @@ export type FeedNC200ItensDaPaginaItem = {
      * @minItems 1
      * @maxItems 2000
      */
-  content: {
+  content: ({
   type: 'paragraph';
   /** @maxItems 2000 */
-  content?: {
+  content?: ({
   type: 'text';
   /**
      * @minLength 1
      * @maxLength 5000
      */
   text: string;
-}[];
-}[];
+  /** @maxItems 3 */
+  marks?: ({
+  type: 'bold';
+} | {
+  type: 'italic';
+} | {
+  type: 'link';
+  attrs: {
+  /** @maxLength 2000 */
+  href: string;
+};
+})[];
+} | {
+  type: 'hardBreak';
+})[];
+})[];
 };
   respostaAId: string | null;
   criadoEm: string;
@@ -2404,18 +2446,32 @@ export type FeedNC200ItensDaPaginaItem = {
      * @minItems 1
      * @maxItems 2000
      */
-  content: {
+  content: ({
   type: 'paragraph';
   /** @maxItems 2000 */
-  content?: {
+  content?: ({
   type: 'text';
   /**
      * @minLength 1
      * @maxLength 5000
      */
   text: string;
-}[];
-}[];
+  /** @maxItems 3 */
+  marks?: ({
+  type: 'bold';
+} | {
+  type: 'italic';
+} | {
+  type: 'link';
+  attrs: {
+  /** @maxLength 2000 */
+  href: string;
+};
+})[];
+} | {
+  type: 'hardBreak';
+})[];
+})[];
 };
   respostaAId: string | null;
   criadoEm: string;

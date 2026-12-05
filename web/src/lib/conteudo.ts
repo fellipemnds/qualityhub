@@ -1,0 +1,36 @@
+import type { JSONContent } from "@tiptap/react";
+import type { ComentarNCBodyConteudo } from "@/api/gerado";
+
+type Paragrafo = ComentarNCBodyConteudo["content"][number];
+type No = NonNullable<Paragrafo["content"]>[number];
+type Marca = NonNullable<Extract<No, { type: "text" }>["marks"]>[number];
+
+// O que o backend aceita (spec D-2): o link só http e https. A mesma régua aqui, para nunca pôr outro href na tela
+export const ehEnderecoWeb = (href: unknown): href is string => typeof href === "string" && /^https?:\/\//i.test(href);
+
+// O JSON do editor só com o que a D-2 aceita: o Tiptap grava no link o target, o rel, o class e o title, e o backend
+// recusa atributo a mais (400). O resto (um nó que o editor não tem) cai fora em vez de recusar o comentário inteiro
+export function limparConteudo(json: JSONContent): ComentarNCBodyConteudo {
+    const paragrafos = (json.content ?? []).filter((p) => p.type === "paragraph");
+    // As linhas em branco das pontas saem, como no trim do texto
+    const temAlgo = (p: JSONContent) => (p.content ?? []).some((no) => no.type === "text" && no.text?.trim());
+    const primeiro = paragrafos.findIndex(temAlgo);
+    const ultimo = paragrafos.findLastIndex(temAlgo);
+    return {
+        type: "doc",
+        content: paragrafos.slice(primeiro, ultimo + 1).map((p) => {
+            const nos = (p.content ?? []).flatMap((no): No[] => {
+                if (no.type === "hardBreak") return [{ type: "hardBreak" }];
+                if (no.type !== "text" || !no.text) return [];
+                const marks = (no.marks ?? []).flatMap((m): Marca[] => {
+                    if (m.type === "bold" || m.type === "italic") return [{ type: m.type }];
+                    if (m.type === "link" && ehEnderecoWeb(m.attrs?.href))
+                        return [{ type: "link", attrs: { href: m.attrs.href } }];
+                    return [];
+                });
+                return [marks.length > 0 ? { type: "text", text: no.text, marks } : { type: "text", text: no.text }];
+            });
+            return nos.length > 0 ? { type: "paragraph", content: nos } : { type: "paragraph" };
+        }),
+    } as ComentarNCBodyConteudo;
+}
