@@ -19,7 +19,8 @@ acesso ao servidor chama Matthew.
   convite** (vale 72 horas, uma vez só). Envie o link à pessoa pelo canal de sempre (WhatsApp, Teams); o sistema
   não manda e-mail.
 - **Esqueceu a senha ou o convite venceu:** Usuários → a pessoa → **Gerar novo convite**. O anterior deixa de
-  valer. A pessoa define uma senha nova pelo link.
+  valer. A pessoa define uma senha nova pelo link, que vale 24 horas para quem já tinha senha (72 para quem nunca
+  entrou).
 - **"Muitas tentativas" no login:** depois de 5 tentativas erradas em um minuto, o login espera. Aguarde um minuto
   e tente com calma; se a senha se perdeu, o item acima.
 - **Alguém saiu da empresa:** Usuários → a pessoa → **Inativar**. Se ela for aprovadora de itens abertos, o sistema

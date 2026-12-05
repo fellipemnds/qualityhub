@@ -20,4 +20,4 @@ Para o ADMIN. Leva 1 minuto.
 4. A pessoa abre o link, cria a senha e entra.
 
 **Se ela esquecer a senha ou o link vencer:** Usuários → a pessoa → **Gerar novo convite**. O link antigo deixa de
-valer.
+valer. Para quem já tinha senha, o link novo vale **24 horas** (a data aparece embaixo dele).

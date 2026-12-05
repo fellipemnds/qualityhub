@@ -140,6 +140,12 @@ export const usuarioRepository = {
         });
     },
 
+    // Se a pessoa já definiu uma senha: o convite dela é uma redefinição, e vale menos (9.2)
+    async temSenha(tx: ClientePrisma, id: string) {
+        const usuario = await tx.usuario.findUnique({ where: { id }, select: { senhaHash: true } });
+        return usuario?.senhaHash != null;
+    },
+
     // Grava a senha e derruba as sessões (soma 1 à versão), só se a pessoa estiver ativa: o UPDATE condicional é a trava
     // da linha do usuário, e vem antes da do convite (F5). Devolve se gravou
     async definirSenha(tx: ClientePrisma, id: string, senhaHash: string) {

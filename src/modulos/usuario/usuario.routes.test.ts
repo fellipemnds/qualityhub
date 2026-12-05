@@ -804,6 +804,21 @@ describe("POST /usuarios/:id/convite", () => {
         expect((await definirSenha(resposta.tokenConvite)).statusCode).toBe(204);
     });
 
+    it("vale 72 h no primeiro acesso e 24 h na redefinição: o link de quem já tem senha vaza por menos tempo (9.2)", async () => {
+        // Prepara: a pessoa nova ainda não tem senha; o visualizador já tem
+        const { admin, visualizador } = await perfisDeFora();
+        const criado = await chamar(admin, "POST", "/api/usuarios", 201, novoUsuario(admin.usuario.setorId));
+        const horasAte = (expiraEm: string) => (new Date(expiraEm).getTime() - Date.now()) / 3_600_000;
+
+        // Chama
+        const primeiroAcesso = await chamar(admin, "POST", `/api/usuarios/${criado.id}/convite`, 200);
+        const redefinicao = await chamar(admin, "POST", `/api/usuarios/${visualizador.usuario.id}/convite`, 200);
+
+        // Confere: a margem de um minuto cobre o tempo do teste
+        expect(horasAte(primeiroAcesso.expiraEm)).toBeCloseTo(72, 1);
+        expect(horasAte(redefinicao.expiraEm)).toBeCloseTo(24, 1);
+    });
+
     it("derruba as sessões da pessoa: se o link vazou e alguém entrou, sai (F5)", async () => {
         // Prepara
         const { admin, visualizador } = await perfisDeFora();
