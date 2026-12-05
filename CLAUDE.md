@@ -271,8 +271,9 @@ Matthew usa a extensão do Biome no VS Code (Prettier desinstalado).
   único `atribuicao_uma_funcao_por_pessoa` (`registroId`, `usuarioId`).
   E **quem criou o item nunca o aprova** (RN-27, 2026-12-05), nem saindo
   dos responsáveis: o `definirAprovador` recusa (409), a herança não o
-  traz (a ação do `PARCIALMENTE_EFICAZ`, criada por quem concluiu a
-  verificação, nasce sem aprovador) e o `decidir` recusa o caso antigo.
+  traz (a ação seguinte do `PARCIALMENTE_EFICAZ`, criada por quem
+  clicou, vem com o aprovador da anterior ou, se não der, o da NC) e o
+  `decidir` recusa o caso antigo.
 - **`Classificacao`**: só `APROVADOR`/`GERENTE` cria/edita/publica/
   conclui/exclui (RN-20) — usa a ação `CLASSIFICAR`, não as genéricas.
   **Sem portão (Q22)**: conclui direto (`POST /classificacoes/:id/concluir`,
@@ -301,10 +302,13 @@ Matthew usa a extensão do Biome no VS Code (Prettier desinstalado).
 - **`Verificacao`**: nunca criada diretamente pelo usuário — só nasce
   via `finalizarExecucaoAcaoCorretiva`, só com o colaborador (Q22). Sem
   portão, conclui direto (`concluir()`, ação `CONCLUIR_VERIFICACAO`; a
-  auditoria grava `CONCLUIR`). O `resultado` da conclusão dispara lógica automática:
-  `PARCIALMENTE_EFICAZ` cria nova `AcaoCorretiva` (mesma investigação);
-  `NAO_EFICAZ` reabre a `Investigacao` e a `NaoConformidade`
-  automaticamente.
+  auditoria grava `CONCLUIR`). O `resultado` da conclusão:
+  `PARCIALMENTE_EFICAZ` **não cria a ação** (2026-12-05): gera a pendência
+  "Parcialmente eficaz" (7 dias), e um responsável ativo da anterior (ou
+  o gerente) a cria pelo `POST /verificacoes/:id/acao-seguinte`
+  (`criarAcaoSeguinte`; mesma investigação, uma só por verificação pelo
+  `verificacaoOrigemId` único, M8); `NAO_EFICAZ` reabre a `Investigacao`
+  e a `NaoConformidade` automaticamente.
 - **Guarda de fechamento da NC** (`submeterNC`, RN-21 revista na PRD
   Q17): a função pura `avaliarFechamentoNC`
   (`nc/nc/avaliar-fechamento.ts`, escrita por Matthew) devolve um item
@@ -328,8 +332,8 @@ Matthew usa a extensão do Biome no VS Code (Prettier desinstalado).
   validador opcional, chamado depois de estado e permissão, como o do
   `submeter`).
   `NAO_EFICAZ` reabre só o que estiver fechado (B4) e
-  `PARCIALMENTE_EFICAZ` copia todos os colaboradores da ação anterior
-  (B6).
+  a ação seguinte copia todos os responsáveis ativos da anterior (B6,
+  B28).
 
 ## Testes
 

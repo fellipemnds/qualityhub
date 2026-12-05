@@ -9,6 +9,28 @@ documento de arquitetura.
 
 ## Decisões já aplicadas
 
+### A ação seguinte do `PARCIALMENTE_EFICAZ` (2026-12-05)
+
+Decisão de Matthew, depois da RN-27: concluir a verificação como
+`PARCIALMENTE_EFICAZ` **não cria mais a ação**. A ação criada sozinha
+tinha como autor quem concluiu (B3), que pela RN-27 não podia aprová-la, e
+nascia sem aprovador. Agora a verificação gera a pendência "Parcialmente
+eficaz" (prazo de 7 dias a contar da conclusão, depois vencida) para os
+responsáveis da ação anterior e o gerente, e um deles cria a ação pelo
+botão "Criar outra ação" (`POST /verificacoes/:id/acao-seguinte`). O
+autor passa a ser quem clicou, que já é responsável; a RN-27 fica sem
+exceção. O gerente que clica não entra nos responsáveis.
+
+Desenho: a ação guarda a verificação de origem (`verificacaoOrigemId`,
+único, M8); o índice único e a trava da linha da verificação
+(`registroRepository.travar`) garantem uma só. O aprovador vem da ação
+anterior pelo `herdarAprovadorDe` (a herança da NC virou um caso dele) e,
+se não der (inativo, ou é quem clicou), o da NC. As regras, em
+`docs/specs/acao-seguinte.md`. Fora do escopo: o aviso por e-mail.
+
+O parágrafo abaixo ("Consequência aceita") ficou superado por esta
+decisão.
+
 ### RN-27: quem criou nunca aprova (2026-12-05)
 
 Decisão de Matthew: a autoaprovação sai de vez. A Q22 tinha deixado um

@@ -1512,8 +1512,12 @@ RESULTADO   ( ) Eficaz        ( ) Parcialmente eficaz      ( ) Não eficaz
 └──────────────────────────────────────────────┘
 ```
 
-Eficaz: "Nada mais acontece." Parcialmente eficaz: "Uma nova ação
-corretiva será criada em rascunho para os mesmos responsáveis."
+Eficaz: "Nada mais acontece." Parcialmente eficaz: "A ação não é criada
+sozinha: os responsáveis recebem a pendência para criar outra ação em até
+7 dias, pelo botão "Criar outra ação"." Depois de concluída, a página
+mostra o aviso "Esta ação foi parcialmente eficaz. Falta criar outra ação
+para completar a correção." com o botão; criada a ação, "A ação seguinte
+já foi criada." e "Abrir a ação seguinte" (2026-12-05).
 
 ### 7.12 T-08 Relatórios
 

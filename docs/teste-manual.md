@@ -94,8 +94,12 @@ Marque ✓ ou ✗ em cada linha. Um ✗ vira um relato (§4) antes de seguir.
 - [ ] Resultado, conclusão e data → **Concluir verificação…**: o diálogo
       diz o efeito de cada resultado antes de confirmar.
 - [ ] **Não eficaz**: a investigação e a NC voltam para **Aberta**.
-      **Parcialmente eficaz**: nasce uma ação nova em rascunho, com os
-      mesmos responsáveis.
+      **Parcialmente eficaz**: nenhuma ação nasce; os responsáveis da ação
+      e o gerente veem a pendência **Parcialmente eficaz** (vence em 7
+      dias), e a página da verificação mostra **Criar outra ação**.
+- [ ] **Criar outra ação** (como responsável): abre a ação nova em
+      rascunho, com os mesmos responsáveis e o aprovador da anterior; a
+      pendência some e a verificação mostra **Abrir a ação seguinte**.
 
 ### J8 — Aprovar ou reprovar no celular (APROVADOR)
 
