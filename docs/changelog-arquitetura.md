@@ -16,7 +16,11 @@ na mesma versão dele (a régua da spec C-4 §8): `@tiptap/extension-mention`
 e `@tiptap/suggestion` (`npm audit`: 0). São três nós (`mencaoPessoa`,
 `mencaoItem`, `mencaoAnexo`), e o anexo entra pelo menu do `#` (D-7).
 
-O formato das rotas, decidido na sessão sem Matthew (para ele conferir):
+O formato das rotas, decidido na sessão sem Matthew e **aprovado por ele em
+2026-12-05**, com um pedido: no menu do `#`, cada item com o ícone do seu tipo
+(os mesmos das etapas da NC) e o anexo com o clipe, para separar os dois à vista.
+O teto de 50 menções, a pendência por NC e o teto de 20 respostas também
+foram aprovados:
 o `#` junta duas buscas, `GET /registros/busca?q=` (os itens com código,
 de qualquer NC, D-6) e `GET /nc/:id/anexos?busca=` (os anexos da NC e dos
 filhos, D-7), em vez de uma rota só que misturasse os dois; o `@` reusa o

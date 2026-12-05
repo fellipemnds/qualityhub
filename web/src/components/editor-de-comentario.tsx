@@ -3,11 +3,12 @@ import Mention, { type MentionOptions } from "@tiptap/extension-mention";
 import { EditorContent, type JSONContent, useEditor, useEditorState } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import type { SuggestionKeyDownProps, SuggestionOptions, SuggestionProps } from "@tiptap/suggestion";
-import { Bold, Italic, Paperclip } from "lucide-react";
+import { Bold, ClipboardCheck, Italic, OctagonAlert, Paperclip, Search, Shield, Tag, Wrench } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { buscarRegistros, type ComentarNCBodyConteudo, listarAnexosDaNC, listarPessoas } from "@/api/gerado";
 import { Button } from "@/components/ui/button";
 import { ehEnderecoWeb, limparConteudo } from "@/lib/conteudo";
+import { ROTULO } from "@/lib/rotulos";
 import { proximoIndice, type Sugestao, sugestoesDeItensEAnexos, sugestoesDePessoas } from "@/lib/sugestoes-de-mencao";
 import { cn } from "@/lib/utils";
 
@@ -23,6 +24,29 @@ const atributos = (rotulo: string, extra: Record<string, string>) => ({
 });
 
 // carregando: a busca da tecla ainda não voltou (o @tiptap/suggestion chama o onUpdate com os itens vazios antes)
+// O ícone de cada tipo no menu do #, os mesmos das etapas da NC (etapa-nc.tsx); o anexo fica com o clipe
+const ICONE_DO_TIPO: Record<NonNullable<Sugestao["tipo"]>, typeof Tag> = {
+    NAO_CONFORMIDADE: OctagonAlert,
+    CONTENCAO: Shield,
+    CLASSIFICACAO: Tag,
+    INVESTIGACAO: Search,
+    ACAO_CORRETIVA: Wrench,
+    VERIFICACAO: ClipboardCheck,
+};
+
+function IconeDaSugestao({ s }: { s: Sugestao }) {
+    if (s.no === "mencaoAnexo") return <Paperclip className="size-3.5 shrink-0" aria-hidden />;
+    if (s.tipo === undefined) return null;
+    const Icone = ICONE_DO_TIPO[s.tipo];
+    return (
+        <>
+            <Icone className="size-3.5 shrink-0" aria-hidden />
+            {/* O leitor de tela ouve o tipo, que o ícone só mostra */}
+            <span className="sr-only">{ROTULO.tipo[s.tipo]}</span>
+        </>
+    );
+}
+
 type Menu = { itens: Sugestao[]; escolher: (s: Sugestao) => void; carregando: boolean };
 
 // Um nó de menção (spec D-6, D-7): a pessoa com @, o item e o anexo com #. No editor, o rótulo vem do que foi escolhido;
@@ -254,7 +278,7 @@ export function EditorDeComentario({
                                         i === menu.indice && "bg-accent text-accent-foreground",
                                     )}
                                 >
-                                    {s.no === "mencaoAnexo" && <Paperclip className="size-3.5 shrink-0" aria-hidden />}
+                                    <IconeDaSugestao s={s} />
                                     <span className="shrink-0 font-medium">{s.rotulo}</span>
                                     <span className="min-w-0 truncate text-xs text-muted-foreground">{s.detalhe}</span>
                                 </div>
