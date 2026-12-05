@@ -2,8 +2,9 @@
 
 Escrita por Claude em 2026-12-05, antes do código, pelas decisões de Matthew no `plano-nivel-c.md` (C-5). Fontes:
 PRD RF-19, `esquema-backend.md` §6.6, `ui-ux.md` §7.12, `fluxo-app.md` (T-08) e o código (`modulos/relatorio/`, só as
-rotas da B5: `ncs-abertas` e `atrasados`). **Matthew pediu para seguir o recomendado e perguntar depois:** as escolhas
-marcadas com **(a confirmar)** são minhas e mudam com uma resposta dele ou da analista.
+rotas da B5: `ncs-abertas` e `atrasados`). As escolhas de significado do §2 (as NCs abertas no período,
+as atrasadas sem comparação, as causas-raiz recorrentes fora) foram **confirmadas por Matthew em 2026-12-05**; a regra
+do §3 muda com a analista.
 
 ## 1. O período
 
@@ -18,15 +19,15 @@ marcadas com **(a confirmar)** são minhas e mudam com uma resposta dele ou da a
 
 | Relatório                  | O que conta no período                                                                                                                                                 | A comparação                         |
 | -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
-| (1) NCs abertas            | As NCs **detectadas** no período (`detectadoEm`), publicadas e não canceladas, por setor e por origem **(a confirmar)**                                                | O total do anterior                  |
+| (1) NCs abertas            | As NCs **detectadas** no período (`detectadoEm`), publicadas e não canceladas, por setor e por origem                                                                  | O total do anterior                  |
 | (2) Tempo médio até fechar | As NCs **fechadas** no período (a data da aprovação do fechamento): a média de dias de `detectadoEm` até ela, no total e por classificação (Maior, Menor), e mês a mês | A média do anterior                  |
-| (3) Atrasadas              | **Hoje**, como já é: as ações e as verificações com o prazo vencido. O período não muda a lista **(a confirmar)**                                                      | Nenhuma: não há histórico de atrasos |
+| (3) Atrasadas              | **Hoje**, como já é: as ações e as verificações com o prazo vencido. O período não muda a lista                                                                        | Nenhuma: não há histórico de atrasos |
 | (4) Eficácia               | As verificações **concluídas** no período (`verificadoEm`), por resultado, com a % de eficazes; as NCs **reabertas** no período                                        | A % e as reabertas do anterior       |
 
 - **Por que (1) muda de sentido:** hoje a rota conta as NCs abertas **agora**. A T-08 mostra "38 NCs abertas no
   período" e "Produção abriu 4 a mais que no período anterior": é quantas **foram abertas** no recorte. A NC aberta
   agora continua na lista de NCs (o filtro Estado).
-- **As causas-raiz que se repetem** (RF-19, item 4) ficam fora desta fase **(a confirmar)**: a `causaRaiz` é texto
+- **As causas-raiz que se repetem** (RF-19, item 4) ficam fora desta fase: a `causaRaiz` é texto
   livre, e comparar texto daria falso positivo e falso negativo. Volta quando houver uma lista de causas.
 - **Cada número traz o filtro da lista de NCs** (J12) que o reproduz, quando a lista tem o filtro. O que a lista ainda
   não filtra (fechadas no período, por exemplo) fica sem o ↗.
