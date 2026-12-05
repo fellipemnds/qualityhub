@@ -13,6 +13,7 @@ import {
     useBuscarPorIdInvestigacao,
     useBuscarPorIdNC,
     useBuscarPorIdVerificacao,
+    useListarAtribuicoes,
 } from "@/api/gerado";
 import { EstadoBadge } from "@/components/estado-badge";
 import { EsqueletoDeLista, TelaDaConsulta } from "@/components/estado-da-tela";
@@ -130,7 +131,7 @@ function VerificacaoComAcao({ verificacao }: { verificacao: BuscarPorIdVerificac
                     config={VERIFICACAO}
                     sobre={
                         <>
-                            <AcaoSeguinte verificacao={verificacao} />
+                            <AcaoSeguinte verificacao={verificacao} acaoId={acao.id} />
                             <SobreAAcao acao={acao} />
                         </>
                     }
@@ -143,13 +144,22 @@ function VerificacaoComAcao({ verificacao }: { verificacao: BuscarPorIdVerificac
 // A verificação parcialmente eficaz pede outra ação (docs/specs/acao-seguinte.md): ela não nasce sozinha. Um responsável
 // pela ação anterior (ou o gerente) olha o que aconteceu e a cria aqui; criada, a faixa leva a ela. O backend confere
 // quem pode (403 com o motivo)
-function AcaoSeguinte({ verificacao }: { verificacao: BuscarPorIdVerificacao200 }) {
+function AcaoSeguinte({ verificacao, acaoId }: { verificacao: BuscarPorIdVerificacao200; acaoId: string }) {
     const eu = useEu();
     const navegar = useNavigate();
     const cache = useQueryClient();
     const { recusa, executar } = useAcao(() => cache.invalidateQueries());
-    if (verificacao.estado !== "FECHADO" || verificacao.resultado !== "PARCIALMENTE_EFICAZ") return null;
-    const cria = (eu?.papeis ?? []).some((p) => p === "EDITOR" || p === "GERENTE");
+    const pendente = verificacao.estado === "FECHADO" && verificacao.resultado === "PARCIALMENTE_EFICAZ";
+    const atribuicoes = useListarAtribuicoes(acaoId, { limit: 100 }, { query: { enabled: pendente } });
+    if (!pendente) return null;
+    // A regra do backend (verificacao.service.ts): o gerente, ou o editor que é responsável ativo da ação anterior
+    const papeis = eu?.papeis ?? [];
+    const responsavel =
+        atribuicoes.data?.status === 200 &&
+        atribuicoes.data.data.itensDaPagina.some(
+            (a) => a.id === eu?.id && a.ativo && a.funcoes.some((f) => f.funcao === "COLABORADOR"),
+        );
+    const cria = papeis.includes("GERENTE") || (papeis.includes("EDITOR") && responsavel);
 
     function criar() {
         void executar(
