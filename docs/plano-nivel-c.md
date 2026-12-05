@@ -158,7 +158,7 @@ Skills: `documentation-and-adrs`, `ci-cd-and-automation`, `security-and-hardenin
 | --- | ---------------------------------------------------------------------------------------------- | ---------------------------------------------------------- | ------- | ------- |
 | 9.1 | A limpeza de anexos órfãos (TRD §10.4)                                                         | Rotina com teste; roda sem apagar anexo ligado             | —       | M       |
 | 9.2 | ✅ A validade do convite: 72 h no primeiro acesso, ~24 h na redefinição (C6)                   | Teste das duas validades                                   | —       | S       |
-| 9.3 | ✅ "Em andamento com ela" na T-09 e as contagens de pessoas nos setores                         | Testes de API; as duas telas                               | —       | M       |
+| 9.3 | ✅ "Em andamento com ela" na T-09 e as contagens de pessoas nos setores                        | Testes de API; as duas telas                               | —       | M       |
 | 9.4 | QH-3 (o código morto da auditoria), QH-7 (variáveis do CSS, Code Connect, foco), Redocly no CI | Cada um no seu item; o CI com o Redocly                    | —       | M       |
 | 9.5 | Homologação, PWA e "Andon" nos documentos                                                      | Decidir com Matthew o que ainda vale (o nome é provisório) | —       | S       |
 
