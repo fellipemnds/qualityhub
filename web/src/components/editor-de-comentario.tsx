@@ -4,7 +4,7 @@ import { EditorContent, useEditor, useEditorState } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import type { SuggestionKeyDownProps, SuggestionOptions, SuggestionProps } from "@tiptap/suggestion";
 import { Bold, Italic, Paperclip } from "lucide-react";
-import { useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { buscarRegistros, type ComentarNCBodyConteudo, listarAnexosDaNC, listarPessoas } from "@/api/gerado";
 import { Button } from "@/components/ui/button";
 import { ehEnderecoWeb, limparConteudo } from "@/lib/conteudo";
@@ -13,7 +13,17 @@ import { cn } from "@/lib/utils";
 
 const NO_MENU = 8;
 
-type Menu = { itens: Sugestao[]; escolher: (s: Sugestao) => void };
+// Os atributos do campo: o rótulo e, com o menu aberto, o que o leitor de tela precisa
+const atributos = (rotulo: string, extra: Record<string, string>) => ({
+    role: "textbox",
+    "aria-multiline": "true",
+    "aria-label": rotulo,
+    class: "min-h-20 px-3 py-2 text-sm outline-none [&_a]:underline [&_p]:min-h-5",
+    ...extra,
+});
+
+// carregando: a busca da tecla ainda não voltou (o @tiptap/suggestion chama o onUpdate com os itens vazios antes)
+type Menu = { itens: Sugestao[]; escolher: (s: Sugestao) => void; carregando: boolean };
 
 // Um nó de menção (spec D-6, D-7): a pessoa com @, o item e o anexo com #. No editor, o rótulo vem do que foi escolhido;
 // no comentário gravado, só o id (limparConteudo), e o nome sai da resposta da API
@@ -78,6 +88,8 @@ export function EditorDeComentario({
             aberto.menu.escolher(escolhido);
             return true;
         }
+        // O Enter de quem digitou mais rápido que a busca não quebra a linha no meio da menção
+        if (event.key === "Enter" && aberto.menu.carregando) return true;
         if (event.key === "Escape") {
             mostrar(null);
             return true;
@@ -85,7 +97,7 @@ export function EditorDeComentario({
         return false;
     };
     const abrir = (p: SuggestionProps<Sugestao, Sugestao>) =>
-        mostrar({ menu: { itens: p.items, escolher: p.command }, indice: 0 });
+        mostrar({ menu: { itens: p.items, escolher: p.command, carregando: p.loading }, indice: 0 });
     const sugestao = (
         simbolo: "@" | "#",
         buscar: (texto: string) => Promise<Sugestao[]>,
@@ -93,15 +105,26 @@ export function EditorDeComentario({
         char: simbolo,
         // shortcut: uma busca por tecla, sem esperar a pessoa parar de digitar; se pesar no servidor, um debounce aqui
         items: ({ query }) => buscar(query.slice(0, 200)),
-        command: ({ editor: e, range, props }) =>
-            e
-                .chain()
+        // Como o command do Mention: o caractere do nó (o Backspace o devolve ao texto), sem espaço duplo quando já há um
+        // depois, e o cursor no fim
+        command: ({ editor: e, range, props }) => {
+            const espacoDepois = e.state.selection.$to.nodeAfter?.text?.startsWith(" ") ?? false;
+            e.chain()
                 .focus()
-                .insertContentAt(range, [
-                    { type: props.no, attrs: { id: props.id, label: props.rotulo } },
+                .insertContentAt({ ...range, to: range.to + (espacoDepois ? 1 : 0) }, [
+                    {
+                        type: props.no,
+                        attrs: {
+                            id: props.id,
+                            label: props.rotulo,
+                            mentionSuggestionChar: props.no === "mencaoPessoa" ? "@" : "#",
+                        },
+                    },
                     { type: "text", text: " " },
                 ])
-                .run(),
+                .run();
+            e.view.dom.ownerDocument.defaultView?.getSelection()?.collapseToEnd();
+        },
         render: () => ({ onStart: abrir, onUpdate: abrir, onExit: () => mostrar(null), onKeyDown: teclar }),
     });
 
@@ -151,15 +174,24 @@ export function EditorDeComentario({
             ),
             noDeMencao("mencaoAnexo", "#", null),
         ],
-        editorProps: {
-            attributes: {
-                role: "textbox",
-                "aria-multiline": "true",
-                "aria-label": rotulo,
-                class: "min-h-20 px-3 py-2 text-sm outline-none [&_a]:underline [&_p]:min-h-5",
-            },
-        },
+        editorProps: { attributes: atributos(rotulo, {}) },
     });
+    // O campo diz ao leitor de tela que o menu abriu e qual opção está ativa (o foco fica no campo, as setas mexem lá)
+    const idDoMenu = useId();
+    const opcaoAtiva = menu?.menu.itens[menu.indice] ? `${idDoMenu}-${menu.indice}` : undefined;
+    useEffect(() => {
+        if (editor.isDestroyed) return;
+        editor.setOptions({
+            editorProps: {
+                ...editor.options.editorProps,
+                attributes: atributos(rotulo, {
+                    "aria-expanded": String(menu !== null),
+                    ...(menu ? { "aria-controls": idDoMenu } : {}),
+                    ...(opcaoAtiva ? { "aria-activedescendant": opcaoAtiva } : {}),
+                }),
+            },
+        });
+    }, [editor, menu, idDoMenu, opcaoAtiva, rotulo]);
     const estado = useEditorState({
         editor,
         selector: ({ editor: e }) => ({
@@ -189,18 +221,23 @@ export function EditorDeComentario({
                 <EditorContent editor={editor} />
                 {menu && (
                     <div
+                        id={idDoMenu}
                         role="listbox"
                         aria-label="Sugestões"
                         className="absolute top-full left-0 z-10 mt-1 flex w-full max-w-sm flex-col rounded-md border bg-popover p-1 text-popover-foreground shadow-md"
                     >
                         {menu.menu.itens.length === 0 ? (
-                            <p className="px-2 py-1.5 text-sm text-muted-foreground">Nada encontrado</p>
+                            <p className="px-2 py-1.5 text-sm text-muted-foreground">
+                                {menu.menu.carregando ? "Buscando…" : "Nada encontrado"}
+                            </p>
                         ) : (
                             menu.menu.itens.map((s, i) => (
                                 <div
                                     key={`${s.no}-${s.id}`}
+                                    id={`${idDoMenu}-${i}`}
                                     role="option"
-                                    // O foco fica no editor (as setas mexem aqui); o tabIndex é para o leitor de tela
+                                    // O foco fica no campo, que aponta a opção ativa (aria-activedescendant); o tabIndex
+                                    // só deixa a opção focável pelo clique
                                     tabIndex={-1}
                                     aria-selected={i === menu.indice}
                                     // mousedown, não click: o foco fica no editor

@@ -24,8 +24,21 @@ export function ColunasDoItem({
     children: ReactNode;
 }) {
     // Vindo da gaveta Mencionado (?atividade), a página já abre com a Atividade (4.5)
-    const [busca] = useSearchParams();
+    const [busca, setBusca] = useSearchParams();
     const [aberta, setAberta] = useState(() => busca.has("atividade"));
+    // Fechado, o ?atividade sai da URL: recarregar a página não o abre de novo
+    const fechar = () => {
+        setAberta(false);
+        if (busca.has("atividade")) {
+            setBusca(
+                (antes) => {
+                    antes.delete("atividade");
+                    return antes;
+                },
+                { replace: true },
+            );
+        }
+    };
     const botao = atividade && (
         <Button
             type="button"
@@ -56,7 +69,7 @@ export function ColunasDoItem({
                         </>
                     )}
                 </div>
-                {atividade.painel(() => setAberta(false))}
+                {atividade.painel(fechar)}
             </div>
         );
     }

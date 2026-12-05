@@ -84,11 +84,13 @@ export function PainelAtividade({
     useEffect(() => painel.current?.focus(), []);
 
     // Abrir a atividade é ver as menções desta NC: a gaveta Mencionado das Pendências esvazia (4.5)
+    // Filtrado por um item, o painel não mostra comentário: as menções ficam por ver
     useEffect(() => {
+        if (filtroDoItem) return;
         void marcarMencoesVistas(ncId).then(() =>
             cache.invalidateQueries({ predicate: (q) => String(q.queryKey[0]).startsWith("/api/pendencias") }),
         );
-    }, [ncId, cache]);
+    }, [ncId, cache, filtroDoItem]);
 
     const linhas = feed.data?.pages.flatMap((p) => (p.status === 200 ? p.data.itensDaPagina : [])) ?? [];
 
