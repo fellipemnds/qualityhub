@@ -36,7 +36,9 @@ Marque ✓ ou ✗ em cada linha. Um ✗ vira um relato (§4) antes de seguir.
       justificativa → Publicar → **Concluir classificação…** (sem aprovação,
       Q22): **Fechada**. A etapa da NC muda.
 - [ ] Quem é responsável pela NC tenta **Definir aprovador** com o próprio
-      nome: a recusa diz para sair dos responsáveis antes (Q22).
+      nome: a recusa diz para sair dos responsáveis antes (Q22). Quem **criou**
+      a NC, mesmo fora dos responsáveis: a recusa diz que quem criou não aprova
+      (RN-27).
 
 ### J3 — Contenção, com uma reprovação (EDITOR + APROVADOR)
 

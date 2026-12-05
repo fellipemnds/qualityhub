@@ -9,6 +9,23 @@ documento de arquitetura.
 
 ## Decisões já aplicadas
 
+### RN-27: quem criou nunca aprova (2026-12-05)
+
+Decisão de Matthew: a autoaprovação sai de vez. A Q22 tinha deixado um
+caso (quem criou aprova se saiu dos responsáveis, com a aprovação marcada
+como do autor, RN-28); agora, quem criou o item **nunca** o aprova. Três
+travas: o `definirAprovador` recusa o criador (409); o
+`herdarAprovadorDaNC` não traz o aprovador da NC para o filho que ele
+criou; e o `decidir` recusa o criador (409), para o item que já o tinha
+como aprovador antes da regra. A coluna `Aprovacao.autoAprovacao` fica
+(sem migration), sempre falsa daqui em diante; a RN-28 saiu.
+
+Consequência aceita: a ação corretiva do `PARCIALMENTE_EFICAZ` tem como
+autor quem concluiu a verificação (B3), que costuma ser o aprovador da
+NC; ela passa a nascer **sem aprovador**, e o gerente define outro. O
+"Assumir" da Triagem continua aparecendo para quem criou a NC e recebe a
+recusa com a mensagem (a pendência não traz quem criou).
+
 ### C-4 — o feed (4.2, 2026-12-04)
 
 O plano está em `docs/specs/c4-plano-4.2.md` (do `planejador`, aprovado

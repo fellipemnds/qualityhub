@@ -59,14 +59,14 @@ registra coisas que não são registros, como login e criação de usuário).
 
 ### 2.1 Núcleo (genérico, serve qualquer módulo futuro)
 
-| Tabela                        | Para quê                                                                      | O que o banco garante                                                                                                                                                    |
-| ----------------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `Registro`                    | Supertipo: `tipo`, `estado`, `codigo`, `portaoAtual`, autor e datas           | `codigo` único; estado padrão `RASCUNHO`                                                                                                                                 |
-| `Atribuicao`                  | Colaboradores e aprovador de cada item                                        | **Um aprovador por item** (índice único parcial `atribuicao_um_aprovador`); a mesma pessoa não é atribuída duas vezes na mesma função                                    |
-| `Aprovacao`                   | Cada decisão: portão, aprovado/reprovado, motivo, quem, se foi auto-aprovação | — (append-only por convenção do código)                                                                                                                                  |
-| `Reabertura` / `Cancelamento` | Evento + motivo + autor + data                                                | —                                                                                                                                                                        |
-| `ContadorSequencia`           | Último número por prefixo e ano                                               | Chave `(prefixo, ano)`; criado ou incrementado num comando só (`INSERT ... ON CONFLICT ... RETURNING`), para não repetir nem pular número sob concorrência (ADR-17, B15) |
-| `Auditoria`                   | Histórico de toda escrita: entidade, ação, antes/depois, quem, quando         | Índice por `(entidade, entidadeId, registradoEm)` — é o que o feed vai ler                                                                                               |
+| Tabela                        | Para quê                                                                                                                                              | O que o banco garante                                                                                                                                                    |
+| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `Registro`                    | Supertipo: `tipo`, `estado`, `codigo`, `portaoAtual`, autor e datas                                                                                   | `codigo` único; estado padrão `RASCUNHO`                                                                                                                                 |
+| `Atribuicao`                  | Colaboradores e aprovador de cada item                                                                                                                | **Um aprovador por item** (índice único parcial `atribuicao_um_aprovador`); a mesma pessoa não é atribuída duas vezes na mesma função                                    |
+| `Aprovacao`                   | Cada decisão: portão, aprovado/reprovado, motivo, quem, se foi auto-aprovação (sempre falso desde a RN-27 de 2026-12-05; a coluna fica pelas antigas) | — (append-only por convenção do código)                                                                                                                                  |
+| `Reabertura` / `Cancelamento` | Evento + motivo + autor + data                                                                                                                        | —                                                                                                                                                                        |
+| `ContadorSequencia`           | Último número por prefixo e ano                                                                                                                       | Chave `(prefixo, ano)`; criado ou incrementado num comando só (`INSERT ... ON CONFLICT ... RETURNING`), para não repetir nem pular número sob concorrência (ADR-17, B15) |
+| `Auditoria`                   | Histórico de toda escrita: entidade, ação, antes/depois, quem, quando                                                                                 | Índice por `(entidade, entidadeId, registradoEm)` — é o que o feed vai ler                                                                                               |
 
 ### 2.2 NC e filhos
 
@@ -179,8 +179,7 @@ valida o JSON por uma lista fechada de nós (`conteudo.schema.ts`), que
 **só cresce**: tirar um nó faria um comentário antigo derrubar o feed.
 
 **Eventos do feed não têm tabela nova:** vêm da `Auditoria` (e de
-`Aprovacao`, para o "Aprovado pelo próprio autor", RN-28, que ficou fora
-da C-4), mesclados com os comentários **pelo `id`**: os dois são UUIDv7,
+`Aprovacao`, para as decisões; o "Aprovado pelo próprio autor" da RN-28 saiu em 2026-12-05 com a RN-27), mesclados com os comentários **pelo `id`**: os dois são UUIDv7,
 então o `id` é a ordem do tempo e serve de cursor único para as duas
 fontes. A exclusão de comentário é um evento (`EXCLUIR_COMENTARIO`, na
 trilha da NC, com o comentário inteiro no `antes`).
@@ -792,3 +791,4 @@ Com Matthew, em 2026-09-24.
 | 2026-12-04 | v1.76 — C-4, 4.2: M4 com o `conteudo` em JSON no lugar do `texto` com tokens, o `MencaoAnexo` e o `RESTRICT` da resposta; §6.5 com o feed, o `POST` e o `PATCH`/`DELETE` dos comentários feitos                                  |
 | 2026-12-05 | v1.77 — B40 registrado (o caractere nulo num texto dava 500; o conserto na C-4)                                                                                                                                                  |
 | 2026-12-05 | v1.78 — B40 corrigido (C-4): o `preValidation` da API recusa o nulo com 400                                                                                                                                                      |
+| 2026-12-05 | v1.79 — RN-27: quem criou nunca aprova; o `autoAprovacao` fica sempre falso, e a RN-28 saiu do feed                                                                                                                              |

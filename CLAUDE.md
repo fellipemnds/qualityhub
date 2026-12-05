@@ -269,6 +269,10 @@ Matthew usa a extensão do Biome no VS Code (Prettier desinstalado).
   `herdarAprovadorDaNC` não herda quem já é colaborador do filho (chamar
   depois de gravar os colaboradores). Sem exceção. No banco, o índice
   único `atribuicao_uma_funcao_por_pessoa` (`registroId`, `usuarioId`).
+  E **quem criou o item nunca o aprova** (RN-27, 2026-12-05), nem saindo
+  dos responsáveis: o `definirAprovador` recusa (409), a herança não o
+  traz (a ação do `PARCIALMENTE_EFICAZ`, criada por quem concluiu a
+  verificação, nasce sem aprovador) e o `decidir` recusa o caso antigo.
 - **`Classificacao`**: só `APROVADOR`/`GERENTE` cria/edita/publica/
   conclui/exclui (RN-20) — usa a ação `CLASSIFICAR`, não as genéricas.
   **Sem portão (Q22)**: conclui direto (`POST /classificacoes/:id/concluir`,

@@ -291,10 +291,10 @@ Legenda: ✅ pronto · 🔧 pronto, com ajuste decidido · ⬜ a construir
 
 ### Aprovação
 
-| ID    | Regra                                                                                                                                                                                                                  |
-| ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| RN-27 | **(alterada, Q22)** Quem trabalha no item não o aprova: colaborador e aprovador são excludentes (RN-18). Quem criou só aprova se tiver saído dos responsáveis, e a aprovação fica **registrada** como do próprio autor |
-| RN-28 | O feed exibe "Aprovado pelo próprio autor"                                                                                                                                                                             |
+| ID    | Regra                                                                                                                                                                                                                                                                                                     |
+| ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| RN-27 | **(alterada, Q22 e 2026-12-05)** Quem trabalha no item não o aprova: colaborador e aprovador são excludentes (RN-18). **Quem criou o item nunca o aprova**, nem saindo dos responsáveis (Matthew, 2026-12-05): o `definirAprovador` recusa, a herança da NC não o traz e o `decidir` recusa o caso antigo |
+| RN-28 | ~~O feed exibe "Aprovado pelo próprio autor"~~ **Saiu em 2026-12-05** com a RN-27: não há mais aprovação do próprio autor                                                                                                                                                                                 |
 
 ### Feed
 
@@ -435,3 +435,4 @@ Limite de tamanho e armazenamento dos anexos foram resolvidos no TRD (§8).
 | 2026-10-26 | v1.12 — RN-52 (o apelido, aprovado pelo ADMIN) e RN-53 (a foto, sem aprovação, removível pelo ADMIN), Q27 (decisão (l) da B2)                                     |
 | 2026-10-29 | v1.13 — Q28 em aberto: exportar um item como PDF (ideia de Matthew na revisão da B3)                                                                              |
 | 2026-12-04 | v1.14 — Q22 feita: RN-18, RN-20, RN-27, RN-46 e RN-48 alteradas; RN-29 saiu (a regra virou lei, sem configuração). Sem segundo aprovador por ora (Matthew)        |
+| 2026-12-05 | v1.15 — RN-27: quem criou o item nunca o aprova (Matthew); a RN-28 saiu                                                                                           |
