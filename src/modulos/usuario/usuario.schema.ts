@@ -26,8 +26,9 @@ export const pessoaFiltrosListagemSchema = z
     .object({
         busca: z.string().trim().max(TEXTO_CURTO).optional(),
         papel: z.enum(Papel).optional(),
-        // Só quem vê as NCs: as pessoas que o @ do comentário pode mencionar (spec C-4, D-6)
-        veNC: z.stringbool().optional(),
+        // Só quem o @ do comentário pode mencionar: quem comenta (spec C-4, D-6). O visualizador fica de fora: ele não
+        // tem a tela de Pendências, e a menção nunca chegaria (Matthew, 2026-12-05)
+        mencionavel: z.stringbool().optional(),
     })
     .extend(paginacaoCursorSchema.shape);
 

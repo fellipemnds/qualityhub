@@ -158,7 +158,7 @@ export function EditorDeComentario({
                 "mencaoPessoa",
                 "@",
                 sugestao("@", async (busca) => {
-                    const r = await listarPessoas({ busca: busca || undefined, veNC: "true", limit: NO_MENU });
+                    const r = await listarPessoas({ busca: busca || undefined, mencionavel: "true", limit: NO_MENU });
                     return r.status === 200 ? sugestoesDePessoas(r.data.itensDaPagina) : [];
                 }),
             ),

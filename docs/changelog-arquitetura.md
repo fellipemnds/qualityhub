@@ -20,11 +20,18 @@ O formato das rotas, decidido na sessão sem Matthew (para ele conferir):
 o `#` junta duas buscas, `GET /registros/busca?q=` (os itens com código,
 de qualquer NC, D-6) e `GET /nc/:id/anexos?busca=` (os anexos da NC e dos
 filhos, D-7), em vez de uma rota só que misturasse os dois; o `@` reusa o
-`GET /pessoas` com `?veNC=true`. A pendência Mencionado é uma por NC (não
+`GET /pessoas` com `?veNC=true` (depois `?mencionavel=true`, abaixo). A pendência Mencionado é uma por NC (não
 uma por comentário), e abrir a Atividade marca as menções da NC como
 vistas. Um teto de 50 menções por comentário evita um comentário que
 gera centenas de linhas. A conferência das menções trava os anexos
 citados (`FOR KEY SHARE`, a regra A7) antes de ler.
+
+**O `@` sem o visualizador (Matthew, 2026-12-05):** o visualizador não tem a
+tela de Pendências, então a menção a ele nunca chegaria. Mencionável passou
+a ser quem comenta (`COMENTAR`: editor, aprovador, gerente): o `@` usa o
+`GET /pessoas?mencionavel=true` (o `?veNC=true` saiu), e a menção a outro
+responde 409 com o nome. Quem foi mencionado e depois ficou só visualizador
+ainda marca as menções dele como vistas.
 
 ### A ação seguinte do `PARCIALMENTE_EFICAZ` (2026-12-05)
 

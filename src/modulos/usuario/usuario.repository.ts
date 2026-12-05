@@ -40,7 +40,7 @@ export const usuarioRepository = {
     // Só os ativos: quem saiu não aparece para ninguém escolher
     async listarPessoas(
         tx: ClientePrisma,
-        filtros: { busca?: string; papel?: Papel; veNC?: boolean; cursor?: string; limit: number },
+        filtros: { busca?: string; papel?: Papel; mencionavel?: boolean; cursor?: string; limit: number },
     ) {
         return tx.usuario.findMany({
             where: {
@@ -49,7 +49,9 @@ export const usuarioRepository = {
                 AND: [
                     { papeisRecebidos: filtros.papel === undefined ? undefined : { some: { papel: filtros.papel } } },
                     {
-                        papeisRecebidos: filtros.veNC ? { some: { papel: { in: catalogo.VISUALIZAR } } } : undefined,
+                        papeisRecebidos: filtros.mencionavel
+                            ? { some: { papel: { in: catalogo.COMENTAR } } }
+                            : undefined,
                     },
                 ],
                 id: { gt: filtros.cursor },
