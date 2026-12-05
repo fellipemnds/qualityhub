@@ -220,7 +220,13 @@ export const cicloVidaService = {
             throw new TransicaoInvalidaError("Estado de portao inconsistente.");
         }
 
-        const autoAprovacao = ator.id === registro.criadoPorId;
+        // Quem criou nunca aprova (RN-27, 2026-12-05). O definirAprovador já recusa; aqui, para o item que já tinha o
+        // criador como aprovador antes da regra
+        if (ator.id === registro.criadoPorId) {
+            throw new TransicaoInvalidaError(
+                "Quem criou o item não pode aprová-lo: peça ao gerente para trocar o aprovador.",
+            );
+        }
 
         const aprovacao = await aprovacaoRepository.criar(tx, {
             registroId,
@@ -228,7 +234,8 @@ export const cicloVidaService = {
             decisao: dados.decisao,
             motivo: dados.motivo,
             aprovadorId: ator.id,
-            autoAprovacao,
+            // Sempre falso desde a RN-27 de 2026-12-05; a coluna fica para as aprovações antigas
+            autoAprovacao: false,
         });
 
         const estado = estadoAposDecisao(aprovacao.decisao, opcoes);

@@ -293,7 +293,9 @@ describe("POST /verificacoes/:id/concluir com PARCIALMENTE_EFICAZ", () => {
         expect(await colaboradoresDe(nova.id)).toEqual([editor.usuario.id]);
     });
 
-    it("a ação nova nasce com o aprovador da NC (B13, RN-46)", async () => {
+    // RN-27 (2026-12-05): o autor da ação nova é quem concluiu a verificação (B3), aqui o aprovador da NC; quem cria
+    // nunca aprova, então ele não é herdado, e a ação nasce sem aprovador (o gerente define outro)
+    it("a ação nova não herda o aprovador da NC quando foi ele quem a criou (RN-27)", async () => {
         // Prepara
         const cenario = await ncProntaParaFechar();
         const { editor, aprovador, nc } = cenario;
@@ -307,7 +309,8 @@ describe("POST /verificacoes/:id/concluir com PARCIALMENTE_EFICAZ", () => {
             await chamar(editor, "GET", `/api/acoes-corretivas?naoConformidadeId=${nc.id}&estado=RASCUNHO`, 200)
         ).itensDaPagina;
         const aprovadores = await prisma.atribuicao.findMany({ where: { registroId: nova.id, funcao: "APROVADOR" } });
-        expect(aprovadores.map((atribuicao) => atribuicao.usuarioId)).toEqual([aprovador.usuario.id]);
+        expect(nova.criadoPorId).toBe(aprovador.usuario.id);
+        expect(aprovadores).toEqual([]);
     });
 
     // Quem dispara a ação automática é o QA que concluiu a verificação, não quem criou a ação anterior (B3)

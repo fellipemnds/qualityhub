@@ -372,36 +372,37 @@ describe("POST /contencoes/:id/decidir", () => {
         ]);
     });
 
-    // Q22: quem criou só aprova saindo dos responsáveis; a aprovação continua marcada como do autor (RN-28)
-    it("quem criou, fora dos responsáveis, aprova, e a aprovação fica marcada como do autor (Q22)", async () => {
-        // Prepara (o qa cria a contenção: é responsável; inclui o editor e sai antes de ser o aprovador)
-        const { editor, gerente, qa, nc } = await ncPublicada();
+    // RN-27 (2026-12-05): quem criou nunca aprova. O definirAprovador já recusa; o decidir recusa também, para o item
+    // que já tinha o criador como aprovador antes da regra (gravado aqui direto no banco)
+    it("quem criou não decide, mesmo designado aprovador antes da regra (RN-27)", async () => {
+        // Prepara (o qa cria a contenção, inclui o editor e sai dos responsáveis; o aprovador entra por fora da API)
+        const { editor, qa, nc } = await ncPublicada();
         const contencao = await chamar(qa, "POST", `/api/nc/${nc.id}/contencoes`, 201, {
             descricao: "Retrabalho realizado na peça com defeito.",
             executadaEm: diaDaquiA(-1),
             disposicao: "CORRIGIDO",
         });
         await chamar(qa, "POST", `/api/contencoes/${contencao.id}/publicar`, 200);
-        await chamar(gerente, "PUT", `/api/registros/${contencao.id}/aprovador`, 409, { usuarioId: qa.usuario.id });
         await chamar(qa, "POST", `/api/registros/${contencao.id}/colaboradores`, 200, {
             colaboradores: [editor.usuario.id],
         });
         await chamar(qa, "DELETE", `/api/registros/${contencao.id}/colaboradores`, 200, {
             colaboradores: [qa.usuario.id],
         });
-        await chamar(gerente, "PUT", `/api/registros/${contencao.id}/aprovador`, 200, { usuarioId: qa.usuario.id });
+        await prisma.atribuicao.deleteMany({ where: { registroId: contencao.id, funcao: "APROVADOR" } });
+        await prisma.atribuicao.create({
+            data: {
+                registroId: contencao.id,
+                usuarioId: qa.usuario.id,
+                atribuidoPorId: qa.usuario.id,
+                funcao: "APROVADOR",
+            },
+        });
         await chamar(editor, "POST", `/api/contencoes/${contencao.id}/submeter`, 200);
 
-        // Chama
-        const resposta = await chamar(qa, "POST", `/api/contencoes/${contencao.id}/decidir`, 200, {
-            decisao: "APROVADO",
-        });
-
-        // Confere
-        expect(resposta).toMatchObject({ estado: "FECHADO" });
-        expect(await prisma.aprovacao.findMany({ where: { registroId: contencao.id } })).toMatchObject([
-            { decisao: "APROVADO", autoAprovacao: true, aprovadorId: qa.usuario.id },
-        ]);
+        // Chama e confere
+        await chamar(qa, "POST", `/api/contencoes/${contencao.id}/decidir`, 409, { decisao: "APROVADO" });
+        expect(await prisma.aprovacao.count({ where: { registroId: contencao.id } })).toBe(0);
     });
 });
 

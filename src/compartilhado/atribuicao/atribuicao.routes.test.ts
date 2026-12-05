@@ -758,8 +758,8 @@ describe("GET /registros/:id/atribuicoes", () => {
     });
 });
 
-// Q22: quem é responsável pelo item não o aprova, e quem o aprova não é responsável por ele. Sem exceção: quem criou só
-// aprova saindo dos responsáveis
+// Q22: quem é responsável pelo item não o aprova, e quem o aprova não é responsável por ele. Sem exceção. E quem criou
+// nunca aprova, nem saindo dos responsáveis (RN-27, Matthew, 2026-12-05)
 describe("Responsável e aprovador excludentes (Q22)", () => {
     // A segunda trava, no banco: um caminho de código novo que esqueça a regra recebe o erro do índice, não grava
     it("o banco recusa a mesma pessoa nas duas funções do mesmo item (índice único)", async () => {
@@ -806,7 +806,7 @@ describe("Responsável e aprovador excludentes (Q22)", () => {
         await chamar(editor, "PUT", `/api/registros/${nc.id}/aprovador`, 409, { usuarioId: qa.usuario.id });
     });
 
-    it("quem criou se define aprovador só depois de sair dos responsáveis (o Assumir)", async () => {
+    it("quem criou não se define aprovador nem depois de sair dos responsáveis (RN-27)", async () => {
         // Prepara (o qa cria: é o único responsável)
         const editor = await loginComo("editor");
         const qa = await loginComo("qa");
@@ -816,10 +816,13 @@ describe("Responsável e aprovador excludentes (Q22)", () => {
         await chamar(qa, "PUT", `/api/registros/${nc.id}/aprovador`, 409, { usuarioId: qa.usuario.id });
         await chamar(qa, "POST", `/api/registros/${nc.id}/colaboradores`, 200, { colaboradores: [editor.usuario.id] });
         await chamar(qa, "DELETE", `/api/registros/${nc.id}/colaboradores`, 200, { colaboradores: [qa.usuario.id] });
-        await chamar(qa, "PUT", `/api/registros/${nc.id}/aprovador`, 200, { usuarioId: qa.usuario.id });
+        const resposta = await chamar(qa, "PUT", `/api/registros/${nc.id}/aprovador`, 409, {
+            usuarioId: qa.usuario.id,
+        });
 
         // Confere
-        expect(await aprovadoresDe(nc.id)).toEqual([qa.usuario.id]);
+        expect(resposta.mensagem).toContain("criou este item");
+        expect(await aprovadoresDe(nc.id)).toEqual([]);
         expect(await colaboradoresDe(nc.id)).toEqual([editor.usuario.id]);
     });
 
