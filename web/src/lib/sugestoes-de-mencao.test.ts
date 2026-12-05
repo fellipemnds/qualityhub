@@ -23,7 +23,7 @@ describe("sugestoesDeItensEAnexos", () => {
         enviadoPor: { id: ID, nome: "Ana" },
     };
 
-    it("os itens com código primeiro, depois os anexos; sem texto, o tipo do item", () => {
+    it("os itens com código primeiro, com o tipo (o ícone do menu), depois os anexos; sem texto, o tipo do item", () => {
         const lista = sugestoesDeItensEAnexos(
             [
                 { id: "a", tipo: "ACAO_CORRETIVA", codigo: "AC-2026-0001", texto: " Trocar a peça " },
@@ -32,8 +32,8 @@ describe("sugestoesDeItensEAnexos", () => {
             [anexo],
         );
         expect(lista).toEqual([
-            { no: "mencaoItem", id: "a", rotulo: "AC-2026-0001", detalhe: "Trocar a peça" },
-            { no: "mencaoItem", id: "b", rotulo: "CT-2026-0002", detalhe: expect.any(String) },
+            { no: "mencaoItem", id: "a", rotulo: "AC-2026-0001", detalhe: "Trocar a peça", tipo: "ACAO_CORRETIVA" },
+            { no: "mencaoItem", id: "b", rotulo: "CT-2026-0002", detalhe: expect.any(String), tipo: "CONTENCAO" },
             { no: "mencaoAnexo", id: ID, rotulo: "foto.png", detalhe: "Anexo" },
         ]);
         expect(lista[1]?.detalhe).not.toBe("");
