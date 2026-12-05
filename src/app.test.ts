@@ -71,6 +71,21 @@ describe("Corpo da requisição (B20, B21)", () => {
         expect(resposta.json()).toEqual({ mensagem: "Corpo da requisição grande demais." });
     });
 
+    it("o caractere nulo, no corpo ou na busca, responde 400, não 500: o Postgres não o grava (B40)", async () => {
+        // Prepara
+        const { editor, nc } = await ncPublicada();
+
+        // Chama e confere: num campo de texto, numa lista aninhada e no texto da busca
+        await chamar(editor, "PATCH", `/api/nc/${nc.id}`, 400, {
+            descricao: "Vazamento na linha 2 com \u0000 no meio.",
+        });
+        await chamar(editor, "GET", `/api/nc?busca=${encodeURIComponent("a\u0000b")}`, 400);
+        // O texto que só fala do caractere (a barra, o u e os zeros) não é o caractere: passa
+        await chamar(editor, "PATCH", `/api/nc/${nc.id}`, 200, {
+            descricao: "O log mostrava \\u0000 no lugar do nome.",
+        });
+    });
+
     it("JSON malformado responde 400, não 500 (B21)", async () => {
         // Chama
         const resposta = await app.inject({

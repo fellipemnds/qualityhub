@@ -14,8 +14,9 @@ import {
 import { ZodError, z } from "zod";
 import { exigirAmbienteDeProducao } from "./compartilhado/ambiente/exigir-ambiente.js";
 import { atribuicaoRoutes } from "./compartilhado/atribuicao/atribuicao.routes.js";
-import { AppError, MuitasTentativasError } from "./compartilhado/errors/errors.js";
+import { AppError, MuitasTentativasError, ValidacaoError } from "./compartilhado/errors/errors.js";
 import { prisma } from "./compartilhado/prisma/cliente.js";
+import { temCaractereNulo } from "./compartilhado/validacao/caractere-nulo.js";
 import { interfaceDaDocumentacao } from "./interface-documentacao.js";
 import { exigirMesmaOrigemNaEscrita } from "./middlewares/fetch-metadata.js";
 import { anexoRoutes } from "./modulos/anexo/anexo.routes.js";
@@ -86,6 +87,12 @@ app.register(interfaceDaDocumentacao, { ligada: process.env.NODE_ENV === "develo
 // Toda rota da API sob /api (TRD §7.1): o Caddy entrega o frontend em "/" e repassa "/api" ao backend
 app.register(
     async (api) => {
+        // Antes da validação de toda rota: o caractere nulo não cabe no banco (B40)
+        api.addHook("preValidation", async (request) => {
+            if (temCaractereNulo(request.body) || temCaractereNulo(request.query)) {
+                throw new ValidacaoError("O texto tem um caractere inválido.");
+            }
+        });
         // Para saber se o servidor e o banco estão de pé, sem login (D1: o Docker e o Caddy perguntam aqui).
         // Sem o banco, 503: o app sozinho não serve para nada. O motivo vai para o log, nunca para a resposta
         api.withTypeProvider<ZodTypeProvider>().get(
