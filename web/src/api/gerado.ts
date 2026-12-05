@@ -267,6 +267,11 @@ export type ListarUsuariosParams = {
   /** @maxLength 200 */
   busca?: string;
   situacao?: ListarUsuariosSituacao;
+  /**
+   * @maximum 9007199254740991
+   * @exclusiveMinimum 0
+   */
+  setorId?: number;
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   cursor?: string;
   /**
@@ -461,6 +466,58 @@ export type EditarUsuario4xx = {
   error?: unknown;
 };
 
+export type ListarEmAndamentoDoUsuarioParams = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  cursor?: string;
+  /**
+   * @maximum 100
+   * @exclusiveMinimum 0
+   */
+  limit?: number;
+};
+
+export type ListarEmAndamentoDoUsuario200ItensDaPaginaItemTipo = typeof ListarEmAndamentoDoUsuario200ItensDaPaginaItemTipo[keyof typeof ListarEmAndamentoDoUsuario200ItensDaPaginaItemTipo];
+
+
+export const ListarEmAndamentoDoUsuario200ItensDaPaginaItemTipo = {
+  NAO_CONFORMIDADE: 'NAO_CONFORMIDADE',
+  CLASSIFICACAO: 'CLASSIFICACAO',
+  CONTENCAO: 'CONTENCAO',
+  INVESTIGACAO: 'INVESTIGACAO',
+  ACAO_CORRETIVA: 'ACAO_CORRETIVA',
+  VERIFICACAO: 'VERIFICACAO',
+} as const;
+
+export type ListarEmAndamentoDoUsuario200ItensDaPaginaItemEstado = typeof ListarEmAndamentoDoUsuario200ItensDaPaginaItemEstado[keyof typeof ListarEmAndamentoDoUsuario200ItensDaPaginaItemEstado];
+
+
+export const ListarEmAndamentoDoUsuario200ItensDaPaginaItemEstado = {
+  RASCUNHO: 'RASCUNHO',
+  ABERTO: 'ABERTO',
+  EM_APROVACAO: 'EM_APROVACAO',
+  FECHADO: 'FECHADO',
+  CANCELADO: 'CANCELADO',
+} as const;
+
+export type ListarEmAndamentoDoUsuario200ItensDaPaginaItem = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  /** @nullable */
+  codigo: string | null;
+  tipo: ListarEmAndamentoDoUsuario200ItensDaPaginaItemTipo;
+  estado: ListarEmAndamentoDoUsuario200ItensDaPaginaItemEstado;
+};
+
+export type ListarEmAndamentoDoUsuario200 = {
+  itensDaPagina: ListarEmAndamentoDoUsuario200ItensDaPaginaItem[];
+  proximoCursor: string | null;
+};
+
+export type ListarEmAndamentoDoUsuario4xx = {
+  mensagem: string;
+  error?: unknown;
+};
+
 export type GerarConviteUsuario200 = {
   tokenConvite: string;
   expiraEm: string;
@@ -651,6 +708,17 @@ export type ListarSetores200Item = {
   id: number;
   nome: string;
   desativadoEm: string | null;
+  criadoEm: string;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  pessoasAtivas: number;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  pessoasInativas: number;
 };
 
 export type ListarSetores4xx = {
@@ -7666,6 +7734,141 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       > => {
       return useMutation(getEditarUsuarioMutationOptions(options), queryClient);
     }
+
+export type listarEmAndamentoDoUsuarioResponse200 = {
+  data: ListarEmAndamentoDoUsuario200
+  status: 200
+}
+
+export type listarEmAndamentoDoUsuarioResponse4xx = {
+  data: ListarEmAndamentoDoUsuario4xx
+  status: HTTPStatusCode4xx
+}
+
+export type listarEmAndamentoDoUsuarioResponseSuccess = (listarEmAndamentoDoUsuarioResponse200) & {
+  headers: Headers;
+};
+export type listarEmAndamentoDoUsuarioResponseError = (listarEmAndamentoDoUsuarioResponse4xx) & {
+  headers: Headers;
+};
+
+export type listarEmAndamentoDoUsuarioResponse = (listarEmAndamentoDoUsuarioResponseSuccess | listarEmAndamentoDoUsuarioResponseError)
+
+export const getListarEmAndamentoDoUsuarioUrl = (id: string,
+    params?: ListarEmAndamentoDoUsuarioParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/usuarios/${id}/em-andamento?${stringifiedParams}` : `/api/usuarios/${id}/em-andamento`
+}
+
+export const listarEmAndamentoDoUsuario = async (id: string,
+    params?: ListarEmAndamentoDoUsuarioParams, options?: RequestInit): Promise<listarEmAndamentoDoUsuarioResponse> => {
+
+  const res = await fetch(getListarEmAndamentoDoUsuarioUrl(id,params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: listarEmAndamentoDoUsuarioResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as listarEmAndamentoDoUsuarioResponse
+}
+
+
+
+
+
+export const getListarEmAndamentoDoUsuarioQueryKey = (id: string,
+    params?: ListarEmAndamentoDoUsuarioParams,) => {
+    return [
+    `/api/usuarios/${id}/em-andamento`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getListarEmAndamentoDoUsuarioQueryOptions = <TData = Awaited<ReturnType<typeof listarEmAndamentoDoUsuario>>, TError = ListarEmAndamentoDoUsuario4xx>(id: string,
+    params?: ListarEmAndamentoDoUsuarioParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listarEmAndamentoDoUsuario>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListarEmAndamentoDoUsuarioQueryKey(id,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listarEmAndamentoDoUsuario>>> = ({ signal }) => listarEmAndamentoDoUsuario(id,params, { signal, ...fetchOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listarEmAndamentoDoUsuario>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListarEmAndamentoDoUsuarioQueryResult = NonNullable<Awaited<ReturnType<typeof listarEmAndamentoDoUsuario>>>
+export type ListarEmAndamentoDoUsuarioQueryError = ListarEmAndamentoDoUsuario4xx
+
+
+export function useListarEmAndamentoDoUsuario<TData = Awaited<ReturnType<typeof listarEmAndamentoDoUsuario>>, TError = ListarEmAndamentoDoUsuario4xx>(
+ id: string,
+    params: undefined |  ListarEmAndamentoDoUsuarioParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listarEmAndamentoDoUsuario>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listarEmAndamentoDoUsuario>>,
+          TError,
+          Awaited<ReturnType<typeof listarEmAndamentoDoUsuario>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListarEmAndamentoDoUsuario<TData = Awaited<ReturnType<typeof listarEmAndamentoDoUsuario>>, TError = ListarEmAndamentoDoUsuario4xx>(
+ id: string,
+    params?: ListarEmAndamentoDoUsuarioParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listarEmAndamentoDoUsuario>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listarEmAndamentoDoUsuario>>,
+          TError,
+          Awaited<ReturnType<typeof listarEmAndamentoDoUsuario>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListarEmAndamentoDoUsuario<TData = Awaited<ReturnType<typeof listarEmAndamentoDoUsuario>>, TError = ListarEmAndamentoDoUsuario4xx>(
+ id: string,
+    params?: ListarEmAndamentoDoUsuarioParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listarEmAndamentoDoUsuario>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListarEmAndamentoDoUsuario<TData = Awaited<ReturnType<typeof listarEmAndamentoDoUsuario>>, TError = ListarEmAndamentoDoUsuario4xx>(
+ id: string,
+    params?: ListarEmAndamentoDoUsuarioParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listarEmAndamentoDoUsuario>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListarEmAndamentoDoUsuarioQueryOptions(id,params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export type gerarConviteUsuarioResponse200 = {
   data: GerarConviteUsuario200

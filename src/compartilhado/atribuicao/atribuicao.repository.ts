@@ -115,15 +115,23 @@ export const atribuicaoRepository = {
         });
     },
 
-    async listarItensAbertosDoAprovador(cliente: ClientePrisma, usuarioId: string) {
+    // Sem a página, todos (a trava da RN-43 precisa de todos); com ela, pela ordem do id (o "Em andamento com ela", 9.3)
+    async listarItensAbertosDoAprovador(
+        cliente: ClientePrisma,
+        usuarioId: string,
+        pagina?: { cursor?: string; limit: number },
+    ) {
         return cliente.atribuicao.findMany({
             where: {
                 usuarioId,
                 funcao: "APROVADOR",
+                registroId: { gt: pagina?.cursor },
                 registro: {
                     estado: { in: ["RASCUNHO", "ABERTO", "EM_APROVACAO"] },
                 },
             },
+            orderBy: { registroId: "asc" },
+            take: pagina && pagina.limit + 1,
             select: {
                 registro: {
                     select: { id: true, codigo: true, tipo: true, estado: true },

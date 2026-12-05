@@ -1,5 +1,7 @@
 import { z } from "zod";
+import { EstadoRegistro } from "../../compartilhado/entidades/estados.js";
 import { Papel } from "../../compartilhado/entidades/papeis.js";
+import { TipoRegistro } from "../../compartilhado/entidades/tipos-registro.js";
 import { paginacaoCursorSchema } from "../../compartilhado/registro/paginacao-cursor.js";
 import { EMAIL, TEXTO_CURTO } from "../../compartilhado/validacao/tetos.js";
 
@@ -70,6 +72,8 @@ export const usuarioFiltrosListagemSchema = z
     .object({
         busca: z.string().trim().max(TEXTO_CURTO).optional(),
         situacao: z.enum(["ATIVO", "INATIVO"]).optional(),
+        // As pessoas de um setor, no painel da T-12 (decisão (m))
+        setorId: z.coerce.number().int().positive().optional(),
     })
     .extend(paginacaoCursorSchema.shape);
 
@@ -90,3 +94,12 @@ export type PessoaFiltrosListagemInput = z.infer<typeof pessoaFiltrosListagemSch
 export type PapelInput = z.infer<typeof papelSchema>;
 export type EditarUsuarioInput = z.infer<typeof editarUsuarioSchema>;
 export type UsuarioFiltrosListagemInput = z.infer<typeof usuarioFiltrosListagemSchema>;
+
+// Um item do "Em andamento com ela" (T-09): o que a pessoa aprova e ainda está aberto, a mesma lista que a RN-43 mostra
+// ao recusar a saída dela
+export const itemEmAndamentoSchema = z.object({
+    id: z.uuid(),
+    codigo: z.string().nullable(),
+    tipo: z.enum(TipoRegistro),
+    estado: z.enum(EstadoRegistro),
+});

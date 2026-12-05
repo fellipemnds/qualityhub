@@ -24,7 +24,37 @@ describe("GET /setores", () => {
 
         // Confere: o desativado some das opções
         expect(resposta.map((s: { nome: string }) => s.nome)).toEqual(["Almoxarifado", "Produção", "Qualidade"]);
-        expect(resposta[0]).toEqual({ id: expect.any(Number), nome: "Almoxarifado", desativadoEm: null });
+        expect(resposta[0]).toEqual({
+            id: expect.any(Number),
+            nome: "Almoxarifado",
+            criadoEm: expect.any(String),
+            desativadoEm: null,
+            pessoasAtivas: 0,
+            pessoasInativas: 0,
+        });
+    });
+
+    it("conta as pessoas ativas e as inativas de cada setor (T-12, 9.3)", async () => {
+        // Prepara: os três perfis estão no setor das fábricas; um deles sai
+        const { admin, visualizador } = await criarSetores();
+        await chamar(admin, "POST", `/api/usuarios/${visualizador.usuario.id}/inativar`, 200);
+
+        // Chama
+        const resposta = await chamar(admin, "GET", "/api/setores?situacao=TODOS", 200);
+
+        // Confere
+        const contagens = Object.fromEntries(
+            resposta.map((s: { nome: string; pessoasAtivas: number; pessoasInativas: number }) => [
+                s.nome,
+                [s.pessoasAtivas, s.pessoasInativas],
+            ]),
+        );
+        expect(contagens).toEqual({
+            Almoxarifado: [0, 0],
+            Produção: [0, 0],
+            Qualidade: [2, 1],
+            "Setor Antigo": [0, 0],
+        });
     });
 
     it("o ADMIN também vê os desativados, se pedir", async () => {

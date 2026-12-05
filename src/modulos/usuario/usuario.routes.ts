@@ -1,7 +1,7 @@
 import type { FastifyInstance } from "fastify";
 import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import { erroSchema } from "../../compartilhado/errors/erro.schema.js";
-import { paginaSchema } from "../../compartilhado/registro/paginacao-cursor.js";
+import { paginacaoCursorSchema, paginaSchema } from "../../compartilhado/registro/paginacao-cursor.js";
 import { autenticar } from "../../middlewares/autenticar.js";
 import { usuarioController } from "./usuario.controller.js";
 import {
@@ -9,6 +9,7 @@ import {
     conviteRespostaSchema,
     criarUsuarioSchema,
     editarUsuarioSchema,
+    itemEmAndamentoSchema,
     papelDoUsuarioParamsSchema,
     papelSchema,
     pessoaFiltrosListagemSchema,
@@ -65,6 +66,20 @@ export async function usuarioRoutes(app: FastifyInstance) {
             response: { 200: usuarioRespostaSchema, "4xx": erroSchema },
         },
         handler: usuarioController.buscarPorId,
+    });
+
+    // O "Em andamento com ela" da T-09 (9.3)
+    app.withTypeProvider<ZodTypeProvider>().route({
+        method: "GET",
+        url: "/usuarios/:id/em-andamento",
+        onRequest: [autenticar],
+        schema: {
+            operationId: "listarEmAndamentoDoUsuario",
+            params: buscarUsuarioIdSchema,
+            querystring: paginacaoCursorSchema,
+            response: { 200: paginaSchema(itemEmAndamentoSchema), "4xx": erroSchema },
+        },
+        handler: usuarioController.emAndamento,
     });
 
     app.withTypeProvider<ZodTypeProvider>().route({
