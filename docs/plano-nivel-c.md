@@ -228,3 +228,4 @@ C-2 e C-3:
 | 2026-12-05 | v1.8 — a 4.4 feita: o editor Tiptap, com o JSON validado só pelos nós da D-2                     |
 | 2026-12-05 | v1.9 — a 4.5 e a 4.6 feitas: as menções, a pendência Mencionado e as respostas em fio            |
 | 2026-12-05 | v1.10 — a revisão da fase: B41, B42, a edição do comentário na tela e o Criar outra ação         |
+| 2026-12-05 | v1.11 — C-4 concluída (PR #25, `32fcd66`); a C-5 aberta na `entrega/2026-12-05-c5-relatorios`    |
