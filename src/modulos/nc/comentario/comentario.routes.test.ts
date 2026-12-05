@@ -3,9 +3,11 @@ import { prisma } from "../../../compartilhado/prisma/cliente.js";
 import {
     abrirDuasConexoes,
     chamar,
+    executarAcao,
     fecharNC,
     investigacaoAberta,
     ncAbertaSemAprovador,
+    ncProntaParaFechar,
     ncPublicada,
     pausarNoMeio,
     perfisDeFora,
@@ -406,6 +408,27 @@ describe("As menções no comentário (4.5)", () => {
         expect(comentario.mencoes.anexos).toEqual([{ id: doFilho.id, nome: "laudo.pdf" }]);
     });
 
+    it("o anexo da classificação, da ação corretiva e da verificação também é da NC (D-7, o daNC)", async () => {
+        // Prepara: uma NC com todos os filhos; um anexo em cada um dos três
+        const cenario = await ncProntaParaFechar();
+        const { verificacao } = await executarAcao(cenario);
+        const classificacao = await prisma.registro.findFirstOrThrow({ where: { tipo: "CLASSIFICACAO" } });
+        const autor = cenario.editor.usuario.id;
+        const anexos = [
+            await anexoEm(classificacao.id, autor),
+            await anexoEm(cenario.acao.id, autor),
+            await anexoEm(verificacao.id, autor),
+        ];
+
+        // Chama
+        const comentario = await chamar(cenario.editor, "POST", `/api/nc/${cenario.nc.id}/comentarios`, 201, {
+            conteudo: comMencoes("Ver ", ...anexos.map((a) => arquivo(a.id))),
+        });
+
+        // Confere
+        expect(comentario.mencoes.anexos).toHaveLength(3);
+    });
+
     it("editar recalcula: a menção mantida não volta a ser pendência, a nova é, a tirada sai (RN-35)", async () => {
         // Prepara: o comentário menciona o aprovador, que já viu
         const { editor, aprovador, gerente, nc } = await ncPublicada();
@@ -433,6 +456,50 @@ describe("As menções no comentário (4.5)", () => {
         await chamar(editor, "PATCH", url, 200, { conteudo: comMencoes("Oi ", pessoa(gerente.usuario.id)) });
         expect(await vista(aprovador.usuario.id)).toBeUndefined();
         expect(await prisma.mencaoUsuario.count()).toBe(1);
+    });
+
+    it("editar tirando o item e o anexo apaga as duas menções, e o comentário fica sem elas (RN-35)", async () => {
+        // Prepara
+        const { editor, nc } = await ncPublicada();
+        const anexo = await anexoEm(nc.id, editor.usuario.id);
+        const comentario = await chamar(editor, "POST", `/api/nc/${nc.id}/comentarios`, 201, {
+            conteudo: comMencoes("Veja ", item(nc.id), arquivo(anexo.id)),
+        });
+
+        // Chama
+        const editado = await chamar(editor, "PATCH", `/api/comentarios/${comentario.id}`, 200, {
+            conteudo: doc("Sem menção"),
+        });
+
+        // Confere
+        expect(editado.mencoes).toEqual({ pessoas: [], itens: [], anexos: [] });
+        expect(await prisma.mencaoRegistro.count()).toBe(0);
+        expect(await prisma.mencaoAnexo.count()).toBe(0);
+    });
+
+    it("B41: o anexo excluído e a pessoa inativada depois não travam a edição; só a menção nova é conferida", async () => {
+        // Prepara: o comentário menciona o aprovador e um anexo; depois o anexo sai e o aprovador é inativado
+        const { editor, aprovador, nc } = await ncPublicada();
+        const anexo = await anexoEm(nc.id, editor.usuario.id);
+        const conteudo = (texto: string) => comMencoes(texto, pessoa(aprovador.usuario.id), arquivo(anexo.id));
+        const comentario = await chamar(editor, "POST", `/api/nc/${nc.id}/comentarios`, 201, {
+            conteudo: conteudo("Laudo com o "),
+        });
+        await chamar(editor, "DELETE", `/api/anexos/${anexo.id}`, 204);
+        await prisma.usuario.update({ where: { id: aprovador.usuario.id }, data: { desativadoEm: new Date() } });
+
+        // Chama: o autor corrige um erro de digitação, sem mexer nas menções
+        const editado = await chamar(editor, "PATCH", `/api/comentarios/${comentario.id}`, 200, {
+            conteudo: conteudo("Laudo do "),
+        });
+
+        // Confere: a menção à pessoa fica (é o registro de que ela foi citada); o anexo continua "removido"; a mesma
+        // pessoa num comentário novo é recusada, como antes
+        expect(editado.mencoes.pessoas).toEqual([expect.objectContaining({ id: aprovador.usuario.id })]);
+        expect(editado.mencoes.anexos).toEqual([]);
+        await chamar(editor, "POST", `/api/nc/${nc.id}/comentarios`, 409, {
+            conteudo: comMencoes("Oi ", pessoa(aprovador.usuario.id)),
+        });
     });
 
     it("editar para uma menção inválida responde 409 e não muda o comentário (D-6)", async () => {

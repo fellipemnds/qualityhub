@@ -116,10 +116,21 @@ export const comentarioService = {
                 throw new SemPermissaoError("Só quem escreveu o comentário pode editá-lo.");
             }
 
+            // Só a menção que entrou agora é conferida (B41): a que já estava fica, mesmo que a pessoa tenha sido
+            // inativada ou o anexo excluído depois; corrigir um erro de digitação não obriga a apagar quem foi citado
             const mencoes = mencoesDoConteudo(conteudo);
-            await conferirMencoes(tx, comentario.naoConformidadeId, mencoes);
+            const antes = mencoesDoConteudo(comentario.conteudo);
+            const novas = (lista: string[], velhas: string[]) => lista.filter((x) => !velhas.includes(x));
+            await conferirMencoes(tx, comentario.naoConformidadeId, {
+                pessoas: novas(mencoes.pessoas, antes.pessoas),
+                itens: novas(mencoes.itens, antes.itens),
+                anexos: novas(mencoes.anexos, antes.anexos),
+            });
+            // O anexo excluído continua no texto ("anexo removido", D-7), mas sem a linha de menção: a chave
+            // estrangeira a recusaria. Travados, para não sair entre ler e gravar (A7)
+            const anexos = await comentarioRepository.travarAnexosQueExistem(tx, mencoes.anexos);
 
-            return comentarioRepository.atualizar(tx, id, ator.id, conteudo, mencoes);
+            return comentarioRepository.atualizar(tx, id, ator.id, conteudo, { ...mencoes, anexos });
         });
     },
 
