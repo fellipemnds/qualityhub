@@ -273,7 +273,8 @@ ganha a pendência "Parcialmente eficaz" e aceita uma segunda ação. Antes do
 deploy, contar (`SELECT count(*) FROM "Verificacao" WHERE resultado =
 'PARCIALMENTE_EFICAZ'`); se der mais que zero, Matthew decide entre ligar
 cada uma à ação que ela já criou (`UPDATE` no `verificacaoOrigemId`) ou
-deixar como está.
+deixar como está. No deploy de 07/12 não se aplica: o banco de produção
+vai ser zerado antes do uso real (Matthew, 2026-12-05).
 
 ### M5 — Limpeza
 

@@ -118,6 +118,15 @@ Skills: `spec-driven-development` (a regra do "O que mudou" com a analista), `da
 | 5.4 | Os números levam à lista filtrada (usa os filtros da C-3)                  | Clique e teclado                                                           | 3.3     | S       |
 | 5.5 | O PDF com o logo em vetor                                                  | Bloqueado até a empresa mandar o vetor (ou vetorizar, `docs/marca.md`)     | 5.3     | M       |
 
+**Decisões de Matthew (2026-12-05):**
+
+1. **O "O que mudou" (5.2)**, provisório até a analista opinar: (a) as NCs com prazo vencido viram sempre uma frase,
+   com o ⚠ vermelho; (b) o número de NCs abertas vira frase se mudou mais de 20% em relação ao período anterior, com
+   pelo menos 3 de diferença; (c) o setor ou a origem que mais cresceu. A regra entra no PRD antes do código.
+2. **O Recharts (5.3)** aprovado, carregado só na tela de relatórios (entra no changelog com o código).
+3. **De quem:** de Claude, toda a fase, o primeiro gráfico também.
+4. **O PDF (5.5)** fica por último, à espera do logo em vetor.
+
 ### Fase C-6: apelido e foto (M7)
 
 Skills: `planejador` (xhigh: migration), `security-and-hardening` (a imagem enviada), a biblioteca do recorte no
@@ -161,6 +170,11 @@ Skills: `documentation-and-adrs`, `ci-cd-and-automation`, `security-and-hardenin
 | 9.3 | "Em andamento com ela" na T-09 e as contagens de pessoas nos setores                           | Testes de API; as duas telas                               | —       | M       |
 | 9.4 | QH-3 (o código morto da auditoria), QH-7 (variáveis do CSS, Code Connect, foco), Redocly no CI | Cada um no seu item; o CI com o Redocly                    | —       | M       |
 | 9.5 | Homologação, PWA e "Andon" nos documentos                                                      | Decidir com Matthew o que ainda vale (o nome é provisório) | —       | S       |
+
+**A 9.5, decidida por Matthew (2026-12-05):** (1) a **homologação** vale, depois da primeira semana de uso: uma
+segunda cópia no mesmo servidor, com outro banco, para ensaiar cada deploy; (2) o **PWA** vale, na versão mínima (o
+ícone e a tela cheia, sem offline; o ícone provisório enquanto a marca não fecha); (3) **"Andon" sai dos documentos que
+valem**, trocado por QualityHub; o histórico fica como foi escrito.
 
 ### Fase C-10: a interface nas telas médias (pedido de Matthew, 2026-12-04)
 
@@ -228,3 +242,4 @@ C-2 e C-3:
 | 2026-12-05 | v1.8 — a 4.4 feita: o editor Tiptap, com o JSON validado só pelos nós da D-2                     |
 | 2026-12-05 | v1.9 — a 4.5 e a 4.6 feitas: as menções, a pendência Mencionado e as respostas em fio            |
 | 2026-12-05 | v1.10 — a revisão da fase: B41, B42, a edição do comentário na tela e o Criar outra ação         |
+| 2026-12-05 | v1.11 — C-4 concluída (PR #25, `32fcd66`); a C-5 aberta na `entrega/2026-12-05-c5-relatorios`    |
