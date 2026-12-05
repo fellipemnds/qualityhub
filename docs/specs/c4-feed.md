@@ -59,7 +59,7 @@ conversa e a evidência morarem no mesmo lugar: quem abre a NC entende o que aco
   `CANCELADO`, sim.
 - **(D-5, aprovada) Quem comenta:** `EDITOR`, `APROVADOR` e `GERENTE`; o `VISUALIZADOR` lê. O `ADMIN` sem outro papel
   não vê NC.
-- **(D-6, aprovada) Quem é mencionado:** com `@`, pessoa **ativa** que vê as NCs; outra → 409 com o nome e o motivo.
+- **(D-6, aprovada) Quem é mencionado:** com `@`, pessoa **ativa** que comenta nas NCs (o visualizador saiu em 2026-12-05, Matthew: ele não tem as Pendências); outra → 409 com o nome e o motivo.
   Com `#`, item **publicado** com código, de qualquer NC (a busca por código do esquema, `GET /registros/busca`,
   RN-11; feita na 4.5).
 - **(D-7, aprovada) Mencionar anexos com o mesmo `#`, não com um terceiro caractere.** O padrão das ferramentas
@@ -84,7 +84,7 @@ Todas atrás do `autenticar`; o `:id` da NC passa pela `buscarRegistroDoTipoOuFa
 | `DELETE /comentarios/:id`                     | o autor ou o `GERENTE` (RN-32) | 204, com uma linha na auditoria (quem excluiu, de quem era); com respostas → 409 (RN-33)                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | `POST /nc/:id/mencoes/vistas`                 | ação `VISUALIZAR`              | 204; marca como vistas as menções **à pessoa** nesta NC (o front chama ao abrir o feed)                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 
-**As buscas do editor (feitas na 4.5):** o `@` usa o `GET /pessoas?veNC=true` (só quem tem `VISUALIZAR`); o `#` junta
+**As buscas do editor (feitas na 4.5):** o `@` usa o `GET /pessoas?mencionavel=true` (só quem tem `COMENTAR`: o visualizador não tem as Pendências, Matthew, 2026-12-05); o `#` junta
 o `GET /registros/busca?q=` (os itens com código) e o `GET /nc/:id/anexos?busca=` (os anexos da NC e dos filhos). Uma
 menção a si mesmo já nasce vista; cada comentário aceita até 50 menções.
 

@@ -377,6 +377,21 @@ describe("As menções no comentário (4.5)", () => {
         expect(await prisma.mencaoUsuario.count()).toBe(0);
     });
 
+    it("o visualizador não é mencionado: ele não tem a tela de Pendências, a menção nunca chegaria (Matthew, 2026-12-05)", async () => {
+        // Prepara
+        const { editor, nc } = await ncPublicada();
+        const { visualizador } = await perfisDeFora();
+
+        // Chama
+        const resposta = await chamar(editor, "POST", `/api/nc/${nc.id}/comentarios`, 409, {
+            conteudo: comMencoes("Oi ", pessoa(visualizador.usuario.id)),
+        });
+
+        // Confere
+        expect(resposta.mensagem).toContain(await nomeDe(visualizador.usuario.id));
+        expect(await prisma.comentario.count()).toBe(0);
+    });
+
     it("# com o rascunho ou um item que não existe: 409; o item publicado de outra NC passa (D-6, RN-11)", async () => {
         // Prepara: um rascunho de NC e outra NC publicada
         const { editor, nc } = await ncPublicada();
@@ -885,15 +900,19 @@ describe("POST /nc/:id/mencoes/vistas", () => {
         expect(naoVistas).toHaveLength(2);
     });
 
-    it("o visualizador marca as dele (204); quem não vê NC recebe 403", async () => {
-        // Prepara
-        const { editor, nc } = await ncPublicada();
-        const { visualizador, semPapel } = await perfisDeFora();
-        await chamar(editor, "POST", `/api/nc/${nc.id}/comentarios`, 201, mencionando(visualizador.usuario.id));
+    it("quem foi mencionado e ficou só visualizador ainda marca as dele (204); quem não vê NC recebe 403", async () => {
+        // Prepara: o visualizador não é mencionado (Matthew, 2026-12-05); o qa é, e depois perde os papéis de escrita
+        const { editor, qa, nc } = await ncPublicada();
+        const { semPapel } = await perfisDeFora();
+        await chamar(editor, "POST", `/api/nc/${nc.id}/comentarios`, 201, mencionando(qa.usuario.id));
+        await prisma.usuarioPapel.deleteMany({ where: { usuarioId: qa.usuario.id } });
+        await prisma.usuarioPapel.create({
+            data: { usuarioId: qa.usuario.id, papel: "VISUALIZADOR", concedidoPorId: qa.usuario.id },
+        });
 
         // Chama e confere
         await chamar(semPapel, "POST", `/api/nc/${nc.id}/mencoes/vistas`, 403);
-        await chamar(visualizador, "POST", `/api/nc/${nc.id}/mencoes/vistas`, 204);
+        await chamar(qa, "POST", `/api/nc/${nc.id}/mencoes/vistas`, 204);
         expect(await prisma.mencaoUsuario.count({ where: { vistaEm: null } })).toBe(0);
     });
 });

@@ -14,7 +14,7 @@ export type Sugestao = {
     detalhe: string;
 };
 
-// O @: quem vê as NCs (o GET /pessoas?veNC=true já filtra), com o setor embaixo
+// O @: quem comenta, sem o visualizador (o GET /pessoas?mencionavel=true já filtra), com o setor embaixo
 export function sugestoesDePessoas(pessoas: ListarPessoas200ItensDaPaginaItem[]): Sugestao[] {
     return pessoas.map((p) => ({ no: "mencaoPessoa", id: p.id, rotulo: p.nome, detalhe: p.setor.nome }));
 }

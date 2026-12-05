@@ -580,18 +580,16 @@ describe("GET /pessoas", () => {
         );
     });
 
-    it("veNC=true traz só quem vê as NCs: as pessoas que o @ do comentário pode mencionar (D-6)", async () => {
+    it("mencionavel=true traz só quem o @ do comentário pode mencionar: quem comenta (D-6, sem o visualizador)", async () => {
         // Prepara
         const editor = await loginComo("editor");
-        const { visualizador } = await perfisDeFora();
+        await perfisDeFora();
 
         // Chama
-        const resposta = await chamar(editor, "GET", "/api/pessoas?veNC=true", 200);
+        const resposta = await chamar(editor, "GET", "/api/pessoas?mencionavel=true", 200);
 
-        // Confere: o admin e quem não tem papel ficam de fora
-        expect(resposta.itensDaPagina.map((p: { id: string }) => p.id).sort()).toEqual(
-            [editor.usuario.id, visualizador.usuario.id].sort(),
-        );
+        // Confere: o visualizador, o admin e quem não tem papel ficam de fora
+        expect(resposta.itensDaPagina.map((p: { id: string }) => p.id)).toEqual([editor.usuario.id]);
     });
 
     it("traz só o id, o nome e o setor: e-mail e papéis são do ADMIN (E3)", async () => {
