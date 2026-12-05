@@ -4,12 +4,13 @@ import { type FormEvent, type ReactNode, useState } from "react";
 import { useNavigate } from "react-router";
 import { useBuscarPorIdNC, useListarAnexos, useListarAtribuicoes, useOQueFalta } from "@/api/gerado";
 import { AcoesNoCelular, CapaDoItem } from "@/components/capa-do-item";
-import { ColunasDoItem, FaixaDaLateral } from "@/components/colunas-do-item";
+import { type Atividade, ColunasDoItem, FaixaDaLateral } from "@/components/colunas-do-item";
 import { Confirmar, type PedidoDeConfirmacao } from "@/components/confirmar";
 import { DialogoEfeito, type PedidoDeEfeito } from "@/components/dialogo-efeito";
 import { DialogoMotivo, type PedidoDeMotivo } from "@/components/dialogo-motivo";
 import { Campo } from "@/components/formulario";
 import { ListaDoQueFalta } from "@/components/lista-do-que-falta";
+import { PainelAtividade } from "@/components/painel-atividade";
 import { PainelAtribuicoes } from "@/components/painel-atribuicoes";
 import { AreaDeArrastar, SecaoAnexos, useEnviosDeAnexos } from "@/components/secao-anexos";
 import { SobreANC } from "@/components/sobre-a-nc";
@@ -273,6 +274,17 @@ export function PaginaDoItem<Item extends ItemBase, Corpo>({
                     />
                 }
                 anexos={<SecaoAnexos registroId={item.id} edita={edita} fila={fila} />}
+                atividade={{
+                    rotulo: "Atividade deste item",
+                    painel: (aoFechar) => (
+                        <PainelAtividade
+                            ncId={item.naoConformidadeId}
+                            ncEmRascunho={ncNaTela?.estado === "RASCUNHO"}
+                            item={{ id: item.id, codigo }}
+                            aoFechar={aoFechar}
+                        />
+                    ),
+                }}
             >
                 {sobre ?? (ncNaTela && <SobreANC nc={ncNaTela} />)}
                 {recusa && <ListaDoQueFalta status={recusa.status} corpo={recusa.corpo} rotulos={rotulos} />}
@@ -610,6 +622,7 @@ function Leiaute({
     envolvidos,
     atribuicoes,
     anexos,
+    atividade,
     children,
 }: {
     largura: "colunas" | "faixa";
@@ -617,33 +630,33 @@ function Leiaute({
     envolvidos: { id: string; nome: string; funcoes: { funcao: "COLABORADOR" | "APROVADOR" }[] }[];
     atribuicoes: ReactNode;
     anexos: ReactNode;
+    atividade: Atividade;
     children: ReactNode;
 }) {
     // A mesma consulta da SecaoAnexos (a mesma chave): o resumo não pede de novo
     const lista = useListarAnexos(registroId, { limit: 100 });
-    if (largura === "colunas") {
-        return (
-            <ColunasDoItem
-                lateral={
+    const faixa = largura === "faixa";
+    return (
+        <ColunasDoItem
+            faixa={faixa}
+            atividade={atividade}
+            lateral={
+                faixa ? (
+                    <FaixaDaLateral
+                        envolvidos={envolvidos}
+                        anexos={lista.data?.status === 200 ? lista.data.data.itensDaPagina.length : undefined}
+                        atribuicoes={atribuicoes}
+                        painelDeAnexos={anexos}
+                    />
+                ) : (
                     <>
                         {atribuicoes}
                         {anexos}
                     </>
-                }
-            >
-                {children}
-            </ColunasDoItem>
-        );
-    }
-    return (
-        <div className="flex flex-col gap-6">
-            <FaixaDaLateral
-                envolvidos={envolvidos}
-                anexos={lista.data?.status === 200 ? lista.data.data.itensDaPagina.length : undefined}
-                atribuicoes={atribuicoes}
-                painelDeAnexos={anexos}
-            />
+                )
+            }
+        >
             {children}
-        </div>
+        </ColunasDoItem>
     );
 }
