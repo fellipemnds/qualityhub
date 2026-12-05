@@ -9,6 +9,23 @@ documento de arquitetura.
 
 ## Decisões já aplicadas
 
+### As menções do feed: rotas e dependências (2026-12-05, C-4 4.5)
+
+O editor ganhou o `@` e o `#` com duas extensões **oficiais** do Tiptap,
+na mesma versão dele (a régua da spec C-4 §8): `@tiptap/extension-mention`
+e `@tiptap/suggestion` (`npm audit`: 0). São três nós (`mencaoPessoa`,
+`mencaoItem`, `mencaoAnexo`), e o anexo entra pelo menu do `#` (D-7).
+
+O formato das rotas, decidido na sessão sem Matthew (para ele conferir):
+o `#` junta duas buscas, `GET /registros/busca?q=` (os itens com código,
+de qualquer NC, D-6) e `GET /nc/:id/anexos?busca=` (os anexos da NC e dos
+filhos, D-7), em vez de uma rota só que misturasse os dois; o `@` reusa o
+`GET /pessoas` com `?veNC=true`. A pendência Mencionado é uma por NC (não
+uma por comentário), e abrir a Atividade marca as menções da NC como
+vistas. Um teto de 50 menções por comentário evita um comentário que
+gera centenas de linhas. A conferência das menções trava os anexos
+citados (`FOR KEY SHARE`, a regra A7) antes de ler.
+
 ### A ação seguinte do `PARCIALMENTE_EFICAZ` (2026-12-05)
 
 Decisão de Matthew, depois da RN-27: concluir a verificação como

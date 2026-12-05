@@ -61,7 +61,7 @@ conversa e a evidência morarem no mesmo lugar: quem abre a NC entende o que aco
   não vê NC.
 - **(D-6, aprovada) Quem é mencionado:** com `@`, pessoa **ativa** que vê as NCs; outra → 409 com o nome e o motivo.
   Com `#`, item **publicado** com código, de qualquer NC (a busca por código do esquema, `GET /registros/busca`,
-  RN-11; a rota ainda não existe e nasce na 4.5).
+  RN-11; feita na 4.5).
 - **(D-7, aprovada) Mencionar anexos com o mesmo `#`, não com um terceiro caractere.** O padrão das ferramentas
   conhecidas é ter **dois** gatilhos: o de pessoa (`@`) e o de "coisa" (`#` no GitHub e no Slack; o `@` faz tudo no
   Notion e no Linear). Nenhuma usa `*` ou `.`, e os dois brigam com o texto comum: o `.` termina toda frase, e o `*` é
@@ -83,6 +83,10 @@ Todas atrás do `autenticar`; o `:id` da NC passa pela `buscarRegistroDoTipoOuFa
 | `PATCH /comentarios/:id`                      | só o autor (RN-31)             | 200; `editadoEm` preenchido; menções recalculadas, só as novas viram pendência (RN-35)                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | `DELETE /comentarios/:id`                     | o autor ou o `GERENTE` (RN-32) | 204, com uma linha na auditoria (quem excluiu, de quem era); com respostas → 409 (RN-33)                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | `POST /nc/:id/mencoes/vistas`                 | ação `VISUALIZAR`              | 204; marca como vistas as menções **à pessoa** nesta NC (o front chama ao abrir o feed)                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+
+**As buscas do editor (feitas na 4.5):** o `@` usa o `GET /pessoas?veNC=true` (só quem tem `VISUALIZAR`); o `#` junta
+o `GET /registros/busca?q=` (os itens com código) e o `GET /nc/:id/anexos?busca=` (os anexos da NC e dos filhos). Uma
+menção a si mesmo já nasce vista; cada comentário aceita até 50 menções.
 
 As respostas vêm **dentro** do comentário raiz (um nível só, RN-34), então uma página nunca corta um fio ao meio.
 
