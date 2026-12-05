@@ -8,8 +8,8 @@ import { Button } from "@/components/ui/button";
 export type Atividade = { rotulo: string; painel: (aoFechar: () => void) => ReactNode };
 
 // As duas colunas da NC e dos filhos no computador (503:63847, 516:71589): o conteúdo e a lateral (Atividade,
-// Atribuições, Anexos). No celular, empilhadas na ordem do DOM, a mesma do teclado: o conteúdo, depois a lateral. Com a
-// faixa (a A3), a lateral é a FaixaDaLateral, no topo. A Atividade aberta empurra a página: o painel toma a coluna da
+// Atribuições, Anexos). Com a faixa (a A3, e toda página abaixo de 1024 px desde a 10.3), a lateral é a FaixaDaLateral,
+// no topo. A Atividade aberta empurra a página: o painel toma a coluna da
 // direita, e a lateral desce para depois do conteúdo (ui-ux §7.3, itens 5 e 6). shortcut: a lateral desce inteira, não
 // recolhida em resumos como a FaixaDaLateral; recolher se Matthew sentir falta dela à vista com o painel aberto
 export function ColunasDoItem({
