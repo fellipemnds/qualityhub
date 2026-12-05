@@ -6,8 +6,8 @@ import { diaNaTela } from "@/lib/datas";
 import { GRUPOS } from "@/lib/itens-da-nc";
 import { ROTULO } from "@/lib/rotulos";
 
-// Os relatórios mínimos da entrega (B5): os números de hoje, em tabela, sem período nem gráfico (a T-08 completa,
-// com a régua do período e a comparação, fica para a C7, docs/plano-nivel-c.md)
+// Os relatórios em tabela, ainda sem a régua do período nem gráfico: as NCs dos últimos 12 meses (o padrão da API) e as
+// atrasadas de hoje. A T-08 completa é a C-5 (docs/specs/c5-relatorios.md)
 export function Relatorios() {
     return (
         <section aria-labelledby="titulo-relatorios" className="flex flex-col gap-8">
@@ -15,7 +15,10 @@ export function Relatorios() {
                 <h1 id="titulo-relatorios" className="text-2xl font-semibold">
                     Relatórios
                 </h1>
-                <p className="mt-1 text-sm text-muted-foreground">Os números de hoje. O rascunho não entra.</p>
+                <p className="mt-1 text-sm text-muted-foreground">
+                    As NCs detectadas nos últimos 12 meses e o que está atrasado hoje. O rascunho e as canceladas não
+                    entram.
+                </p>
             </div>
             <NcsAbertas />
             <Atrasados />
@@ -52,12 +55,14 @@ function NcsAbertas() {
     return (
         <section aria-labelledby="titulo-abertas" className="flex flex-col gap-3">
             <h2 id="titulo-abertas" className="text-lg font-semibold">
-                NCs abertas
+                NCs abertas no período
             </h2>
             <TelaDaConsulta consulta={consulta}>
                 {({ data }) =>
                     data.total === 0 ? (
-                        <p className="text-sm text-muted-foreground">Nenhuma NC aberta.</p>
+                        <p className="text-sm text-muted-foreground">
+                            Nenhuma NC detectada de {diaNaTela(data.periodo.de)} a {diaNaTela(data.periodo.ate)}.
+                        </p>
                     ) : (
                         <div className="grid gap-4 md:grid-cols-2">
                             <Tabela titulo={`${data.total} NCs abertas, por setor`} cabecalho={["Setor", "NCs"]}>
@@ -80,7 +85,10 @@ function NcsAbertas() {
                                     </tr>
                                 ))}
                             </Tabela>
-                            <p className="text-sm text-muted-foreground md:col-span-2">Total: {data.total}</p>
+                            <p className="text-sm text-muted-foreground md:col-span-2">
+                                Total: {data.total}, detectadas de {diaNaTela(data.periodo.de)} a{" "}
+                                {diaNaTela(data.periodo.ate)}. No período anterior: {data.anterior.total}.
+                            </p>
                         </div>
                     )
                 }

@@ -1,34 +1,74 @@
 import { describe, expect, it } from "vitest";
+import { hojeEmSaoPaulo } from "../../compartilhado/datas/hoje-em-sao-paulo.js";
 import { prisma } from "../../compartilhado/prisma/cliente.js";
 import { chamar, diaDaquiA, ncAbertaSemAprovador, ncPublicada, perfisDeFora } from "../../testes/cenarios.js";
 import { loginComo } from "../../testes/fabricas.js";
 import { levarAcaoCorretivaAte } from "../../testes/levar-ate/acao-corretiva.js";
 import { levarVerificacaoAte } from "../../testes/levar-ate/verificacao.js";
+import { periodoPadrao } from "./periodo.js";
 
 const meiaNoite = (dias: number) => new Date(`${diaDaquiA(dias)}T00:00:00.000Z`);
 
 describe("GET /relatorios/ncs-abertas", () => {
-    it("conta as NCs abertas e em aprovação por setor e por origem; rascunho, fechada e cancelada ficam de fora", async () => {
-        // Prepara: duas abertas (operação) e uma de auditoria interna; um rascunho e uma cancelada
-        const { editor, gerente } = await ncPublicada();
-        await ncAbertaSemAprovador(editor, "Rebarba no furo da tampa");
+    const detectadaEm = (id: string, dia: string) =>
+        prisma.naoConformidade.update({ where: { id }, data: { detectadoEm: new Date(`${dia}T00:00:00.000Z`) } });
+
+    it("conta as NCs detectadas no período, publicadas e não canceladas, por setor e por origem, e o anterior", async () => {
+        // Prepara: no período (184 dias), duas de operação e uma de auditoria interna, uma delas já fechada no banco; no
+        // anterior (2025-12-29 a 2026-06-30), uma; antes dos dois, a primeira do histórico; um rascunho e uma cancelada,
+        // que não contam nem marcam o começo do histórico
+        const { editor, gerente, nc } = await ncPublicada();
+        await detectadaEm(nc.id, "2026-07-01");
+        const fechada = await ncAbertaSemAprovador(editor, "Rebarba no furo da tampa");
+        await prisma.registro.update({ where: { id: fechada.id }, data: { estado: "FECHADO" } });
         const auditoria = await ncAbertaSemAprovador(editor, "Registro de calibração vencido");
-        await prisma.naoConformidade.update({ where: { id: auditoria.id }, data: { origem: "AUDITORIA_INTERNA" } });
-        await chamar(editor, "POST", "/api/nc", 201, { titulo: "NC que fica em rascunho" });
+        await prisma.naoConformidade.update({
+            where: { id: auditoria.id },
+            data: { origem: "AUDITORIA_INTERNA", detectadoEm: new Date("2026-12-31T00:00:00.000Z") },
+        });
+        await detectadaEm((await ncAbertaSemAprovador(editor, "Peça riscada no transporte")).id, "2026-06-30");
+        await detectadaEm((await ncAbertaSemAprovador(editor, "Etiqueta trocada no lote")).id, "2024-01-15");
+        const rascunho = await chamar(editor, "POST", "/api/nc", 201, { titulo: "NC que fica em rascunho" });
+        await detectadaEm(rascunho.id, "2023-01-01");
         const cancelada = await ncAbertaSemAprovador(editor, "NC que vai ser cancelada");
+        await detectadaEm(cancelada.id, "2023-01-01");
         await chamar(gerente, "POST", `/api/nc/${cancelada.id}/cancelar`, 200, { motivo: "Duplicada." });
 
         // Chama
-        const resposta = await chamar(gerente, "GET", "/api/relatorios/ncs-abertas", 200);
+        const resposta = await chamar(gerente, "GET", "/api/relatorios/ncs-abertas?de=2026-07-01&ate=2026-12-31", 200);
 
         // Confere
         expect(resposta).toEqual({
+            periodo: { de: "2026-07-01", ate: "2026-12-31" },
+            inicioDoHistorico: "2024-01-15",
             total: 3,
             porSetor: [{ setorId: editor.usuario.setorId, setor: expect.any(String), quantidade: 3 }],
             porOrigem: [
                 { origem: "OPERACAO", quantidade: 2 },
                 { origem: "AUDITORIA_INTERNA", quantidade: 1 },
             ],
+            anterior: {
+                periodo: { de: "2025-12-29", ate: "2026-06-30" },
+                total: 1,
+                porSetor: [{ setorId: editor.usuario.setorId, setor: expect.any(String), quantidade: 1 }],
+                porOrigem: [{ origem: "OPERACAO", quantidade: 1 }],
+            },
+        });
+    });
+
+    it("sem o período, os últimos 12 meses até hoje em São Paulo; sem NC, o histórico não tem começo", async () => {
+        // Prepara
+        const gerente = await loginComo("gerente");
+
+        // Chama
+        const resposta = await chamar(gerente, "GET", "/api/relatorios/ncs-abertas", 200);
+
+        // Confere
+        expect(resposta).toMatchObject({
+            periodo: periodoPadrao(hojeEmSaoPaulo()),
+            inicioDoHistorico: null,
+            total: 0,
+            anterior: { total: 0 },
         });
     });
 
@@ -39,11 +79,25 @@ describe("GET /relatorios/ncs-abertas", () => {
         await ncAbertaSemAprovador(editor, "Rebarba no furo da tampa");
 
         // Chama
-        const resposta = await chamar(gerente, "GET", "/api/relatorios/ncs-abertas", 200);
+        const resposta = await chamar(gerente, "GET", "/api/relatorios/ncs-abertas?de=2026-09-10&ate=2026-09-10", 200);
 
         // Confere
         expect(resposta.porSetor).toContainEqual({ setorId: null, setor: null, quantidade: 1 });
         expect(resposta.porOrigem).toContainEqual({ origem: null, quantidade: 1 });
+    });
+
+    it.each([
+        ["de depois do ate", "de=2026-12-06&ate=2026-12-05"],
+        ["mais de 10 anos", "de=2016-01-01&ate=2026-01-01"],
+        ["dia que não existe", "de=2026-02-30"],
+        ["data com hora", "ate=2026-12-05T10:00:00Z"],
+        ["ano antes de 1900", "de=0005-01-01&ate=0005-12-31"],
+    ])("recusa o período com %s (400)", async (_, consulta) => {
+        // Prepara
+        const gerente = await loginComo("gerente");
+
+        // Chama e confere
+        await chamar(gerente, "GET", `/api/relatorios/ncs-abertas?${consulta}`, 400);
     });
 });
 

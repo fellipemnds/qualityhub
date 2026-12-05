@@ -6235,6 +6235,13 @@ export type ListarPendencias4xx = {
   error?: unknown;
 };
 
+export type RelatorioNcsAbertasParams = {
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$ */
+  de?: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$ */
+  ate?: string;
+};
+
 export type RelatorioNcsAbertas200PorSetorItem = {
   setorId: number | null;
   /** @nullable */
@@ -6265,6 +6272,61 @@ export type RelatorioNcsAbertas200PorOrigemItem = {
   quantidade: number;
 };
 
+export type RelatorioNcsAbertas200Periodo = {
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$ */
+  de: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$ */
+  ate: string;
+};
+
+export type RelatorioNcsAbertas200AnteriorPorSetorItem = {
+  setorId: number | null;
+  /** @nullable */
+  setor: string | null;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  quantidade: number;
+};
+
+export type RelatorioNcsAbertas200AnteriorPorOrigemItemOrigem = typeof RelatorioNcsAbertas200AnteriorPorOrigemItemOrigem[keyof typeof RelatorioNcsAbertas200AnteriorPorOrigemItemOrigem] | null;
+
+
+export const RelatorioNcsAbertas200AnteriorPorOrigemItemOrigem = {
+  AUDITORIA_INTERNA: 'AUDITORIA_INTERNA',
+  AUDITORIA_EXTERNA: 'AUDITORIA_EXTERNA',
+  OPERACAO: 'OPERACAO',
+  RECLAMACAO_CLIENTE: 'RECLAMACAO_CLIENTE',
+} as const;
+
+export type RelatorioNcsAbertas200AnteriorPorOrigemItem = {
+  origem: RelatorioNcsAbertas200AnteriorPorOrigemItemOrigem;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  quantidade: number;
+};
+
+export type RelatorioNcsAbertas200AnteriorPeriodo = {
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$ */
+  de: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$ */
+  ate: string;
+};
+
+export type RelatorioNcsAbertas200Anterior = {
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  total: number;
+  porSetor: RelatorioNcsAbertas200AnteriorPorSetorItem[];
+  porOrigem: RelatorioNcsAbertas200AnteriorPorOrigemItem[];
+  periodo: RelatorioNcsAbertas200AnteriorPeriodo;
+};
+
 export type RelatorioNcsAbertas200 = {
   /**
      * @minimum -9007199254740991
@@ -6273,6 +6335,9 @@ export type RelatorioNcsAbertas200 = {
   total: number;
   porSetor: RelatorioNcsAbertas200PorSetorItem[];
   porOrigem: RelatorioNcsAbertas200PorOrigemItem[];
+  periodo: RelatorioNcsAbertas200Periodo;
+  inicioDoHistorico: string | null;
+  anterior: RelatorioNcsAbertas200Anterior;
 };
 
 export type RelatorioNcsAbertas4xx = {
@@ -17023,17 +17088,24 @@ export type relatorioNcsAbertasResponseError = (relatorioNcsAbertasResponse4xx) 
 
 export type relatorioNcsAbertasResponse = (relatorioNcsAbertasResponseSuccess | relatorioNcsAbertasResponseError)
 
-export const getRelatorioNcsAbertasUrl = () => {
+export const getRelatorioNcsAbertasUrl = (params?: RelatorioNcsAbertasParams,) => {
+  const normalizedParams = new URLSearchParams();
 
+  Object.entries(params || {}).forEach(([key, value]) => {
 
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
 
+  const stringifiedParams = normalizedParams.toString();
 
-  return `/api/relatorios/ncs-abertas`
+  return stringifiedParams.length > 0 ? `/api/relatorios/ncs-abertas?${stringifiedParams}` : `/api/relatorios/ncs-abertas`
 }
 
-export const relatorioNcsAbertas = async ( options?: RequestInit): Promise<relatorioNcsAbertasResponse> => {
+export const relatorioNcsAbertas = async (params?: RelatorioNcsAbertasParams, options?: RequestInit): Promise<relatorioNcsAbertasResponse> => {
 
-  const res = await fetch(getRelatorioNcsAbertasUrl(),
+  const res = await fetch(getRelatorioNcsAbertasUrl(params),
   {
     ...options,
     method: 'GET'
@@ -17053,23 +17125,23 @@ export const relatorioNcsAbertas = async ( options?: RequestInit): Promise<relat
 
 
 
-export const getRelatorioNcsAbertasQueryKey = () => {
+export const getRelatorioNcsAbertasQueryKey = (params?: RelatorioNcsAbertasParams,) => {
     return [
-    `/api/relatorios/ncs-abertas`
+    `/api/relatorios/ncs-abertas`, ...(params ? [params] : [])
     ] as const;
     }
 
 
-export const getRelatorioNcsAbertasQueryOptions = <TData = Awaited<ReturnType<typeof relatorioNcsAbertas>>, TError = RelatorioNcsAbertas4xx>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof relatorioNcsAbertas>>, TError, TData>>, fetch?: RequestInit}
+export const getRelatorioNcsAbertasQueryOptions = <TData = Awaited<ReturnType<typeof relatorioNcsAbertas>>, TError = RelatorioNcsAbertas4xx>(params?: RelatorioNcsAbertasParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof relatorioNcsAbertas>>, TError, TData>>, fetch?: RequestInit}
 ) => {
 
 const {query: queryOptions, fetch: fetchOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getRelatorioNcsAbertasQueryKey();
+  const queryKey =  queryOptions?.queryKey ?? getRelatorioNcsAbertasQueryKey(params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof relatorioNcsAbertas>>> = ({ signal }) => relatorioNcsAbertas({ signal, ...fetchOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof relatorioNcsAbertas>>> = ({ signal }) => relatorioNcsAbertas(params, { signal, ...fetchOptions });
 
 
 
@@ -17083,7 +17155,7 @@ export type RelatorioNcsAbertasQueryError = RelatorioNcsAbertas4xx
 
 
 export function useRelatorioNcsAbertas<TData = Awaited<ReturnType<typeof relatorioNcsAbertas>>, TError = RelatorioNcsAbertas4xx>(
-  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof relatorioNcsAbertas>>, TError, TData>> & Pick<
+ params: undefined |  RelatorioNcsAbertasParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof relatorioNcsAbertas>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof relatorioNcsAbertas>>,
           TError,
@@ -17093,7 +17165,7 @@ export function useRelatorioNcsAbertas<TData = Awaited<ReturnType<typeof relator
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 export function useRelatorioNcsAbertas<TData = Awaited<ReturnType<typeof relatorioNcsAbertas>>, TError = RelatorioNcsAbertas4xx>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof relatorioNcsAbertas>>, TError, TData>> & Pick<
+ params?: RelatorioNcsAbertasParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof relatorioNcsAbertas>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof relatorioNcsAbertas>>,
           TError,
@@ -17103,15 +17175,15 @@ export function useRelatorioNcsAbertas<TData = Awaited<ReturnType<typeof relator
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 export function useRelatorioNcsAbertas<TData = Awaited<ReturnType<typeof relatorioNcsAbertas>>, TError = RelatorioNcsAbertas4xx>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof relatorioNcsAbertas>>, TError, TData>>, fetch?: RequestInit}
+ params?: RelatorioNcsAbertasParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof relatorioNcsAbertas>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 export function useRelatorioNcsAbertas<TData = Awaited<ReturnType<typeof relatorioNcsAbertas>>, TError = RelatorioNcsAbertas4xx>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof relatorioNcsAbertas>>, TError, TData>>, fetch?: RequestInit}
+ params?: RelatorioNcsAbertasParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof relatorioNcsAbertas>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getRelatorioNcsAbertasQueryOptions(options)
+  const queryOptions = getRelatorioNcsAbertasQueryOptions(params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

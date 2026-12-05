@@ -1,9 +1,10 @@
 import type { FastifyReply, FastifyRequest } from "fastify";
+import type { PeriodoQuery } from "./relatorio.schema.js";
 import { relatorioService } from "./relatorio.service.js";
 
 export const relatorioController = {
-    async ncsAbertas(request: FastifyRequest, reply: FastifyReply) {
-        return reply.status(200).send(await relatorioService.ncsAbertas(request.user));
+    async ncsAbertas(request: FastifyRequest<{ Querystring: PeriodoQuery }>, reply: FastifyReply) {
+        return reply.status(200).send(await relatorioService.ncsAbertas(request.user, request.query));
     },
 
     async atrasados(request: FastifyRequest, reply: FastifyReply) {
