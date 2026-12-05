@@ -4951,6 +4951,7 @@ export type FinalizarExecucaoAcaoCorretiva200VerificacaoGerada = {
   /** @nullable */
   conclusao: string | null;
   verificadoEm: string | null;
+  acaoSeguinteId: string | null;
 };
 
 export type FinalizarExecucaoAcaoCorretiva200 = {
@@ -5199,6 +5200,7 @@ export type AtualizarVerificacao200 = {
   /** @nullable */
   conclusao: string | null;
   verificadoEm: string | null;
+  acaoSeguinteId: string | null;
 };
 
 export type AtualizarVerificacao4xx = {
@@ -5258,6 +5260,7 @@ export type BuscarPorIdVerificacao200 = {
   /** @nullable */
   conclusao: string | null;
   verificadoEm: string | null;
+  acaoSeguinteId: string | null;
 };
 
 export type BuscarPorIdVerificacao4xx = {
@@ -5317,9 +5320,64 @@ export type ConcluirVerificacao200 = {
   /** @nullable */
   conclusao: string | null;
   verificadoEm: string | null;
+  acaoSeguinteId: string | null;
 };
 
 export type ConcluirVerificacao4xx = {
+  mensagem: string;
+  error?: unknown;
+};
+
+export type CriarAcaoSeguinte201Tipo = typeof CriarAcaoSeguinte201Tipo[keyof typeof CriarAcaoSeguinte201Tipo];
+
+
+export const CriarAcaoSeguinte201Tipo = {
+  NAO_CONFORMIDADE: 'NAO_CONFORMIDADE',
+  CLASSIFICACAO: 'CLASSIFICACAO',
+  CONTENCAO: 'CONTENCAO',
+  INVESTIGACAO: 'INVESTIGACAO',
+  ACAO_CORRETIVA: 'ACAO_CORRETIVA',
+  VERIFICACAO: 'VERIFICACAO',
+} as const;
+
+export type CriarAcaoSeguinte201Estado = typeof CriarAcaoSeguinte201Estado[keyof typeof CriarAcaoSeguinte201Estado];
+
+
+export const CriarAcaoSeguinte201Estado = {
+  RASCUNHO: 'RASCUNHO',
+  ABERTO: 'ABERTO',
+  EM_APROVACAO: 'EM_APROVACAO',
+  FECHADO: 'FECHADO',
+  CANCELADO: 'CANCELADO',
+} as const;
+
+export type CriarAcaoSeguinte201 = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  criadoPorId: string;
+  tipo: CriarAcaoSeguinte201Tipo;
+  estado: CriarAcaoSeguinte201Estado;
+  /** @nullable */
+  codigo: string | null;
+  criadoEm: string;
+  atualizadoEm: string;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  naoConformidadeId: string;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  investigacaoId: string;
+  /** @nullable */
+  descricao: string | null;
+  prazo: string | null;
+  executadoEm: string | null;
+  /** @nullable */
+  evidencia: string | null;
+  /** @nullable */
+  instrucoesVerificacao: string | null;
+  planoAprovado: boolean;
+};
+
+export type CriarAcaoSeguinte4xx = {
   mensagem: string;
   error?: unknown;
 };
@@ -5384,6 +5442,7 @@ export type CancelarVerificacao200 = {
   /** @nullable */
   conclusao: string | null;
   verificadoEm: string | null;
+  acaoSeguinteId: string | null;
 };
 
 export type CancelarVerificacao4xx = {
@@ -5467,6 +5526,7 @@ export type ListarVerificacoes200ItensDaPaginaItem = {
   /** @nullable */
   conclusao: string | null;
   verificadoEm: string | null;
+  acaoSeguinteId: string | null;
 };
 
 export type ListarVerificacoes200 = {
@@ -5624,6 +5684,7 @@ export type ListarPendencias200ItensItemTipo = typeof ListarPendencias200ItensIt
 export const ListarPendencias200ItensItemTipo = {
   APROVAR: 'APROVAR',
   CORRIGIR: 'CORRIGIR',
+  CRIAR_ACAO_SEGUINTE: 'CRIAR_ACAO_SEGUINTE',
   CONTINUAR_RASCUNHO: 'CONTINUAR_RASCUNHO',
   TRIAGEM: 'TRIAGEM',
   EXECUTAR: 'EXECUTAR',
@@ -14979,6 +15040,100 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
         TContext
       > => {
       return useMutation(getConcluirVerificacaoMutationOptions(options), queryClient);
+    }
+
+export type criarAcaoSeguinteResponse201 = {
+  data: CriarAcaoSeguinte201
+  status: 201
+}
+
+export type criarAcaoSeguinteResponse4xx = {
+  data: CriarAcaoSeguinte4xx
+  status: HTTPStatusCode4xx
+}
+
+export type criarAcaoSeguinteResponseSuccess = (criarAcaoSeguinteResponse201) & {
+  headers: Headers;
+};
+export type criarAcaoSeguinteResponseError = (criarAcaoSeguinteResponse4xx) & {
+  headers: Headers;
+};
+
+export type criarAcaoSeguinteResponse = (criarAcaoSeguinteResponseSuccess | criarAcaoSeguinteResponseError)
+
+export const getCriarAcaoSeguinteUrl = (id: string,) => {
+
+
+
+
+  return `/api/verificacoes/${id}/acao-seguinte`
+}
+
+export const criarAcaoSeguinte = async (id: string, options?: RequestInit): Promise<criarAcaoSeguinteResponse> => {
+
+  const res = await fetch(getCriarAcaoSeguinteUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: criarAcaoSeguinteResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as criarAcaoSeguinteResponse
+}
+
+
+
+
+
+export const getCriarAcaoSeguinteMutationKey = () => ['criarAcaoSeguinte'] as const;
+
+export const getCriarAcaoSeguinteMutationOptions = <TError = CriarAcaoSeguinte4xx,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof criarAcaoSeguinte>>, TError,CriarAcaoSeguinteMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof criarAcaoSeguinte>>, TError,CriarAcaoSeguinteMutationVariables, TContext> => {
+
+const mutationKey = getCriarAcaoSeguinteMutationKey();
+const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, fetch: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof criarAcaoSeguinte>>, CriarAcaoSeguinteMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  criarAcaoSeguinte(id,fetchOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CriarAcaoSeguinteMutationResult = NonNullable<Awaited<ReturnType<typeof criarAcaoSeguinte>>>
+
+    export type CriarAcaoSeguinteMutationError = CriarAcaoSeguinte4xx
+    export type CriarAcaoSeguinteMutationVariables = {id: string}
+
+    export const useCriarAcaoSeguinte = <TError = CriarAcaoSeguinte4xx,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof criarAcaoSeguinte>>, TError,CriarAcaoSeguinteMutationVariables, TContext>, fetch?: RequestInit}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof criarAcaoSeguinte>>,
+        TError,
+        CriarAcaoSeguinteMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCriarAcaoSeguinteMutationOptions(options), queryClient);
     }
 
 export type cancelarVerificacaoResponse200 = {

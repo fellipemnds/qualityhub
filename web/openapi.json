@@ -14259,6 +14259,18 @@
                               "type": "null"
                             }
                           ]
+                        },
+                        "acaoSeguinteId": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
                         }
                       },
                       "required": [
@@ -14274,7 +14286,8 @@
                         "prazo",
                         "resultado",
                         "conclusao",
-                        "verificadoEm"
+                        "verificadoEm",
+                        "acaoSeguinteId"
                       ],
                       "additionalProperties": false
                     }
@@ -14936,6 +14949,18 @@
                           "type": "null"
                         }
                       ]
+                    },
+                    "acaoSeguinteId": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     }
                   },
                   "required": [
@@ -14951,7 +14976,8 @@
                     "prazo",
                     "resultado",
                     "conclusao",
-                    "verificadoEm"
+                    "verificadoEm",
+                    "acaoSeguinteId"
                   ],
                   "additionalProperties": false
                 }
@@ -15100,6 +15126,18 @@
                           "type": "null"
                         }
                       ]
+                    },
+                    "acaoSeguinteId": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     }
                   },
                   "required": [
@@ -15115,7 +15153,8 @@
                     "prazo",
                     "resultado",
                     "conclusao",
-                    "verificadoEm"
+                    "verificadoEm",
+                    "acaoSeguinteId"
                   ],
                   "additionalProperties": false
                 }
@@ -15266,6 +15305,18 @@
                           "type": "null"
                         }
                       ]
+                    },
+                    "acaoSeguinteId": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     }
                   },
                   "required": [
@@ -15281,7 +15332,175 @@
                     "prazo",
                     "resultado",
                     "conclusao",
-                    "verificadoEm"
+                    "verificadoEm",
+                    "acaoSeguinteId"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "mensagem": {
+                      "type": "string"
+                    },
+                    "error": {}
+                  },
+                  "required": [
+                    "mensagem"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/verificacoes/{id}/acao-seguinte": {
+      "post": {
+        "operationId": "criarAcaoSeguinte",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "criadoPorId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "tipo": {
+                      "type": "string",
+                      "enum": [
+                        "NAO_CONFORMIDADE",
+                        "CLASSIFICACAO",
+                        "CONTENCAO",
+                        "INVESTIGACAO",
+                        "ACAO_CORRETIVA",
+                        "VERIFICACAO"
+                      ]
+                    },
+                    "estado": {
+                      "type": "string",
+                      "enum": [
+                        "RASCUNHO",
+                        "ABERTO",
+                        "EM_APROVACAO",
+                        "FECHADO",
+                        "CANCELADO"
+                      ]
+                    },
+                    "codigo": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "criadoEm": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "atualizadoEm": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "naoConformidadeId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "investigacaoId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "descricao": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "prazo": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "date"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "executadoEm": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "date"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "evidencia": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "instrucoesVerificacao": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "planoAprovado": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "criadoPorId",
+                    "tipo",
+                    "estado",
+                    "codigo",
+                    "criadoEm",
+                    "atualizadoEm",
+                    "naoConformidadeId",
+                    "investigacaoId",
+                    "descricao",
+                    "prazo",
+                    "executadoEm",
+                    "evidencia",
+                    "instrucoesVerificacao",
+                    "planoAprovado"
                   ],
                   "additionalProperties": false
                 }
@@ -15453,6 +15672,18 @@
                           "type": "null"
                         }
                       ]
+                    },
+                    "acaoSeguinteId": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     }
                   },
                   "required": [
@@ -15468,7 +15699,8 @@
                     "prazo",
                     "resultado",
                     "conclusao",
-                    "verificadoEm"
+                    "verificadoEm",
+                    "acaoSeguinteId"
                   ],
                   "additionalProperties": false
                 }
@@ -15659,6 +15891,18 @@
                                 "type": "null"
                               }
                             ]
+                          },
+                          "acaoSeguinteId": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
                           }
                         },
                         "required": [
@@ -15674,7 +15918,8 @@
                           "prazo",
                           "resultado",
                           "conclusao",
-                          "verificadoEm"
+                          "verificadoEm",
+                          "acaoSeguinteId"
                         ],
                         "additionalProperties": false
                       }
@@ -16255,6 +16500,7 @@
                             "enum": [
                               "APROVAR",
                               "CORRIGIR",
+                              "CRIAR_ACAO_SEGUINTE",
                               "CONTINUAR_RASCUNHO",
                               "TRIAGEM",
                               "EXECUTAR",

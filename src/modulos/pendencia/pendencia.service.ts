@@ -31,18 +31,26 @@ export const pendenciaService = {
         }
 
         const leitura = TETO_PENDENCIAS + 1;
-        const [aprovar, abertos, rascunhos, triagem, executar, verificar, ncsAbertas] = await Promise.all([
-            pendenciaRepository.aprovar(prisma, ator.id, leitura),
-            pendenciaRepository.abertosComUltimaDecisao(prisma, ator.id),
-            pendenciaRepository.rascunhos(prisma, ator.id, leitura),
-            // A triagem é de quem pode definir o aprovador (APROVADOR, GERENTE)
-            temPapel(ator, "DEFINIR_APROVADOR")
-                ? pendenciaRepository.semAprovador(prisma, TIPOS_COM_APROVACAO, leitura)
-                : [],
-            pendenciaRepository.executar(prisma, ator.id, leitura),
-            pendenciaRepository.verificar(prisma, ator.id, leitura),
-            pendenciaRepository.ncsAbertasComFilhos(prisma, ator.id),
-        ]);
+        const [aprovar, abertos, rascunhos, triagem, executar, verificar, ncsAbertas, acaoSeguinte] = await Promise.all(
+            [
+                pendenciaRepository.aprovar(prisma, ator.id, leitura),
+                pendenciaRepository.abertosComUltimaDecisao(prisma, ator.id),
+                pendenciaRepository.rascunhos(prisma, ator.id, leitura),
+                // A triagem é de quem pode definir o aprovador (APROVADOR, GERENTE)
+                temPapel(ator, "DEFINIR_APROVADOR")
+                    ? pendenciaRepository.semAprovador(prisma, TIPOS_COM_APROVACAO, leitura)
+                    : [],
+                pendenciaRepository.executar(prisma, ator.id, leitura),
+                pendenciaRepository.verificar(prisma, ator.id, leitura),
+                pendenciaRepository.ncsAbertasComFilhos(prisma, ator.id),
+                // A ação seguinte é dos responsáveis pela ação anterior que criam rascunho, ou de todas, para o gerente
+                ator.papeis.includes("GERENTE")
+                    ? pendenciaRepository.acaoSeguinte(prisma, null, leitura)
+                    : temPapel(ator, "GERENCIAR_RASCUNHO")
+                      ? pendenciaRepository.acaoSeguinte(prisma, ator.id, leitura)
+                      : [],
+            ],
+        );
         const hoje = hojeEmSaoPaulo();
 
         // Submeter para fechamento: a NC com a etapa "Pronta para fechamento", a mesma regra da lista de NCs (o grupo
@@ -73,6 +81,7 @@ export const pendenciaService = {
         const itens = [
             ...comTipo("APROVAR", aprovar),
             ...corrigir,
+            ...comTipo("CRIAR_ACAO_SEGUINTE", acaoSeguinte),
             ...comTipo("CONTINUAR_RASCUNHO", rascunhos),
             ...comTipo("TRIAGEM", triagem),
             ...comTipo("EXECUTAR", executar),

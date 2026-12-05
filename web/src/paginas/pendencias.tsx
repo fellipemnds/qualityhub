@@ -9,6 +9,7 @@ import {
     FileText,
     type LucideIcon,
     Pencil,
+    RotateCcw,
     SearchCheck,
     Send,
     TriangleAlert,
@@ -47,6 +48,7 @@ const ICONE: Record<IdDoGrupo, LucideIcon> = {
     VENCIDAS: TriangleAlert,
     APROVAR: ClipboardCheck,
     CORRIGIR: Pencil,
+    CRIAR_ACAO_SEGUINTE: RotateCcw,
     VERIFICAR: SearchCheck,
     EXECUTAR: Wrench,
     SUBMETER_FECHAMENTO: Send,
@@ -219,6 +221,9 @@ function Contexto({ pendencia, comOQueFazer }: { pendencia: Pendencia; comOQueFa
     let texto: string;
     if (pendencia.tipo === "CORRIGIR" && pendencia.motivo) {
         texto = `Motivo: ${pendencia.motivo}`;
+    } else if (pendencia.tipo === "CRIAR_ACAO_SEGUINTE") {
+        // O texto da verificação é o código da ação de onde ela veio (docs/specs/acao-seguinte.md)
+        texto = `${pendencia.texto ?? "A ação"} foi parcialmente eficaz: falta criar outra ação`;
     } else if (comOQueFazer) {
         texto = [ROTULO_DO_TIPO[pendencia.tipo], daNC].filter(Boolean).join(" · ");
     } else if (pendencia.tipo === "TRIAGEM") {
@@ -402,6 +407,7 @@ function SuasNCs() {
 const ROTULO_DO_TIPO: Record<Pendencia["tipo"], string> = {
     APROVAR: "Aprovar",
     CORRIGIR: "Corrigir",
+    CRIAR_ACAO_SEGUINTE: "Criar outra ação",
     CONTINUAR_RASCUNHO: "Continuar o rascunho",
     TRIAGEM: "Definir o aprovador",
     EXECUTAR: "Executar a ação",

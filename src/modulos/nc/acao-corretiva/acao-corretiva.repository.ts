@@ -3,7 +3,10 @@ import type { ClientePrisma } from "../../../compartilhado/prisma/tipos.js";
 import type { AcaoCorretivaCriacaoInput, AcaoCorretivaRascunhoInput } from "./acao-corretiva.schema.js";
 
 export const acaoCorretivaRepository = {
-    async criar(tx: ClientePrisma, dados: AcaoCorretivaCriacaoInput & { id: string; naoConformidadeId: string }) {
+    async criar(
+        tx: ClientePrisma,
+        dados: AcaoCorretivaCriacaoInput & { id: string; naoConformidadeId: string; verificacaoOrigemId?: string },
+    ) {
         return tx.acaoCorretiva.create({ data: dados });
     },
 

@@ -13,6 +13,7 @@ export const GRUPOS_DE_PENDENCIA: { id: IdDoGrupo; nome: string }[] = [
     { id: "VENCIDAS", nome: "Vencidas" },
     { id: "APROVAR", nome: "Aprovar" },
     { id: "CORRIGIR", nome: "Corrigir" },
+    { id: "CRIAR_ACAO_SEGUINTE", nome: "Parcialmente eficaz" },
     { id: "VERIFICAR", nome: "Verificar" },
     { id: "EXECUTAR", nome: "Executar" },
     { id: "SUBMETER_FECHAMENTO", nome: "Enviar para fechamento" },
@@ -21,11 +22,21 @@ export const GRUPOS_DE_PENDENCIA: { id: IdDoGrupo; nome: string }[] = [
 ];
 
 // Os tipos que cada papel pode receber, para a linha "em dia" (os mesmos limites do pendencia.service: a Triagem é de
-// quem define aprovador; Aprovar e Verificar, de quem aprova; o resto, de quem edita)
+// quem define aprovador; Aprovar e Verificar, de quem aprova; o resto, de quem edita). O "Parcialmente eficaz" fica de
+// fora: é exceção, e "em dia" nele não diz nada; a gaveta só aparece quando tem item
 const TIPOS_DO_PAPEL: Partial<Record<Papel, TipoPendencia[]>> = {
     EDITOR: ["CORRIGIR", "EXECUTAR", "SUBMETER_FECHAMENTO", "CONTINUAR_RASCUNHO"],
     APROVADOR: ["APROVAR", "VERIFICAR", "TRIAGEM"],
-    GERENTE: ["APROVAR", "CORRIGIR", "VERIFICAR", "EXECUTAR", "SUBMETER_FECHAMENTO", "TRIAGEM", "CONTINUAR_RASCUNHO"],
+    GERENTE: [
+        "APROVAR",
+        "CORRIGIR",
+        "CRIAR_ACAO_SEGUINTE",
+        "VERIFICAR",
+        "EXECUTAR",
+        "SUBMETER_FECHAMENTO",
+        "TRIAGEM",
+        "CONTINUAR_RASCUNHO",
+    ],
 };
 
 // A lista da API (já na ordem da urgência) nas gavetas, só as que têm itens. A vencida vai só para Vencidas: em duas

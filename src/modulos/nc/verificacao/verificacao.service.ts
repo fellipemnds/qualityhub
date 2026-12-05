@@ -1,5 +1,5 @@
 import { atribuicaoRepository } from "../../../compartilhado/atribuicao/atribuicao.repository.js";
-import { herdarAprovadorDaNC } from "../../../compartilhado/atribuicao/herdar-aprovador.js";
+import { herdarAprovadorDaNC, herdarAprovadorDe } from "../../../compartilhado/atribuicao/herdar-aprovador.js";
 import { auditoriaRepository } from "../../../compartilhado/auditoria/auditoria.repository.js";
 import { EntidadeAuditada } from "../../../compartilhado/auditoria/entidades-auditadas.js";
 import type { Ator } from "../../../compartilhado/entidades/ator.js";
@@ -56,10 +56,9 @@ export const verificacaoService = {
     // Depois de concluir, o resultado decide o que acontece a seguir:
     // - EFICAZ: nada mais acontece.
     // - PARCIALMENTE_EFICAZ: a causa raiz estava certa, mas a acao tomada
-    //   nao foi suficiente — nasce uma NOVA AcaoCorretiva (rascunho),
-    //   apontando para a MESMA investigacaoId da acao original e com
-    //   todos os colaboradores dela (B6) — nunca edita a antiga, so cria
-    //   uma continuacao.
+    //   nao foi suficiente. A acao nova NAO nasce aqui: um responsavel da
+    //   anterior (ou o gerente) olha o que aconteceu e a cria pelo
+    //   criarAcaoSeguinte (docs/specs/acao-seguinte.md, Matthew, 2026-12-05).
     // - NAO_EFICAZ: a causa raiz identificada estava errada — reabre a
     //   Investigacao e a NC correspondente, so as que estiverem FECHADAS
     //   (B4), com o mesmo motivo automatico citando o codigo da
@@ -77,32 +76,6 @@ export const verificacaoService = {
             const acaoCorretiva = await acaoCorretivaRepository.buscarPorId(tx, verificacao.acaoCorretivaId);
             if (acaoCorretiva === null) {
                 throw new NaoEncontradoError("Ação Corretiva relacionada não foi encontrada.");
-            }
-
-            if (verificacao.resultado === "PARCIALMENTE_EFICAZ") {
-                // Quem dispara a ação nova é quem concluiu a verificação, também na auditoria (B3)
-                const novoRegistro = await cicloVidaService.criarRascunho(tx, {
-                    tipo: "ACAO_CORRETIVA",
-                    criadoPorId: ator.id,
-                });
-                await acaoCorretivaRepository.criar(tx, {
-                    id: novoRegistro.id,
-                    naoConformidadeId: acaoCorretiva.naoConformidadeId,
-                    investigacaoId: acaoCorretiva.investigacaoId,
-                });
-
-                // Todos os colaboradores da ação anterior continuam na nova (B6, PRD Q3), menos os inativados (B28)
-                for (const colaborador of await atribuicaoRepository.listarColaboradoresAtivos(tx, acaoCorretiva.id)) {
-                    await atribuicaoRepository.inserirAtribuicao(
-                        tx,
-                        novoRegistro.id,
-                        colaborador.usuarioId,
-                        ator.id,
-                        "COLABORADOR",
-                    );
-                }
-                // Depois dos colaboradores: o aprovador da NC que já trabalha na ação não a aprova (Q22)
-                await herdarAprovadorDaNC(tx, acaoCorretiva.naoConformidadeId, novoRegistro.id, ator.id);
             }
 
             if (verificacao.resultado === "NAO_EFICAZ") {
@@ -123,6 +96,67 @@ export const verificacaoService = {
             }
 
             return { ...registroConcluido, ...verificacao };
+        });
+    },
+
+    // A ação seguinte do PARCIALMENTE_EFICAZ (docs/specs/acao-seguinte.md): criada por um responsável ativo da ação
+    // anterior ou pelo gerente, que olhou o que aconteceu. Nasce em rascunho, ligada à mesma investigação (a exceção da
+    // RN-49: ela pode estar fechada), com todos os responsáveis ativos da anterior (B6, B28) e o aprovador dela
+    async criarAcaoSeguinte(verificacaoId: string, ator: Ator) {
+        return prisma.$transaction(async (tx) => {
+            await buscarRegistroDoTipoOuFalhar(tx, verificacaoId, "VERIFICACAO");
+            // Dois cliques ao mesmo tempo: o segundo espera a trava e lê a ação do primeiro (o índice único é a última
+            // linha de defesa). Por isso o estado e a verificação são lidos depois da trava
+            const estado = await registroRepository.travar(tx, verificacaoId);
+            const verificacao = await verificacaoRepository.buscarPorId(tx, verificacaoId);
+            if (estado !== "FECHADO" || verificacao?.resultado !== "PARCIALMENTE_EFICAZ") {
+                throw new TransicaoInvalidaError(
+                    "Só a verificação concluída como parcialmente eficaz tem ação seguinte.",
+                );
+            }
+            if (verificacao.acaoSeguinteId !== null) {
+                throw new TransicaoInvalidaError(
+                    "Esta verificação já tem a ação seguinte: abra-a pelo link da página.",
+                );
+            }
+            const anterior = await acaoCorretivaRepository.buscarPorId(tx, verificacao.acaoCorretivaId);
+            if (anterior === null) throw new NaoEncontradoError("Ação Corretiva relacionada não foi encontrada.");
+            const nc = await registroRepository.buscarPorId(tx, anterior.naoConformidadeId);
+            if (nc?.estado === "CANCELADO") {
+                throw new TransicaoInvalidaError("A NC foi cancelada: ela não recebe a ação seguinte.");
+            }
+
+            const responsaveis = await atribuicaoRepository.listarColaboradoresAtivos(tx, anterior.id);
+            const ehResponsavel = responsaveis.some((r) => r.usuarioId === ator.id);
+            if (!ator.papeis.includes("GERENTE") && !(ehResponsavel && temPapel(ator, "GERENCIAR_RASCUNHO"))) {
+                throw new SemPermissaoError(
+                    "Só os responsáveis pela ação anterior ou o gerente criam a ação seguinte.",
+                );
+            }
+
+            const registro = await cicloVidaService.criarRascunho(tx, { tipo: "ACAO_CORRETIVA", criadoPorId: ator.id });
+            const acaoCorretiva = await acaoCorretivaRepository.criar(tx, {
+                id: registro.id,
+                naoConformidadeId: anterior.naoConformidadeId,
+                investigacaoId: anterior.investigacaoId,
+                verificacaoOrigemId: verificacaoId,
+            });
+            for (const responsavel of responsaveis) {
+                await atribuicaoRepository.inserirAtribuicao(
+                    tx,
+                    registro.id,
+                    responsavel.usuarioId,
+                    ator.id,
+                    "COLABORADOR",
+                );
+            }
+            // O aprovador da anterior (quem verificou); se ele não puder, o da NC, com as mesmas regras
+            if (!(await herdarAprovadorDe(tx, anterior.id, registro.id, ator.id))) {
+                await herdarAprovadorDaNC(tx, anterior.naoConformidadeId, registro.id, ator.id);
+            }
+
+            // Recém-criada, a ação não tem decisão nenhuma: o plano não foi aprovado
+            return { ...registro, ...acaoCorretiva, planoAprovado: false };
         });
     },
 
@@ -153,8 +187,8 @@ export const verificacaoService = {
 
         const registros = await verificacaoRepository.listar(prisma, { ...filtros, limit });
         const itens = registros.map((item) => {
-            const { registro, ...resto } = item;
-            return { ...registro, ...resto };
+            const { registro, acaoSeguinte, ...resto } = item;
+            return { ...registro, ...resto, acaoSeguinteId: acaoSeguinte?.id ?? null };
         });
         return paginar(itens, limit);
     },

@@ -20,6 +20,11 @@ export const verificacaoController = {
         return reply.status(200).send(verificacao);
     },
 
+    async criarAcaoSeguinte(request: FastifyRequest<{ Params: { id: string } }>, reply: FastifyReply) {
+        const acaoCorretiva = await verificacaoService.criarAcaoSeguinte(request.params.id, request.user);
+        return reply.status(201).send(acaoCorretiva);
+    },
+
     async cancelarVerificacao(
         request: FastifyRequest<{ Params: { id: string }; Body: { motivo: string } }>,
         reply: FastifyReply,

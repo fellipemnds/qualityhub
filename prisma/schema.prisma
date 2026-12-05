@@ -377,7 +377,12 @@ model AcaoCorretiva {
   evidencia             String?
   instrucoesVerificacao String?
 
-  verificacoes Verificacao[]
+  // A verificação PARCIALMENTE_EFICAZ de onde esta ação veio (a ação seguinte, criada por um responsável): única, uma
+  // ação seguinte por verificação. Nula nas outras
+  verificacaoOrigemId String?      @unique
+  verificacaoOrigem   Verificacao? @relation("AcaoSeguinte", fields: [verificacaoOrigemId], references: [id], onDelete: Restrict)
+
+  verificacoes Verificacao[] @relation("VerificacoesDaAcao")
 }
 
 // Verificação
@@ -389,10 +394,11 @@ enum ResultadoVerificacao {
 }
 
 model Verificacao {
-  id              String        @id
-  registro        Registro      @relation(fields: [id], references: [id], onDelete: Cascade)
+  id              String         @id
+  registro        Registro       @relation(fields: [id], references: [id], onDelete: Cascade)
   acaoCorretivaId String
-  acaoCorretiva   AcaoCorretiva @relation(fields: [acaoCorretivaId], references: [id])
+  acaoCorretiva   AcaoCorretiva  @relation("VerificacoesDaAcao", fields: [acaoCorretivaId], references: [id])
+  acaoSeguinte    AcaoCorretiva? @relation("AcaoSeguinte")
 
   instrucoesVerificacao String?
   prazo                 DateTime?             @db.Date

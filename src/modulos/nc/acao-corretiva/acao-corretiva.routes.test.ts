@@ -302,17 +302,15 @@ describe("PATCH /acoes-corretivas/:id", () => {
         expect(await chamar(editor, "GET", `/api/acoes-corretivas/${acao.id}`, 200)).toEqual(antes);
     });
 
-    // A ação do PARCIALMENTE_EFICAZ é a única ligada a uma investigação já fechada (RN-49): editar o plano mandando
-    // o mesmo vínculo não é ligar de novo
-    it("aceita o mesmo investigacaoId na ação gerada pelo PARCIALMENTE_EFICAZ (RN-49)", async () => {
-        // Prepara: o editor, que criou a ação anterior, é colaborador da nova
+    // A ação seguinte do PARCIALMENTE_EFICAZ é a única ligada a uma investigação já fechada (RN-49): editar o plano
+    // mandando o mesmo vínculo não é ligar de novo
+    it("aceita o mesmo investigacaoId na ação seguinte do PARCIALMENTE_EFICAZ (RN-49)", async () => {
+        // Prepara: o editor, responsável pela ação anterior, cria a seguinte (docs/specs/acao-seguinte.md)
         const cenario = await ncProntaParaFechar();
-        const { editor, nc, investigacao } = cenario;
+        const { editor, investigacao } = cenario;
         const { verificacao } = await executarAcao(cenario);
         await concluirVerificacao(cenario, verificacao.id, "PARCIALMENTE_EFICAZ");
-        const [nova] = (
-            await chamar(editor, "GET", `/api/acoes-corretivas?naoConformidadeId=${nc.id}&estado=RASCUNHO`, 200)
-        ).itensDaPagina;
+        const nova = await chamar(editor, "POST", `/api/verificacoes/${verificacao.id}/acao-seguinte`, 201);
 
         // Chama
         const resposta = await chamar(editor, "PATCH", `/api/acoes-corretivas/${nova.id}`, 200, {

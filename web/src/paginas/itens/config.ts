@@ -304,7 +304,7 @@ export const VERIFICACAO: ConfigDoItem<Verificacao, AtualizarVerificacaoBody> = 
             // O efeito de cada um (ui-ux.md §7.11, 510:66857); o diálogo do Concluir repete, com os códigos
             explicacoes: {
                 EFICAZ: "Nada mais acontece",
-                PARCIALMENTE_EFICAZ: "Cria uma nova ação corretiva em rascunho",
+                PARCIALMENTE_EFICAZ: "Pede outra ação aos responsáveis",
                 NAO_EFICAZ: "Reabre a investigação e a NC",
             },
         },
@@ -334,7 +334,7 @@ export function efeitoDaConclusao(resultado: string, codigoDaNC: string) {
         case "PARCIALMENTE_EFICAZ":
             return {
                 titulo: "Concluir como Parcialmente eficaz?",
-                texto: "Uma nova ação corretiva será criada em rascunho para os mesmos responsáveis.",
+                texto: 'A ação não é criada sozinha: os responsáveis recebem a pendência para criar outra ação em até 7 dias, pelo botão "Criar outra ação".',
                 destrutivo: false,
             };
         case "NAO_EFICAZ":

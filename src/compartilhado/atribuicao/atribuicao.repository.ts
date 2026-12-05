@@ -108,6 +108,13 @@ export const atribuicaoRepository = {
         });
     },
 
+    // O aprovador que ainda está na empresa: o inativado não passa adiante para um item novo (B28)
+    async buscarAprovadorAtivo(cliente: ClientePrisma, registroId: string) {
+        return cliente.atribuicao.findFirst({
+            where: { registroId, funcao: "APROVADOR", usuario: { desativadoEm: null } },
+        });
+    },
+
     async listarItensAbertosDoAprovador(cliente: ClientePrisma, usuarioId: string) {
         return cliente.atribuicao.findMany({
             where: {
