@@ -18,14 +18,21 @@ import { Label } from "@/components/ui/label";
 import { useAcao } from "@/lib/acao";
 import { rotuloDosPapeis } from "@/lib/pessoa";
 import { VoltarParaALista } from "@/paginas/usuarios/comum";
-import { contagem, IconeDoSetor, type PessoaDoSetor, useRecarregarSetores, useSetoresComPessoas } from "./comum";
+import {
+    contagem,
+    IconeDoSetor,
+    type PessoaDoSetor,
+    usePessoasDoSetor,
+    useRecarregarSetores,
+    useSetores,
+} from "./comum";
 
 const Voltar = () => <VoltarParaALista para="/setores" rotulo="Setores" />;
 
 // O painel de um setor: Dados, Pessoas e a zona de perigo (ui-ux.md §7.16)
 export function Setor() {
     const { id } = useParams();
-    const { setores, pessoasDoSetor } = useSetoresComPessoas();
+    const setores = useSetores();
     return (
         <>
             <Voltar />
@@ -44,22 +51,15 @@ export function Setor() {
                             />
                         );
                     }
-                    return <PainelDoSetor key={setor.id} setor={setor} {...pessoasDoSetor(setor.id)} />;
+                    return <PainelDoSetor key={setor.id} setor={setor} />;
                 }}
             </TelaDaConsulta>
         </>
     );
 }
 
-function PainelDoSetor({
-    setor,
-    ativas,
-    inativas,
-}: {
-    setor: ListarSetores200Item;
-    ativas: PessoaDoSetor[];
-    inativas: PessoaDoSetor[];
-}) {
+function PainelDoSetor({ setor }: { setor: ListarSetores200Item }) {
+    const { ativas, inativas } = usePessoasDoSetor(setor.id);
     const recarregar = useRecarregarSetores();
     const acao = useAcao(recarregar);
     const renomear = useRenomearSetor();
@@ -100,7 +100,7 @@ function PainelDoSetor({
                     <h2 className="truncate text-2xl font-semibold">{setor.nome}</h2>
                     <p className="text-muted-foreground">
                         {desativado ? "Desativado · " : ""}
-                        {contagem(ativas.length, inativas.length)}
+                        {contagem(setor.pessoasAtivas, setor.pessoasInativas)}
                     </p>
                 </div>
             </header>
@@ -136,7 +136,7 @@ function PainelDoSetor({
                 <h3 id="titulo-pessoas" className="text-lg font-semibold">
                     Pessoas
                 </h3>
-                {ativas.length === 0 && inativas.length === 0 ? (
+                {setor.pessoasAtivas === 0 && setor.pessoasInativas === 0 ? (
                     <p className="text-sm text-muted-foreground">Ninguém neste setor.</p>
                 ) : (
                     <>
@@ -177,9 +177,9 @@ function PainelDoSetor({
                             Desativar o setor
                         </h3>
                         <p className="text-sm text-muted-foreground">
-                            {ativas.length === 0
+                            {setor.pessoasAtivas === 0
                                 ? "Sem pessoas ativas: pode desativar."
-                                : `Só desativa sem pessoas ativas: hoje ${ativas.length === 1 ? "é 1" : `são ${ativas.length}`}.`}
+                                : `Só desativa sem pessoas ativas: hoje ${setor.pessoasAtivas === 1 ? "é 1" : `são ${setor.pessoasAtivas}`}.`}
                         </p>
                         <Button variant="destructive" disabled={ocupado} onClick={pedirDesativar}>
                             Desativar setor
