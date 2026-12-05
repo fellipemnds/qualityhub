@@ -86,6 +86,24 @@ describe("Corpo da requisição (B20, B21)", () => {
         });
     });
 
+    it("o corpo aninhado fundo, sem login, responde 400, não 500 (B42: a busca do nulo não estoura a pilha)", async () => {
+        // Prepara: 5.000 listas uma dentro da outra (10 KB), e o nulo lá no fundo
+        const fundo = (miolo: string) => `${"[".repeat(5000)}${miolo}${"]".repeat(5000)}`;
+
+        // Chama e confere: sem o nulo, o Zod recusa o corpo; com ele, o hook do B40 o acha
+        // E uma lista larga, de 300.000 itens
+        const largo = `[${Array(300_000).fill("0").join(",")}]`;
+        for (const payload of [fundo(""), fundo('"a\\u0000b"'), largo]) {
+            const resposta = await app.inject({
+                method: "POST",
+                url: "/api/auth/login",
+                headers: { "content-type": "application/json" },
+                payload,
+            });
+            expect(resposta.statusCode).toBe(400);
+        }
+    });
+
     it("JSON malformado responde 400, não 500 (B21)", async () => {
         // Chama
         const resposta = await app.inject({
