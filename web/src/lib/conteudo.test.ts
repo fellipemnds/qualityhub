@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { limparConteudo } from "./conteudo";
+import { limparConteudo, paraOEditor } from "./conteudo";
 
 const texto = (text: string, marks?: object[]) => ({ type: "text", text, ...(marks && { marks }) });
 const paragrafo = (...content: object[]) => ({ type: "paragraph", content });
@@ -93,6 +93,36 @@ describe("limparConteudo, as menções (4.5)", () => {
         expect(limparConteudo(doEditor).content).toEqual([
             paragrafo({ type: "mencaoItem", attrs: { id: ID } }),
             paragrafo(texto("ok")),
+        ]);
+    });
+});
+
+describe("paraOEditor", () => {
+    it("devolve o rótulo e o caractere de cada menção; o anexo que saiu fica como removido", () => {
+        const conteudo = {
+            type: "doc" as const,
+            content: [
+                {
+                    type: "paragraph" as const,
+                    content: [
+                        { type: "text" as const, text: "Oi " },
+                        { type: "mencaoPessoa" as const, attrs: { id: "p" } },
+                        { type: "mencaoItem" as const, attrs: { id: "i" } },
+                        { type: "mencaoAnexo" as const, attrs: { id: "a" } },
+                    ],
+                },
+            ],
+        };
+        const doc = paraOEditor(conteudo, {
+            pessoas: [{ id: "p", nome: "Ana" }],
+            itens: [{ id: "i", codigo: "AC-2026-0001" }],
+            anexos: [],
+        });
+        expect(doc.content?.[0]?.content).toEqual([
+            { type: "text", text: "Oi " },
+            { type: "mencaoPessoa", attrs: { id: "p", label: "Ana", mentionSuggestionChar: "@" } },
+            { type: "mencaoItem", attrs: { id: "i", label: "AC-2026-0001", mentionSuggestionChar: "#" } },
+            { type: "mencaoAnexo", attrs: { id: "a", label: "anexo removido", mentionSuggestionChar: "#" } },
         ]);
     });
 });

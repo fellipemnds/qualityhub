@@ -1,9 +1,10 @@
 import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 import { X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import {
     comentarNC,
+    editarComentario,
     excluirComentario,
     type FeedNC200ItensDaPaginaItem,
     type FeedNCTipo,
@@ -18,6 +19,7 @@ import { ListaDoQueFalta } from "@/components/lista-do-que-falta";
 import { AvatarDaPessoa } from "@/components/shell/avatar-da-pessoa";
 import { Button } from "@/components/ui/button";
 import { useAcao } from "@/lib/acao";
+import { paraOEditor } from "@/lib/conteudo";
 import { linhaDoHistorico } from "@/lib/historico";
 import { useEu } from "@/lib/sessao";
 
@@ -63,7 +65,7 @@ export function PainelAtividade({
     // Filtrado por um item, o feed traz só os eventos dele (os comentários são da NC, spec D-4)
     const params = filtroDoItem ? { tipo: "TUDO" as const, item: filtroDoItem.id } : { tipo };
     const feed = useInfiniteQuery({
-        // A chave começa como a do useFeedNC: o recarregar abaixo pega as duas
+        // A chave começa pela URL do feed: o recarregar abaixo invalida por esse começo
         queryKey: [`/api/nc/${ncId}/feed`, params, "paginas"],
         queryFn: ({ pageParam }) => feedNC(ncId, { ...params, cursor: pageParam, limit: POR_PAGINA }),
         initialPageParam: undefined as string | undefined,
@@ -77,7 +79,9 @@ export function PainelAtividade({
     const papeis = eu?.papeis ?? [];
     const comenta = !ncEmRascunho && papeis.some((p) => p === "EDITOR" || p === "APROVADOR" || p === "GERENTE");
     // Excluir: o autor que comenta, ou o gerente (RN-32)
-    const exclui = (c: Comentario) => (c.autor.id === eu?.id && comenta) || papeis.includes("GERENTE");
+    const exclui = (c: Mensagem) => (c.autor.id === eu?.id && comenta) || papeis.includes("GERENTE");
+    // Editar: só o autor que ainda comenta (RN-31), em qualquer estado da NC (RN-37)
+    const edita = (c: Mensagem) => c.autor.id === eu?.id && comenta;
 
     // Aberto, o foco vai para o painel (no celular ele cobre a tela); o Esc fecha
     const painel = useRef<HTMLElement>(null);
@@ -165,6 +169,7 @@ export function PainelAtividade({
                                         responde={comenta}
                                         aoResponder={recarregar}
                                         exclui={exclui}
+                                        edita={edita}
                                         aoExcluir={(c) =>
                                             setConfirmacao({
                                                 titulo: "Excluir o comentário?",
@@ -232,14 +237,16 @@ function CartaoDoComentario({
     responde,
     aoResponder,
     exclui,
+    edita,
     aoExcluir,
 }: {
     comentario: Comentario;
     ncId: string;
     responde: boolean;
     aoResponder: () => Promise<unknown>;
-    exclui: (c: Comentario) => boolean;
-    aoExcluir: (c: Comentario) => void;
+    exclui: (c: Mensagem) => boolean;
+    edita: (c: Mensagem) => boolean;
+    aoExcluir: (c: Mensagem) => void;
 }) {
     const [respondendo, setRespondendo] = useState(false);
     const [maisRespostas, setMaisRespostas] = useState<Mensagem[]>([]);
@@ -247,6 +254,11 @@ function CartaoDoComentario({
     const { recusa, executar } = useAcao(aoResponder);
     const respostas = [...comentario.respostas, ...maisRespostas];
     const faltam = comentario.totalDeRespostas - respostas.length;
+    // Editada ou excluída uma resposta, o feed recarrega as do começo; as pedidas pelo "Ver mais" voltam para ele
+    const aoMudar = () => {
+        setMaisRespostas([]);
+        return aoResponder();
+    };
 
     // Depois da última resposta à vista: as do feed e as já pedidas. Uma resposta nova entra no fim, e o cursor a pega
     async function verMais() {
@@ -258,32 +270,42 @@ function CartaoDoComentario({
 
     return (
         <article className="flex flex-col gap-3 rounded-xl border bg-card p-4">
-            <Mensagem mensagem={comentario} />
-            {(responde || (exclui(comentario) && comentario.totalDeRespostas === 0)) && (
-                <div className="flex gap-1">
-                    {responde && (
-                        <Button
-                            type="button"
-                            variant="ghost"
-                            size="sm"
-                            aria-expanded={respondendo}
-                            onClick={() => setRespondendo((r) => !r)}
-                        >
-                            Responder
-                        </Button>
-                    )}
-                    {exclui(comentario) && comentario.totalDeRespostas === 0 && (
-                        <Button type="button" variant="ghost" size="sm" onClick={() => aoExcluir(comentario)}>
-                            Excluir
-                        </Button>
-                    )}
-                </div>
-            )}
+            <MensagemComAcoes
+                mensagem={comentario}
+                ncId={ncId}
+                edita={edita(comentario)}
+                // Com resposta, o raiz não sai (RN-33)
+                exclui={exclui(comentario) && comentario.totalDeRespostas === 0}
+                aoExcluir={() => aoExcluir(comentario)}
+                aoMudar={aoMudar}
+            >
+                {responde && (
+                    <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        aria-expanded={respondendo}
+                        onClick={() => setRespondendo((r) => !r)}
+                    >
+                        Responder
+                    </Button>
+                )}
+            </MensagemComAcoes>
             {respostas.length > 0 && (
                 <ol className="flex flex-col gap-3 border-l-2 pl-3">
                     {respostas.map((resposta) => (
                         <li key={resposta.id}>
-                            <Mensagem mensagem={resposta} />
+                            <MensagemComAcoes
+                                mensagem={resposta}
+                                ncId={ncId}
+                                edita={edita(resposta)}
+                                exclui={exclui(resposta)}
+                                aoExcluir={() => {
+                                    setMaisRespostas([]);
+                                    aoExcluir(resposta);
+                                }}
+                                aoMudar={aoMudar}
+                            />
                         </li>
                     ))}
                 </ol>
@@ -323,6 +345,78 @@ function CartaoDoComentario({
                 </div>
             )}
         </article>
+    );
+}
+
+// A mensagem com o Editar e o Excluir de quem pode (e o Responder, no raiz). Editando, o editor toma o lugar do texto,
+// com as menções de volta com o nome (paraOEditor)
+function MensagemComAcoes({
+    mensagem,
+    ncId,
+    edita,
+    exclui,
+    aoExcluir,
+    aoMudar,
+    children,
+}: {
+    mensagem: Mensagem;
+    ncId: string;
+    edita: boolean;
+    exclui: boolean;
+    aoExcluir: () => void;
+    aoMudar: () => Promise<unknown>;
+    children?: ReactNode;
+}) {
+    const [editando, setEditando] = useState(false);
+    const { recusa, executar } = useAcao(aoMudar);
+    if (editando) {
+        return (
+            <div className="flex flex-col gap-2">
+                <EditorDeComentario
+                    ncId={ncId}
+                    rotulo="Editar o comentário"
+                    textoDoBotao="Salvar"
+                    focar
+                    conteudoInicial={paraOEditor(mensagem.conteudo, mensagem.mencoes)}
+                    aoEnviar={(conteudo) =>
+                        executar(
+                            () => editarComentario(mensagem.id, { conteudo }),
+                            () => setEditando(false),
+                        )
+                    }
+                />
+                <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    className="self-start"
+                    onClick={() => setEditando(false)}
+                >
+                    Cancelar
+                </Button>
+                {recusa && <ListaDoQueFalta status={recusa.status} corpo={recusa.corpo} />}
+            </div>
+        );
+    }
+    return (
+        <div className="flex flex-col gap-1">
+            <Mensagem mensagem={mensagem} />
+            {(children || edita || exclui) && (
+                <div className="flex flex-wrap gap-1 pl-8">
+                    {children}
+                    {edita && (
+                        <Button type="button" variant="ghost" size="sm" onClick={() => setEditando(true)}>
+                            Editar
+                        </Button>
+                    )}
+                    {exclui && (
+                        <Button type="button" variant="ghost" size="sm" onClick={aoExcluir}>
+                            Excluir
+                        </Button>
+                    )}
+                </div>
+            )}
+        </div>
     );
 }
 

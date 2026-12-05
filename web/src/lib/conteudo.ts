@@ -44,3 +44,37 @@ export function limparConteudo(json: JSONContent): ComentarNCBodyConteudo {
         }),
     } as ComentarNCBodyConteudo;
 }
+
+type Mencoes = {
+    pessoas: { id: string; nome: string }[];
+    itens: { id: string; codigo: string | null }[];
+    anexos: { id: string; nome: string }[];
+};
+
+// O caminho de volta, para editar: o comentário gravado tem só o id de cada menção, e o editor mostra o rótulo e o
+// caractere. O rótulo vem da resposta da API; o que saiu (o anexo excluído) fica com o rótulo de quando foi removido
+export function paraOEditor(conteudo: ComentarNCBodyConteudo, mencoes: Mencoes): JSONContent {
+    const rotulo = (tipo: NoDeMencao, id: string) => {
+        if (tipo === "mencaoPessoa") return mencoes.pessoas.find((p) => p.id === id)?.nome ?? "pessoa";
+        if (tipo === "mencaoItem") return mencoes.itens.find((i) => i.id === id)?.codigo ?? "item";
+        return mencoes.anexos.find((a) => a.id === id)?.nome ?? "anexo removido";
+    };
+    return {
+        type: "doc",
+        content: conteudo.content.map((p) => ({
+            ...p,
+            content: p.content?.map((no) =>
+                ehMencao(no.type) && "attrs" in no
+                    ? {
+                          type: no.type,
+                          attrs: {
+                              id: no.attrs.id,
+                              label: rotulo(no.type, no.attrs.id),
+                              mentionSuggestionChar: no.type === "mencaoPessoa" ? "@" : "#",
+                          },
+                      }
+                    : no,
+            ),
+        })),
+    };
+}

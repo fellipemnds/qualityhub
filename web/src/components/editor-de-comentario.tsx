@@ -1,6 +1,6 @@
 import { mergeAttributes } from "@tiptap/core";
 import Mention, { type MentionOptions } from "@tiptap/extension-mention";
-import { EditorContent, useEditor, useEditorState } from "@tiptap/react";
+import { EditorContent, type JSONContent, useEditor, useEditorState } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import type { SuggestionKeyDownProps, SuggestionOptions, SuggestionProps } from "@tiptap/suggestion";
 import { Bold, Italic, Paperclip } from "lucide-react";
@@ -57,6 +57,7 @@ export function EditorDeComentario({
     textoDoBotao = "Comentar",
     dica = "Escreva um comentário",
     focar = false,
+    conteudoInicial,
     aoEnviar,
 }: {
     ncId: string;
@@ -65,6 +66,8 @@ export function EditorDeComentario({
     dica?: string;
     // A resposta abre longe do botão (depois do fio): o foco a leva para a tela
     focar?: boolean;
+    // Para editar: o comentário gravado, com os rótulos das menções (paraOEditor)
+    conteudoInicial?: JSONContent;
     // Devolve se gravou: só então o campo esvazia
     aoEnviar: (conteudo: ComentarNCBodyConteudo) => Promise<boolean>;
 }) {
@@ -130,6 +133,7 @@ export function EditorDeComentario({
 
     const editor = useEditor({
         autofocus: focar ? "end" : false,
+        content: conteudoInicial,
         extensions: [
             StarterKit.configure({
                 blockquote: false,
