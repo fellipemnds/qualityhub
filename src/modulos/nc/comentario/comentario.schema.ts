@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { TipoRegistro } from "../../../compartilhado/entidades/tipos-registro.js";
 import { paginacaoCursorSchema } from "../../../compartilhado/registro/paginacao-cursor.js";
 import { historicoNCItemSchema } from "../nc/nc.schema.js";
 import { conteudoSchema } from "./conteudo.schema.js";
@@ -24,6 +25,13 @@ export const comentarioRespostaSchema = z.object({
     criadoEm: z.date(),
     // Preenchido só pela edição: o marcador "editado" (RN-31)
     editadoEm: z.date().nullable(),
+    // O que os nós de menção do conteúdo apontam, resolvido no banco (4.5). O anexo excluído não vem: a tela o mostra
+    // como removido
+    mencoes: z.object({
+        pessoas: z.array(z.object({ id: z.uuid(), nome: z.string() })),
+        itens: z.array(z.object({ id: z.uuid(), tipo: z.enum(TipoRegistro), codigo: z.string().nullable() })),
+        anexos: z.array(z.object({ id: z.uuid(), nome: z.string() })),
+    }),
 });
 
 // O filtro do painel Atividade (4.3)

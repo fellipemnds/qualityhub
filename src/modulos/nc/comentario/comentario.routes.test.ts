@@ -4,6 +4,7 @@ import {
     abrirDuasConexoes,
     chamar,
     fecharNC,
+    investigacaoAberta,
     ncAbertaSemAprovador,
     ncPublicada,
     pausarNoMeio,
@@ -294,6 +295,195 @@ describe("PATCH /comentarios/:id", () => {
 
         // Chama e confere: o id da NC não é de comentário
         await chamar(editor, "PATCH", `/api/comentarios/${nc.id}`, 404, { conteudo: doc("Depois") });
+    });
+});
+
+describe("As menções no comentário (4.5)", () => {
+    const comMencoes = (texto: string, ...nos: object[]) => ({
+        type: "doc",
+        content: [{ type: "paragraph", content: [{ type: "text", text: texto }, ...nos] }],
+    });
+    const pessoa = (id: string) => ({ type: "mencaoPessoa", attrs: { id } });
+    const item = (id: string) => ({ type: "mencaoItem", attrs: { id } });
+    const arquivo = (id: string) => ({ type: "mencaoAnexo", attrs: { id } });
+    const anexoEm = (registroId: string, enviadoPorId: string) =>
+        prisma.anexo.create({
+            data: {
+                registroId,
+                nomeOriginal: "laudo.pdf",
+                tipoMime: "application/pdf",
+                tamanhoBytes: 1,
+                chave: crypto.randomUUID(),
+                enviadoPorId,
+            },
+        });
+    const nomeDe = async (id: string) => (await prisma.usuario.findUniqueOrThrow({ where: { id } })).nome;
+
+    it("menciona uma pessoa, um item e um anexo: grava as três, e a resposta traz o nome, o código e o arquivo", async () => {
+        // Prepara
+        const { editor, aprovador, nc } = await ncPublicada();
+        const anexo = await anexoEm(nc.id, editor.usuario.id);
+
+        // Chama
+        const comentario = await chamar(editor, "POST", `/api/nc/${nc.id}/comentarios`, 201, {
+            conteudo: comMencoes("Veja ", pessoa(aprovador.usuario.id), item(nc.id), arquivo(anexo.id)),
+        });
+
+        // Confere: a menção à pessoa nasce não vista (a pendência "Mencionado")
+        expect(comentario.mencoes).toEqual({
+            pessoas: [{ id: aprovador.usuario.id, nome: await nomeDe(aprovador.usuario.id) }],
+            // O nc do cenário é o corpo da criação, sem código: o código vem da publicação
+            itens: [{ id: nc.id, tipo: "NAO_CONFORMIDADE", codigo: expect.stringMatching(/^NC-\d{4}-0001$/) }],
+            anexos: [{ id: anexo.id, nome: "laudo.pdf" }],
+        });
+        expect(await prisma.mencaoUsuario.findMany()).toEqual([
+            expect.objectContaining({ usuarioId: aprovador.usuario.id, vistaEm: null }),
+        ]);
+        expect(await prisma.mencaoRegistro.count()).toBe(1);
+        expect(await prisma.mencaoAnexo.count()).toBe(1);
+    });
+
+    it("quem se menciona não ganha pendência: a própria menção já nasce vista", async () => {
+        // Prepara
+        const { editor, nc } = await ncPublicada();
+
+        // Chama
+        await chamar(editor, "POST", `/api/nc/${nc.id}/comentarios`, 201, {
+            conteudo: comMencoes("Eu ", pessoa(editor.usuario.id)),
+        });
+
+        // Confere
+        expect((await prisma.mencaoUsuario.findFirstOrThrow()).vistaEm).not.toBeNull();
+    });
+
+    it("a pessoa inativa, sem papel que vê NC ou que não existe: 409 com o nome, e nada grava (D-6)", async () => {
+        // Prepara: o qa inativo, o admin sem papel de leitura de NC
+        const { editor, qa, nc } = await ncPublicada();
+        const { admin } = await perfisDeFora();
+        await prisma.usuario.update({ where: { id: qa.usuario.id }, data: { desativadoEm: new Date() } });
+        const url = `/api/nc/${nc.id}/comentarios`;
+
+        // Chama e confere
+        const inativa = await chamar(editor, "POST", url, 409, { conteudo: comMencoes("Oi ", pessoa(qa.usuario.id)) });
+        expect(inativa.mensagem).toContain(await nomeDe(qa.usuario.id));
+        const semLeitura = await chamar(editor, "POST", url, 409, {
+            conteudo: comMencoes("Oi ", pessoa(admin.usuario.id)),
+        });
+        expect(semLeitura.mensagem).toContain(await nomeDe(admin.usuario.id));
+        await chamar(editor, "POST", url, 409, { conteudo: comMencoes("Oi ", pessoa(crypto.randomUUID())) });
+        expect(await prisma.comentario.count()).toBe(0);
+        expect(await prisma.mencaoUsuario.count()).toBe(0);
+    });
+
+    it("# com o rascunho ou um item que não existe: 409; o item publicado de outra NC passa (D-6, RN-11)", async () => {
+        // Prepara: um rascunho de NC e outra NC publicada
+        const { editor, nc } = await ncPublicada();
+        const rascunho = await chamar(editor, "POST", "/api/nc", 201, { titulo: "Rascunho sem código" });
+        const outra = await ncAbertaSemAprovador(editor, "Outra NC");
+        const url = `/api/nc/${nc.id}/comentarios`;
+
+        // Chama e confere
+        await chamar(editor, "POST", url, 409, { conteudo: comMencoes("Ver ", item(rascunho.id)) });
+        await chamar(editor, "POST", url, 409, { conteudo: comMencoes("Ver ", item(crypto.randomUUID())) });
+        const comentario = await chamar(editor, "POST", url, 201, { conteudo: comMencoes("Ver ", item(outra.id)) });
+        expect(comentario.mencoes.itens).toEqual([{ id: outra.id, tipo: "NAO_CONFORMIDADE", codigo: outra.codigo }]);
+        expect(await prisma.comentario.count()).toBe(1);
+    });
+
+    it("# com o anexo de outra NC: 409; o anexo de um filho da NC passa (D-7)", async () => {
+        // Prepara: um anexo na investigação da NC e outro numa NC de fora
+        const { editor, nc, investigacao } = await investigacaoAberta();
+        const doFilho = await anexoEm(investigacao.id, editor.usuario.id);
+        const outra = await ncAbertaSemAprovador(editor, "Outra NC");
+        const deFora = await anexoEm(outra.id, editor.usuario.id);
+        const url = `/api/nc/${nc.id}/comentarios`;
+
+        // Chama e confere
+        await chamar(editor, "POST", url, 409, { conteudo: comMencoes("Ver ", arquivo(deFora.id)) });
+        const comentario = await chamar(editor, "POST", url, 201, {
+            conteudo: comMencoes("Ver ", arquivo(doFilho.id)),
+        });
+        expect(comentario.mencoes.anexos).toEqual([{ id: doFilho.id, nome: "laudo.pdf" }]);
+    });
+
+    it("editar recalcula: a menção mantida não volta a ser pendência, a nova é, a tirada sai (RN-35)", async () => {
+        // Prepara: o comentário menciona o aprovador, que já viu
+        const { editor, aprovador, gerente, nc } = await ncPublicada();
+        const comentario = await chamar(editor, "POST", `/api/nc/${nc.id}/comentarios`, 201, {
+            conteudo: comMencoes("Oi ", pessoa(aprovador.usuario.id)),
+        });
+        await prisma.mencaoUsuario.updateMany({ data: { vistaEm: new Date() } });
+        const url = `/api/comentarios/${comentario.id}`;
+        const vista = async (id: string) =>
+            (
+                await prisma.mencaoUsuario.findUnique({
+                    where: { comentarioId_usuarioId: { comentarioId: comentario.id, usuarioId: id } },
+                })
+            )?.vistaEm;
+
+        // Chama e confere: o aprovador continua visto, o gerente entra não visto
+        const editado = await chamar(editor, "PATCH", url, 200, {
+            conteudo: comMencoes("Oi ", pessoa(aprovador.usuario.id), pessoa(gerente.usuario.id)),
+        });
+        expect(editado.mencoes.pessoas).toHaveLength(2);
+        expect(await vista(aprovador.usuario.id)).not.toBeNull();
+        expect(await vista(gerente.usuario.id)).toBeNull();
+
+        // Chama e confere: tirar o aprovador apaga a menção dele
+        await chamar(editor, "PATCH", url, 200, { conteudo: comMencoes("Oi ", pessoa(gerente.usuario.id)) });
+        expect(await vista(aprovador.usuario.id)).toBeUndefined();
+        expect(await prisma.mencaoUsuario.count()).toBe(1);
+    });
+
+    it("editar para uma menção inválida responde 409 e não muda o comentário (D-6)", async () => {
+        // Prepara
+        const { editor, nc } = await ncPublicada();
+        const comentario = await chamar(editor, "POST", `/api/nc/${nc.id}/comentarios`, 201, { conteudo: doc("Oi") });
+
+        // Chama e confere
+        await chamar(editor, "PATCH", `/api/comentarios/${comentario.id}`, 409, {
+            conteudo: comMencoes("Oi ", item(crypto.randomUUID())),
+        });
+        expect((await prisma.comentario.findFirstOrThrow()).conteudo).toEqual(doc("Oi"));
+    });
+
+    it("excluir o anexo no meio da menção espera o comentário gravar: 201 e 204, sem 404 nem 500 (corrida, A7)", async () => {
+        // Prepara
+        const { editor, nc } = await ncPublicada();
+        const anexo = await anexoEm(nc.id, editor.usuario.id);
+        await abrirDuasConexoes();
+        // Pausa depois de conferir as menções, antes de gravar o comentário, e exclui o anexo nesse intervalo
+        const pausa = pausarNoMeio(comentarioRepository, "criar", () =>
+            statusDe(editor, "DELETE", `/api/anexos/${anexo.id}`),
+        );
+
+        // Chama: sem a trava, a exclusão passava e a chave estrangeira da menção recusava a gravação
+        await chamar(editor, "POST", `/api/nc/${nc.id}/comentarios`, 201, {
+            conteudo: comMencoes("Laudo ", arquivo(anexo.id)),
+        });
+
+        // Confere: a exclusão esperou e passou depois; a menção foi junto com o anexo
+        expect(await pausa.outra()).toBe(204);
+        expect(await prisma.comentario.count()).toBe(1);
+        expect(await prisma.mencaoAnexo.count()).toBe(0);
+    });
+
+    it("o anexo excluído sai das menções do feed, e o comentário fica (D-7: 'anexo removido')", async () => {
+        // Prepara
+        const { editor, nc } = await ncPublicada();
+        const anexo = await anexoEm(nc.id, editor.usuario.id);
+        await chamar(editor, "POST", `/api/nc/${nc.id}/comentarios`, 201, {
+            conteudo: comMencoes("Laudo ", arquivo(anexo.id)),
+        });
+        await prisma.anexo.delete({ where: { id: anexo.id } });
+
+        // Chama
+        const pagina = await chamar(editor, "GET", `/api/nc/${nc.id}/feed?tipo=COMENTARIOS`, 200);
+
+        // Confere: o nó continua no conteúdo, e a tela o mostra como removido
+        expect(pagina.itensDaPagina).toEqual([
+            expect.objectContaining({ tipo: "COMENTARIO", mencoes: { pessoas: [], itens: [], anexos: [] } }),
+        ]);
     });
 });
 

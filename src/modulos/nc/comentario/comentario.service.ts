@@ -7,9 +7,13 @@ import { prisma } from "../../../compartilhado/prisma/cliente.js";
 import type { ClientePrisma } from "../../../compartilhado/prisma/tipos.js";
 import { buscarRegistroDoTipoOuFalhar } from "../../../compartilhado/registro/buscar-registro-do-tipo.js";
 import { LIMITE_PADRAO_PAGINACAO, paginar } from "../../../compartilhado/registro/paginacao-cursor.js";
+import { usuarioRepository } from "../../usuario/usuario.repository.js";
 import { eventosDaNC } from "../nc/eventos-da-nc.js";
 import { comentarioRepository, violouChaveEstrangeira } from "./comentario.repository.js";
 import type { ComentarInput, EditarComentarioInput, FeedQuery } from "./comentario.schema.js";
+import { mencoesDoConteudo } from "./conteudo.schema.js";
+
+type Mencoes = ReturnType<typeof mencoesDoConteudo>;
 
 // Trava e lê o comentário, na transação de quem vai editar ou excluir
 async function travarOuFalhar(tx: ClientePrisma, id: string) {
@@ -21,6 +25,41 @@ async function travarOuFalhar(tx: ClientePrisma, id: string) {
     }
 
     return comentario;
+}
+
+// As menções da D-6 e da D-7, conferidas na transação que grava o comentário: 409 com o nome e o motivo. A pessoa e
+// o anexo ficam travados até gravar (A7): quem inativa a pessoa ou exclui o anexo espera
+async function conferirMencoes(tx: ClientePrisma, ncId: string, { pessoas, itens, anexos }: Mencoes) {
+    if (pessoas.length > 0) {
+        await usuarioRepository.travarParaEscolha(tx, pessoas);
+        const lidas = await comentarioRepository.pessoasParaMencao(tx, pessoas);
+        for (const id of pessoas) {
+            const pessoa = lidas.find((lida) => lida.id === id);
+            if (pessoa === undefined) {
+                throw new TransicaoInvalidaError("Uma das pessoas mencionadas não existe.");
+            }
+            if (pessoa.desativadoEm !== null) {
+                throw new TransicaoInvalidaError(`${pessoa.nome} está inativa e não pode ser mencionada.`);
+            }
+            if (!temPapel({ id, papeis: pessoa.papeisRecebidos.map((r) => r.papel) }, "VISUALIZAR")) {
+                throw new TransicaoInvalidaError(`${pessoa.nome} não vê as NCs e não pode ser mencionada.`);
+            }
+        }
+    }
+
+    if (itens.length > 0) {
+        const lidos = await comentarioRepository.registrosParaMencao(tx, itens);
+        if (lidos.length !== itens.length) {
+            throw new TransicaoInvalidaError("Um dos itens mencionados não existe.");
+        }
+        if (lidos.some((item) => item.estado === "RASCUNHO" || item.codigo === null)) {
+            throw new TransicaoInvalidaError("Um rascunho não pode ser mencionado: ele ainda não tem código.");
+        }
+    }
+
+    if (anexos.length > 0 && (await comentarioRepository.travarAnexosDaNC(tx, ncId, anexos)) !== anexos.length) {
+        throw new TransicaoInvalidaError("Só os anexos desta NC e dos itens dela podem ser mencionados.");
+    }
 }
 
 // O autor mexe no próprio comentário enquanto puder comentar: quem ficou só visualizador perde a edição (RN-31)
@@ -50,12 +89,18 @@ export const comentarioService = {
             raizId = alvo.respostaAId ?? alvo.id;
         }
 
-        // O raiz pode ser excluído entre a leitura e a gravação: a chave estrangeira recusa, e a resposta fica sem alvo
-        return comentarioRepository
-            .criar(prisma, { naoConformidadeId: ncId, autorId: ator.id, conteudo, respostaAId: raizId })
-            .catch((erro) => {
-                throw violouChaveEstrangeira(erro) ? new NaoEncontradoError("Comentário não encontrado.") : erro;
-            });
+        const mencoes = mencoesDoConteudo(conteudo);
+        return prisma.$transaction(async (tx) => {
+            await conferirMencoes(tx, ncId, mencoes);
+
+            // O raiz pode ser excluído entre a leitura e a gravação: a chave estrangeira recusa, e a resposta fica sem
+            // alvo
+            return comentarioRepository
+                .criar(tx, { naoConformidadeId: ncId, autorId: ator.id, conteudo, respostaAId: raizId }, mencoes)
+                .catch((erro) => {
+                    throw violouChaveEstrangeira(erro) ? new NaoEncontradoError("Comentário não encontrado.") : erro;
+                });
+        });
     },
 
     // Sem conferir o estado da NC: o comentário continua editável depois do fechamento (RN-37)
@@ -67,7 +112,10 @@ export const comentarioService = {
                 throw new SemPermissaoError("Só quem escreveu o comentário pode editá-lo.");
             }
 
-            return comentarioRepository.atualizar(tx, id, conteudo);
+            const mencoes = mencoesDoConteudo(conteudo);
+            await conferirMencoes(tx, comentario.naoConformidadeId, mencoes);
+
+            return comentarioRepository.atualizar(tx, id, ator.id, conteudo, mencoes);
         });
     },
 

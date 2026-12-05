@@ -1,6 +1,6 @@
 import type { ClientePrisma } from "../../../compartilhado/prisma/tipos.js";
 import { Prisma } from "../../../generated/prisma/client.js";
-import type { Conteudo } from "./conteudo.schema.js";
+import type { Conteudo, mencoesDoConteudo } from "./conteudo.schema.js";
 
 const COMO_RESPOSTA = {
     id: true,
@@ -10,22 +10,71 @@ const COMO_RESPOSTA = {
     respostaAId: true,
     criadoEm: true,
     editadoEm: true,
-} as const;
+    // As menções resolvidas: o nó do conteúdo guarda só o id (4.5). O anexo excluído some daqui (a cascata), e a tela o
+    // mostra como removido
+    mencoesDeUsuario: { select: { usuario: { select: { id: true, nome: true } } } },
+    mencoesDeRegistro: { select: { registro: { select: { id: true, tipo: true, codigo: true } } } },
+    mencoesDeAnexo: { select: { anexo: { select: { id: true, nomeOriginal: true } } } },
+} as const satisfies Prisma.ComentarioSelect;
+
+type Mencoes = ReturnType<typeof mencoesDoConteudo>;
+
+// O registro da NC ou de um filho dela (a verificação chega à NC pela ação corretiva): o anexo mencionável (D-7)
+export const daNC = (ncId: string) =>
+    ({
+        OR: [
+            { id: ncId },
+            { contencao: { naoConformidadeId: ncId } },
+            { classificacao: { naoConformidadeId: ncId } },
+            { investigacao: { naoConformidadeId: ncId } },
+            { acaoCorretiva: { naoConformidadeId: ncId } },
+            { verificacao: { acaoCorretiva: { naoConformidadeId: ncId } } },
+        ],
+    }) satisfies Prisma.RegistroWhereInput;
+
+// As menções a criar. Na edição, as que ficam já existem, e o skipDuplicates as deixa como estão: a da pessoa
+// mantida guarda o vistaEm (RN-35, só a nova vira pendência). Quem se menciona já nasce visto
+const criarMencoes = (autorId: string, { pessoas, itens, anexos }: Mencoes) => ({
+    mencoesDeUsuario: {
+        createMany: {
+            data: pessoas.map((usuarioId) => ({ usuarioId, vistaEm: usuarioId === autorId ? new Date() : null })),
+            skipDuplicates: true,
+        },
+    },
+    mencoesDeRegistro: { createMany: { data: itens.map((registroId) => ({ registroId })), skipDuplicates: true } },
+    mencoesDeAnexo: { createMany: { data: anexos.map((anexoId) => ({ anexoId })), skipDuplicates: true } },
+});
 
 // O banco recusou por uma chave estrangeira (P2003): o comentário a que a linha aponta, ou que aponta para ela, mudou
 // no meio (RN-33)
 export const violouChaveEstrangeira = (erro: unknown) =>
     erro instanceof Prisma.PrismaClientKnownRequestError && erro.code === "P2003";
 
+type Linha = Prisma.ComentarioGetPayload<{ select: typeof COMO_RESPOSTA }>;
+
 // O conteudo sai do banco como JsonValue; quem grava é o comentarSchema, então o formato é o do Conteudo
-const comConteudo = <T extends { conteudo: unknown }>(linha: T) => ({ ...linha, conteudo: linha.conteudo as Conteudo });
+const paraResposta = ({ mencoesDeUsuario, mencoesDeRegistro, mencoesDeAnexo, ...linha }: Linha) => ({
+    ...linha,
+    conteudo: linha.conteudo as Conteudo,
+    mencoes: {
+        pessoas: mencoesDeUsuario.map((m) => m.usuario),
+        itens: mencoesDeRegistro.map((m) => m.registro),
+        anexos: mencoesDeAnexo.map((m) => ({ id: m.anexo.id, nome: m.anexo.nomeOriginal })),
+    },
+});
 
 export const comentarioRepository = {
     async criar(
         tx: ClientePrisma,
         dados: { naoConformidadeId: string; autorId: string; conteudo: Conteudo; respostaAId: string | null },
+        mencoes: Mencoes,
     ) {
-        return comConteudo(await tx.comentario.create({ data: dados, select: COMO_RESPOSTA }));
+        return paraResposta(
+            await tx.comentario.create({
+                data: { ...dados, ...criarMencoes(dados.autorId, mencoes) },
+                select: COMO_RESPOSTA,
+            }),
+        );
     },
 
     // A trava do comentário antes de editar ou excluir (A7): FOR NO KEY UPDATE, nunca FOR UPDATE. O FOR UPDATE seguraria
@@ -35,14 +84,38 @@ export const comentarioRepository = {
         await tx.$queryRaw`SELECT "id" FROM "Comentario" WHERE "id" = ${id} FOR NO KEY UPDATE`;
     },
 
-    async atualizar(tx: ClientePrisma, id: string, conteudo: Conteudo) {
-        return comConteudo(
+    async atualizar(tx: ClientePrisma, id: string, autorId: string, conteudo: Conteudo, mencoes: Mencoes) {
+        // As que saíram do conteudo, antes de criar as novas
+        await tx.mencaoUsuario.deleteMany({ where: { comentarioId: id, usuarioId: { notIn: mencoes.pessoas } } });
+        await tx.mencaoRegistro.deleteMany({ where: { comentarioId: id, registroId: { notIn: mencoes.itens } } });
+        await tx.mencaoAnexo.deleteMany({ where: { comentarioId: id, anexoId: { notIn: mencoes.anexos } } });
+        return paraResposta(
             await tx.comentario.update({
                 where: { id },
-                data: { conteudo, editadoEm: new Date() },
+                data: { conteudo, editadoEm: new Date(), ...criarMencoes(autorId, mencoes) },
                 select: COMO_RESPOSTA,
             }),
         );
+    },
+
+    // O que a D-6 confere em quem é mencionado: se existe, se está ativo e os papéis
+    async pessoasParaMencao(tx: ClientePrisma, ids: string[]) {
+        return tx.usuario.findMany({
+            where: { id: { in: ids } },
+            select: { id: true, nome: true, desativadoEm: true, papeisRecebidos: { select: { papel: true } } },
+        });
+    },
+
+    // O item mencionado com #: só o publicado, que tem código (RN-11)
+    async registrosParaMencao(tx: ClientePrisma, ids: string[]) {
+        return tx.registro.findMany({ where: { id: { in: ids } }, select: { id: true, estado: true, codigo: true } });
+    },
+
+    // Trava os anexos mencionados até o fim da transação (A7): quem exclui um deles espera a menção gravar, em vez de a
+    // chave estrangeira recusar a menção no meio. Devolve quantos são da NC ou dos filhos dela (D-7)
+    async travarAnexosDaNC(tx: ClientePrisma, ncId: string, ids: string[]) {
+        await tx.$queryRaw`SELECT "id" FROM "Anexo" WHERE "id" = ANY(${ids}) FOR KEY SHARE`;
+        return tx.anexo.count({ where: { id: { in: ids }, registro: daNC(ncId) } });
     },
 
     async excluir(tx: ClientePrisma, id: string) {
@@ -58,11 +131,14 @@ export const comentarioRepository = {
             take: pagina.limit + 1,
             select: { ...COMO_RESPOSTA, respostas: { select: COMO_RESPOSTA, orderBy: { id: "asc" } } },
         });
-        return linhas.map((linha) => ({ ...comConteudo(linha), respostas: linha.respostas.map(comConteudo) }));
+        return linhas.map(({ respostas, ...linha }) => ({
+            ...paraResposta(linha),
+            respostas: respostas.map(paraResposta),
+        }));
     },
 
     async buscarPorId(cliente: ClientePrisma, id: string) {
         const linha = await cliente.comentario.findUnique({ where: { id }, select: COMO_RESPOSTA });
-        return linha === null ? null : comConteudo(linha);
+        return linha === null ? null : paraResposta(linha);
     },
 };

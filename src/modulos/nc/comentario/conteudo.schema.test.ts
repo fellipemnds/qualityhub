@@ -86,4 +86,28 @@ describe("conteudoSchema (o JSON do comentário, spec D-1 a D-3)", () => {
     it("o comentário só com quebras de linha está vazio", () => {
         expect(valido(doc({ type: "paragraph", content: [{ type: "hardBreak" }, { type: "hardBreak" }] }))).toBe(false);
     });
+
+    // A 4.5 abre as menções da D-2: o nó guarda só o id; o nome vem do banco na resposta
+    const ID = "0190a2b3-c4d5-7e6f-8a9b-0c1d2e3f4a5b";
+    const mencao = (type: string, attrs: object = { id: ID }) => ({ type, attrs });
+    const comNos = (...nos: object[]) => doc({ type: "paragraph", content: nos });
+
+    it("as menções de pessoa, item e anexo passam, e o comentário só com uma menção não está vazio (D-2, 4.5)", () => {
+        expect(
+            valido(comNos(texto("Veja "), mencao("mencaoPessoa"), mencao("mencaoItem"), mencao("mencaoAnexo"))),
+        ).toBe(true);
+        expect(valido(comNos(mencao("mencaoPessoa")))).toBe(true);
+    });
+
+    it("recusa a menção com o rótulo do editor, sem id ou com um id que não é UUID", () => {
+        expect(valido(comNos(mencao("mencaoPessoa", { id: ID, label: "Ana" })))).toBe(false);
+        expect(valido(comNos(mencao("mencaoItem", {})))).toBe(false);
+        expect(valido(comNos(mencao("mencaoAnexo", { id: "1 OR 1=1" })))).toBe(false);
+        expect(valido(comNos(mencao("mention")))).toBe(false);
+    });
+
+    it("até 50 menções por comentário; a 51ª recusa (L4: a validação lê cada uma no banco)", () => {
+        expect(valido(comNos(...Array.from({ length: 50 }, () => mencao("mencaoPessoa"))))).toBe(true);
+        expect(valido(comNos(...Array.from({ length: 51 }, () => mencao("mencaoPessoa"))))).toBe(false);
+    });
 });
