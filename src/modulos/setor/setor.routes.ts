@@ -7,6 +7,7 @@ import { setorController } from "./setor.controller.js";
 import {
     criarSetorSchema,
     editarSetorSchema,
+    setorDaListaSchema,
     setorFiltrosListagemSchema,
     setorIdSchema,
     setorRespostaSchema,
@@ -20,7 +21,7 @@ export async function setorRoutes(app: FastifyInstance) {
         schema: {
             operationId: "listarSetores",
             querystring: setorFiltrosListagemSchema,
-            response: { 200: z.array(setorRespostaSchema), "4xx": erroSchema },
+            response: { 200: z.array(setorDaListaSchema), "4xx": erroSchema },
         },
         handler: setorController.listar,
     });

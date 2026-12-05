@@ -7,6 +7,7 @@ import {
     concluirVerificacao,
     executarAcao,
     fecharNC,
+    ncAbertaSemAprovador,
     ncPublicada,
     pausarNoMeio,
     perfisDeFora,
@@ -114,6 +115,21 @@ describe("GET /usuarios", () => {
         expect(ids(todos)).toHaveLength(3);
     });
 
+    it("filtra pelo setor: as pessoas de um setor (T-12, 9.3)", async () => {
+        // Prepara: uma pessoa num setor novo
+        const { admin } = await perfisDeFora();
+        const producao = await chamar(admin, "POST", "/api/setores", 201, { nome: "Produção" });
+        const maria = await chamar(admin, "POST", "/api/usuarios", 201, novoUsuario(producao.id));
+
+        // Chama
+        const daProducao = await chamar(admin, "GET", `/api/usuarios?setorId=${producao.id}`, 200);
+        const daQualidade = await chamar(admin, "GET", `/api/usuarios?setorId=${admin.usuario.setorId}`, 200);
+
+        // Confere
+        expect(daProducao.itensDaPagina.map((u: { id: string }) => u.id)).toEqual([maria.id]);
+        expect(daQualidade.itensDaPagina).toHaveLength(3);
+    });
+
     it("pagina por cursor", async () => {
         // Prepara: admin, visualizador e semPapel
         const { admin } = await perfisDeFora();
@@ -155,6 +171,64 @@ describe("GET /usuarios", () => {
 
         // Chama e confere
         await chamar(gerente, "GET", "/api/usuarios", 403);
+    });
+});
+
+describe("GET /usuarios/:id/em-andamento", () => {
+    it("traz os itens abertos de que a pessoa é aprovadora, que travam a saída dela (RN-43, 9.3)", async () => {
+        // Prepara: o aprovador é o aprovador da NC aberta
+        const { aprovador, nc } = await ncPublicada();
+        const { admin } = await perfisDeFora();
+
+        // Chama
+        const resposta = await chamar(admin, "GET", `/api/usuarios/${aprovador.usuario.id}/em-andamento`, 200);
+
+        // Confere
+        expect(resposta).toEqual({
+            itensDaPagina: [
+                { id: nc.id, codigo: expect.stringMatching(/^NC-/), tipo: "NAO_CONFORMIDADE", estado: "ABERTO" },
+            ],
+            proximoCursor: null,
+        });
+    });
+
+    it("o item fechado ou cancelado sai: ele não trava mais a saída", async () => {
+        // Prepara
+        const { aprovador, nc } = await ncPublicada();
+        const { admin } = await perfisDeFora();
+        await prisma.registro.update({ where: { id: nc.id }, data: { estado: "CANCELADO" } });
+
+        // Chama e confere
+        const resposta = await chamar(admin, "GET", `/api/usuarios/${aprovador.usuario.id}/em-andamento`, 200);
+        expect(resposta.itensDaPagina).toEqual([]);
+    });
+
+    it("pagina pelo cursor, sem repetir nem pular item", async () => {
+        // Prepara: duas NCs abertas com o mesmo aprovador
+        const { editor, gerente, aprovador, nc } = await ncPublicada();
+        const outra = await ncAbertaSemAprovador(editor, "Rebarba no furo da tampa");
+        await chamar(gerente, "PUT", `/api/registros/${outra.id}/aprovador`, 200, { usuarioId: aprovador.usuario.id });
+        const { admin } = await perfisDeFora();
+        const url = `/api/usuarios/${aprovador.usuario.id}/em-andamento?limit=1`;
+
+        // Chama
+        const pagina1 = await chamar(admin, "GET", url, 200);
+        const pagina2 = await chamar(admin, "GET", `${url}&cursor=${pagina1.proximoCursor}`, 200);
+
+        // Confere
+        const ids = [...pagina1.itensDaPagina, ...pagina2.itensDaPagina].map((i: { id: string }) => i.id);
+        expect(ids.sort()).toEqual([nc.id, outra.id].sort());
+        expect(pagina2.proximoCursor).toBeNull();
+    });
+
+    it("só o ADMIN vê (403), e a pessoa que não existe responde 404", async () => {
+        // Prepara
+        const { admin, visualizador } = await perfisDeFora();
+        const gerente = await loginComo("gerente");
+
+        // Chama e confere
+        await chamar(gerente, "GET", `/api/usuarios/${visualizador.usuario.id}/em-andamento`, 403);
+        await chamar(admin, "GET", "/api/usuarios/00000000-0000-0000-0000-000000000000/em-andamento", 404);
     });
 });
 
@@ -802,6 +876,21 @@ describe("POST /usuarios/:id/convite", () => {
         expect(resposta).toEqual({ tokenConvite: expect.any(String), expiraEm: expect.any(String) });
         expect((await definirSenha(criado.tokenConvite)).statusCode).toBe(400);
         expect((await definirSenha(resposta.tokenConvite)).statusCode).toBe(204);
+    });
+
+    it("vale 72 h no primeiro acesso e 24 h na redefinição: o link de quem já tem senha vaza por menos tempo (9.2)", async () => {
+        // Prepara: a pessoa nova ainda não tem senha; o visualizador já tem
+        const { admin, visualizador } = await perfisDeFora();
+        const criado = await chamar(admin, "POST", "/api/usuarios", 201, novoUsuario(admin.usuario.setorId));
+        const horasAte = (expiraEm: string) => (new Date(expiraEm).getTime() - Date.now()) / 3_600_000;
+
+        // Chama
+        const primeiroAcesso = await chamar(admin, "POST", `/api/usuarios/${criado.id}/convite`, 200);
+        const redefinicao = await chamar(admin, "POST", `/api/usuarios/${visualizador.usuario.id}/convite`, 200);
+
+        // Confere: a margem de um minuto cobre o tempo do teste
+        expect(horasAte(primeiroAcesso.expiraEm)).toBeCloseTo(72, 1);
+        expect(horasAte(redefinicao.expiraEm)).toBeCloseTo(24, 1);
     });
 
     it("derruba as sessões da pessoa: se o link vazou e alguém entrou, sai (F5)", async () => {
