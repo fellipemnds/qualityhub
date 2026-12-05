@@ -45,8 +45,11 @@ async function conferirMencoes(tx: ClientePrisma, ncId: string, { pessoas, itens
             if (pessoa.desativadoEm !== null) {
                 throw new TransicaoInvalidaError(`${pessoa.nome} está inativa e não pode ser mencionada.`);
             }
-            if (!temPapel({ id, papeis: pessoa.papeisRecebidos.map((r) => r.papel) }, "VISUALIZAR")) {
-                throw new TransicaoInvalidaError(`${pessoa.nome} não vê as NCs e não pode ser mencionada.`);
+            // Quem comenta: o visualizador não tem a tela de Pendências, e a menção nunca chegaria (Matthew, 2026-12-05)
+            if (!temPapel({ id, papeis: pessoa.papeisRecebidos.map((r) => r.papel) }, "COMENTAR")) {
+                throw new TransicaoInvalidaError(
+                    `${pessoa.nome} não comenta nas NCs nem tem as Pendências, então não pode ser mencionada.`,
+                );
             }
         }
     }

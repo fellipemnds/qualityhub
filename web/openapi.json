@@ -813,7 +813,7 @@
               "type": "string"
             },
             "in": "query",
-            "name": "veNC",
+            "name": "mencionavel",
             "required": false
           },
           {
