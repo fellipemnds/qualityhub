@@ -145,6 +145,15 @@ export const usuarioRepository = {
         });
     },
 
+    // A chave da foto, ou null se a pessoa não existe (a foto: plano C-6 §3)
+    async buscarFoto(tx: ClientePrisma, id: string) {
+        return tx.usuario.findUnique({ where: { id }, select: { foto: true } });
+    },
+
+    async gravarFoto(tx: ClientePrisma, id: string, foto: string | null) {
+        await tx.usuario.update({ where: { id }, data: { foto } });
+    },
+
     // Um pedido novo troca o anterior e apaga o aviso de uma resposta antiga, visto ou não (P3)
     async pedirApelido(tx: ClientePrisma, id: string, apelido: string) {
         await tx.usuario.update({

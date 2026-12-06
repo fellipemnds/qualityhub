@@ -1,3 +1,4 @@
+import { armazenamento } from "../../compartilhado/armazenamento/armazenamento.js";
 import { atribuicaoRepository } from "../../compartilhado/atribuicao/atribuicao.repository.js";
 import { auditoriaRepository } from "../../compartilhado/auditoria/auditoria.repository.js";
 import { EntidadeAuditada } from "../../compartilhado/auditoria/entidades-auditadas.js";
@@ -20,6 +21,7 @@ import {
 } from "../../compartilhado/registro/paginacao-cursor.js";
 import { emitirConvite } from "../auth/emitir-convite.js";
 import { tokenAcessoRepository } from "../auth/token-acesso.repository.js";
+import { removerFotoNaTransacao } from "../foto/remover-foto.js";
 import { conferirSetor } from "../setor/conferir-setor.js";
 import { setorRepository } from "../setor/setor.repository.js";
 import { usuarioRepository } from "./usuario.repository.js";
@@ -251,7 +253,9 @@ export const usuarioService = {
     async inativarUsuario(ator: Ator, id: string) {
         exigirGerenciarUsuarios(ator);
 
-        return prisma.$transaction(async (tx) => {
+        // Inativar tira a foto (pergunta 4: quem saiu não precisa dela); o arquivo sai depois do commit
+        let fotoRemovida = null as string | null;
+        const usuario = await prisma.$transaction(async (tx) => {
             // Trava a pessoa antes de ler, como no revogar (B33)
             await usuarioRepository.travar(tx, id);
             const antes = await buscarParaAdminOuFalhar(tx, id);
@@ -266,6 +270,7 @@ export const usuarioService = {
             await usuarioRepository.inativar(tx, id);
             // Um convite pendente não pode voltar a valer se a pessoa for reativada (F5)
             await tokenAcessoRepository.revogarPendentes(tx, id);
+            fotoRemovida = await removerFotoNaTransacao(tx, id, ator.id);
             const depois = await buscarParaAdminOuFalhar(tx, id);
 
             await auditoriaRepository.registrar(tx, {
@@ -279,6 +284,9 @@ export const usuarioService = {
 
             return comPapeis(depois);
         });
+        if (fotoRemovida !== null) await armazenamento.apagar(fotoRemovida);
+
+        return usuario;
     },
 
     // Reativar (E2): a pessoa volta a entrar e a aparecer nas opções; as sessões de antes continuam derrubadas
