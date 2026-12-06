@@ -1,7 +1,9 @@
 import { ChevronRight, LogOut, MonitorSmartphone } from "lucide-react";
 import type { ReactNode } from "react";
 import { Link } from "react-router";
-import { AvatarDaPessoa } from "@/components/shell/avatar-da-pessoa";
+import { AvisoDoApelido } from "@/components/eu/aviso-do-apelido";
+import { ComoChamarVoce } from "@/components/eu/como-chamar-voce";
+import { FotoDePerfil } from "@/components/eu/foto-de-perfil";
 import { ICONE_DA_TELA } from "@/components/shell/icones";
 import { Button } from "@/components/ui/button";
 import { destinosDoPapel } from "@/lib/destinos";
@@ -17,8 +19,8 @@ function Secao({ titulo, children }: { titulo: string; children: ReactNode }) {
     );
 }
 
-// T-13 Eu, mínima para a entrega (ui-ux.md §6.1, item 6): quem é, a Gestão que não coube na barra do celular e a
-// sessão. A foto, o apelido, a Tela inicial e o Tema entram depois
+// T-13 Eu (ui-ux.md §6.1, item 6): o aviso do apelido, quem é, a foto e o apelido (C-6), a Gestão que não coube na
+// barra do celular e a sessão. A Tela inicial e o Tema entram depois
 export function Eu() {
     const eu = useEu();
     const { sair, sairDeTodos, pendente } = useSair();
@@ -31,9 +33,9 @@ export function Eu() {
 
     return (
         <>
-            <h1 className="text-2xl font-semibold">{eu.nome}</h1>
-            <div className="mt-4 flex items-center gap-4">
-                <AvatarDaPessoa pessoa={eu} className="size-14 text-base" />
+            <AvisoDoApelido eu={eu} />
+            <h1 className="mt-4 text-2xl font-semibold first:mt-0">{eu.nome}</h1>
+            <div className="mt-2">
                 <dl className="text-sm">
                     <dt className="sr-only">E-mail</dt>
                     <dd>{eu.email}</dd>
@@ -43,6 +45,13 @@ export function Eu() {
                     </dd>
                 </dl>
             </div>
+            <div className="mt-4">
+                <FotoDePerfil eu={eu} />
+            </div>
+
+            <Secao titulo="Como chamar você">
+                <ComoChamarVoce eu={eu} />
+            </Secao>
 
             {gestao.length > 0 && (
                 <div className="md:hidden">

@@ -22,6 +22,7 @@ import { definirAprovador, useListarNC, useListarPendencias } from "@/api/gerado
 import { BrilhoIridescente } from "@/components/brilho-iridescente";
 import { EsqueletoDeLista, EstadoDaTela, TelaDaConsulta } from "@/components/estado-da-tela";
 import { EtapaNC } from "@/components/etapa-nc";
+import { AvisoDoApelido } from "@/components/eu/aviso-do-apelido";
 import { ListaDoQueFalta } from "@/components/lista-do-que-falta";
 import { AvatarDaPessoa } from "@/components/shell/avatar-da-pessoa";
 import { Button } from "@/components/ui/button";
@@ -78,6 +79,7 @@ export function Pendencias() {
     return (
         <section aria-labelledby="titulo-pendencias" className="flex flex-col gap-6">
             <BrilhoIridescente />
+            {eu && <AvisoDoApelido eu={eu} />}
             <TelaDaConsulta consulta={consulta} esqueleto={<EsqueletoDeLista />}>
                 {({ data }) => {
                     const grupos = agruparPendencias(data.itens);
