@@ -160,7 +160,7 @@ Skills: `documentation-and-adrs`, `ci-cd-and-automation`, `security-and-hardenin
 | 9.2 | ✅ A validade do convite: 72 h no primeiro acesso, ~24 h na redefinição (C6)                   | Teste das duas validades                                   | —       | S       |
 | 9.3 | ✅ "Em andamento com ela" na T-09 e as contagens de pessoas nos setores                        | Testes de API; as duas telas                               | —       | M       |
 | 9.4 | QH-3 (o código morto da auditoria), QH-7 (variáveis do CSS, Code Connect, foco), Redocly no CI | Cada um no seu item; o CI com o Redocly                    | —       | M       |
-| 9.5 | Homologação, PWA e "Andon" nos documentos                                                      | Decidir com Matthew o que ainda vale (o nome é provisório) | —       | S       |
+| 9.5 | ✅ O PWA mínimo (o manifest e os ícones provisórios, sem offline) e o "Andon" fora dos documentos que valem; a homologação, depois da primeira semana | O Chrome aceita instalar (sem erro de instalabilidade); o histórico como foi escrito | — | S |
 
 ### Fase C-10: a interface nas telas médias (pedido de Matthew, 2026-12-04)
 

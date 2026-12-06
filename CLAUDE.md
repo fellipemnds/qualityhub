@@ -22,7 +22,7 @@ próprio, com aprovação de Matthew (`CONSTRAINTS.md` §6).
 | `docs/fluxo-app.md`             | Telas, navegação, etapa calculada da NC, jornadas, ações por estado, "Minhas pendências"                                                                                                            |
 | `docs/ui-ux.md`                 | Fundações visuais, componentes (shadcn/ui), wireframes em texto, textos da tela                                                                                                                     |
 | `DESIGN.md`                     | O sistema de design como contrato (fim da B3): as regras de toda tela, os tokens, a tabela componente do Figma → arquivo React e o histórico. **Ler antes de montar uma tela**                      |
-| `docs/marca.md`                 | A marca Andon: ideia, nome, paleta (o **Grafite**, sem cor de destaque), fonte (Figtree), logotipo provisório e a assinatura da empresa                                                             |
+| `docs/marca.md`                 | A marca: ideia, nome (QualityHub; o Andon foi o provisório), paleta (o **Grafite**, sem cor de destaque), fonte (Figtree), logotipo provisório e a assinatura da empresa                                                             |
 | `docs/trd.md`                   | Stack, sessão, API, anexos, testes, infraestrutura, hospedagem, ADR-33 a ADR-38                                                                                                                     |
 | `docs/esquema-backend.md`       | Modelo de dados, mudanças M1–M5, valores calculados, contrato da API, correções B1–B42                                                                                                              |
 | `docs/plano-implementacao.md`   | **Ordem de execução**: fases A0–A7 (fundação do backend), B (design), C0–C8 (frontend em fatias), D (produção)                                                                                      |
@@ -44,10 +44,11 @@ para os outros documentos em vez de repetir o que já está neles.
 
 Ainda pendente fora do código: hospedagem (TRD §10.6). A identidade
 visual deixou de ser da empresa: é própria da plataforma, com a
-assinatura dela (fase B1, `docs/marca.md`). O nome **Andon** é
-**provisório** desde 2026-10-20 (Matthew ainda não quer fechar a marca):
-o nome e o símbolo são uma pendência só, sem prazo. No front, o nome é
-uma constante só; o código continua `qualityhub`.
+assinatura dela (fase B1, `docs/marca.md`). O nome é **QualityHub**
+desde 2026-12-02 (a entrega à Nortetel; o **Andon** foi o provisório de
+2026-10-20 a 2026-12-02, e o porquê dele fica no `docs/marca.md`). O
+símbolo continua pendente, sem prazo. No front, o nome é uma constante
+só (`web/src/lib/marca.ts`).
 
 **Bugs conhecidos:** `docs/esquema-backend.md` §7 (B1–B42; os corrigidos
 têm ✅, com a fase e o teste). **Nenhum bug aberto.** O bloco A fechou

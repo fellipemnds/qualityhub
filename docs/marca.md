@@ -1,4 +1,12 @@
-# Marca — Andon (nome provisório)
+# Marca — QualityHub
+
+> **O nome é QualityHub desde 2026-12-02** (a entrega à Nortetel,
+> `changelog-arquitetura.md`, "Entrega à Nortetel"). O **Andon** foi o
+> nome provisório de 2026-10-20 a 2026-12-02: o que este documento diz
+> dele (a ideia, a busca de marca, o "andon" do logotipo) fica como foi
+> escrito, como registro, e o resto (a paleta, a fonte, a assinatura)
+> vale para o QualityHub. O logotipo de hoje está em "O logotipo
+> provisório", logo abaixo do nome.
 
 > O brand brief da plataforma: uma página, para toda decisão visual
 > voltar a ela. Saiu da sessão 1 da fase B1 (2026-10-13), com a estrutura
@@ -110,6 +118,13 @@ continua "Andon".
   SVG troca sozinho pelo `prefers-color-scheme`.
 - **Onde aparece:** login, topo do menu lateral e aba do navegador. Quando
   o símbolo sair, ele entra à esquerda do nome, sem mudar o resto.
+- **Desde 2026-12-02 (QualityHub):** o nome escrito "QualityHub", com a
+  mesma fonte, o mesmo peso e o mesmo espaçamento (`web/src/lib/marca.ts`).
+  O ícone (a aba, a tela inicial do celular e o PWA, 9.5, 2026-12-06) é o
+  "q" em Figtree 600, branco, no quadrado Grafite (`#121214`) de cantos de
+  24%; o ícone mascarável e o do iPhone têm o quadrado inteiro (o sistema
+  arredonda). Os PNG ficam em `web/public/`, gerados a partir da fonte;
+  o SVG que troca sozinho no escuro fica para quando o símbolo sair.
 
 ## O símbolo (fora da B1 desde 2026-10-20)
 
