@@ -9,6 +9,23 @@ documento de arquitetura.
 
 ## Decisões já aplicadas
 
+### A limpeza dos anexos órfãos (2026-12-06, C-9 9.1)
+
+O TRD §10.4 pedia uma rotina **semanal** que removesse o que sobrou **de
+um lado só**. Ficou diferente nos dois pontos:
+
+- **Diária, dentro do próprio servidor** (10 minutos depois de subir, e a
+  cada 24 h), e não um cron à parte: o deploy reinicia o servidor, e um
+  relógio de uma semana nunca chegaria ao fim; o contêiner do backup não
+  tem o Prisma nem o código para saber quais chaves estão em uso.
+- **Só o lado do disco é apagado.** O anexo sem arquivo vai para o log
+  (aviso), e o registro fica: se o volume dos anexos fosse montado errado,
+  apagar "o que sobrou do lado do banco" levaria todos os anexos.
+- **Duas travas:** o arquivo com menos de uma hora fica (o envio grava o
+  disco antes do banco, TRD §8.2), e, com o banco sem nenhum anexo e
+  arquivos antigos no disco, nada sai (o mais provável é o `DATABASE_URL`
+  apontando para outro banco).
+
 ### Os relatórios completos: Recharts (2026-12-05, C-5 5.3)
 
 A linha do tempo médio da T-08 usa o **Recharts** (`recharts` 3, aprovado por

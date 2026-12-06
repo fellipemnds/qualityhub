@@ -1,8 +1,8 @@
-# DESIGN.md — o sistema de design do Andon
+# DESIGN.md — o sistema de design do QualityHub
 
 > O contrato escrito do design, para os agentes lerem **antes de montar uma tela** na fase C.
 > Até o fim da B3 a verdade esteve no Figma
-> ([arquivo Andon](https://www.figma.com/design/I84yUUH486vPHJ65Xtg08K), páginas Fundações, Átomos,
+> ([arquivo do Figma, ainda chamado Andon](https://www.figma.com/design/I84yUUH486vPHJ65Xtg08K), páginas Fundações, Átomos,
 > Moléculas, Organismos e Mockups). A partir da C0, o CSS nasce deste arquivo, e uma mudança de
 > token mexe nos três (Figma, este arquivo e o CSS) **no mesmo commit** (`docs/ui-ux.md` §2.2,
 > regra 1). O porquê de cada decisão está no `docs/ui-ux.md`, no `docs/marca.md` e no checklist
@@ -75,27 +75,27 @@ no código, o Prism é o shader, e o brilho, gradientes de CSS com estas cores.
 
 ### 2.2 Semânticos de cor
 
-| Token                   | Claro          | Escuro         | Uso                                                            |
-| ----------------------- | -------------- | -------------- | -------------------------------------------------------------- |
-| `fundo/pagina`          | `grafite/50`   | `grafite/950`  | O fundo da página                                              |
-| `fundo/card`            | `grafite/0`    | `grafite/900`  | Cartões, painéis, campos; a barra do topo do celular           |
-| `fundo/lateral`         | `grafite/25`   | `grafite/925`  | O menu lateral                                                 |
-| `fundo/selecao`         | `grafite/100`  | `grafite/800`  | Item ativo, linha selecionada; o esqueleto                     |
-| `texto/principal`       | `grafite/900`  | `grafite/100`  | O texto principal; o fio da borda que pega a luz               |
-| `texto/apoio`           | `grafite/600`  | `grafite/400`  | Rótulos, datas, texto secundário                               |
-| `borda/padrao`          | `grafite/150`  | `grafite/800`  | Bordas de cartão e divisórias                                  |
-| `borda/controle`        | `grafite/500`  | `grafite/600`  | A borda de campo (≥ 3:1)                                       |
-| `acao/primaria`         | `grafite/900`  | `grafite/100`  | O botão principal, o link, a seleção                           |
-| `acao/primaria-texto`   | `grafite/0`    | `grafite/950`  | O texto sobre o botão principal                                |
-| `foco/anel`             | `grafite/900`  | `grafite/100`  | O anel de foco do teclado                                      |
-| `acao/destrutiva`       | `vermelho/600` | `vermelho/400` | Excluir, cancelar, reprovar (só o que não se desfaz)           |
-| `estado/rascunho`       | `grafite/600`  | `grafite/400`  | O ícone de Rascunho                                            |
-| `estado/aberta`         | `azul/600`     | `azul/400`     | O ícone de Aberto                                              |
-| `estado/em-aprovacao`   | `violeta/600`  | `violeta/400`  | O ícone de Em aprovação                                        |
-| `estado/fechada`        | `verde/700`    | `verde/400`    | O ícone de Fechado                                             |
-| `estado/vence-em-breve` | `ambar/800`    | `ambar/400`    | O prazo em até 7 dias                                          |
-| `estado/vencida`        | `vermelho/600` | `vermelho/400` | O prazo vencido                                                |
-| `marca/toque`           | `grafite/900`  | `grafite/100`  | Reservado: a cor de uma empresa cliente, se o Andon virar SaaS |
+| Token                   | Claro          | Escuro         | Uso                                                                 |
+| ----------------------- | -------------- | -------------- | ------------------------------------------------------------------- |
+| `fundo/pagina`          | `grafite/50`   | `grafite/950`  | O fundo da página                                                   |
+| `fundo/card`            | `grafite/0`    | `grafite/900`  | Cartões, painéis, campos; a barra do topo do celular                |
+| `fundo/lateral`         | `grafite/25`   | `grafite/925`  | O menu lateral                                                      |
+| `fundo/selecao`         | `grafite/100`  | `grafite/800`  | Item ativo, linha selecionada; o esqueleto                          |
+| `texto/principal`       | `grafite/900`  | `grafite/100`  | O texto principal; o fio da borda que pega a luz                    |
+| `texto/apoio`           | `grafite/600`  | `grafite/400`  | Rótulos, datas, texto secundário                                    |
+| `borda/padrao`          | `grafite/150`  | `grafite/800`  | Bordas de cartão e divisórias                                       |
+| `borda/controle`        | `grafite/500`  | `grafite/600`  | A borda de campo (≥ 3:1)                                            |
+| `acao/primaria`         | `grafite/900`  | `grafite/100`  | O botão principal, o link, a seleção                                |
+| `acao/primaria-texto`   | `grafite/0`    | `grafite/950`  | O texto sobre o botão principal                                     |
+| `foco/anel`             | `grafite/900`  | `grafite/100`  | O anel de foco do teclado                                           |
+| `acao/destrutiva`       | `vermelho/600` | `vermelho/400` | Excluir, cancelar, reprovar (só o que não se desfaz)                |
+| `estado/rascunho`       | `grafite/600`  | `grafite/400`  | O ícone de Rascunho                                                 |
+| `estado/aberta`         | `azul/600`     | `azul/400`     | O ícone de Aberto                                                   |
+| `estado/em-aprovacao`   | `violeta/600`  | `violeta/400`  | O ícone de Em aprovação                                             |
+| `estado/fechada`        | `verde/700`    | `verde/400`    | O ícone de Fechado                                                  |
+| `estado/vence-em-breve` | `ambar/800`    | `ambar/400`    | O prazo em até 7 dias                                               |
+| `estado/vencida`        | `vermelho/600` | `vermelho/400` | O prazo vencido                                                     |
+| `marca/toque`           | `grafite/900`  | `grafite/100`  | Reservado: a cor de uma empresa cliente, se o QualityHub virar SaaS |
 
 Sob a luz da T-03, o cartão "O mais urgente" usa o `fundo/card` translúcido (55% no escuro, 70% no
 claro), para a luz passar por ele. No Figma é a opacidade da tinta; no código, o `fundo/card`
@@ -156,7 +156,7 @@ Os primitivos vão para o tema do Tailwind; os semânticos, para as variáveis d
 `:root` (claro) e `.dark` (escuro), cada uma apontando para um primitivo. A correspondência
 proposta, **a conferir na documentação do shadcn na C0**:
 
-| shadcn                                   | Andon                                   |
+| shadcn                                   | QualityHub                              |
 | ---------------------------------------- | --------------------------------------- |
 | `--background`                           | `fundo/pagina`                          |
 | `--card`, `--popover`, `--input` (fundo) | `fundo/card`                            |
