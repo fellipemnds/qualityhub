@@ -1265,6 +1265,17 @@ princípio 4 do `fluxo-app.md` §1.
    Reprovar e Aprovar no rodapé; um link leva à investigação inteira no
    computador. A variante A da entrada (os cartões, como a Cleo e a Chime)
    ficou na seção da decisão.
+6. **Como ficou (C-7, 2026-12-07):** abaixo de 640 px e só para quem
+   preenche (`EtapasNoCelular`, em `formulario-a3.tsx`). O índice é a
+   lista das 10 etapas, com o ✓ ◐ ○ e o medidor em segmentos; as
+   Anotações, quando existem, ficam embaixo do índice. **Sem o "o que
+   falta"** por etapa no índice: a lista do que falta continua no Enviar
+   para aprovação. O **Salvar e próxima** envia o formulário da página
+   (o mesmo do Salvar) e já vai para a próxima; as etapas que não estão
+   na tela continuam montadas, escondidas, e nada do que foi digitado se
+   perde. **Sair com algo não salvo não pergunta** (como no resto da
+   página). Quem só lê (o aprovador) recebe a página corrida de sempre,
+   com o Aprovar e o Reprovar na barra.
 
 ### 7.6 T-05 Nova NC (celular)
 
@@ -2013,3 +2024,4 @@ tokens.
 | 2026-12-06 | v1.60 — §6.1: o enquadramento da foto num círculo (C-6)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | 2026-12-06 | v1.61 — §6.1: a busca e os atalhos como ficaram (C-8, 8.1 e 8.2)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | 2026-12-06 | v1.62 — §5.2 e §7.7: os esqueletos por tipo de tela e o Prism como ficaram (C-8, 8.4 e 8.5)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| 2026-12-07 | v1.63 — §7.5: a A3 no celular como ficou (C-7)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |

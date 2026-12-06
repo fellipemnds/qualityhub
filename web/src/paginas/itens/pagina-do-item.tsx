@@ -76,7 +76,9 @@ export function PaginaDoItem<Item extends ItemBase, Corpo>({
     aoLadoDoEstado?: ReactNode;
     // O cartão de contexto no topo, no lugar do "Sobre a NC" (o "Sobre a ação" da verificação, 510:66857)
     sobre?: ReactNode;
-    formulario?: { render: (p: { edita: boolean; aoMudar: (corpo: Corpo) => void }) => ReactNode };
+    formulario?: {
+        render: (p: { edita: boolean; aoMudar: (corpo: Corpo) => void; idDoFormulario: string }) => ReactNode;
+    };
 }) {
     const eu = useEu();
     const navegar = useNavigate();
@@ -307,6 +309,7 @@ export function PaginaDoItem<Item extends ItemBase, Corpo>({
                         <form id={FORMULARIO} onSubmit={enviar} noValidate hidden />
                         {formulario.render({
                             edita,
+                            idDoFormulario: FORMULARIO,
                             aoMudar: (corpo) => {
                                 setCorpoDoFormulario(corpo);
                                 setSujo(true);

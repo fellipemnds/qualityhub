@@ -1,10 +1,12 @@
-import { Plus, X } from "lucide-react";
-import { type ReactNode, useRef, useState } from "react";
+import { ChevronLeft, ChevronRight, Plus, X } from "lucide-react";
+import { Fragment, type ReactNode, useRef, useState } from "react";
 import type { BuscarPorIdInvestigacao200 } from "@/api/gerado";
 import { TextoComLinks } from "@/components/texto-com-links";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { useTelaPequena } from "@/lib/tela";
+import { cn } from "@/lib/utils";
 import {
     CATEGORIAS,
     causasNumeradas,
@@ -43,7 +45,7 @@ const SIMBOLO: Record<EstadoDaEtapa, { sinal: string; nome: string }> = {
     vazia: { sinal: "○", nome: "vazia" },
 };
 
-// A A3 numa página (fluxo-app.md J4, ui-ux.md §7.5; no celular empilhada, decisão 7 do plano da entrega): o índice
+// A A3 numa página (fluxo-app.md J4, ui-ux.md §7.5; no celular de quem preenche, uma etapa por tela, C-7): o índice
 // com o estado de cada etapa, fixo ao rolar no computador, e uma seção por etapa. Quem não edita lê a mesma página.
 // Depois da causa raiz, as contramedidas (o cartão das ações) e o Check de efetividade, que só resume
 export function FormularioA3({
@@ -51,10 +53,13 @@ export function FormularioA3({
     edita,
     aoMudar,
     contramedidas,
+    idDoFormulario,
 }: {
     investigacao: BuscarPorIdInvestigacao200;
     edita: boolean;
     aoMudar: (corpo: Corpo) => void;
+    // O formulário da página (o Salvar da capa): o Salvar e próxima das etapas no celular o envia
+    idDoFormulario: string;
     // O cartão das ações da investigação, na sequência depois da causa raiz (516:71890)
     contramedidas: ReactNode;
 }) {
@@ -68,6 +73,14 @@ export function FormularioA3({
         check: estadoDoCheck(investigacao.acoesCorretivas),
     });
     const completas = etapas.filter((e) => e.estado === "cheia").length;
+    // No celular, quem preenche vê uma etapa por tela (null: o índice); quem só lê, a página corrida (C-7, 7.2)
+    const emEtapas = useTelaPequena() && edita;
+    const [atual, setAtual] = useState<number | null>(null);
+    function irPara(etapa: number | null) {
+        setAtual(etapa);
+        // Leva ao começo das etapas, não ao topo da página: em cima ficam a capa, as atribuições e o Sobre a NC
+        requestAnimationFrame(() => document.getElementById("a3-etapas")?.scrollIntoView({ block: "start" }));
+    }
 
     function mudar(parte: Partial<TelaDaA3>) {
         const nova = { ...tela, ...parte };
@@ -88,6 +101,112 @@ export function FormularioA3({
         ) : (
             <Leitura texto={tela[id]} />
         );
+
+    // Uma seção por etapa, na ordem do índice: no celular de quem preenche, uma por tela (C-7); no resto, todas
+    const secoes: Record<string, ReactNode> = {
+        percepcaoInicial: (
+            <Secao id="percepcaoInicial" titulo="Percepção inicial">
+                {textoLongo("percepcaoInicial")}
+            </Secao>
+        ),
+        descricao: (
+            <Secao id="descricao" titulo="Descrição">
+                {textoLongo("descricao")}
+            </Secao>
+        ),
+        realProblema: (
+            <Secao id="realProblema" titulo="Real problema">
+                {textoLongo("realProblema")}
+            </Secao>
+        ),
+        ishikawa: (
+            <Secao id="ishikawa" titulo="Ishikawa">
+                <Ishikawa tela={tela} edita={edita} aoMudar={(ishikawa) => mudar({ ishikawa })} />
+            </Secao>
+        ),
+        hipoteses: (
+            <Secao id="hipoteses" titulo="Hipóteses">
+                <Hipoteses
+                    investigacaoId={investigacao.id}
+                    hipoteses={investigacao.hipoteses}
+                    causas={causasNumeradas(tela)}
+                    edita={edita}
+                />
+            </Secao>
+        ),
+        causaDireta: (
+            <Secao id="causaDireta" titulo="Causa direta">
+                {textoLongo("causaDireta")}
+            </Secao>
+        ),
+        porques: (
+            <Secao id="porques" titulo="5 porquês">
+                <ol className="flex flex-col gap-2">
+                    {ORDINAIS.map((ordinal, n) => (
+                        <li key={ordinal} className="flex items-center gap-3">
+                            <span className="w-16 shrink-0 text-sm text-muted-foreground tabular-nums">{ordinal}</span>
+                            {edita ? (
+                                <Input
+                                    aria-label={ordinal}
+                                    value={tela.porques[n]}
+                                    onChange={(e) =>
+                                        mudar({
+                                            porques: tela.porques.map((p, i) => (i === n ? e.target.value : p)),
+                                        })
+                                    }
+                                />
+                            ) : (
+                                <Leitura texto={tela.porques[n] ?? ""} />
+                            )}
+                        </li>
+                    ))}
+                </ol>
+            </Secao>
+        ),
+        causaRaiz: (
+            <Secao id="causaRaiz" titulo="Causa raiz">
+                {textoLongo("causaRaiz")}
+            </Secao>
+        ),
+        contramedidas,
+        check: <CheckDeEfetividade acoes={investigacao.acoesCorretivas} className={CARTAO} />,
+    };
+
+    const anotacoes = temAnotacoes && (
+        <section id="a3-textoLivre" className={CARTAO}>
+            <h2 id="a3-textoLivre-titulo" className="text-lg font-semibold">
+                Anotações
+            </h2>
+            <p id="a3-textoLivre-frase" className="text-sm text-muted-foreground">
+                O texto livre de antes das seções. Passe o que servir para as etapas acima.
+            </p>
+            {edita ? (
+                <Textarea
+                    aria-labelledby="a3-textoLivre-titulo"
+                    aria-describedby="a3-textoLivre-frase"
+                    rows={4}
+                    value={tela.textoLivre}
+                    onChange={(e) => mudar({ textoLivre: e.target.value })}
+                />
+            ) : (
+                <Leitura texto={tela.textoLivre} />
+            )}
+        </section>
+    );
+
+    if (emEtapas) {
+        return (
+            <EtapasNoCelular
+                etapas={etapas}
+                completas={completas}
+                atual={atual}
+                irPara={irPara}
+                idDoFormulario={idDoFormulario}
+                anotacoes={anotacoes}
+                secoes={secoes}
+            />
+        );
+    }
 
     return (
         <div className="grid gap-8 lg:grid-cols-[13rem_minmax(0,1fr)]">
@@ -117,80 +236,124 @@ export function FormularioA3({
             </nav>
 
             <div className="flex min-w-0 flex-col gap-6">
-                <Secao id="percepcaoInicial" titulo="Percepção inicial">
-                    {textoLongo("percepcaoInicial")}
-                </Secao>
-                <Secao id="descricao" titulo="Descrição">
-                    {textoLongo("descricao")}
-                </Secao>
-                <Secao id="realProblema" titulo="Real problema">
-                    {textoLongo("realProblema")}
-                </Secao>
-                <Secao id="ishikawa" titulo="Ishikawa">
-                    <Ishikawa tela={tela} edita={edita} aoMudar={(ishikawa) => mudar({ ishikawa })} />
-                </Secao>
-                <Secao id="hipoteses" titulo="Hipóteses">
-                    <Hipoteses
-                        investigacaoId={investigacao.id}
-                        hipoteses={investigacao.hipoteses}
-                        causas={causasNumeradas(tela)}
-                        edita={edita}
+                {etapas.slice(0, 8).map((etapa) => (
+                    <Fragment key={etapa.id}>{secoes[etapa.id]}</Fragment>
+                ))}
+                {anotacoes}
+                {secoes.contramedidas}
+                {secoes.check}
+            </div>
+        </div>
+    );
+}
+
+type Etapa = ReturnType<typeof etapasDaA3>[number];
+
+// A A3 no celular de quem preenche (ui-ux.md §7.5, decisão (i); C-7, 7.1): a entrada é o índice das 10 etapas, com o
+// medidor em segmentos; cada etapa numa tela, com a seta para o índice, "Etapa 4 de 10", a barra com o ponto na atual,
+// e no rodapé Anterior e Salvar e próxima (o salvar é o submit do formulário da página, U4). As outras etapas ficam na
+// página, escondidas: nada do que foi digitado se perde ao trocar de etapa, salvo ou não
+function EtapasNoCelular({
+    etapas,
+    completas,
+    atual,
+    irPara,
+    idDoFormulario,
+    anotacoes,
+    secoes,
+}: {
+    etapas: Etapa[];
+    completas: number;
+    atual: number | null;
+    irPara: (etapa: number | null) => void;
+    idDoFormulario: string;
+    anotacoes: ReactNode;
+    secoes: Record<string, ReactNode>;
+}) {
+    const ultima = etapas.length - 1;
+    const segmentos = (
+        <div className="flex gap-1" aria-hidden>
+            {etapas.map((etapa, i) => (
+                <span key={etapa.id} className="flex flex-1 flex-col items-center gap-1">
+                    <span
+                        className={cn(
+                            "h-1.5 w-full rounded-full",
+                            etapa.estado === "cheia" ? "bg-foreground" : "bg-muted",
+                        )}
                     />
-                </Secao>
-                <Secao id="causaDireta" titulo="Causa direta">
-                    {textoLongo("causaDireta")}
-                </Secao>
-                <Secao id="porques" titulo="5 porquês">
-                    <ol className="flex flex-col gap-2">
-                        {ORDINAIS.map((ordinal, n) => (
-                            <li key={ordinal} className="flex items-center gap-3">
-                                <span className="w-16 shrink-0 text-sm text-muted-foreground tabular-nums">
-                                    {ordinal}
-                                </span>
-                                {edita ? (
-                                    <Input
-                                        aria-label={ordinal}
-                                        value={tela.porques[n]}
-                                        onChange={(e) =>
-                                            mudar({
-                                                porques: tela.porques.map((p, i) => (i === n ? e.target.value : p)),
-                                            })
-                                        }
-                                    />
-                                ) : (
-                                    <Leitura texto={tela.porques[n] ?? ""} />
-                                )}
+                    {atual === i && <span className="size-1 rounded-full bg-foreground" />}
+                </span>
+            ))}
+        </div>
+    );
+    return (
+        <div id="a3-etapas" className="flex scroll-mt-4 flex-col gap-4">
+            {atual === null ? (
+                <nav aria-label="Etapas da A3" className="flex flex-col gap-3">
+                    <p className="text-sm text-muted-foreground">
+                        {completas} de {etapas.length} etapas completas
+                    </p>
+                    {segmentos}
+                    <ol className="flex flex-col divide-y rounded-xl border bg-card">
+                        {etapas.map((etapa, i) => (
+                            <li key={etapa.id}>
+                                <button
+                                    type="button"
+                                    className="flex min-h-12 w-full items-center gap-3 px-4 text-left text-sm focus-visible:outline-2 focus-visible:outline-ring"
+                                    onClick={() => irPara(i)}
+                                >
+                                    <span aria-hidden className="w-4 text-center">
+                                        {SIMBOLO[etapa.estado].sinal}
+                                    </span>
+                                    <span className="flex-1">
+                                        {etapa.nome}
+                                        <span className="sr-only">, {SIMBOLO[etapa.estado].nome}</span>
+                                    </span>
+                                    <ChevronRight className="size-4 text-muted-foreground" aria-hidden />
+                                </button>
                             </li>
                         ))}
                     </ol>
-                </Secao>
-                <Secao id="causaRaiz" titulo="Causa raiz">
-                    {textoLongo("causaRaiz")}
-                </Secao>
-                {temAnotacoes && (
-                    <section id="a3-textoLivre" className={CARTAO}>
-                        <h2 id="a3-textoLivre-titulo" className="text-lg font-semibold">
-                            Anotações
-                        </h2>
-                        <p id="a3-textoLivre-frase" className="text-sm text-muted-foreground">
-                            O texto livre de antes das seções. Passe o que servir para as etapas acima.
+                    {anotacoes}
+                </nav>
+            ) : (
+                <div className="flex flex-col gap-3">
+                    <div className="flex items-center gap-2">
+                        <Button type="button" variant="ghost" size="sm" onClick={() => irPara(null)}>
+                            <ChevronLeft aria-hidden />
+                            Etapas
+                        </Button>
+                        <p className="text-sm text-muted-foreground" aria-live="polite">
+                            Etapa {atual + 1} de {etapas.length}
                         </p>
-                        {edita ? (
-                            <Textarea
-                                aria-labelledby="a3-textoLivre-titulo"
-                                aria-describedby="a3-textoLivre-frase"
-                                rows={4}
-                                value={tela.textoLivre}
-                                onChange={(e) => mudar({ textoLivre: e.target.value })}
-                            />
-                        ) : (
-                            <Leitura texto={tela.textoLivre} />
-                        )}
-                    </section>
-                )}
-                {contramedidas}
-                <CheckDeEfetividade acoes={investigacao.acoesCorretivas} className={CARTAO} />
-            </div>
+                    </div>
+                    {segmentos}
+                </div>
+            )}
+
+            {etapas.map((etapa, i) => (
+                <div key={etapa.id} hidden={atual !== i}>
+                    {secoes[etapa.id]}
+                </div>
+            ))}
+
+            {atual !== null && (
+                <div className="flex justify-between gap-2">
+                    <Button type="button" variant="outline" disabled={atual === 0} onClick={() => irPara(atual - 1)}>
+                        Anterior
+                    </Button>
+                    {atual < ultima ? (
+                        // O submit do formulário da página salva; o clique já vai para a próxima, com o que foi digitado
+                        <Button type="submit" form={idDoFormulario} onClick={() => irPara(atual + 1)}>
+                            Salvar e próxima
+                        </Button>
+                    ) : (
+                        <Button type="button" onClick={() => irPara(null)}>
+                            Voltar às etapas
+                        </Button>
+                    )}
+                </div>
+            )}
         </div>
     );
 }

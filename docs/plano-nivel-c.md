@@ -147,10 +147,10 @@ restauração conferindo as fotos.
 
 Skills: `figma-design-to-code` (frames 518:68264 a 518:69333), `accessibility-engineering`.
 
-| #   | Tarefa                                                                  | Pronto quando                                                                    | Depende | Tamanho |
-| --- | ----------------------------------------------------------------------- | -------------------------------------------------------------------------------- | ------- | ------- |
-| 7.1 | O stepper no celular: uma seção da A3 por tela, com o índice e o salvar | Abaixo de 640 px; o computador igual ao de hoje; nada perdido ao trocar de etapa | 2.2     | M       |
-| 7.2 | A leitura corrida do aprovador no celular                               | Só leitura, tudo numa rolagem                                                    | 7.1     | S       |
+| #   | Tarefa                                                                     | Pronto quando                                                                    | Depende | Tamanho |
+| --- | -------------------------------------------------------------------------- | -------------------------------------------------------------------------------- | ------- | ------- |
+| 7.1 | ✅ O stepper no celular: uma seção da A3 por tela, com o índice e o salvar | Abaixo de 640 px; o computador igual ao de hoje; nada perdido ao trocar de etapa | 2.2     | M       |
+| 7.2 | ✅ A leitura corrida do aprovador no celular                               | Só leitura, tudo numa rolagem                                                    | 7.1     | S       |
 
 ### Fase C-8: teclado, busca e acabamento
 
@@ -254,3 +254,4 @@ C-2 e C-3:
 | 2026-12-06 | v1.13 — C-6 feita: o apelido e a foto (M7), pelo `docs/specs/c6-plano.md`                                                                                                                        |
 | 2026-12-06 | v1.14 — C-8: a 8.1 (a busca, Ctrl K e a lupa) e a 8.2 (os atalhos) feitas                                                                                                                        |
 | 2026-12-06 | v1.15 — C-8 concluída: a 8.3 (axe sem erro em 17 telas, o foco no Tab), a 8.4 (os esqueletos, o reduzir movimento) e a 8.5 (o Prism no login); a medição num celular de verdade fica com Matthew |
+| 2026-12-07 | v1.16 — C-7: a A3 em etapas no celular de quem preenche (7.1) e a leitura corrida do aprovador (7.2)                                                                                             |
