@@ -50,20 +50,26 @@ contagens "$TEMP -d restaurado" > "$W/contagens.txt" || resultado "FALHOU: não 
 diff "$W/b/contagens.txt" "$W/contagens.txt" || resultado "FALHOU: as contagens não batem com as da hora do backup"
 log "contagens iguais às da hora do backup: $(wc -l < "$W/contagens.txt") tabelas"
 
-# Todo anexo do banco restaurado tem o arquivo no backup (TRD §10.3). O contrário, arquivo sem registro, é órfão: a
-# limpeza resolve (§10.4). Um backup de antes da M3 não tem a tabela, e não há o que conferir
+# Todo anexo e toda foto (RN-53, a mesma pasta) do banco restaurado têm o arquivo no backup (TRD §10.3). O contrário,
+# arquivo sem registro, é órfão: a limpeza resolve (§10.4). Um backup de antes da M3 não tem a tabela dos anexos, e
+# não há o que conferir; um de antes da M7 não tem a coluna da foto, e só os anexos entram
 # shellcheck disable=SC2086
 TEM_ANEXOS=$(psql $TEMP -d restaurado -Atc "select to_regclass('public.\"Anexo\"') is not null") ||
     resultado "FALHOU: não conferiu a tabela dos anexos"
 if [ "$TEM_ANEXOS" = t ]; then
     # shellcheck disable=SC2086
-    psql $TEMP -d restaurado -Atc 'select chave from "Anexo"' > "$W/chaves.txt" ||
+    TEM_FOTO=$(psql $TEMP -d restaurado -Atc "select exists (select 1 from information_schema.columns
+        where table_name = 'Usuario' and column_name = 'foto')") || resultado "FALHOU: não conferiu a coluna da foto"
+    CHAVES='select chave from "Anexo"'
+    [ "$TEM_FOTO" = t ] && CHAVES="$CHAVES"' union all select foto from "Usuario" where foto is not null'
+    # shellcheck disable=SC2086
+    psql $TEMP -d restaurado -Atc "$CHAVES" > "$W/chaves.txt" ||
         resultado "FALHOU: não leu os anexos do banco restaurado"
     LC_ALL=C sort -o "$W/chaves.txt" "$W/chaves.txt"
     touch "$W/arquivos.txt"
     [ -f "$W/b/anexos.tar" ] && tar -tf "$W/b/anexos.tar" | sed 's|^\./||' | grep -v '/$' | LC_ALL=C sort > "$W/arquivos.txt"
     FALTAM=$(LC_ALL=C comm -23 "$W/chaves.txt" "$W/arquivos.txt" | wc -l)
-    [ "$FALTAM" = 0 ] || resultado "FALHOU: $FALTAM anexos do banco sem o arquivo no backup"
-    log "anexos: os $(wc -l < "$W/chaves.txt") do banco estão no backup"
+    [ "$FALTAM" = 0 ] || resultado "FALHOU: $FALTAM anexos ou fotos do banco sem o arquivo no backup"
+    log "anexos e fotos: os $(wc -l < "$W/chaves.txt") do banco estão no backup"
 fi
 resultado OK
