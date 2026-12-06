@@ -17,10 +17,7 @@ export const classificacaoFechamentoSchema = classificacaoBaseSchema.extend({
     justificativa: z.string().min(20).max(TEXTO_LONGO),
 });
 
-export type ClassificacaoBaseInput = z.infer<typeof classificacaoBaseSchema>;
 export type ClassificacaoRascunhoInput = z.infer<typeof classificacaoRascunhoSchema>;
-export type ClassificacaoPublicacaoInput = z.infer<typeof classificacaoPublicacaoSchema>;
-export type ClassificacaoFechamentoInput = z.infer<typeof classificacaoFechamentoSchema>;
 
 // O formato de saída, o mesmo em criar, detalhe, lista, edição e transições (D1): os campos do Registro, sem o
 // portaoAtual (D2), e os da classificação, nulos onde o rascunho permite

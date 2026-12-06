@@ -88,10 +88,7 @@ export const ncContagensRespostaSchema = z.object({
     comPrazoVencido: z.number().int(),
 });
 
-export type NCBaseInput = z.infer<typeof ncBaseSchema>;
 export type NCRascunhoInput = z.infer<typeof ncRascunhoSchema>;
-export type NCPublicacaoInput = z.infer<typeof ncPublicacaoSchema>;
-export type NCFechamentoInput = z.infer<typeof ncFechamentoSchema>;
 export type NCFiltrosListagemInput = z.infer<typeof ncFiltrosListagemSchema>;
 export type NCFiltrosContagemInput = z.infer<typeof ncFiltrosContagemSchema>;
 export type NCFiltrosContagemPorEtapaInput = z.infer<typeof ncFiltrosContagemPorEtapaSchema>;

@@ -50,10 +50,8 @@ export const finalizarExecucaoSchema = z
     })
     .strict();
 
-export type AcaoCorretivaBaseInput = z.infer<typeof acaoCorretivaBaseSchema>;
 export type AcaoCorretivaRascunhoInput = z.infer<typeof acaoCorretivaRascunhoSchema>;
 export type AcaoCorretivaCriacaoInput = z.infer<typeof acaoCorretivaCriacaoSchema>;
-export type AcaoCorretivaPublicacaoInput = z.infer<typeof acaoCorretivaPublicacaoSchema>;
 export type FinalizarExecucaoInput = z.infer<typeof finalizarExecucaoSchema>;
 
 // O formato de saída, o mesmo em criar, detalhe, lista, edição e transições (D1): os campos do Registro, sem o

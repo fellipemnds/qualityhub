@@ -30,10 +30,7 @@ export const investigacaoFechamentoSchema = investigacaoBaseSchema.extend({
     causaRaiz: z.string().min(20).max(TEXTO_LONGO),
 });
 
-export type InvestigacaoBaseInput = z.infer<typeof investigacaoBaseSchema>;
 export type InvestigacaoRascunhoInput = z.infer<typeof investigacaoRascunhoSchema>;
-export type InvestigacaoPublicacaoInput = z.infer<typeof investigacaoPublicacaoSchema>;
-export type InvestigacaoFechamentoInput = z.infer<typeof investigacaoFechamentoSchema>;
 
 // O formato de saída, o mesmo em criar, detalhe, lista, edição e transições (D1): os campos do Registro, sem o
 // portaoAtual (D2), e os da investigação, nulos onde o rascunho permite. As hipóteses saem só no detalhe (L1)

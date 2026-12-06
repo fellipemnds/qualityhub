@@ -22,6 +22,17 @@ jobs:
             - run: npm run typecheck
             # O build de produção (D1): um import de teste no código de produção quebra aqui, e não no deploy
             - run: npm run build
+            # O OpenAPI (C-9 9.4): o gerado do código igual ao web/openapi.json, de onde sai o cliente do front (senão o
+            # front fala com uma API que não existe mais), e válido no Redocly. Gerar não abre o banco: as variáveis são
+            # só para o app montar
+            - name: OpenAPI em dia e válido (Redocly)
+              env:
+                  DATABASE_URL: postgresql://ci:ci@127.0.0.1:1/ci
+                  JWT_SECRET: so-para-montar-o-app-e-gerar-o-openapi-no-ci
+              run: |
+                  npm run openapi
+                  git diff --exit-code web/openapi.json
+                  npx --yes @redocly/cli@2.87.0 lint web/openapi.json --extends minimal
             # O front (web/): as dependências, o typecheck e o build (o lint é o Biome da raiz, acima)
             - run: npm ci --prefix web
             - run: npm test --prefix web

@@ -21,9 +21,7 @@ export const hipoteseFechamentoSchema = hipoteseBaseSchema.extend({
     classificacao: z.enum(ClassificacaoHipotese),
 });
 
-export type HipoteseBaseInput = z.infer<typeof hipoteseBaseSchema>;
 export type HipoteseRascunhoInput = z.infer<typeof hipoteseRascunhoSchema>;
-export type HipoteseFechamentoInput = z.infer<typeof hipoteseFechamentoSchema>;
 
 // O formato de saída, o mesmo no criar, no editar e no detalhe da investigação
 export const hipoteseRespostaSchema = z.object({

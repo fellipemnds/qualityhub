@@ -392,6 +392,11 @@ abaixo são **exceções de prazo**, de Matthew, e valem para esta entrega.
   componente do Figma → arquivo React**, no lugar do Code Connect enquanto
   ele não funcionar pelo conector (B2). Uma mudança de token mexe no Figma,
   no `DESIGN.md` e no CSS no mesmo commit.
+- **O OpenAPI conferido no CI (2026-12-07, C-9 9.4).** O CI gera o OpenAPI
+  do código e falha se ele não for igual ao `web/openapi.json` (de onde o
+  Orval tira o cliente do front), e o passa no Redocly (`@redocly/cli`,
+  versão fixa, regras mínimas: erro para, aviso não). Gerar não abre o
+  banco; as variáveis do passo são só para o app montar.
 - **Código de fora com licença diferente: o Prism do React Bits (2026-10-29,
   decisão (r)).** O fundo do login e a luz da capa da NC são o Prism, um
   componente de registro da comunidade (degrau 3 da escada da `/desenhar`),

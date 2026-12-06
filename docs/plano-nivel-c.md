@@ -173,7 +173,7 @@ Skills: `documentation-and-adrs`, `ci-cd-and-automation`, `security-and-hardenin
 | 9.1 | ✅ A limpeza de anexos órfãos (TRD §10.4): diária, só do lado do disco; conta também a `Usuario.foto` (C-6)                                           | Rotina com teste; roda sem apagar anexo ligado                                       | —       | M       |
 | 9.2 | ✅ A validade do convite: 72 h no primeiro acesso, ~24 h na redefinição (C6)                                                                          | Teste das duas validades                                                             | —       | S       |
 | 9.3 | ✅ "Em andamento com ela" na T-09 e as contagens de pessoas nos setores                                                                               | Testes de API; as duas telas                                                         | —       | M       |
-| 9.4 | QH-3 (o código morto da auditoria), QH-7 (variáveis do CSS, Code Connect, foco), Redocly no CI                                                        | Cada um no seu item; o CI com o Redocly                                              | —       | M       |
+| 9.4 | ✅ QH-3 (o código morto da auditoria), QH-7 (variáveis do CSS, Code Connect, foco), Redocly no CI                                                     | Cada um no seu item; o CI com o Redocly                                              | —       | M       |
 | 9.5 | ✅ O PWA mínimo (o manifest e os ícones provisórios, sem offline) e o "Andon" fora dos documentos que valem; a homologação, depois da primeira semana | O Chrome aceita instalar (sem erro de instalabilidade); o histórico como foi escrito | —       | S       |
 
 **A 9.5, decidida por Matthew (2026-12-05):** (1) a **homologação** vale, depois da primeira semana de uso: uma
@@ -255,3 +255,4 @@ C-2 e C-3:
 | 2026-12-06 | v1.14 — C-8: a 8.1 (a busca, Ctrl K e a lupa) e a 8.2 (os atalhos) feitas                                                                                                                        |
 | 2026-12-06 | v1.15 — C-8 concluída: a 8.3 (axe sem erro em 17 telas, o foco no Tab), a 8.4 (os esqueletos, o reduzir movimento) e a 8.5 (o Prism no login); a medição num celular de verdade fica com Matthew |
 | 2026-12-07 | v1.16 — C-7: a A3 em etapas no celular de quem preenche (7.1) e a leitura corrida do aprovador (7.2)                                                                                             |
+| 2026-12-07 | v1.17 — 9.4: a QH-3 (o código morto), a QH-7 conferida (o Code Connect fica de fora, pelo plano do Figma) e o Redocly no CI, com o OpenAPI em dia                                                |

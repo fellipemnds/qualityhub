@@ -30,9 +30,7 @@ export const verificacaoConclusaoSchema = verificacaoBaseSchema.extend({
     verificadoEm: z.date(),
 });
 
-export type VerificacaoBaseInput = z.infer<typeof verificacaoBaseSchema>;
 export type VerificacaoRascunhoInput = z.infer<typeof verificacaoRascunhoSchema>;
-export type VerificacaoConclusaoInput = z.infer<typeof verificacaoConclusaoSchema>;
 
 // O formato de saída, o mesmo em detalhe, lista, edição e transições (D1): os campos do Registro, sem o portaoAtual
 // (D2), e os da verificação, com os dias sem hora (B22). É também o da verificacaoGerada do finalizar-execucao
