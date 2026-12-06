@@ -1,3 +1,4 @@
+import { ChevronRight } from "lucide-react";
 import { type FormEvent, useState } from "react";
 import { Link, useParams } from "react-router";
 import {
@@ -7,12 +8,14 @@ import {
     useEditarUsuario,
     useGerarConviteUsuario,
     useInativarUsuario,
+    useListarEmAndamentoDoUsuario,
     useReativarUsuario,
     useRevogarPapel,
 } from "@/api/gerado";
 import { CaixaDoConvite } from "@/components/caixa-do-convite";
 import { CampoSetor } from "@/components/campo-setor";
 import { Confirmar, type PedidoDeConfirmacao } from "@/components/confirmar";
+import { EstadoBadge } from "@/components/estado-badge";
 import { Esqueleto, TelaDaConsulta } from "@/components/estado-da-tela";
 import { ListaDoQueFalta } from "@/components/lista-do-que-falta";
 import { AvatarDaPessoa } from "@/components/shell/avatar-da-pessoa";
@@ -20,6 +23,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useAcao } from "@/lib/acao";
+import { caminhoDoItem } from "@/lib/itens-da-nc";
 import { ROTULO } from "@/lib/rotulos";
 import { InterruptoresDePapel, type Papel, useRecarregarUsuarios, VoltarParaALista } from "./comum";
 
@@ -178,6 +182,8 @@ function PainelDaPessoa({ pessoa }: { pessoa: BuscarUsuario200 }) {
                 <InterruptoresDePapel ligados={pessoa.papeis} aoMudar={mudarPapel} desabilitado={ocupado} />
             </section>
 
+            <EmAndamentoComEla id={pessoa.id} />
+
             <section className="flex flex-col gap-3" aria-labelledby="titulo-acesso">
                 <h3 id="titulo-acesso" className="text-lg font-semibold">
                     Acesso
@@ -214,5 +220,43 @@ function PainelDaPessoa({ pessoa }: { pessoa: BuscarUsuario200 }) {
 
             <Confirmar pedido={confirmacao} aoFechar={() => setConfirmacao(null)} />
         </div>
+    );
+}
+
+// Os itens abertos de que a pessoa é aprovadora: explicam a RN-43 antes de alguém tentar inativar (ui-ux.md §7.13)
+function EmAndamentoComEla({ id }: { id: string }) {
+    // shortcut: só a primeira página (50 itens), e o total diz "50 ou mais"; paginar se alguém passar disso
+    const consulta = useListarEmAndamentoDoUsuario(id, { limit: 50 });
+    if (consulta.data?.status !== 200) return null;
+    const { itensDaPagina: itens, proximoCursor } = consulta.data.data;
+    if (itens.length === 0) return null;
+    const quantos = `${itens.length}${proximoCursor ? " ou mais" : ""}`;
+    return (
+        <section className="flex flex-col gap-3" aria-labelledby="titulo-em-andamento">
+            <h3 id="titulo-em-andamento" className="text-lg font-semibold">
+                Em andamento com ela
+            </h3>
+            <p className="text-sm text-muted-foreground">
+                Aprovadora de {itens.length === 1 && !proximoCursor ? "1 item" : `${quantos} itens`}. Para inativar,
+                troque antes o aprovador de cada um.
+            </p>
+            <ul className="divide-y rounded-lg border bg-card">
+                {itens.map((item) => (
+                    <li key={item.id}>
+                        <Link
+                            to={caminhoDoItem(item.tipo, item.id)}
+                            className="flex min-h-12 items-center gap-3 px-4 py-2 hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
+                        >
+                            <span className="min-w-0 flex-1 truncate">
+                                {item.codigo ?? "Rascunho"}{" "}
+                                <span className="text-muted-foreground">· {ROTULO.tipo[item.tipo]}</span>
+                            </span>
+                            <EstadoBadge estado={item.estado} />
+                            <ChevronRight className="size-4 text-muted-foreground" aria-hidden />
+                        </Link>
+                    </li>
+                ))}
+            </ul>
+        </section>
     );
 }

@@ -3,20 +3,18 @@ import { type ListarUsuarios200ItensDaPaginaItem, useListarSetores, useListarUsu
 import { iniciais } from "@/lib/pessoa";
 import { cn } from "@/lib/utils";
 
-// Os setores (todos, ativos e desativados) e as pessoas de cada um. A API ainda não conta as pessoas por setor (B2,
-// item 16): a conta sai da lista de pessoas, que traz até 100 (a Nortetel tem dezenas)
-export function useSetoresComPessoas() {
-    const setores = useListarSetores({ situacao: "TODOS" });
-    const usuarios = useListarUsuarios({ limit: 100 });
+// Os setores (todos, ativos e desativados), com as contagens de pessoas que a API faz (decisão (m), 9.3)
+export const useSetores = () => useListarSetores({ situacao: "TODOS" });
+
+// As pessoas de um setor, ativas e inativas
+export function usePessoasDoSetor(setorId: number) {
+    // shortcut: até 100 pessoas por setor (a Nortetel tem dezenas no total); paginar se um setor passar disso
+    const usuarios = useListarUsuarios({ setorId, limit: 100 });
     const pessoas = usuarios.data?.status === 200 ? usuarios.data.data.itensDaPagina : [];
-    const pessoasDoSetor = (setorId: number) => {
-        const doSetor = pessoas.filter((p) => p.setor.id === setorId);
-        return {
-            ativas: doSetor.filter((p) => p.desativadoEm === null),
-            inativas: doSetor.filter((p) => p.desativadoEm !== null),
-        };
+    return {
+        ativas: pessoas.filter((p) => p.desativadoEm === null),
+        inativas: pessoas.filter((p) => p.desativadoEm !== null),
     };
-    return { setores, pessoasDoSetor };
 }
 
 export type PessoaDoSetor = ListarUsuarios200ItensDaPaginaItem;

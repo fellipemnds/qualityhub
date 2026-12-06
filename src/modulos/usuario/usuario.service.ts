@@ -12,7 +12,11 @@ import {
 import { temPapel } from "../../compartilhado/permissoes/pode-executar.js";
 import { prisma } from "../../compartilhado/prisma/cliente.js";
 import type { ClientePrisma } from "../../compartilhado/prisma/tipos.js";
-import { LIMITE_PADRAO_PAGINACAO, paginar } from "../../compartilhado/registro/paginacao-cursor.js";
+import {
+    LIMITE_PADRAO_PAGINACAO,
+    type PaginacaoCursorInput,
+    paginar,
+} from "../../compartilhado/registro/paginacao-cursor.js";
 import { emitirConvite } from "../auth/emitir-convite.js";
 import { tokenAcessoRepository } from "../auth/token-acesso.repository.js";
 import { conferirSetor } from "../setor/conferir-setor.js";
@@ -117,6 +121,19 @@ export const usuarioService = {
         exigirGerenciarUsuarios(ator);
 
         return comPapeis(await buscarParaAdminOuFalhar(prisma, id));
+    },
+
+    // Os itens abertos de que a pessoa é aprovadora: explicam a RN-43 antes de alguém tentar inativá-la (9.3)
+    async emAndamento(ator: Ator, id: string, { cursor, limit }: PaginacaoCursorInput) {
+        exigirGerenciarUsuarios(ator);
+        await buscarParaAdminOuFalhar(prisma, id);
+
+        const pagina = { cursor, limit: limit ?? LIMITE_PADRAO_PAGINACAO };
+        const linhas = await atribuicaoRepository.listarItensAbertosDoAprovador(prisma, id, pagina);
+        return paginar(
+            linhas.map(({ registro }) => registro),
+            pagina.limit,
+        );
     },
 
     // Conceder o que a pessoa já tem não é erro: responde como ela está, sem nada na auditoria (como os colaboradores)
