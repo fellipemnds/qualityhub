@@ -7,6 +7,7 @@ import type {
     ListarNCParams,
 } from "@/api/gerado";
 import { daquiADiasEmSaoPaulo } from "@/lib/datas";
+import { ROTULO } from "@/lib/rotulos";
 
 // Os filtros da T-04 (ui-ux.md §7.2): as visões são abas; o resto, pílulas. O vazio ("") é "sem filtro"
 export type Visao = "todas" | "minhas" | "vencidas";
@@ -28,6 +29,8 @@ export type Filtros = {
     etapa: ContarNCEtapa | "";
     origem: ContarNCOrigem | "";
     periodo: Periodo | "";
+    // O recorte de um relatório (C-5 5.4): as detectadas entre os dois dias, publicadas e não canceladas
+    recorte: { de: string; ate: string } | null;
 };
 
 export const SEM_FILTRO: Filtros = {
@@ -38,6 +41,7 @@ export const SEM_FILTRO: Filtros = {
     etapa: "",
     origem: "",
     periodo: "",
+    recorte: null,
 };
 
 // Os filtros, os mesmos no GET /nc e no GET /nc/contagens; o filtro vazio não vai
@@ -49,7 +53,11 @@ export function semVisao(filtros: Filtros, agora = new Date()): ContarNCParams {
         estado: filtros.estado || undefined,
         etapa: filtros.etapa || undefined,
         origem: filtros.origem || undefined,
-        de: filtros.periodo ? daquiADiasEmSaoPaulo(-Number(filtros.periodo), agora) : undefined,
+        de:
+            filtros.recorte?.de ??
+            (filtros.periodo ? daquiADiasEmSaoPaulo(-Number(filtros.periodo), agora) : undefined),
+        ate: filtros.recorte?.ate,
+        publicada: filtros.recorte ? "true" : undefined,
     };
 }
 
@@ -75,4 +83,31 @@ export function filtrado(filtros: Filtros): boolean {
 // Quantos dos filtros do "Mais filtros" estão ligados (a pílula mostra o número)
 export function maisFiltrosLigados(filtros: Filtros): number {
     return [filtros.origem !== "", filtros.periodo !== "", filtros.semAprovador].filter(Boolean).length;
+}
+
+const DIA = /^\d{4}-\d{2}-\d{2}$/;
+
+// Os filtros que um link traz (o dos relatórios, C-5 5.4): o recorte só com as duas pontas; o que não se conhece fica fora
+export function filtrosDaUrl(busca: URLSearchParams): Filtros {
+    const de = busca.get("de") ?? "";
+    const ate = busca.get("ate") ?? "";
+    const setorId = busca.get("setorId") ?? "";
+    const origem = busca.get("origem") ?? "";
+    return {
+        ...SEM_FILTRO,
+        setorId: /^\d+$/.test(setorId) ? setorId : "",
+        origem: origem in ROTULO.origem ? (origem as ContarNCOrigem) : "",
+        recorte: DIA.test(de) && DIA.test(ate) ? { de, ate } : null,
+    };
+}
+
+// O link da lista com o recorte de um relatório, e o setor ou a origem de uma linha dele
+export function linkDaLista(
+    recorte: { de: string; ate: string },
+    extra: { setorId?: number; origem?: ContarNCOrigem } = {},
+): string {
+    const busca = new URLSearchParams({ de: recorte.de, ate: recorte.ate });
+    if (extra.setorId !== undefined) busca.set("setorId", String(extra.setorId));
+    if (extra.origem) busca.set("origem", extra.origem);
+    return `/ncs?${busca}`;
 }

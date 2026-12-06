@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { comVisao, filtrado, maisFiltrosLigados, parametros, SEM_FILTRO, semVisao } from "./filtros-da-lista";
+import {
+    comVisao,
+    filtrado,
+    filtrosDaUrl,
+    linkDaLista,
+    maisFiltrosLigados,
+    parametros,
+    SEM_FILTRO,
+    semVisao,
+} from "./filtros-da-lista";
 
 // Meio-dia em São Paulo, para o dia não depender do fuso da máquina
 const AGORA = new Date("2026-12-04T15:00:00Z");
@@ -53,5 +62,34 @@ describe("filtrado e maisFiltrosLigados", () => {
         expect(filtrado({ ...SEM_FILTRO, etapa: "CONCLUIDA" })).toBe(true);
         expect(maisFiltrosLigados({ ...SEM_FILTRO, etapa: "CONCLUIDA" })).toBe(0);
         expect(maisFiltrosLigados({ ...SEM_FILTRO, origem: "OPERACAO", semAprovador: true })).toBe(2);
+    });
+});
+
+describe("o recorte dos relatórios (C-5 5.4)", () => {
+    it("vai para a API como o de, o ate e o publicada, no lugar do período", () => {
+        const params = semVisao(
+            { ...SEM_FILTRO, periodo: "30", recorte: { de: "2025-12-06", ate: "2026-12-05" } },
+            AGORA,
+        );
+
+        expect(params).toMatchObject({ de: "2025-12-06", ate: "2026-12-05", publicada: "true" });
+        expect(filtrado({ ...SEM_FILTRO, recorte: { de: "2025-12-06", ate: "2026-12-05" } })).toBe(true);
+    });
+
+    it("a URL do relatório vira os filtros da lista, e o link volta à mesma URL", () => {
+        const url = linkDaLista({ de: "2025-12-06", ate: "2026-12-05" }, { setorId: 3, origem: "OPERACAO" });
+
+        expect(url).toBe("/ncs?de=2025-12-06&ate=2026-12-05&setorId=3&origem=OPERACAO");
+        expect(filtrosDaUrl(new URLSearchParams(url.split("?")[1]))).toEqual({
+            ...SEM_FILTRO,
+            setorId: "3",
+            origem: "OPERACAO",
+            recorte: { de: "2025-12-06", ate: "2026-12-05" },
+        });
+    });
+
+    it("o que não é um filtro conhecido fica de fora", () => {
+        expect(filtrosDaUrl(new URLSearchParams("origem=INVENTADA&setorId=abc&de=ontem"))).toEqual(SEM_FILTRO);
+        expect(filtrosDaUrl(new URLSearchParams("de=2026-01-01"))).toEqual(SEM_FILTRO);
     });
 });

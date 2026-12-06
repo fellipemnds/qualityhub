@@ -8,6 +8,9 @@ import type { NCFiltrosListagemInput, NCRascunhoInput } from "./nc.schema.js";
 // Publicada e ainda não terminada: o "38 abertas" da T-04 e o filtro emAndamento
 const EM_ANDAMENTO: EstadoRegistro[] = ["ABERTO", "EM_APROVACAO"];
 
+// Publicada e não cancelada: o filtro publicada, o recorte dos relatórios (relatorio.repository.ts, C-5 5.4)
+const PUBLICADA: EstadoRegistro[] = [...EM_ANDAMENTO, "FECHADO"];
+
 type FiltrosDaLista = Omit<NCFiltrosListagemInput, "cursor" | "limit">;
 
 const comRegistro = { include: { registro: { select: { id: true, codigo: true, estado: true, criadoEm: true } } } };
@@ -99,7 +102,10 @@ function ondeDaLista(atorId: string, filtros: FiltrosDaLista, hoje: Date): Prism
     const vencida = { prazo: { lt: hoje }, registro: { estado: { notIn: terminados } } };
     return {
         registro: {
-            estado: filtros.emAndamento ? { equals: filtros.estado, in: EM_ANDAMENTO } : filtros.estado,
+            estado: {
+                equals: filtros.estado,
+                in: filtros.emAndamento ? EM_ANDAMENTO : filtros.publicada ? PUBLICADA : undefined,
+            },
             ...(filtros.minhas ? { atribuicoes: { some: { usuarioId: atorId } } } : {}),
             // A mesma regra da triagem (pendencia.repository.ts): publicada e ainda sem aprovador
             ...(filtros.semAprovador
