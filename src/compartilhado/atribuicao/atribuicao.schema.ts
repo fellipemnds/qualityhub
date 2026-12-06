@@ -40,6 +40,3 @@ export const pessoaDoRegistroSchema = pessoaResumidaSchema.extend({
     ativo: z.boolean(),
     funcoes: z.array(z.object({ funcao: z.enum(FuncaoAtribuicao), atribuidoEm: z.date() })),
 });
-
-export type AprovadorInput = z.infer<typeof definirAprovadorSchema>;
-export type ColaboradoresInput = z.infer<typeof colaboradoresSchema>;

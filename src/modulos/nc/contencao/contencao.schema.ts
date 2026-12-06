@@ -23,10 +23,7 @@ export const contencaoFechamentoSchema = contencaoBaseSchema.extend({
     disposicao: z.enum(Disposicao),
 });
 
-export type ContencaoBaseInput = z.infer<typeof contencaoBaseSchema>;
 export type ContencaoRascunhoInput = z.infer<typeof contencaoRascunhoSchema>;
-export type ContencaoPublicacaoInput = z.infer<typeof contencaoPublicacaoSchema>;
-export type ContencaoFechamentoInput = z.infer<typeof contencaoFechamentoSchema>;
 
 // O formato de saída, o mesmo em criar, detalhe, lista, edição e transições (D1): os campos do Registro, sem o
 // portaoAtual (D2), e os da contenção, nulos onde o rascunho permite
