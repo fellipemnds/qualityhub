@@ -31,7 +31,6 @@ jobs:
                   JWT_SECRET: so-para-montar-o-app-e-gerar-o-openapi-no-ci
               run: |
                   npm run openapi
-                  npx biome format --write web/openapi.json
                   git diff --exit-code web/openapi.json
                   npx --yes @redocly/cli@2.87.0 lint web/openapi.json --extends minimal
             # O front (web/): as dependências, o typecheck e o build (o lint é o Biome da raiz, acima)
