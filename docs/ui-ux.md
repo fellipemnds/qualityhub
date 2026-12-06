@@ -530,6 +530,18 @@ da NC, a descrição dos filhos), só nos itens publicados (RN-11).
   digitar, os recentes.
 - **O vazio:** "Nada com “<busca>”. Procure pelo código (NC-2026-0042)
   ou por outra palavra."
+- **Como ficou (C-8, 2026-12-06):** `JanelaDeBusca`
+  (`components/shell/janela-de-busca.tsx`). O campo é um _combobox_ (as
+  setas e o Enter ficam nele, pelo `aria-activedescendant`), e a busca
+  espera 200 ms depois da última tecla. Os grupos são **NCs** e
+  **Itens**, nessa ordem; cada linha traz o código, o tipo, o texto
+  (`textoDoItem`, o mesmo do `#`) e o estado. **Sem o trecho que bateu**
+  embaixo: a API não o devolve (fica para quando a busca for por
+  relevância). Os **recentes são só itens** (os 6 últimos abertos pela
+  busca, `lib/recentes.ts`, no navegador), não as buscas. O vazio ficou
+  "Nada com “<busca>”. Tente parte do código (NC-2026-0042) ou outra
+  palavra." O Ir para mostra os destinos do papel, menos os de
+  administração.
 
 As alternativas (o trilho estreito à esquerda, colado ou flutuante, e o
 trilho com uma barra fina no topo) estão na mesma seção do Figma, como
@@ -620,6 +632,15 @@ só no computador). Além do Tab, Enter e Esc da acessibilidade (§9):
    listas, Em qualquer tela), cada tecla numa caixinha (a **Tecla**, um
    átomo novo), o interruptor embaixo e o Fechar. O menu da pessoa ganhou
    o **Minha conta** e o **Atalhos de teclado**. Os atalhos entram na C8.
+5. **Como ficou (C-8, 2026-12-06):** a regra das teclas é a função pura
+   `lerTecla` (`lib/atalhos.ts`, com teste); o `ProvedorDoTeclado`
+   (`components/shell/teclado.tsx`) ouve a janela inteira e trata uma
+   janela aberta como um campo (lá, só o Esc dela age). O **J/K anda
+   pelas linhas marcadas com `data-linha`** (as das gavetas da T-03 e as
+   da T-04), pondo o foco no link da linha; o Enter é o do próprio link.
+   O **Ctrl K vale também dentro de um campo** (o navegador não usa a
+   combinação para escrever). O interruptor guarda a escolha em
+   `qh.atalhos`, no navegador.
 
 ### 6.2 A personalidade: os gestos da casa
 
@@ -1988,3 +2009,4 @@ tokens.
 | 2026-11-03 | v1.58 — §4.2: a NC cancelada mostra a etapa onde parou (Matthew, na B4)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | 2026-11-03 | v1.59 — §10.3: os filhos sem título no MVP, revisável pelo teste da B4 (Matthew)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | 2026-12-06 | v1.60 — §6.1: o enquadramento da foto num círculo (C-6)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| 2026-12-06 | v1.61 — §6.1: a busca e os atalhos como ficaram (C-8, 8.1 e 8.2)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |

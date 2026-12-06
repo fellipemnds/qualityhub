@@ -156,13 +156,13 @@ Skills: `figma-design-to-code` (frames 518:68264 a 518:69333), `accessibility-en
 
 Skills: `accessibility-engineering`, `/desenhar` (a janela "?" e a busca, se o Figma não tiver frame).
 
-| #   | Tarefa                                                                                  | Pronto quando                                                             | Depende | Tamanho |
-| --- | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- | ------- | ------- |
-| 8.1 | Buscar na doca e o Ctrl K (a janela de busca, decisão (e) do `ui-ux.md`)                | Usa a busca do B4 e a das pessoas; teste do atalho fora de campo de texto | 3.3     | M       |
-| 8.2 | Os atalhos do conjunto curto (?, J/K, Enter, Esc, G+P/N), desligáveis no menu da pessoa | Teste de cada atalho; nenhum dispara dentro de campo                      | 8.1     | M       |
-| 8.3 | As jornadas do teste com colegas feitas só com teclado; foco visível; rótulos (G5)      | Auditoria com axe sem erro nas telas principais                           | 8.2     | M       |
-| 8.4 | Esqueletos com forma, "O mais urgente", faixa de resumo, brilho; "reduzir movimento"    | Um esqueleto por tipo de tela; nada se move com a preferência ligada      | —       | M       |
-| 8.5 | O Prism no login e na capa da NC (licença decidida, changelog)                          | Fundo liso sem WebGL2; medido num PC fraco e num celular de verdade       | 8.4     | S       |
+| #   | Tarefa                                                                                     | Pronto quando                                                             | Depende | Tamanho |
+| --- | ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------- | ------- | ------- |
+| 8.1 | ✅ Buscar na doca e o Ctrl K (a janela de busca, decisão (e) do `ui-ux.md`)                | Usa a busca do B4 e a das pessoas; teste do atalho fora de campo de texto | 3.3     | M       |
+| 8.2 | ✅ Os atalhos do conjunto curto (?, J/K, Enter, Esc, G+P/N), desligáveis no menu da pessoa | Teste de cada atalho; nenhum dispara dentro de campo                      | 8.1     | M       |
+| 8.3 | As jornadas do teste com colegas feitas só com teclado; foco visível; rótulos (G5)         | Auditoria com axe sem erro nas telas principais                           | 8.2     | M       |
+| 8.4 | Esqueletos com forma, "O mais urgente", faixa de resumo, brilho; "reduzir movimento"       | Um esqueleto por tipo de tela; nada se move com a preferência ligada      | —       | M       |
+| 8.5 | O Prism no login e na capa da NC (licença decidida, changelog)                             | Fundo liso sem WebGL2; medido num PC fraco e num celular de verdade       | 8.4     | S       |
 
 ### Fase C-9: casa em ordem
 
@@ -252,3 +252,4 @@ C-2 e C-3:
 | 2026-12-05 | v1.11 — C-4 concluída (PR #25, `32fcd66`); a C-5 aberta na `entrega/2026-12-05-c5-relatorios`       |
 | 2026-12-06 | v1.12 — C-5 concluída (PR #26); a 9.1 (a limpeza dos órfãos) e a 9.5 (o PWA mínimo e o nome) feitas |
 | 2026-12-06 | v1.13 — C-6 feita: o apelido e a foto (M7), pelo `docs/specs/c6-plano.md`                           |
+| 2026-12-06 | v1.14 — C-8: a 8.1 (a busca, Ctrl K e a lupa) e a 8.2 (os atalhos) feitas                           |
