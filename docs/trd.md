@@ -694,4 +694,4 @@ backend — só a fase de deploy.
 | 2026-09-30 | v1.2 — convenção de dia de calendário (meia-noite UTC, lido em UTC; "hoje" pelo `hojeEmSaoPaulo()`), testes em `TZ=UTC` (§6, B11)                                                                                                          |
 | 2026-10-02 | v1.5 — coerência documental: Vitest, Testcontainers e Biome no "como está" (§3.1); ferramentas do `CONSTRAINTS.md` e `@fastify/helmet` nos acréscimos (§3.2); dívidas resolvidas riscadas (§12); risco do Prisma ligado à exceção X1 (§13) |
 | 2026-11-18 | v1.6 — o risco do Prisma 7 resolvido pelo Prisma 7.10.1, e a exceção X1 encerrada (§13)                                                                                                                                                    |
-| 2026-12-06 | v1.7 — §10.4: a limpeza dos anexos órfãos, diária, só do lado do disco (9.1) |
+| 2026-12-06 | v1.7 — §10.4: a limpeza dos anexos órfãos, diária, só do lado do disco (9.1)                                                                                                                                                               |
