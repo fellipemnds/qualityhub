@@ -75,26 +75,26 @@ no código, o Prism é o shader, e o brilho, gradientes de CSS com estas cores.
 
 ### 2.2 Semânticos de cor
 
-| Token                   | Claro          | Escuro         | Uso                                                            |
-| ----------------------- | -------------- | -------------- | -------------------------------------------------------------- |
-| `fundo/pagina`          | `grafite/50`   | `grafite/950`  | O fundo da página                                              |
-| `fundo/card`            | `grafite/0`    | `grafite/900`  | Cartões, painéis, campos; a barra do topo do celular           |
-| `fundo/lateral`         | `grafite/25`   | `grafite/925`  | O menu lateral                                                 |
-| `fundo/selecao`         | `grafite/100`  | `grafite/800`  | Item ativo, linha selecionada; o esqueleto                     |
-| `texto/principal`       | `grafite/900`  | `grafite/100`  | O texto principal; o fio da borda que pega a luz               |
-| `texto/apoio`           | `grafite/600`  | `grafite/400`  | Rótulos, datas, texto secundário                               |
-| `borda/padrao`          | `grafite/150`  | `grafite/800`  | Bordas de cartão e divisórias                                  |
-| `borda/controle`        | `grafite/500`  | `grafite/600`  | A borda de campo (≥ 3:1)                                       |
-| `acao/primaria`         | `grafite/900`  | `grafite/100`  | O botão principal, o link, a seleção                           |
-| `acao/primaria-texto`   | `grafite/0`    | `grafite/950`  | O texto sobre o botão principal                                |
-| `foco/anel`             | `grafite/900`  | `grafite/100`  | O anel de foco do teclado                                      |
-| `acao/destrutiva`       | `vermelho/600` | `vermelho/400` | Excluir, cancelar, reprovar (só o que não se desfaz)           |
-| `estado/rascunho`       | `grafite/600`  | `grafite/400`  | O ícone de Rascunho                                            |
-| `estado/aberta`         | `azul/600`     | `azul/400`     | O ícone de Aberto                                              |
-| `estado/em-aprovacao`   | `violeta/600`  | `violeta/400`  | O ícone de Em aprovação                                        |
-| `estado/fechada`        | `verde/700`    | `verde/400`    | O ícone de Fechado                                             |
-| `estado/vence-em-breve` | `ambar/800`    | `ambar/400`    | O prazo em até 7 dias                                          |
-| `estado/vencida`        | `vermelho/600` | `vermelho/400` | O prazo vencido                                                |
+| Token                   | Claro          | Escuro         | Uso                                                                 |
+| ----------------------- | -------------- | -------------- | ------------------------------------------------------------------- |
+| `fundo/pagina`          | `grafite/50`   | `grafite/950`  | O fundo da página                                                   |
+| `fundo/card`            | `grafite/0`    | `grafite/900`  | Cartões, painéis, campos; a barra do topo do celular                |
+| `fundo/lateral`         | `grafite/25`   | `grafite/925`  | O menu lateral                                                      |
+| `fundo/selecao`         | `grafite/100`  | `grafite/800`  | Item ativo, linha selecionada; o esqueleto                          |
+| `texto/principal`       | `grafite/900`  | `grafite/100`  | O texto principal; o fio da borda que pega a luz                    |
+| `texto/apoio`           | `grafite/600`  | `grafite/400`  | Rótulos, datas, texto secundário                                    |
+| `borda/padrao`          | `grafite/150`  | `grafite/800`  | Bordas de cartão e divisórias                                       |
+| `borda/controle`        | `grafite/500`  | `grafite/600`  | A borda de campo (≥ 3:1)                                            |
+| `acao/primaria`         | `grafite/900`  | `grafite/100`  | O botão principal, o link, a seleção                                |
+| `acao/primaria-texto`   | `grafite/0`    | `grafite/950`  | O texto sobre o botão principal                                     |
+| `foco/anel`             | `grafite/900`  | `grafite/100`  | O anel de foco do teclado                                           |
+| `acao/destrutiva`       | `vermelho/600` | `vermelho/400` | Excluir, cancelar, reprovar (só o que não se desfaz)                |
+| `estado/rascunho`       | `grafite/600`  | `grafite/400`  | O ícone de Rascunho                                                 |
+| `estado/aberta`         | `azul/600`     | `azul/400`     | O ícone de Aberto                                                   |
+| `estado/em-aprovacao`   | `violeta/600`  | `violeta/400`  | O ícone de Em aprovação                                             |
+| `estado/fechada`        | `verde/700`    | `verde/400`    | O ícone de Fechado                                                  |
+| `estado/vence-em-breve` | `ambar/800`    | `ambar/400`    | O prazo em até 7 dias                                               |
+| `estado/vencida`        | `vermelho/600` | `vermelho/400` | O prazo vencido                                                     |
 | `marca/toque`           | `grafite/900`  | `grafite/100`  | Reservado: a cor de uma empresa cliente, se o QualityHub virar SaaS |
 
 Sob a luz da T-03, o cartão "O mais urgente" usa o `fundo/card` translúcido (55% no escuro, 70% no
