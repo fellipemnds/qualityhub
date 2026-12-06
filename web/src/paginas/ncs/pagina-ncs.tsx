@@ -51,9 +51,10 @@ const VISOES: { valor: Visao; rotulo: string }[] = [
 const POR_PAGINA = 25;
 
 // As colunas do computador, as mesmas no cabeçalho e nas linhas. Só a partir de 1024 px (lg): entre 768 e 1023 as 7 colunas
-// não cabem, e a etapa ficava por cima do "Com quem" (achado da C-10, 10.1); ali vale o cartão do celular
+// não cabem, e a etapa ficava por cima do "Com quem" (achado da C-10, 10.1); ali vale o cartão do celular. De 1024 a
+// 1279, 5 colunas: o Setor e a Detecção vão para baixo do título, senão o título truncava com uns 18 caracteres (10.3)
 const COLUNAS =
-    "lg:grid lg:grid-cols-[8.5rem_minmax(10rem,1fr)_8rem_minmax(0,15rem)_minmax(0,9rem)_5.5rem_6rem] lg:gap-4";
+    "lg:grid lg:grid-cols-[8.5rem_minmax(10rem,1fr)_8rem_minmax(0,15rem)_5.5rem] xl:grid-cols-[8.5rem_minmax(10rem,1fr)_8rem_minmax(0,15rem)_minmax(0,9rem)_5.5rem_6rem] lg:gap-4";
 
 // T-04 Lista de NCs (ui-ux.md §7.2, decisão (f) da B2): as visões Todas, Minhas e Vencidas, a busca por código ou
 // título, as pílulas (Estado, Etapa, Setor e Mais filtros: origem, período e "sem aprovador"; 3.3) e o "Carregar
@@ -227,9 +228,9 @@ export function PaginaNCs() {
                     <span>Título</span>
                     <span>Estado</span>
                     <span>Etapa</span>
-                    <span>Setor</span>
+                    <span className="hidden xl:block">Setor</span>
                     <span>Com quem</span>
-                    <span>Detecção</span>
+                    <span className="hidden xl:block">Detecção</span>
                 </div>
                 {agrupado ? (
                     <ListaAgrupada
@@ -513,6 +514,9 @@ function LinhaDaNC({ nc }: { nc: NC }) {
                 <span className="hidden text-sm text-muted-foreground tabular-nums lg:block">{codigo}</span>
                 <span className="hidden min-w-0 lg:flex lg:flex-col lg:gap-0.5">
                     <span className="truncate font-medium">{titulo}</span>
+                    <span className="truncate text-xs text-muted-foreground xl:hidden">
+                        {setor} · {diaNaTela(nc.detectadoEm)}
+                    </span>
                     <IndicadoresDaNC indicadores={nc.indicadores} />
                 </span>
                 <span className="hidden lg:block">
@@ -521,7 +525,7 @@ function LinhaDaNC({ nc }: { nc: NC }) {
                 <span className="hidden min-w-0 lg:block">
                     <EtapaNC etapa={nc.etapa} />
                 </span>
-                <span className="hidden min-w-0 lg:block">
+                <span className="hidden min-w-0 xl:block">
                     {nc.setor ? (
                         <span className="inline-block max-w-full truncate rounded-full bg-muted px-2 py-0.5 text-xs font-medium align-middle">
                             {setor}
@@ -533,7 +537,7 @@ function LinhaDaNC({ nc }: { nc: NC }) {
                 <span className="hidden lg:block">
                     <ComQuem pessoas={nc.responsaveis} />
                 </span>
-                <span className="hidden text-sm tabular-nums lg:block">{diaNaTela(nc.detectadoEm)}</span>
+                <span className="hidden text-sm tabular-nums xl:block">{diaNaTela(nc.detectadoEm)}</span>
             </Link>
         </li>
     );

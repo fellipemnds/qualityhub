@@ -15,12 +15,13 @@ import {
     submeterNC,
     useBuscarPorIdNC,
     useChecklistFechamentoNC,
+    useListarAnexos,
     useListarAtribuicoes,
 } from "@/api/gerado";
 import { CampoSetor } from "@/components/campo-setor";
 import { AcoesNoCelular, CapaDoItem } from "@/components/capa-do-item";
 import { ChecklistFechamento } from "@/components/checklist-fechamento";
-import { ColunasDoItem } from "@/components/colunas-do-item";
+import { ColunasDoItem, FaixaDaLateral } from "@/components/colunas-do-item";
 import { Confirmar, type PedidoDeConfirmacao } from "@/components/confirmar";
 import { DialogoMotivo, type PedidoDeMotivo } from "@/components/dialogo-motivo";
 import { TelaDaConsulta } from "@/components/estado-da-tela";
@@ -40,6 +41,7 @@ import { type AcaoDoItem, acoesDisponiveis } from "@/lib/acoes-disponiveis";
 import { diaNaTela, hojeEmSaoPaulo } from "@/lib/datas";
 import { ROTULO } from "@/lib/rotulos";
 import { useEu } from "@/lib/sessao";
+import { useTelaLarga } from "@/lib/tela";
 
 type NC = BuscarPorIdNC200;
 
@@ -113,6 +115,10 @@ function PaginaDaNC({ nc }: { nc: NC }) {
 
     // As funções da pessoa nesta NC: enquanto a lista não chega, nenhuma (a barra aparece sem as ações dela)
     const envolvidos = atribuicoes.data?.status === 200 ? atribuicoes.data.data.itensDaPagina : [];
+    // Abaixo de 1024 px, as Atribuições e os Anexos recolhidos logo depois da capa, como na A3, e não no fim (C-10, 10.3).
+    // A mesma consulta da SecaoAnexos: o resumo não pede de novo
+    const telaLarga = useTelaLarga();
+    const anexos = useListarAnexos(nc.id, { limit: 100 });
     const minhas = envolvidos.find((p) => p.id === eu?.id)?.funcoes.map((f) => f.funcao) ?? [];
     const acoes = acoesDisponiveis({
         tipo: "NAO_CONFORMIDADE",
@@ -263,12 +269,22 @@ function PaginaDaNC({ nc }: { nc: NC }) {
                         <PainelAtividade ncId={nc.id} ncEmRascunho={nc.estado === "RASCUNHO"} aoFechar={aoFechar} />
                     ),
                 }}
+                faixa={!telaLarga}
                 lateral={
-                    <>
-                        {nc.estado === "ABERTO" && <ChecklistFechamento ncId={nc.id} className="hidden lg:block" />}
-                        <PainelAtribuicoes registroId={nc.id} estado={nc.estado} />
-                        <SecaoAnexos registroId={nc.id} edita={edita} />
-                    </>
+                    telaLarga ? (
+                        <>
+                            {nc.estado === "ABERTO" && <ChecklistFechamento ncId={nc.id} />}
+                            <PainelAtribuicoes registroId={nc.id} estado={nc.estado} />
+                            <SecaoAnexos registroId={nc.id} edita={edita} />
+                        </>
+                    ) : (
+                        <FaixaDaLateral
+                            envolvidos={envolvidos}
+                            anexos={anexos.data?.status === 200 ? anexos.data.data.itensDaPagina.length : undefined}
+                            atribuicoes={<PainelAtribuicoes registroId={nc.id} estado={nc.estado} />}
+                            painelDeAnexos={<SecaoAnexos registroId={nc.id} edita={edita} />}
+                        />
+                    )
                 }
             >
                 {recusa && <ListaDoQueFalta status={recusa.status} corpo={recusa.corpo} />}

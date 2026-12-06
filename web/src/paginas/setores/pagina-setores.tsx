@@ -4,13 +4,13 @@ import { Link, NavLink, Outlet, useMatch } from "react-router";
 import { EstadoDaTela, TelaDaConsulta } from "@/components/estado-da-tela";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { contagem, IconeDoSetor, useSetoresComPessoas } from "./comum";
+import { contagem, IconeDoSetor, useSetores } from "./comum";
 
 // T-12 Setores (ui-ux.md §7.16, decisão (m)): a lista + painel da T-09, com as abas Ativos e Desativados
 export function PaginaSetores() {
     const painelAberto = useMatch("/setores/:id") !== null;
     const [aba, setAba] = useState<"ativos" | "desativados">("ativos");
-    const { setores, pessoasDoSetor } = useSetoresComPessoas();
+    const setores = useSetores();
 
     return (
         <div className="grid grid-cols-[minmax(0,1fr)] gap-8 md:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
@@ -65,7 +65,6 @@ export function PaginaSetores() {
                                     ) : (
                                         <ul className="flex flex-col gap-1">
                                             {daAba.map((setor) => {
-                                                const { ativas, inativas } = pessoasDoSetor(setor.id);
                                                 return (
                                                     <li key={setor.id}>
                                                         <NavLink
@@ -83,7 +82,10 @@ export function PaginaSetores() {
                                                                     {setor.nome}
                                                                 </span>
                                                                 <span className="truncate text-sm text-muted-foreground">
-                                                                    {contagem(ativas.length, inativas.length)}
+                                                                    {contagem(
+                                                                        setor.pessoasAtivas,
+                                                                        setor.pessoasInativas,
+                                                                    )}
                                                                 </span>
                                                             </span>
                                                         </NavLink>
