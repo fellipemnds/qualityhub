@@ -21,7 +21,7 @@ export const usuarioRepository = {
     // Uma página com um item a mais, para o paginar() saber se há próxima
     async listar(
         tx: ClientePrisma,
-        filtros: { busca?: string; situacao?: "ATIVO" | "INATIVO"; cursor?: string; limit: number },
+        filtros: { busca?: string; situacao?: "ATIVO" | "INATIVO"; setorId?: number; cursor?: string; limit: number },
     ) {
         const contem = { contains: filtros.busca, mode: "insensitive" } as const;
 
@@ -29,6 +29,7 @@ export const usuarioRepository = {
             where: {
                 OR: filtros.busca === undefined ? undefined : [{ nome: contem }, { email: contem }],
                 desativadoEm: filtros.situacao && desativadoEmPorSituacao[filtros.situacao],
+                setorId: filtros.setorId,
                 id: { gt: filtros.cursor },
             },
             select: camposParaAdmin,
@@ -138,6 +139,12 @@ export const usuarioRepository = {
             where: { id },
             data: { versaoSessao: { increment: 1 } },
         });
+    },
+
+    // Se a pessoa já definiu uma senha: o convite dela é uma redefinição, e vale menos (9.2)
+    async temSenha(tx: ClientePrisma, id: string) {
+        const usuario = await tx.usuario.findUnique({ where: { id }, select: { senhaHash: true } });
+        return usuario?.senhaHash != null;
     },
 
     // Grava a senha e derruba as sessões (soma 1 à versão), só se a pessoa estiver ativa: o UPDATE condicional é a trava

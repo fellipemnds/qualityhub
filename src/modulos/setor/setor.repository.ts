@@ -28,13 +28,27 @@ export const setorRepository = {
         return tx.setor.findFirst({ where: { nome: { equals: nome, mode: "insensitive" } }, select: camposDoSetor });
     },
 
-    // Lista curta e inteira (o seletor de setor da tela precisa de todos), por isso sem paginação
+    // Lista curta e inteira (o seletor de setor da tela precisa de todos), por isso sem paginação. Com as contagens de
+    // pessoas da T-12 (decisão (m), 9.3): duas contas agrupadas por setor, e não uma por setor
     async listar(tx: ClientePrisma, situacao: "ATIVO" | "INATIVO" | "TODOS") {
-        return tx.setor.findMany({
-            where: { desativadoEm: desativadoEmPorSituacao[situacao] },
-            select: camposDoSetor,
-            orderBy: { nome: "asc" },
-        });
+        const [setores, ativas, inativas] = await Promise.all([
+            tx.setor.findMany({
+                where: { desativadoEm: desativadoEmPorSituacao[situacao] },
+                select: { ...camposDoSetor, criadoEm: true },
+                orderBy: { nome: "asc" },
+            }),
+            tx.usuario.groupBy({ by: ["setorId"], where: { desativadoEm: null }, _count: true }),
+            tx.usuario.groupBy({ by: ["setorId"], where: { desativadoEm: { not: null } }, _count: true }),
+        ]);
+        const porSetor = (contas: { setorId: number; _count: number }[]) =>
+            new Map(contas.map((c) => [c.setorId, c._count]));
+        const [ativasPorSetor, inativasPorSetor] = [porSetor(ativas), porSetor(inativas)];
+
+        return setores.map((setor) => ({
+            ...setor,
+            pessoasAtivas: ativasPorSetor.get(setor.id) ?? 0,
+            pessoasInativas: inativasPorSetor.get(setor.id) ?? 0,
+        }));
     },
 
     async criar(tx: ClientePrisma, nome: string) {

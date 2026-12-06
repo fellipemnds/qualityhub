@@ -1,5 +1,6 @@
 import type { FastifyReply, FastifyRequest } from "fastify";
 import type { Papel } from "../../compartilhado/entidades/papeis.js";
+import type { PaginacaoCursorInput } from "../../compartilhado/registro/paginacao-cursor.js";
 import type {
     CriarUsuarioInput,
     EditarUsuarioInput,
@@ -38,6 +39,13 @@ export const usuarioController = {
         const usuario = await usuarioService.buscarUsuario(request.user, request.params.id);
 
         return reply.status(200).send(usuario);
+    },
+
+    async emAndamento(
+        request: FastifyRequest<{ Params: { id: string }; Querystring: PaginacaoCursorInput }>,
+        reply: FastifyReply,
+    ) {
+        return reply.status(200).send(await usuarioService.emAndamento(request.user, request.params.id, request.query));
     },
 
     async editar(request: FastifyRequest<{ Params: { id: string }; Body: EditarUsuarioInput }>, reply: FastifyReply) {

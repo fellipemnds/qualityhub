@@ -20,6 +20,13 @@ export const setorRespostaSchema = z.object({
     desativadoEm: z.date().nullable(),
 });
 
+// Na lista, o setor vem com a data de criação e as contagens de pessoas (T-12, decisão (m))
+export const setorDaListaSchema = setorRespostaSchema.extend({
+    criadoEm: z.date(),
+    pessoasAtivas: z.number().int(),
+    pessoasInativas: z.number().int(),
+});
+
 export type CriarSetorInput = z.infer<typeof criarSetorSchema>;
 export type EditarSetorInput = z.infer<typeof editarSetorSchema>;
 export type SetorFiltrosListagemInput = z.infer<typeof setorFiltrosListagemSchema>;
