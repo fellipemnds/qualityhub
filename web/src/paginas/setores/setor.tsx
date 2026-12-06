@@ -202,7 +202,7 @@ function ListaDePessoas({ pessoas }: { pessoas: PessoaDoSetor[] }) {
                         to={`/usuarios/${pessoa.id}`}
                         className="flex min-h-12 items-center gap-3 px-4 py-2 hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
                     >
-                        <AvatarDaPessoa nome={pessoa.nome} />
+                        <AvatarDaPessoa pessoa={pessoa} />
                         <span className="min-w-0 flex-1 truncate">
                             {pessoa.nome}{" "}
                             <span className="text-muted-foreground">· {rotuloDosPapeis(pessoa.papeis)}</span>

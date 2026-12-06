@@ -2,7 +2,10 @@ import { ChevronRight } from "lucide-react";
 import { type FormEvent, useState } from "react";
 import { Link, useParams } from "react-router";
 import {
+    aprovarApelido,
     type BuscarUsuario200,
+    recusarApelido,
+    removerFotoDoUsuario,
     useBuscarUsuario,
     useConcederPapel,
     useEditarUsuario,
@@ -117,6 +120,22 @@ function PainelDaPessoa({ pessoa }: { pessoa: BuscarUsuario200 }) {
         );
     }
 
+    // O pedido de apelido (RN-52): o corpo leva o pedido que o ADMIN viu; se ele mudou no meio, 409, e o painel
+    // recarrega para mostrar o pedido novo
+    async function responderApelido(chamada: typeof aprovarApelido, apelido: string) {
+        const deu = await acao.executar(() => chamada(pessoa.id, { apelido }));
+        if (!deu) await recarregar();
+    }
+
+    function pedirRemoverFoto() {
+        setConfirmacao({
+            titulo: `Remover a foto de ${pessoa.nome}?`,
+            texto: "No lugar dela, voltam as iniciais. A pessoa pode pôr outra foto depois.",
+            botao: "Remover a foto",
+            fazer: () => executar(() => removerFotoDoUsuario(pessoa.id)),
+        });
+    }
+
     function pedirInativar() {
         setConfirmacao({
             titulo: `Inativar ${pessoa.nome}?`,
@@ -129,15 +148,50 @@ function PainelDaPessoa({ pessoa }: { pessoa: BuscarUsuario200 }) {
     return (
         <div className="flex flex-col gap-8">
             <header className="flex items-center gap-4">
-                <AvatarDaPessoa nome={pessoa.nome} className="size-14 text-lg" />
+                <AvatarDaPessoa pessoa={pessoa} className="size-14 text-lg" />
                 <div className="min-w-0">
                     <h2 className="truncate text-2xl font-semibold">{pessoa.nome}</h2>
                     <p className="truncate text-muted-foreground">
                         {pessoa.email}
                         {inativa && " · Inativa"}
                     </p>
+                    {pessoa.apelido && (
+                        <p className="truncate text-sm text-muted-foreground">Apelido: {pessoa.apelido}</p>
+                    )}
                 </div>
+                {pessoa.foto && (
+                    <Button variant="ghost" size="sm" className="ml-auto" disabled={ocupado} onClick={pedirRemoverFoto}>
+                        Remover a foto
+                    </Button>
+                )}
             </header>
+
+            {pessoa.apelidoPedido && (
+                <section
+                    aria-label="Pedido de apelido"
+                    className="flex flex-wrap items-center gap-3 rounded-lg border bg-card px-4 py-3"
+                >
+                    <p className="min-w-0 flex-1 text-sm">
+                        Pede o apelido <strong className="font-semibold">{pessoa.apelidoPedido}</strong>
+                        {pessoa.apelido && ` (hoje: ${pessoa.apelido})`}.
+                    </p>
+                    <div className="flex gap-2">
+                        <Button
+                            variant="outline"
+                            disabled={ocupado}
+                            onClick={() => void responderApelido(recusarApelido, pessoa.apelidoPedido ?? "")}
+                        >
+                            Recusar
+                        </Button>
+                        <Button
+                            disabled={ocupado}
+                            onClick={() => void responderApelido(aprovarApelido, pessoa.apelidoPedido ?? "")}
+                        >
+                            Aprovar
+                        </Button>
+                    </div>
+                </section>
+            )}
 
             {acao.recusa && <ListaDoQueFalta status={acao.recusa.status} corpo={acao.recusa.corpo} />}
             {convite && <CaixaDoConvite nome={pessoa.nome} token={convite.token} expiraEm={convite.expiraEm} />}

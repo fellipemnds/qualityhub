@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { TipoRegistro } from "../../../compartilhado/entidades/tipos-registro.js";
+import { pessoaResumidaSchema } from "../../../compartilhado/pessoa/pessoa-resumida.js";
 import { paginacaoCursorSchema } from "../../../compartilhado/registro/paginacao-cursor.js";
 import { historicoNCItemSchema } from "../nc/nc.schema.js";
 import { conteudoSchema } from "./conteudo.schema.js";
@@ -19,7 +20,7 @@ export type EditarComentarioInput = z.infer<typeof editarComentarioSchema>;
 export const comentarioRespostaSchema = z.object({
     id: z.uuid(),
     naoConformidadeId: z.uuid(),
-    autor: z.object({ id: z.uuid(), nome: z.string() }),
+    autor: pessoaResumidaSchema,
     conteudo: conteudoSchema,
     respostaAId: z.uuid().nullable(),
     criadoEm: z.date(),
@@ -28,7 +29,7 @@ export const comentarioRespostaSchema = z.object({
     // O que os nós de menção do conteúdo apontam, resolvido no banco (4.5). O anexo excluído não vem: a tela o mostra
     // como removido
     mencoes: z.object({
-        pessoas: z.array(z.object({ id: z.uuid(), nome: z.string() })),
+        pessoas: z.array(pessoaResumidaSchema),
         itens: z.array(z.object({ id: z.uuid(), tipo: z.enum(TipoRegistro), codigo: z.string().nullable() })),
         anexos: z.array(z.object({ id: z.uuid(), nome: z.string() })),
     }),

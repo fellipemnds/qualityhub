@@ -356,6 +356,8 @@ describe("Documentação da API (OpenAPI)", () => {
             reabrir: { motivo: "Trava do B23." },
             "finalizar-execucao": { diasParaVerificar: 30 },
             papeis: { papel: "EDITOR" },
+            aprovar: { apelido: "B23" },
+            recusar: { apelido: "B23" },
             hipoteses: {},
             comentarios: { conteudo: DOC_B23 },
             // O PATCH que não é o genérico vai pela rota inteira

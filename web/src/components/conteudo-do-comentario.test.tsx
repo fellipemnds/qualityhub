@@ -61,7 +61,7 @@ describe("ConteudoDoComentario, as menções (4.5)", () => {
 
     it("a pessoa pelo nome, o item com o link da página dele e o anexo com o link do arquivo", () => {
         const saida = html([{ type: "paragraph", content: nos }], {
-            pessoas: [{ id: PESSOA, nome: "Ana <b>" }],
+            pessoas: [{ id: PESSOA, nome: "Ana <b>", apelido: null, foto: null }],
             itens: [{ id: ITEM, tipo: "ACAO_CORRETIVA", codigo: "AC-2026-0001" }],
             anexos: [{ id: ANEXO, nome: "laudo.pdf" }],
         });

@@ -39,6 +39,6 @@ export async function eventosDaNC(
         tipo: linha.entidade as TipoRegistro,
         registroId: linha.entidadeId,
         codigo: codigos.get(linha.entidadeId) ?? null,
-        pessoa: linha.usuario.nome,
+        pessoa: linha.usuario,
     }));
 }

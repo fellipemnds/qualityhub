@@ -23,6 +23,7 @@ import { anexoRoutes } from "./modulos/anexo/anexo.routes.js";
 import { agendarLimpezaDeAnexos } from "./modulos/anexo/limpeza-de-orfaos.js";
 import { authRoutes } from "./modulos/auth/auth.routes.js";
 import { COOKIE_SESSAO } from "./modulos/auth/cookie-sessao.js";
+import { fotoRoutes } from "./modulos/foto/foto.routes.js";
 import { acaoCorretivaRoutes } from "./modulos/nc/acao-corretiva/acao-corretiva.routes.js";
 import { buscaRoutes } from "./modulos/nc/busca/busca.routes.js";
 import { classificacaoRoutes } from "./modulos/nc/classificacao/classificacao.routes.js";
@@ -119,6 +120,7 @@ app.register(
             },
         );
         api.register(authRoutes);
+        api.register(fotoRoutes);
         api.register(usuarioRoutes);
         api.register(setorRoutes);
         api.register(ncRoutes);

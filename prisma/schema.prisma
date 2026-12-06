@@ -166,6 +166,15 @@ model Usuario {
   versaoSessao Int          @default(0)
   telaInicial  TelaInicial?
 
+  // O apelido (M7, RN-52): o aprovado, o pedido à espera do ADMIN e a resposta, que aparece uma vez (até o visto)
+  apelido                String?
+  apelidoPedido          String?
+  apelidoResposta        RespostaApelido?
+  apelidoRespostaVistaEm DateTime?
+  // A foto (M7, RN-53): a chave do arquivo na pasta dos anexos, um UUID do servidor. Única, como a Anexo.chave:
+  // remover a foto de uma pessoa nunca apaga o arquivo de outra
+  foto                   String?          @unique
+
   registros Registro[]
 
   atribuicoesRecebidas  Atribuicao[]    @relation("atribuicoesRecebidas")
@@ -178,6 +187,11 @@ model Usuario {
   anexosEnviados        Anexo[]
   comentarios           Comentario[]
   mencoesRecebidas      MencaoUsuario[]
+}
+
+enum RespostaApelido {
+  APROVADO
+  RECUSADO
 }
 
 enum TipoTokenAcesso {

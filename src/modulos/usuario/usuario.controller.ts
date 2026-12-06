@@ -1,6 +1,7 @@
 import type { FastifyReply, FastifyRequest } from "fastify";
 import type { Papel } from "../../compartilhado/entidades/papeis.js";
 import type { PaginacaoCursorInput } from "../../compartilhado/registro/paginacao-cursor.js";
+import type { ApelidoInput } from "../../compartilhado/validacao/apelido.js";
 import type {
     CriarUsuarioInput,
     EditarUsuarioInput,
@@ -11,6 +12,16 @@ import type {
 import { usuarioService } from "./usuario.service.js";
 
 export const usuarioController = {
+    async aprovarApelido(request: FastifyRequest<{ Params: { id: string }; Body: ApelidoInput }>, reply: FastifyReply) {
+        const usuario = await usuarioService.aprovarApelido(request.user, request.params.id, request.body.apelido);
+        return reply.status(200).send(usuario);
+    },
+
+    async recusarApelido(request: FastifyRequest<{ Params: { id: string }; Body: ApelidoInput }>, reply: FastifyReply) {
+        const usuario = await usuarioService.recusarApelido(request.user, request.params.id, request.body.apelido);
+        return reply.status(200).send(usuario);
+    },
+
     async criar(request: FastifyRequest<{ Body: CriarUsuarioInput }>, reply: FastifyReply) {
         const dados = request.body;
         const { id, papeis } = request.user;

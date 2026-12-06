@@ -74,7 +74,9 @@ describe("GET /pendencias", () => {
                 situacaoDoPrazo: null,
                 texto: "Retrabalho realizado na peça com defeito, substituindo a vedação danificada.",
                 atualizadoEm: expect.any(String),
-                responsaveis: [{ id: cenario.editor.usuario.id, nome: cenario.editor.usuario.nome }],
+                responsaveis: [
+                    { id: cenario.editor.usuario.id, nome: cenario.editor.usuario.nome, apelido: null, foto: null },
+                ],
             },
         ]);
         expect(cortada).toBe(false);
@@ -147,7 +149,7 @@ describe("GET /pendencias", () => {
                 situacaoDoPrazo: null,
                 texto: "Rascunho de teste",
                 atualizadoEm: expect.any(String),
-                responsaveis: [{ id: editor.usuario.id, nome: editor.usuario.nome }],
+                responsaveis: [{ id: editor.usuario.id, nome: editor.usuario.nome, apelido: null, foto: null }],
             },
         ]);
         expect((await pendencias(await loginComo("qa"))).itens).toEqual([]);

@@ -403,7 +403,9 @@ em amarelo (F3). "Nunca só cor": o destaque também leva texto
 ("Vencido há 2 dias", "Vence em 5 dias").
 
 **O aviso do apelido** (RN-52): a resposta do ADMIN aparece uma vez no topo
-("O Rui aprovou o seu apelido", com ✕), fora das gavetas e da contagem.
+("O Rui aprovou o seu apelido", com ✕), fora das gavetas e da contagem. O
+mesmo aviso aparece no topo da tela Eu (T-13), para quem chega por lá; o ✕
+de qualquer uma das duas o tira das duas.
 
 **Vazio, em dois casos:** **em dia** ("Você está em dia") e **primeiro
 dia** ("Aqui aparece o que espera por você", com os tipos explicados), os
@@ -642,3 +644,4 @@ Com Matthew, em 2026-09-24.
 | 2026-11-03 | v1.26 — Minha conta (T-13) com o Tema: Sistema · Claro · Escuro, guardado no aparelho                                                                                                                                                                                                                         |
 | 2026-11-03 | v1.27 — §4, regra 2: a NC cancelada mostra a etapa onde parou, não "Cancelada" (Matthew, na B4)                                                                                                                                                                                                               |
 | 2026-11-03 | v1.28 — J2, passos 3 e 4: a Classificação sem portão, com o Concluir classificação (alinhado ao PRD Q22 e ao `ui-ux.md` §7.9, que já diziam isso; achado da revisão do protótipo da B4)                                                                                                                       |
+| 2026-12-06 | v1.29 — T-03: o aviso do apelido também na tela Eu (C-6)                                                                                                                                                                                                                                                      |

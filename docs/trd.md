@@ -396,6 +396,28 @@ Vale para qualquer das opções:
 - `DELETE /api/anexos/:id` → só colaborador, só com o item editável;
   item `FECHADO` nunca perde anexo (RN-45). Remoção auditada.
 
+### 8.4 A foto da pessoa (C-6, RN-53)
+
+- **Mesmo armazenamento** dos anexos (§8.1): a chave (UUID) em
+  `Usuario.foto`, `@unique`, e o arquivo na mesma pasta; o backup e a
+  limpeza (§10.4) a tratam como um anexo.
+- **Envio:** `PUT /api/auth/eu/foto`, o corpo é a imagem
+  (`application/octet-stream`, até 1 MB). O navegador já manda o recorte:
+  a pessoa enquadra num círculo (`react-easy-crop`) e o `canvas` reduz para
+  512 px em JPEG. O servidor não confia nisso: o tipo vem dos bytes (JPEG,
+  PNG ou WebP; nunca PDF) e as dimensões do cabeçalho da imagem, até
+  1024 × 1024 px (`modulos/foto/dimensoes-da-imagem.ts`).
+- **A ordem entre o disco e o banco**, como no §8.2: grava o arquivo novo,
+  depois troca a chave na transação (com a linha da pessoa travada); se a
+  transação falha, o arquivo novo sai; depois do commit, sai o antigo.
+  Remover (a pessoa, o `ADMIN` ou a inativação) segue a mesma ordem.
+- **Leitura:** `GET /api/usuarios/:id/foto?v=<chave>`, para quem está
+  logado. A chave na URL é a versão: a foto trocada tem outro endereço, e o
+  navegador nunca mostra a velha. A resposta vai com
+  `cache-control: private, no-store` (dado pessoal, LGPD) e o tipo
+  detectado de novo nos bytes; arquivo sumido do disco responde 404, com um
+  aviso no log.
+
 ---
 
 ## 9. Testes (ADR-36)
@@ -533,7 +555,7 @@ vice-versa), a rotina de limpeza (§10.4) resolve.
   para o log**, e não é apagado: um volume montado errado levaria todos os
   anexos do banco. Com o banco sem nenhum anexo e arquivos antigos no
   disco, ela não apaga nada e registra um erro (o `DATABASE_URL` errado).
-  Quando a foto da pessoa (C-6) entrar na mesma pasta, a `Usuario.foto`
+  A foto da pessoa (C-6, §8.4) fica na mesma pasta, e a `Usuario.foto`
   conta como em uso.
 - **Configuração** só por variáveis de ambiente, com `.env` fora do Git.
   Variáveis: `DATABASE_URL`, `JWT_SECRET`, `ANEXO_TAMANHO_MAXIMO`,
@@ -695,3 +717,4 @@ backend — só a fase de deploy.
 | 2026-10-02 | v1.5 — coerência documental: Vitest, Testcontainers e Biome no "como está" (§3.1); ferramentas do `CONSTRAINTS.md` e `@fastify/helmet` nos acréscimos (§3.2); dívidas resolvidas riscadas (§12); risco do Prisma ligado à exceção X1 (§13) |
 | 2026-11-18 | v1.6 — o risco do Prisma 7 resolvido pelo Prisma 7.10.1, e a exceção X1 encerrada (§13)                                                                                                                                                    |
 | 2026-12-06 | v1.7 — §10.4: a limpeza dos anexos órfãos, diária, só do lado do disco (9.1)                                                                                                                                                               |
+| 2026-12-06 | v1.8 — §8.4: a foto da pessoa (C-6): o mesmo armazenamento, o recorte no navegador, a conferência no servidor, a ordem entre o disco e o banco e a chave como versão; §10.4: a limpeza conta a foto                                        |

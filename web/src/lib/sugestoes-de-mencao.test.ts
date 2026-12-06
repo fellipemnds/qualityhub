@@ -6,8 +6,16 @@ const ID = "00000000-0000-4000-8000-000000000001";
 
 describe("sugestoesDePessoas", () => {
     it("o @ mostra o nome e o setor", () => {
-        expect(sugestoesDePessoas([{ id: ID, nome: "Ana", setor: { id: 1, nome: "Qualidade" } }])).toEqual([
+        const setor = { id: 1, nome: "Qualidade" };
+        expect(sugestoesDePessoas([{ id: ID, nome: "Ana", apelido: null, foto: null, setor }])).toEqual([
             { no: "mencaoPessoa", id: ID, rotulo: "Ana", detalhe: "Qualidade" },
+        ]);
+    });
+
+    it("com apelido, o @ mostra o apelido e, embaixo, o nome completo e o setor", () => {
+        const setor = { id: 1, nome: "Qualidade" };
+        expect(sugestoesDePessoas([{ id: ID, nome: "Isabela Martins", apelido: "Bel", foto: null, setor }])).toEqual([
+            { no: "mencaoPessoa", id: ID, rotulo: "Bel", detalhe: "Isabela Martins · Qualidade" },
         ]);
     });
 });
@@ -20,7 +28,7 @@ describe("sugestoesDeItensEAnexos", () => {
         tipoMime: "image/png",
         tamanhoBytes: 10,
         enviadoEm: "2026-12-05T10:00:00.000Z",
-        enviadoPor: { id: ID, nome: "Ana" },
+        enviadoPor: { id: ID, nome: "Ana", apelido: null, foto: null },
     };
 
     it("os itens com código primeiro, com o tipo (o ícone do menu), depois os anexos; sem texto, o tipo do item", () => {

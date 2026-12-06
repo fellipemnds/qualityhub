@@ -28,7 +28,6 @@ nem deixa alguém fazer o que o papel não permite: são limites, não falhas. A
 | Comentários, feed, menções e busca (Ctrl K)                                       | A conversa no canal de hoje, citando o código da NC        |
 | Nos relatórios, o período, o tempo de fechamento, a eficácia, os gráficos e o PDF | As duas tabelas de hoje (abertas e atrasadas) e a planilha |
 | Na lista de NCs, os filtros de estado, origem, período e etapa                    | A busca, o setor, o Sem aprovador e as três visões         |
-| Apelido e foto da pessoa                                                          | As iniciais                                                |
 | A investigação no celular, uma etapa por tela                                     | A mesma página, empilhada                                  |
 | E-mail do sistema (convite, aviso de prazo)                                       | O link do convite pelo canal de hoje; as Pendências        |
 | Atalhos de teclado                                                                | O teclado básico                                           |

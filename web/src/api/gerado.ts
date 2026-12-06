@@ -122,6 +122,25 @@ export const BuscarEu200TelasIniciaisItem = {
   USUARIOS: 'USUARIOS',
 } as const;
 
+export type BuscarEu200AvisoDoApelidoResposta = typeof BuscarEu200AvisoDoApelidoResposta[keyof typeof BuscarEu200AvisoDoApelidoResposta];
+
+
+export const BuscarEu200AvisoDoApelidoResposta = {
+  APROVADO: 'APROVADO',
+  RECUSADO: 'RECUSADO',
+} as const;
+
+export type BuscarEu200AvisoDoApelidoPor = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  nome: string;
+} | null;
+
+export type BuscarEu200AvisoDoApelido = {
+  resposta: BuscarEu200AvisoDoApelidoResposta;
+  por: BuscarEu200AvisoDoApelidoPor;
+} | null;
+
 export type BuscarEu200 = {
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   id: string;
@@ -131,6 +150,13 @@ export type BuscarEu200 = {
   papeis: BuscarEu200PapeisItem[];
   telaInicial: BuscarEu200TelaInicial;
   telasIniciais: BuscarEu200TelasIniciaisItem[];
+  /** @nullable */
+  apelido: string | null;
+  /** @nullable */
+  apelidoPedido: string | null;
+  /** @nullable */
+  foto: string | null;
+  avisoDoApelido: BuscarEu200AvisoDoApelido;
 };
 
 export type BuscarEu4xx = {
@@ -192,6 +218,25 @@ export const AlterarEu200TelasIniciaisItem = {
   USUARIOS: 'USUARIOS',
 } as const;
 
+export type AlterarEu200AvisoDoApelidoResposta = typeof AlterarEu200AvisoDoApelidoResposta[keyof typeof AlterarEu200AvisoDoApelidoResposta];
+
+
+export const AlterarEu200AvisoDoApelidoResposta = {
+  APROVADO: 'APROVADO',
+  RECUSADO: 'RECUSADO',
+} as const;
+
+export type AlterarEu200AvisoDoApelidoPor = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  nome: string;
+} | null;
+
+export type AlterarEu200AvisoDoApelido = {
+  resposta: AlterarEu200AvisoDoApelidoResposta;
+  por: AlterarEu200AvisoDoApelidoPor;
+} | null;
+
 export type AlterarEu200 = {
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   id: string;
@@ -201,9 +246,352 @@ export type AlterarEu200 = {
   papeis: AlterarEu200PapeisItem[];
   telaInicial: AlterarEu200TelaInicial;
   telasIniciais: AlterarEu200TelasIniciaisItem[];
+  /** @nullable */
+  apelido: string | null;
+  /** @nullable */
+  apelidoPedido: string | null;
+  /** @nullable */
+  foto: string | null;
+  avisoDoApelido: AlterarEu200AvisoDoApelido;
 };
 
 export type AlterarEu4xx = {
+  mensagem: string;
+  error?: unknown;
+};
+
+export type PedirApelidoBody = {
+  /**
+     * @minLength 1
+     * @maxLength 40
+     */
+  apelido: string;
+};
+
+export type PedirApelido200Setor = {
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  id: number;
+  nome: string;
+};
+
+export type PedirApelido200PapeisItem = typeof PedirApelido200PapeisItem[keyof typeof PedirApelido200PapeisItem];
+
+
+export const PedirApelido200PapeisItem = {
+  VISUALIZADOR: 'VISUALIZADOR',
+  EDITOR: 'EDITOR',
+  APROVADOR: 'APROVADOR',
+  GERENTE: 'GERENTE',
+  ADMIN: 'ADMIN',
+} as const;
+
+export type PedirApelido200TelaInicial = typeof PedirApelido200TelaInicial[keyof typeof PedirApelido200TelaInicial] | null;
+
+
+export const PedirApelido200TelaInicial = {
+  PENDENCIAS: 'PENDENCIAS',
+  NCS: 'NCS',
+  RELATORIOS: 'RELATORIOS',
+  USUARIOS: 'USUARIOS',
+} as const;
+
+export type PedirApelido200TelasIniciaisItem = typeof PedirApelido200TelasIniciaisItem[keyof typeof PedirApelido200TelasIniciaisItem];
+
+
+export const PedirApelido200TelasIniciaisItem = {
+  PENDENCIAS: 'PENDENCIAS',
+  NCS: 'NCS',
+  RELATORIOS: 'RELATORIOS',
+  USUARIOS: 'USUARIOS',
+} as const;
+
+export type PedirApelido200AvisoDoApelidoResposta = typeof PedirApelido200AvisoDoApelidoResposta[keyof typeof PedirApelido200AvisoDoApelidoResposta];
+
+
+export const PedirApelido200AvisoDoApelidoResposta = {
+  APROVADO: 'APROVADO',
+  RECUSADO: 'RECUSADO',
+} as const;
+
+export type PedirApelido200AvisoDoApelidoPor = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  nome: string;
+} | null;
+
+export type PedirApelido200AvisoDoApelido = {
+  resposta: PedirApelido200AvisoDoApelidoResposta;
+  por: PedirApelido200AvisoDoApelidoPor;
+} | null;
+
+export type PedirApelido200 = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  nome: string;
+  email: string;
+  setor: PedirApelido200Setor;
+  papeis: PedirApelido200PapeisItem[];
+  telaInicial: PedirApelido200TelaInicial;
+  telasIniciais: PedirApelido200TelasIniciaisItem[];
+  /** @nullable */
+  apelido: string | null;
+  /** @nullable */
+  apelidoPedido: string | null;
+  /** @nullable */
+  foto: string | null;
+  avisoDoApelido: PedirApelido200AvisoDoApelido;
+};
+
+export type PedirApelido4xx = {
+  mensagem: string;
+  error?: unknown;
+};
+
+export type CancelarPedidoDeApelido200Setor = {
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  id: number;
+  nome: string;
+};
+
+export type CancelarPedidoDeApelido200PapeisItem = typeof CancelarPedidoDeApelido200PapeisItem[keyof typeof CancelarPedidoDeApelido200PapeisItem];
+
+
+export const CancelarPedidoDeApelido200PapeisItem = {
+  VISUALIZADOR: 'VISUALIZADOR',
+  EDITOR: 'EDITOR',
+  APROVADOR: 'APROVADOR',
+  GERENTE: 'GERENTE',
+  ADMIN: 'ADMIN',
+} as const;
+
+export type CancelarPedidoDeApelido200TelaInicial = typeof CancelarPedidoDeApelido200TelaInicial[keyof typeof CancelarPedidoDeApelido200TelaInicial] | null;
+
+
+export const CancelarPedidoDeApelido200TelaInicial = {
+  PENDENCIAS: 'PENDENCIAS',
+  NCS: 'NCS',
+  RELATORIOS: 'RELATORIOS',
+  USUARIOS: 'USUARIOS',
+} as const;
+
+export type CancelarPedidoDeApelido200TelasIniciaisItem = typeof CancelarPedidoDeApelido200TelasIniciaisItem[keyof typeof CancelarPedidoDeApelido200TelasIniciaisItem];
+
+
+export const CancelarPedidoDeApelido200TelasIniciaisItem = {
+  PENDENCIAS: 'PENDENCIAS',
+  NCS: 'NCS',
+  RELATORIOS: 'RELATORIOS',
+  USUARIOS: 'USUARIOS',
+} as const;
+
+export type CancelarPedidoDeApelido200AvisoDoApelidoResposta = typeof CancelarPedidoDeApelido200AvisoDoApelidoResposta[keyof typeof CancelarPedidoDeApelido200AvisoDoApelidoResposta];
+
+
+export const CancelarPedidoDeApelido200AvisoDoApelidoResposta = {
+  APROVADO: 'APROVADO',
+  RECUSADO: 'RECUSADO',
+} as const;
+
+export type CancelarPedidoDeApelido200AvisoDoApelidoPor = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  nome: string;
+} | null;
+
+export type CancelarPedidoDeApelido200AvisoDoApelido = {
+  resposta: CancelarPedidoDeApelido200AvisoDoApelidoResposta;
+  por: CancelarPedidoDeApelido200AvisoDoApelidoPor;
+} | null;
+
+export type CancelarPedidoDeApelido200 = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  nome: string;
+  email: string;
+  setor: CancelarPedidoDeApelido200Setor;
+  papeis: CancelarPedidoDeApelido200PapeisItem[];
+  telaInicial: CancelarPedidoDeApelido200TelaInicial;
+  telasIniciais: CancelarPedidoDeApelido200TelasIniciaisItem[];
+  /** @nullable */
+  apelido: string | null;
+  /** @nullable */
+  apelidoPedido: string | null;
+  /** @nullable */
+  foto: string | null;
+  avisoDoApelido: CancelarPedidoDeApelido200AvisoDoApelido;
+};
+
+export type CancelarPedidoDeApelido4xx = {
+  mensagem: string;
+  error?: unknown;
+};
+
+export type VoltarAoNome200Setor = {
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  id: number;
+  nome: string;
+};
+
+export type VoltarAoNome200PapeisItem = typeof VoltarAoNome200PapeisItem[keyof typeof VoltarAoNome200PapeisItem];
+
+
+export const VoltarAoNome200PapeisItem = {
+  VISUALIZADOR: 'VISUALIZADOR',
+  EDITOR: 'EDITOR',
+  APROVADOR: 'APROVADOR',
+  GERENTE: 'GERENTE',
+  ADMIN: 'ADMIN',
+} as const;
+
+export type VoltarAoNome200TelaInicial = typeof VoltarAoNome200TelaInicial[keyof typeof VoltarAoNome200TelaInicial] | null;
+
+
+export const VoltarAoNome200TelaInicial = {
+  PENDENCIAS: 'PENDENCIAS',
+  NCS: 'NCS',
+  RELATORIOS: 'RELATORIOS',
+  USUARIOS: 'USUARIOS',
+} as const;
+
+export type VoltarAoNome200TelasIniciaisItem = typeof VoltarAoNome200TelasIniciaisItem[keyof typeof VoltarAoNome200TelasIniciaisItem];
+
+
+export const VoltarAoNome200TelasIniciaisItem = {
+  PENDENCIAS: 'PENDENCIAS',
+  NCS: 'NCS',
+  RELATORIOS: 'RELATORIOS',
+  USUARIOS: 'USUARIOS',
+} as const;
+
+export type VoltarAoNome200AvisoDoApelidoResposta = typeof VoltarAoNome200AvisoDoApelidoResposta[keyof typeof VoltarAoNome200AvisoDoApelidoResposta];
+
+
+export const VoltarAoNome200AvisoDoApelidoResposta = {
+  APROVADO: 'APROVADO',
+  RECUSADO: 'RECUSADO',
+} as const;
+
+export type VoltarAoNome200AvisoDoApelidoPor = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  nome: string;
+} | null;
+
+export type VoltarAoNome200AvisoDoApelido = {
+  resposta: VoltarAoNome200AvisoDoApelidoResposta;
+  por: VoltarAoNome200AvisoDoApelidoPor;
+} | null;
+
+export type VoltarAoNome200 = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  nome: string;
+  email: string;
+  setor: VoltarAoNome200Setor;
+  papeis: VoltarAoNome200PapeisItem[];
+  telaInicial: VoltarAoNome200TelaInicial;
+  telasIniciais: VoltarAoNome200TelasIniciaisItem[];
+  /** @nullable */
+  apelido: string | null;
+  /** @nullable */
+  apelidoPedido: string | null;
+  /** @nullable */
+  foto: string | null;
+  avisoDoApelido: VoltarAoNome200AvisoDoApelido;
+};
+
+export type VoltarAoNome4xx = {
+  mensagem: string;
+  error?: unknown;
+};
+
+export type MarcarAvisoDoApelidoVisto200Setor = {
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  id: number;
+  nome: string;
+};
+
+export type MarcarAvisoDoApelidoVisto200PapeisItem = typeof MarcarAvisoDoApelidoVisto200PapeisItem[keyof typeof MarcarAvisoDoApelidoVisto200PapeisItem];
+
+
+export const MarcarAvisoDoApelidoVisto200PapeisItem = {
+  VISUALIZADOR: 'VISUALIZADOR',
+  EDITOR: 'EDITOR',
+  APROVADOR: 'APROVADOR',
+  GERENTE: 'GERENTE',
+  ADMIN: 'ADMIN',
+} as const;
+
+export type MarcarAvisoDoApelidoVisto200TelaInicial = typeof MarcarAvisoDoApelidoVisto200TelaInicial[keyof typeof MarcarAvisoDoApelidoVisto200TelaInicial] | null;
+
+
+export const MarcarAvisoDoApelidoVisto200TelaInicial = {
+  PENDENCIAS: 'PENDENCIAS',
+  NCS: 'NCS',
+  RELATORIOS: 'RELATORIOS',
+  USUARIOS: 'USUARIOS',
+} as const;
+
+export type MarcarAvisoDoApelidoVisto200TelasIniciaisItem = typeof MarcarAvisoDoApelidoVisto200TelasIniciaisItem[keyof typeof MarcarAvisoDoApelidoVisto200TelasIniciaisItem];
+
+
+export const MarcarAvisoDoApelidoVisto200TelasIniciaisItem = {
+  PENDENCIAS: 'PENDENCIAS',
+  NCS: 'NCS',
+  RELATORIOS: 'RELATORIOS',
+  USUARIOS: 'USUARIOS',
+} as const;
+
+export type MarcarAvisoDoApelidoVisto200AvisoDoApelidoResposta = typeof MarcarAvisoDoApelidoVisto200AvisoDoApelidoResposta[keyof typeof MarcarAvisoDoApelidoVisto200AvisoDoApelidoResposta];
+
+
+export const MarcarAvisoDoApelidoVisto200AvisoDoApelidoResposta = {
+  APROVADO: 'APROVADO',
+  RECUSADO: 'RECUSADO',
+} as const;
+
+export type MarcarAvisoDoApelidoVisto200AvisoDoApelidoPor = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  nome: string;
+} | null;
+
+export type MarcarAvisoDoApelidoVisto200AvisoDoApelido = {
+  resposta: MarcarAvisoDoApelidoVisto200AvisoDoApelidoResposta;
+  por: MarcarAvisoDoApelidoVisto200AvisoDoApelidoPor;
+} | null;
+
+export type MarcarAvisoDoApelidoVisto200 = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  nome: string;
+  email: string;
+  setor: MarcarAvisoDoApelidoVisto200Setor;
+  papeis: MarcarAvisoDoApelidoVisto200PapeisItem[];
+  telaInicial: MarcarAvisoDoApelidoVisto200TelaInicial;
+  telasIniciais: MarcarAvisoDoApelidoVisto200TelasIniciaisItem[];
+  /** @nullable */
+  apelido: string | null;
+  /** @nullable */
+  apelidoPedido: string | null;
+  /** @nullable */
+  foto: string | null;
+  avisoDoApelido: MarcarAvisoDoApelidoVisto200AvisoDoApelido;
+};
+
+export type MarcarAvisoDoApelidoVisto4xx = {
   mensagem: string;
   error?: unknown;
 };
@@ -214,6 +602,222 @@ export type Logout4xx = {
 };
 
 export type SairDeTodos4xx = {
+  mensagem: string;
+  error?: unknown;
+};
+
+export type TrocarMinhaFoto200Setor = {
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  id: number;
+  nome: string;
+};
+
+export type TrocarMinhaFoto200PapeisItem = typeof TrocarMinhaFoto200PapeisItem[keyof typeof TrocarMinhaFoto200PapeisItem];
+
+
+export const TrocarMinhaFoto200PapeisItem = {
+  VISUALIZADOR: 'VISUALIZADOR',
+  EDITOR: 'EDITOR',
+  APROVADOR: 'APROVADOR',
+  GERENTE: 'GERENTE',
+  ADMIN: 'ADMIN',
+} as const;
+
+export type TrocarMinhaFoto200TelaInicial = typeof TrocarMinhaFoto200TelaInicial[keyof typeof TrocarMinhaFoto200TelaInicial] | null;
+
+
+export const TrocarMinhaFoto200TelaInicial = {
+  PENDENCIAS: 'PENDENCIAS',
+  NCS: 'NCS',
+  RELATORIOS: 'RELATORIOS',
+  USUARIOS: 'USUARIOS',
+} as const;
+
+export type TrocarMinhaFoto200TelasIniciaisItem = typeof TrocarMinhaFoto200TelasIniciaisItem[keyof typeof TrocarMinhaFoto200TelasIniciaisItem];
+
+
+export const TrocarMinhaFoto200TelasIniciaisItem = {
+  PENDENCIAS: 'PENDENCIAS',
+  NCS: 'NCS',
+  RELATORIOS: 'RELATORIOS',
+  USUARIOS: 'USUARIOS',
+} as const;
+
+export type TrocarMinhaFoto200AvisoDoApelidoResposta = typeof TrocarMinhaFoto200AvisoDoApelidoResposta[keyof typeof TrocarMinhaFoto200AvisoDoApelidoResposta];
+
+
+export const TrocarMinhaFoto200AvisoDoApelidoResposta = {
+  APROVADO: 'APROVADO',
+  RECUSADO: 'RECUSADO',
+} as const;
+
+export type TrocarMinhaFoto200AvisoDoApelidoPor = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  nome: string;
+} | null;
+
+export type TrocarMinhaFoto200AvisoDoApelido = {
+  resposta: TrocarMinhaFoto200AvisoDoApelidoResposta;
+  por: TrocarMinhaFoto200AvisoDoApelidoPor;
+} | null;
+
+export type TrocarMinhaFoto200 = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  nome: string;
+  email: string;
+  setor: TrocarMinhaFoto200Setor;
+  papeis: TrocarMinhaFoto200PapeisItem[];
+  telaInicial: TrocarMinhaFoto200TelaInicial;
+  telasIniciais: TrocarMinhaFoto200TelasIniciaisItem[];
+  /** @nullable */
+  apelido: string | null;
+  /** @nullable */
+  apelidoPedido: string | null;
+  /** @nullable */
+  foto: string | null;
+  avisoDoApelido: TrocarMinhaFoto200AvisoDoApelido;
+};
+
+export type TrocarMinhaFoto4xx = {
+  mensagem: string;
+  error?: unknown;
+};
+
+export type RemoverMinhaFoto200Setor = {
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  id: number;
+  nome: string;
+};
+
+export type RemoverMinhaFoto200PapeisItem = typeof RemoverMinhaFoto200PapeisItem[keyof typeof RemoverMinhaFoto200PapeisItem];
+
+
+export const RemoverMinhaFoto200PapeisItem = {
+  VISUALIZADOR: 'VISUALIZADOR',
+  EDITOR: 'EDITOR',
+  APROVADOR: 'APROVADOR',
+  GERENTE: 'GERENTE',
+  ADMIN: 'ADMIN',
+} as const;
+
+export type RemoverMinhaFoto200TelaInicial = typeof RemoverMinhaFoto200TelaInicial[keyof typeof RemoverMinhaFoto200TelaInicial] | null;
+
+
+export const RemoverMinhaFoto200TelaInicial = {
+  PENDENCIAS: 'PENDENCIAS',
+  NCS: 'NCS',
+  RELATORIOS: 'RELATORIOS',
+  USUARIOS: 'USUARIOS',
+} as const;
+
+export type RemoverMinhaFoto200TelasIniciaisItem = typeof RemoverMinhaFoto200TelasIniciaisItem[keyof typeof RemoverMinhaFoto200TelasIniciaisItem];
+
+
+export const RemoverMinhaFoto200TelasIniciaisItem = {
+  PENDENCIAS: 'PENDENCIAS',
+  NCS: 'NCS',
+  RELATORIOS: 'RELATORIOS',
+  USUARIOS: 'USUARIOS',
+} as const;
+
+export type RemoverMinhaFoto200AvisoDoApelidoResposta = typeof RemoverMinhaFoto200AvisoDoApelidoResposta[keyof typeof RemoverMinhaFoto200AvisoDoApelidoResposta];
+
+
+export const RemoverMinhaFoto200AvisoDoApelidoResposta = {
+  APROVADO: 'APROVADO',
+  RECUSADO: 'RECUSADO',
+} as const;
+
+export type RemoverMinhaFoto200AvisoDoApelidoPor = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  nome: string;
+} | null;
+
+export type RemoverMinhaFoto200AvisoDoApelido = {
+  resposta: RemoverMinhaFoto200AvisoDoApelidoResposta;
+  por: RemoverMinhaFoto200AvisoDoApelidoPor;
+} | null;
+
+export type RemoverMinhaFoto200 = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  nome: string;
+  email: string;
+  setor: RemoverMinhaFoto200Setor;
+  papeis: RemoverMinhaFoto200PapeisItem[];
+  telaInicial: RemoverMinhaFoto200TelaInicial;
+  telasIniciais: RemoverMinhaFoto200TelasIniciaisItem[];
+  /** @nullable */
+  apelido: string | null;
+  /** @nullable */
+  apelidoPedido: string | null;
+  /** @nullable */
+  foto: string | null;
+  avisoDoApelido: RemoverMinhaFoto200AvisoDoApelido;
+};
+
+export type RemoverMinhaFoto4xx = {
+  mensagem: string;
+  error?: unknown;
+};
+
+export type RemoverFotoDoUsuario200Setor = {
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  id: number;
+  nome: string;
+};
+
+export type RemoverFotoDoUsuario200PapeisItem = typeof RemoverFotoDoUsuario200PapeisItem[keyof typeof RemoverFotoDoUsuario200PapeisItem];
+
+
+export const RemoverFotoDoUsuario200PapeisItem = {
+  VISUALIZADOR: 'VISUALIZADOR',
+  EDITOR: 'EDITOR',
+  APROVADOR: 'APROVADOR',
+  GERENTE: 'GERENTE',
+  ADMIN: 'ADMIN',
+} as const;
+
+export type RemoverFotoDoUsuario200 = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  nome: string;
+  email: string;
+  setor: RemoverFotoDoUsuario200Setor;
+  papeis: RemoverFotoDoUsuario200PapeisItem[];
+  criadoEm: string;
+  desativadoEm: string | null;
+  /** @nullable */
+  apelido: string | null;
+  /** @nullable */
+  apelidoPedido: string | null;
+  /** @nullable */
+  foto: string | null;
+};
+
+export type RemoverFotoDoUsuario4xx = {
+  mensagem: string;
+  error?: unknown;
+};
+
+export type VerFotoDoUsuarioParams = {
+  /** @maxLength 64 */
+  v?: string;
+};
+
+export type VerFotoDoUsuario4xx = {
   mensagem: string;
   error?: unknown;
 };
@@ -272,6 +876,7 @@ export type ListarUsuariosParams = {
    * @exclusiveMinimum 0
    */
   setorId?: number;
+  comPedidoDeApelido?: string;
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   cursor?: string;
   /**
@@ -318,6 +923,12 @@ export type ListarUsuarios200ItensDaPaginaItem = {
   papeis: ListarUsuarios200ItensDaPaginaItemPapeisItem[];
   criadoEm: string;
   desativadoEm: string | null;
+  /** @nullable */
+  apelido: string | null;
+  /** @nullable */
+  apelidoPedido: string | null;
+  /** @nullable */
+  foto: string | null;
 };
 
 export type ListarUsuarios200 = {
@@ -368,6 +979,10 @@ export type ListarPessoas200ItensDaPaginaItem = {
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   id: string;
   nome: string;
+  /** @nullable */
+  apelido: string | null;
+  /** @nullable */
+  foto: string | null;
   setor: ListarPessoas200ItensDaPaginaItemSetor;
 };
 
@@ -410,6 +1025,12 @@ export type BuscarUsuario200 = {
   papeis: BuscarUsuario200PapeisItem[];
   criadoEm: string;
   desativadoEm: string | null;
+  /** @nullable */
+  apelido: string | null;
+  /** @nullable */
+  apelidoPedido: string | null;
+  /** @nullable */
+  foto: string | null;
 };
 
 export type BuscarUsuario4xx = {
@@ -459,6 +1080,12 @@ export type EditarUsuario200 = {
   papeis: EditarUsuario200PapeisItem[];
   criadoEm: string;
   desativadoEm: string | null;
+  /** @nullable */
+  apelido: string | null;
+  /** @nullable */
+  apelidoPedido: string | null;
+  /** @nullable */
+  foto: string | null;
 };
 
 export type EditarUsuario4xx = {
@@ -557,6 +1184,12 @@ export type InativarUsuario200 = {
   papeis: InativarUsuario200PapeisItem[];
   criadoEm: string;
   desativadoEm: string | null;
+  /** @nullable */
+  apelido: string | null;
+  /** @nullable */
+  apelidoPedido: string | null;
+  /** @nullable */
+  foto: string | null;
 };
 
 export type InativarUsuario4xx = {
@@ -593,6 +1226,12 @@ export type ReativarUsuario200 = {
   papeis: ReativarUsuario200PapeisItem[];
   criadoEm: string;
   desativadoEm: string | null;
+  /** @nullable */
+  apelido: string | null;
+  /** @nullable */
+  apelidoPedido: string | null;
+  /** @nullable */
+  foto: string | null;
 };
 
 export type ReativarUsuario4xx = {
@@ -644,6 +1283,12 @@ export type ConcederPapel200 = {
   papeis: ConcederPapel200PapeisItem[];
   criadoEm: string;
   desativadoEm: string | null;
+  /** @nullable */
+  apelido: string | null;
+  /** @nullable */
+  apelidoPedido: string | null;
+  /** @nullable */
+  foto: string | null;
 };
 
 export type ConcederPapel4xx = {
@@ -680,9 +1325,115 @@ export type RevogarPapel200 = {
   papeis: RevogarPapel200PapeisItem[];
   criadoEm: string;
   desativadoEm: string | null;
+  /** @nullable */
+  apelido: string | null;
+  /** @nullable */
+  apelidoPedido: string | null;
+  /** @nullable */
+  foto: string | null;
 };
 
 export type RevogarPapel4xx = {
+  mensagem: string;
+  error?: unknown;
+};
+
+export type AprovarApelidoBody = {
+  /**
+     * @minLength 1
+     * @maxLength 40
+     */
+  apelido: string;
+};
+
+export type AprovarApelido200Setor = {
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  id: number;
+  nome: string;
+};
+
+export type AprovarApelido200PapeisItem = typeof AprovarApelido200PapeisItem[keyof typeof AprovarApelido200PapeisItem];
+
+
+export const AprovarApelido200PapeisItem = {
+  VISUALIZADOR: 'VISUALIZADOR',
+  EDITOR: 'EDITOR',
+  APROVADOR: 'APROVADOR',
+  GERENTE: 'GERENTE',
+  ADMIN: 'ADMIN',
+} as const;
+
+export type AprovarApelido200 = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  nome: string;
+  email: string;
+  setor: AprovarApelido200Setor;
+  papeis: AprovarApelido200PapeisItem[];
+  criadoEm: string;
+  desativadoEm: string | null;
+  /** @nullable */
+  apelido: string | null;
+  /** @nullable */
+  apelidoPedido: string | null;
+  /** @nullable */
+  foto: string | null;
+};
+
+export type AprovarApelido4xx = {
+  mensagem: string;
+  error?: unknown;
+};
+
+export type RecusarApelidoBody = {
+  /**
+     * @minLength 1
+     * @maxLength 40
+     */
+  apelido: string;
+};
+
+export type RecusarApelido200Setor = {
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  id: number;
+  nome: string;
+};
+
+export type RecusarApelido200PapeisItem = typeof RecusarApelido200PapeisItem[keyof typeof RecusarApelido200PapeisItem];
+
+
+export const RecusarApelido200PapeisItem = {
+  VISUALIZADOR: 'VISUALIZADOR',
+  EDITOR: 'EDITOR',
+  APROVADOR: 'APROVADOR',
+  GERENTE: 'GERENTE',
+  ADMIN: 'ADMIN',
+} as const;
+
+export type RecusarApelido200 = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  nome: string;
+  email: string;
+  setor: RecusarApelido200Setor;
+  papeis: RecusarApelido200PapeisItem[];
+  criadoEm: string;
+  desativadoEm: string | null;
+  /** @nullable */
+  apelido: string | null;
+  /** @nullable */
+  apelidoPedido: string | null;
+  /** @nullable */
+  foto: string | null;
+};
+
+export type RecusarApelido4xx = {
   mensagem: string;
   error?: unknown;
 };
@@ -1057,6 +1808,10 @@ export type ListarNC200ItensDaPaginaItemResponsaveisItem = {
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   id: string;
   nome: string;
+  /** @nullable */
+  apelido: string | null;
+  /** @nullable */
+  foto: string | null;
 };
 
 export type ListarNC200ItensDaPaginaItem = {
@@ -1671,6 +2426,16 @@ export const HistoricoNC200ItensDaPaginaItemTipo = {
   VERIFICACAO: 'VERIFICACAO',
 } as const;
 
+export type HistoricoNC200ItensDaPaginaItemPessoa = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  nome: string;
+  /** @nullable */
+  apelido: string | null;
+  /** @nullable */
+  foto: string | null;
+};
+
 export type HistoricoNC200ItensDaPaginaItem = {
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   id: string;
@@ -1681,7 +2446,7 @@ export type HistoricoNC200ItensDaPaginaItem = {
   registroId: string;
   /** @nullable */
   codigo: string | null;
-  pessoa: string;
+  pessoa: HistoricoNC200ItensDaPaginaItemPessoa;
 };
 
 export type HistoricoNC200 = {
@@ -2228,6 +2993,10 @@ export type ComentarNC201Autor = {
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   id: string;
   nome: string;
+  /** @nullable */
+  apelido: string | null;
+  /** @nullable */
+  foto: string | null;
 };
 
 export type ComentarNC201ConteudoType = typeof ComentarNC201ConteudoType[keyof typeof ComentarNC201ConteudoType];
@@ -2304,6 +3073,10 @@ export type ComentarNC201MencoesPessoasItem = {
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   id: string;
   nome: string;
+  /** @nullable */
+  apelido: string | null;
+  /** @nullable */
+  foto: string | null;
 };
 
 export type ComentarNC201MencoesItensItemTipo = typeof ComentarNC201MencoesItensItemTipo[keyof typeof ComentarNC201MencoesItensItemTipo];
@@ -2434,6 +3207,10 @@ export type EditarComentario200Autor = {
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   id: string;
   nome: string;
+  /** @nullable */
+  apelido: string | null;
+  /** @nullable */
+  foto: string | null;
 };
 
 export type EditarComentario200ConteudoType = typeof EditarComentario200ConteudoType[keyof typeof EditarComentario200ConteudoType];
@@ -2510,6 +3287,10 @@ export type EditarComentario200MencoesPessoasItem = {
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   id: string;
   nome: string;
+  /** @nullable */
+  apelido: string | null;
+  /** @nullable */
+  foto: string | null;
 };
 
 export type EditarComentario200MencoesItensItemTipo = typeof EditarComentario200MencoesItensItemTipo[keyof typeof EditarComentario200MencoesItensItemTipo];
@@ -2603,7 +3384,15 @@ export type FeedNC200ItensDaPaginaItem = {
   registroId: string;
   /** @nullable */
   codigo: string | null;
-  pessoa: string;
+  pessoa: {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  nome: string;
+  /** @nullable */
+  apelido: string | null;
+  /** @nullable */
+  foto: string | null;
+};
 };
 } | {
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
@@ -2614,6 +3403,10 @@ export type FeedNC200ItensDaPaginaItem = {
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   id: string;
   nome: string;
+  /** @nullable */
+  apelido: string | null;
+  /** @nullable */
+  foto: string | null;
 };
   conteudo: {
   type: 'doc';
@@ -2674,6 +3467,10 @@ export type FeedNC200ItensDaPaginaItem = {
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   id: string;
   nome: string;
+  /** @nullable */
+  apelido: string | null;
+  /** @nullable */
+  foto: string | null;
 })[];
   itens: ({
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
@@ -2698,6 +3495,10 @@ export type FeedNC200ItensDaPaginaItem = {
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   id: string;
   nome: string;
+  /** @nullable */
+  apelido: string | null;
+  /** @nullable */
+  foto: string | null;
 };
   conteudo: {
   type: 'doc';
@@ -2758,6 +3559,10 @@ export type FeedNC200ItensDaPaginaItem = {
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   id: string;
   nome: string;
+  /** @nullable */
+  apelido: string | null;
+  /** @nullable */
+  foto: string | null;
 })[];
   itens: ({
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
@@ -2804,6 +3609,10 @@ export type ListarRespostas200ItensDaPaginaItemAutor = {
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   id: string;
   nome: string;
+  /** @nullable */
+  apelido: string | null;
+  /** @nullable */
+  foto: string | null;
 };
 
 export type ListarRespostas200ItensDaPaginaItemConteudoType = typeof ListarRespostas200ItensDaPaginaItemConteudoType[keyof typeof ListarRespostas200ItensDaPaginaItemConteudoType];
@@ -2880,6 +3689,10 @@ export type ListarRespostas200ItensDaPaginaItemMencoesPessoasItem = {
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   id: string;
   nome: string;
+  /** @nullable */
+  apelido: string | null;
+  /** @nullable */
+  foto: string | null;
 };
 
 export type ListarRespostas200ItensDaPaginaItemMencoesItensItemTipo = typeof ListarRespostas200ItensDaPaginaItemMencoesItensItemTipo[keyof typeof ListarRespostas200ItensDaPaginaItemMencoesItensItemTipo];
@@ -3005,6 +3818,10 @@ export type ListarAtribuicoes200ItensDaPaginaItem = {
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   id: string;
   nome: string;
+  /** @nullable */
+  apelido: string | null;
+  /** @nullable */
+  foto: string | null;
   ativo: boolean;
   funcoes: ListarAtribuicoes200ItensDaPaginaItemFuncoesItem[];
 };
@@ -4357,6 +5174,10 @@ export type BuscarPorIdInvestigacao200AcoesCorretivasItemAprovador = {
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   id: string;
   nome: string;
+  /** @nullable */
+  apelido: string | null;
+  /** @nullable */
+  foto: string | null;
 } | null;
 
 export type BuscarPorIdInvestigacao200AcoesCorretivasItemVerificacaoEstado = typeof BuscarPorIdInvestigacao200AcoesCorretivasItemVerificacaoEstado[keyof typeof BuscarPorIdInvestigacao200AcoesCorretivasItemVerificacaoEstado];
@@ -6040,6 +6861,10 @@ export type EnviarAnexo201EnviadoPor = {
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   id: string;
   nome: string;
+  /** @nullable */
+  apelido: string | null;
+  /** @nullable */
+  foto: string | null;
 };
 
 export type EnviarAnexo201 = {
@@ -6077,6 +6902,10 @@ export type ListarAnexos200ItensDaPaginaItemEnviadoPor = {
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   id: string;
   nome: string;
+  /** @nullable */
+  apelido: string | null;
+  /** @nullable */
+  foto: string | null;
 };
 
 export type ListarAnexos200ItensDaPaginaItem = {
@@ -6121,6 +6950,10 @@ export type ListarAnexosDaNC200ItensDaPaginaItemEnviadoPor = {
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   id: string;
   nome: string;
+  /** @nullable */
+  apelido: string | null;
+  /** @nullable */
+  foto: string | null;
 };
 
 export type ListarAnexosDaNC200ItensDaPaginaItem = {
@@ -6280,6 +7113,10 @@ export type ListarPendencias200ItensItemResponsaveisItem = {
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   id: string;
   nome: string;
+  /** @nullable */
+  apelido: string | null;
+  /** @nullable */
+  foto: string | null;
 };
 
 export type ListarPendencias200ItensItem = {
@@ -7234,6 +8071,382 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       return useMutation(getAlterarEuMutationOptions(options), queryClient);
     }
 
+export type pedirApelidoResponse200 = {
+  data: PedirApelido200
+  status: 200
+}
+
+export type pedirApelidoResponse4xx = {
+  data: PedirApelido4xx
+  status: HTTPStatusCode4xx
+}
+
+export type pedirApelidoResponseSuccess = (pedirApelidoResponse200) & {
+  headers: Headers;
+};
+export type pedirApelidoResponseError = (pedirApelidoResponse4xx) & {
+  headers: Headers;
+};
+
+export type pedirApelidoResponse = (pedirApelidoResponseSuccess | pedirApelidoResponseError)
+
+export const getPedirApelidoUrl = () => {
+
+
+
+
+  return `/api/auth/eu/apelido`
+}
+
+export const pedirApelido = async (pedirApelidoBody: PedirApelidoBody, options?: RequestInit): Promise<pedirApelidoResponse> => {
+
+  const res = await fetch(getPedirApelidoUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(pedirApelidoBody)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: pedirApelidoResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as pedirApelidoResponse
+}
+
+
+
+
+
+export const getPedirApelidoMutationKey = () => ['pedirApelido'] as const;
+
+export const getPedirApelidoMutationOptions = <TError = PedirApelido4xx,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof pedirApelido>>, TError,PedirApelidoMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof pedirApelido>>, TError,PedirApelidoMutationVariables, TContext> => {
+
+const mutationKey = getPedirApelidoMutationKey();
+const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, fetch: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof pedirApelido>>, PedirApelidoMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  pedirApelido(data,fetchOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PedirApelidoMutationResult = NonNullable<Awaited<ReturnType<typeof pedirApelido>>>
+    export type PedirApelidoMutationBody = PedirApelidoBody
+    export type PedirApelidoMutationError = PedirApelido4xx
+    export type PedirApelidoMutationVariables = {data: PedirApelidoBody}
+
+    export const usePedirApelido = <TError = PedirApelido4xx,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof pedirApelido>>, TError,PedirApelidoMutationVariables, TContext>, fetch?: RequestInit}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof pedirApelido>>,
+        TError,
+        PedirApelidoMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPedirApelidoMutationOptions(options), queryClient);
+    }
+
+export type cancelarPedidoDeApelidoResponse200 = {
+  data: CancelarPedidoDeApelido200
+  status: 200
+}
+
+export type cancelarPedidoDeApelidoResponse4xx = {
+  data: CancelarPedidoDeApelido4xx
+  status: HTTPStatusCode4xx
+}
+
+export type cancelarPedidoDeApelidoResponseSuccess = (cancelarPedidoDeApelidoResponse200) & {
+  headers: Headers;
+};
+export type cancelarPedidoDeApelidoResponseError = (cancelarPedidoDeApelidoResponse4xx) & {
+  headers: Headers;
+};
+
+export type cancelarPedidoDeApelidoResponse = (cancelarPedidoDeApelidoResponseSuccess | cancelarPedidoDeApelidoResponseError)
+
+export const getCancelarPedidoDeApelidoUrl = () => {
+
+
+
+
+  return `/api/auth/eu/apelido`
+}
+
+export const cancelarPedidoDeApelido = async ( options?: RequestInit): Promise<cancelarPedidoDeApelidoResponse> => {
+
+  const res = await fetch(getCancelarPedidoDeApelidoUrl(),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: cancelarPedidoDeApelidoResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as cancelarPedidoDeApelidoResponse
+}
+
+
+
+
+
+export const getCancelarPedidoDeApelidoMutationKey = () => ['cancelarPedidoDeApelido'] as const;
+
+export const getCancelarPedidoDeApelidoMutationOptions = <TError = CancelarPedidoDeApelido4xx,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cancelarPedidoDeApelido>>, TError,void, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof cancelarPedidoDeApelido>>, TError,void, TContext> => {
+
+const mutationKey = getCancelarPedidoDeApelidoMutationKey();
+const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, fetch: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cancelarPedidoDeApelido>>, void> = () => {
+
+
+          return  cancelarPedidoDeApelido(fetchOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CancelarPedidoDeApelidoMutationResult = NonNullable<Awaited<ReturnType<typeof cancelarPedidoDeApelido>>>
+
+    export type CancelarPedidoDeApelidoMutationError = CancelarPedidoDeApelido4xx
+
+
+    export const useCancelarPedidoDeApelido = <TError = CancelarPedidoDeApelido4xx,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cancelarPedidoDeApelido>>, TError,void, TContext>, fetch?: RequestInit}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof cancelarPedidoDeApelido>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getCancelarPedidoDeApelidoMutationOptions(options), queryClient);
+    }
+
+export type voltarAoNomeResponse200 = {
+  data: VoltarAoNome200
+  status: 200
+}
+
+export type voltarAoNomeResponse4xx = {
+  data: VoltarAoNome4xx
+  status: HTTPStatusCode4xx
+}
+
+export type voltarAoNomeResponseSuccess = (voltarAoNomeResponse200) & {
+  headers: Headers;
+};
+export type voltarAoNomeResponseError = (voltarAoNomeResponse4xx) & {
+  headers: Headers;
+};
+
+export type voltarAoNomeResponse = (voltarAoNomeResponseSuccess | voltarAoNomeResponseError)
+
+export const getVoltarAoNomeUrl = () => {
+
+
+
+
+  return `/api/auth/eu/apelido/aprovado`
+}
+
+export const voltarAoNome = async ( options?: RequestInit): Promise<voltarAoNomeResponse> => {
+
+  const res = await fetch(getVoltarAoNomeUrl(),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: voltarAoNomeResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as voltarAoNomeResponse
+}
+
+
+
+
+
+export const getVoltarAoNomeMutationKey = () => ['voltarAoNome'] as const;
+
+export const getVoltarAoNomeMutationOptions = <TError = VoltarAoNome4xx,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof voltarAoNome>>, TError,void, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof voltarAoNome>>, TError,void, TContext> => {
+
+const mutationKey = getVoltarAoNomeMutationKey();
+const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, fetch: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof voltarAoNome>>, void> = () => {
+
+
+          return  voltarAoNome(fetchOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type VoltarAoNomeMutationResult = NonNullable<Awaited<ReturnType<typeof voltarAoNome>>>
+
+    export type VoltarAoNomeMutationError = VoltarAoNome4xx
+
+
+    export const useVoltarAoNome = <TError = VoltarAoNome4xx,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof voltarAoNome>>, TError,void, TContext>, fetch?: RequestInit}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof voltarAoNome>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getVoltarAoNomeMutationOptions(options), queryClient);
+    }
+
+export type marcarAvisoDoApelidoVistoResponse200 = {
+  data: MarcarAvisoDoApelidoVisto200
+  status: 200
+}
+
+export type marcarAvisoDoApelidoVistoResponse4xx = {
+  data: MarcarAvisoDoApelidoVisto4xx
+  status: HTTPStatusCode4xx
+}
+
+export type marcarAvisoDoApelidoVistoResponseSuccess = (marcarAvisoDoApelidoVistoResponse200) & {
+  headers: Headers;
+};
+export type marcarAvisoDoApelidoVistoResponseError = (marcarAvisoDoApelidoVistoResponse4xx) & {
+  headers: Headers;
+};
+
+export type marcarAvisoDoApelidoVistoResponse = (marcarAvisoDoApelidoVistoResponseSuccess | marcarAvisoDoApelidoVistoResponseError)
+
+export const getMarcarAvisoDoApelidoVistoUrl = () => {
+
+
+
+
+  return `/api/auth/eu/apelido/visto`
+}
+
+export const marcarAvisoDoApelidoVisto = async ( options?: RequestInit): Promise<marcarAvisoDoApelidoVistoResponse> => {
+
+  const res = await fetch(getMarcarAvisoDoApelidoVistoUrl(),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: marcarAvisoDoApelidoVistoResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as marcarAvisoDoApelidoVistoResponse
+}
+
+
+
+
+
+export const getMarcarAvisoDoApelidoVistoMutationKey = () => ['marcarAvisoDoApelidoVisto'] as const;
+
+export const getMarcarAvisoDoApelidoVistoMutationOptions = <TError = MarcarAvisoDoApelidoVisto4xx,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marcarAvisoDoApelidoVisto>>, TError,void, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof marcarAvisoDoApelidoVisto>>, TError,void, TContext> => {
+
+const mutationKey = getMarcarAvisoDoApelidoVistoMutationKey();
+const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, fetch: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof marcarAvisoDoApelidoVisto>>, void> = () => {
+
+
+          return  marcarAvisoDoApelidoVisto(fetchOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type MarcarAvisoDoApelidoVistoMutationResult = NonNullable<Awaited<ReturnType<typeof marcarAvisoDoApelidoVisto>>>
+
+    export type MarcarAvisoDoApelidoVistoMutationError = MarcarAvisoDoApelidoVisto4xx
+
+
+    export const useMarcarAvisoDoApelidoVisto = <TError = MarcarAvisoDoApelidoVisto4xx,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marcarAvisoDoApelidoVisto>>, TError,void, TContext>, fetch?: RequestInit}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof marcarAvisoDoApelidoVisto>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getMarcarAvisoDoApelidoVistoMutationOptions(options), queryClient);
+    }
+
 export type logoutResponse204 = {
   data: void
   status: 204
@@ -7421,6 +8634,423 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       > => {
       return useMutation(getSairDeTodosMutationOptions(options), queryClient);
     }
+
+export type trocarMinhaFotoResponse200 = {
+  data: TrocarMinhaFoto200
+  status: 200
+}
+
+export type trocarMinhaFotoResponse4xx = {
+  data: TrocarMinhaFoto4xx
+  status: HTTPStatusCode4xx
+}
+
+export type trocarMinhaFotoResponseSuccess = (trocarMinhaFotoResponse200) & {
+  headers: Headers;
+};
+export type trocarMinhaFotoResponseError = (trocarMinhaFotoResponse4xx) & {
+  headers: Headers;
+};
+
+export type trocarMinhaFotoResponse = (trocarMinhaFotoResponseSuccess | trocarMinhaFotoResponseError)
+
+export const getTrocarMinhaFotoUrl = () => {
+
+
+
+
+  return `/api/auth/eu/foto`
+}
+
+export const trocarMinhaFoto = async ( options?: RequestInit): Promise<trocarMinhaFotoResponse> => {
+
+  const res = await fetch(getTrocarMinhaFotoUrl(),
+  {
+    ...options,
+    method: 'PUT'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: trocarMinhaFotoResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as trocarMinhaFotoResponse
+}
+
+
+
+
+
+export const getTrocarMinhaFotoMutationKey = () => ['trocarMinhaFoto'] as const;
+
+export const getTrocarMinhaFotoMutationOptions = <TError = TrocarMinhaFoto4xx,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof trocarMinhaFoto>>, TError,void, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof trocarMinhaFoto>>, TError,void, TContext> => {
+
+const mutationKey = getTrocarMinhaFotoMutationKey();
+const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, fetch: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof trocarMinhaFoto>>, void> = () => {
+
+
+          return  trocarMinhaFoto(fetchOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type TrocarMinhaFotoMutationResult = NonNullable<Awaited<ReturnType<typeof trocarMinhaFoto>>>
+
+    export type TrocarMinhaFotoMutationError = TrocarMinhaFoto4xx
+
+
+    export const useTrocarMinhaFoto = <TError = TrocarMinhaFoto4xx,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof trocarMinhaFoto>>, TError,void, TContext>, fetch?: RequestInit}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof trocarMinhaFoto>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getTrocarMinhaFotoMutationOptions(options), queryClient);
+    }
+
+export type removerMinhaFotoResponse200 = {
+  data: RemoverMinhaFoto200
+  status: 200
+}
+
+export type removerMinhaFotoResponse4xx = {
+  data: RemoverMinhaFoto4xx
+  status: HTTPStatusCode4xx
+}
+
+export type removerMinhaFotoResponseSuccess = (removerMinhaFotoResponse200) & {
+  headers: Headers;
+};
+export type removerMinhaFotoResponseError = (removerMinhaFotoResponse4xx) & {
+  headers: Headers;
+};
+
+export type removerMinhaFotoResponse = (removerMinhaFotoResponseSuccess | removerMinhaFotoResponseError)
+
+export const getRemoverMinhaFotoUrl = () => {
+
+
+
+
+  return `/api/auth/eu/foto`
+}
+
+export const removerMinhaFoto = async ( options?: RequestInit): Promise<removerMinhaFotoResponse> => {
+
+  const res = await fetch(getRemoverMinhaFotoUrl(),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: removerMinhaFotoResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as removerMinhaFotoResponse
+}
+
+
+
+
+
+export const getRemoverMinhaFotoMutationKey = () => ['removerMinhaFoto'] as const;
+
+export const getRemoverMinhaFotoMutationOptions = <TError = RemoverMinhaFoto4xx,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof removerMinhaFoto>>, TError,void, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof removerMinhaFoto>>, TError,void, TContext> => {
+
+const mutationKey = getRemoverMinhaFotoMutationKey();
+const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, fetch: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof removerMinhaFoto>>, void> = () => {
+
+
+          return  removerMinhaFoto(fetchOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RemoverMinhaFotoMutationResult = NonNullable<Awaited<ReturnType<typeof removerMinhaFoto>>>
+
+    export type RemoverMinhaFotoMutationError = RemoverMinhaFoto4xx
+
+
+    export const useRemoverMinhaFoto = <TError = RemoverMinhaFoto4xx,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof removerMinhaFoto>>, TError,void, TContext>, fetch?: RequestInit}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof removerMinhaFoto>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getRemoverMinhaFotoMutationOptions(options), queryClient);
+    }
+
+export type removerFotoDoUsuarioResponse200 = {
+  data: RemoverFotoDoUsuario200
+  status: 200
+}
+
+export type removerFotoDoUsuarioResponse4xx = {
+  data: RemoverFotoDoUsuario4xx
+  status: HTTPStatusCode4xx
+}
+
+export type removerFotoDoUsuarioResponseSuccess = (removerFotoDoUsuarioResponse200) & {
+  headers: Headers;
+};
+export type removerFotoDoUsuarioResponseError = (removerFotoDoUsuarioResponse4xx) & {
+  headers: Headers;
+};
+
+export type removerFotoDoUsuarioResponse = (removerFotoDoUsuarioResponseSuccess | removerFotoDoUsuarioResponseError)
+
+export const getRemoverFotoDoUsuarioUrl = (id: string,) => {
+
+
+
+
+  return `/api/usuarios/${id}/foto`
+}
+
+export const removerFotoDoUsuario = async (id: string, options?: RequestInit): Promise<removerFotoDoUsuarioResponse> => {
+
+  const res = await fetch(getRemoverFotoDoUsuarioUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: removerFotoDoUsuarioResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as removerFotoDoUsuarioResponse
+}
+
+
+
+
+
+export const getRemoverFotoDoUsuarioMutationKey = () => ['removerFotoDoUsuario'] as const;
+
+export const getRemoverFotoDoUsuarioMutationOptions = <TError = RemoverFotoDoUsuario4xx,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof removerFotoDoUsuario>>, TError,RemoverFotoDoUsuarioMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof removerFotoDoUsuario>>, TError,RemoverFotoDoUsuarioMutationVariables, TContext> => {
+
+const mutationKey = getRemoverFotoDoUsuarioMutationKey();
+const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, fetch: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof removerFotoDoUsuario>>, RemoverFotoDoUsuarioMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  removerFotoDoUsuario(id,fetchOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RemoverFotoDoUsuarioMutationResult = NonNullable<Awaited<ReturnType<typeof removerFotoDoUsuario>>>
+
+    export type RemoverFotoDoUsuarioMutationError = RemoverFotoDoUsuario4xx
+    export type RemoverFotoDoUsuarioMutationVariables = {id: string}
+
+    export const useRemoverFotoDoUsuario = <TError = RemoverFotoDoUsuario4xx,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof removerFotoDoUsuario>>, TError,RemoverFotoDoUsuarioMutationVariables, TContext>, fetch?: RequestInit}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof removerFotoDoUsuario>>,
+        TError,
+        RemoverFotoDoUsuarioMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRemoverFotoDoUsuarioMutationOptions(options), queryClient);
+    }
+
+export type verFotoDoUsuarioResponse200 = {
+  data: string
+  status: 200
+}
+
+export type verFotoDoUsuarioResponse4xx = {
+  data: VerFotoDoUsuario4xx
+  status: HTTPStatusCode4xx
+}
+
+export type verFotoDoUsuarioResponseSuccess = (verFotoDoUsuarioResponse200) & {
+  headers: Headers;
+};
+export type verFotoDoUsuarioResponseError = (verFotoDoUsuarioResponse4xx) & {
+  headers: Headers;
+};
+
+export type verFotoDoUsuarioResponse = (verFotoDoUsuarioResponseSuccess | verFotoDoUsuarioResponseError)
+
+export const getVerFotoDoUsuarioUrl = (id: string,
+    params?: VerFotoDoUsuarioParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/usuarios/${id}/foto?${stringifiedParams}` : `/api/usuarios/${id}/foto`
+}
+
+export const verFotoDoUsuario = async (id: string,
+    params?: VerFotoDoUsuarioParams, options?: RequestInit): Promise<verFotoDoUsuarioResponse> => {
+
+  const res = await fetch(getVerFotoDoUsuarioUrl(id,params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: verFotoDoUsuarioResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as verFotoDoUsuarioResponse
+}
+
+
+
+
+
+export const getVerFotoDoUsuarioQueryKey = (id: string,
+    params?: VerFotoDoUsuarioParams,) => {
+    return [
+    `/api/usuarios/${id}/foto`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getVerFotoDoUsuarioQueryOptions = <TData = Awaited<ReturnType<typeof verFotoDoUsuario>>, TError = VerFotoDoUsuario4xx>(id: string,
+    params?: VerFotoDoUsuarioParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof verFotoDoUsuario>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getVerFotoDoUsuarioQueryKey(id,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof verFotoDoUsuario>>> = ({ signal }) => verFotoDoUsuario(id,params, { signal, ...fetchOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof verFotoDoUsuario>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type VerFotoDoUsuarioQueryResult = NonNullable<Awaited<ReturnType<typeof verFotoDoUsuario>>>
+export type VerFotoDoUsuarioQueryError = VerFotoDoUsuario4xx
+
+
+export function useVerFotoDoUsuario<TData = Awaited<ReturnType<typeof verFotoDoUsuario>>, TError = VerFotoDoUsuario4xx>(
+ id: string,
+    params: undefined |  VerFotoDoUsuarioParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof verFotoDoUsuario>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof verFotoDoUsuario>>,
+          TError,
+          Awaited<ReturnType<typeof verFotoDoUsuario>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useVerFotoDoUsuario<TData = Awaited<ReturnType<typeof verFotoDoUsuario>>, TError = VerFotoDoUsuario4xx>(
+ id: string,
+    params?: VerFotoDoUsuarioParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof verFotoDoUsuario>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof verFotoDoUsuario>>,
+          TError,
+          Awaited<ReturnType<typeof verFotoDoUsuario>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useVerFotoDoUsuario<TData = Awaited<ReturnType<typeof verFotoDoUsuario>>, TError = VerFotoDoUsuario4xx>(
+ id: string,
+    params?: VerFotoDoUsuarioParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof verFotoDoUsuario>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useVerFotoDoUsuario<TData = Awaited<ReturnType<typeof verFotoDoUsuario>>, TError = VerFotoDoUsuario4xx>(
+ id: string,
+    params?: VerFotoDoUsuarioParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof verFotoDoUsuario>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getVerFotoDoUsuarioQueryOptions(id,params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export type criarUsuarioResponse201 = {
   data: CriarUsuario201
@@ -8591,6 +10221,196 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
         TContext
       > => {
       return useMutation(getRevogarPapelMutationOptions(options), queryClient);
+    }
+
+export type aprovarApelidoResponse200 = {
+  data: AprovarApelido200
+  status: 200
+}
+
+export type aprovarApelidoResponse4xx = {
+  data: AprovarApelido4xx
+  status: HTTPStatusCode4xx
+}
+
+export type aprovarApelidoResponseSuccess = (aprovarApelidoResponse200) & {
+  headers: Headers;
+};
+export type aprovarApelidoResponseError = (aprovarApelidoResponse4xx) & {
+  headers: Headers;
+};
+
+export type aprovarApelidoResponse = (aprovarApelidoResponseSuccess | aprovarApelidoResponseError)
+
+export const getAprovarApelidoUrl = (id: string,) => {
+
+
+
+
+  return `/api/usuarios/${id}/apelido/aprovar`
+}
+
+export const aprovarApelido = async (id: string,
+    aprovarApelidoBody: AprovarApelidoBody, options?: RequestInit): Promise<aprovarApelidoResponse> => {
+
+  const res = await fetch(getAprovarApelidoUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(aprovarApelidoBody)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: aprovarApelidoResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as aprovarApelidoResponse
+}
+
+
+
+
+
+export const getAprovarApelidoMutationKey = () => ['aprovarApelido'] as const;
+
+export const getAprovarApelidoMutationOptions = <TError = AprovarApelido4xx,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof aprovarApelido>>, TError,AprovarApelidoMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof aprovarApelido>>, TError,AprovarApelidoMutationVariables, TContext> => {
+
+const mutationKey = getAprovarApelidoMutationKey();
+const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, fetch: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof aprovarApelido>>, AprovarApelidoMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  aprovarApelido(id,data,fetchOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AprovarApelidoMutationResult = NonNullable<Awaited<ReturnType<typeof aprovarApelido>>>
+    export type AprovarApelidoMutationBody = AprovarApelidoBody
+    export type AprovarApelidoMutationError = AprovarApelido4xx
+    export type AprovarApelidoMutationVariables = {id: string;data: AprovarApelidoBody}
+
+    export const useAprovarApelido = <TError = AprovarApelido4xx,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof aprovarApelido>>, TError,AprovarApelidoMutationVariables, TContext>, fetch?: RequestInit}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof aprovarApelido>>,
+        TError,
+        AprovarApelidoMutationVariables,
+        TContext
+      > => {
+      return useMutation(getAprovarApelidoMutationOptions(options), queryClient);
+    }
+
+export type recusarApelidoResponse200 = {
+  data: RecusarApelido200
+  status: 200
+}
+
+export type recusarApelidoResponse4xx = {
+  data: RecusarApelido4xx
+  status: HTTPStatusCode4xx
+}
+
+export type recusarApelidoResponseSuccess = (recusarApelidoResponse200) & {
+  headers: Headers;
+};
+export type recusarApelidoResponseError = (recusarApelidoResponse4xx) & {
+  headers: Headers;
+};
+
+export type recusarApelidoResponse = (recusarApelidoResponseSuccess | recusarApelidoResponseError)
+
+export const getRecusarApelidoUrl = (id: string,) => {
+
+
+
+
+  return `/api/usuarios/${id}/apelido/recusar`
+}
+
+export const recusarApelido = async (id: string,
+    recusarApelidoBody: RecusarApelidoBody, options?: RequestInit): Promise<recusarApelidoResponse> => {
+
+  const res = await fetch(getRecusarApelidoUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(recusarApelidoBody)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: recusarApelidoResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as recusarApelidoResponse
+}
+
+
+
+
+
+export const getRecusarApelidoMutationKey = () => ['recusarApelido'] as const;
+
+export const getRecusarApelidoMutationOptions = <TError = RecusarApelido4xx,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof recusarApelido>>, TError,RecusarApelidoMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof recusarApelido>>, TError,RecusarApelidoMutationVariables, TContext> => {
+
+const mutationKey = getRecusarApelidoMutationKey();
+const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, fetch: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof recusarApelido>>, RecusarApelidoMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  recusarApelido(id,data,fetchOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RecusarApelidoMutationResult = NonNullable<Awaited<ReturnType<typeof recusarApelido>>>
+    export type RecusarApelidoMutationBody = RecusarApelidoBody
+    export type RecusarApelidoMutationError = RecusarApelido4xx
+    export type RecusarApelidoMutationVariables = {id: string;data: RecusarApelidoBody}
+
+    export const useRecusarApelido = <TError = RecusarApelido4xx,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof recusarApelido>>, TError,RecusarApelidoMutationVariables, TContext>, fetch?: RequestInit}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof recusarApelido>>,
+        TError,
+        RecusarApelidoMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRecusarApelidoMutationOptions(options), queryClient);
     }
 
 export type listarSetoresResponse200 = {

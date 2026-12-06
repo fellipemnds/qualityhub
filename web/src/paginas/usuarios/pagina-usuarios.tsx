@@ -1,4 +1,4 @@
-import { Plus, Search } from "lucide-react";
+import { Plus, Search, Tag } from "lucide-react";
 import { useState } from "react";
 import { Link, NavLink, Outlet, useMatch } from "react-router";
 import { type ListarUsuariosSituacao, useListarUsuarios } from "@/api/gerado";
@@ -22,7 +22,16 @@ export function PaginaUsuarios() {
     const [busca, setBusca] = useState("");
     const [situacao, setSituacao] = useState<ListarUsuariosSituacao | undefined>();
     // Até 100 de uma vez (o teto da API): a Nortetel tem dezenas de pessoas. O "Carregar mais" fica para depois
-    const usuarios = useListarUsuarios({ busca: busca || undefined, situacao, limit: 100 });
+    const [soPedidos, setSoPedidos] = useState(false);
+    const usuarios = useListarUsuarios({
+        busca: busca || undefined,
+        situacao,
+        comPedidoDeApelido: soPedidos ? "true" : undefined,
+        limit: 100,
+    });
+    // Os pedidos de apelido (RN-52) no topo da lista: quantos e o atalho que filtra
+    const pedidos = useListarUsuarios({ comPedidoDeApelido: "true", limit: 100 });
+    const quantosPedidos = pedidos.data?.status === 200 ? pedidos.data.data.itensDaPagina.length : 0;
 
     return (
         <div className="grid grid-cols-[minmax(0,1fr)] gap-8 md:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
@@ -36,6 +45,20 @@ export function PaginaUsuarios() {
                         </Link>
                     </Button>
                 </div>
+                {(quantosPedidos > 0 || soPedidos) && (
+                    <Button
+                        variant={soPedidos ? "secondary" : "outline"}
+                        className="mt-4 w-full justify-start"
+                        aria-pressed={soPedidos}
+                        onClick={() => setSoPedidos(!soPedidos)}
+                    >
+                        <Tag aria-hidden />
+                        <span className="flex-1 text-left">
+                            {quantosPedidos === 1 ? "1 pedido de apelido" : `${quantosPedidos} pedidos de apelido`}
+                        </span>
+                        {soPedidos ? "Ver todos" : "Ver"}
+                    </Button>
+                )}
                 <div className="relative mt-4">
                     <Search
                         className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
@@ -86,13 +109,18 @@ export function PaginaUsuarios() {
                                                     )
                                                 }
                                             >
-                                                <AvatarDaPessoa nome={usuario.nome} />
+                                                <AvatarDaPessoa pessoa={usuario} />
                                                 <span className="flex min-w-0 flex-1 flex-col">
                                                     <span className="truncate font-semibold">{usuario.nome}</span>
                                                     <span className="truncate text-sm text-muted-foreground">
                                                         {usuario.setor.nome} · {rotuloDosPapeis(usuario.papeis)}
                                                     </span>
                                                 </span>
+                                                {usuario.apelidoPedido && (
+                                                    <span className="max-w-24 truncate text-xs text-muted-foreground">
+                                                        Pede: {usuario.apelidoPedido}
+                                                    </span>
+                                                )}
                                                 {usuario.desativadoEm && (
                                                     <span className="text-xs text-muted-foreground">Inativa</span>
                                                 )}

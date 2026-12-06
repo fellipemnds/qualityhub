@@ -98,6 +98,22 @@ describe("limparArquivosOrfaos", () => {
     });
 });
 
+describe("limparArquivosOrfaos e as fotos (C-6)", () => {
+    it("a foto de uma pessoa está em uso: o arquivo antigo dela fica", async () => {
+        // Prepara: só a foto no banco, sem nenhum anexo
+        const foto = await arquivo(DUAS_HORAS);
+        const orfao = await arquivo(DUAS_HORAS);
+        await prisma.usuario.update({ where: { id: (await ncPublicada()).editor.usuario.id }, data: { foto } });
+
+        // Chama
+        const resultado = await limparArquivosOrfaos(app.log);
+
+        // Confere
+        expect(resultado.apagados).toEqual([orfao]);
+        expect(await existe(foto)).toBe(true);
+    });
+});
+
 describe("agendarLimpezaDeAnexos", () => {
     it("roda depois da espera e de novo a cada intervalo; parar o servidor desliga o relógio", async () => {
         // Prepara: um servidor só para o relógio, com o tempo controlado pelo teste

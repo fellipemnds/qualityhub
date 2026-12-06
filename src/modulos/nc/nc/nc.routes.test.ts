@@ -344,7 +344,7 @@ describe("GET /nc/:id/historico", () => {
             tipo: "CONTENCAO",
             registroId: contencao.id,
             codigo: null,
-            pessoa: editor.usuario.nome,
+            pessoa: { id: editor.usuario.id, nome: editor.usuario.nome, apelido: null, foto: null },
         });
         const daNC = resposta.filter((linha: { registroId: string }) => linha.registroId === nc.id);
         expect(daNC.map((linha: { acao: string }) => linha.acao)).toEqual([
@@ -356,7 +356,7 @@ describe("GET /nc/:id/historico", () => {
         expect(daNC[0]).toMatchObject({
             tipo: "NAO_CONFORMIDADE",
             codigo: expect.stringMatching(/^NC-/),
-            pessoa: gerente.usuario.nome,
+            pessoa: { id: gerente.usuario.id, nome: gerente.usuario.nome, apelido: null, foto: null },
         });
         expect(resposta).toHaveLength(daNC.length + 1);
         expect(proximoCursor).toBeNull();
@@ -753,7 +753,7 @@ describe("GET /nc", () => {
             expect.objectContaining({
                 id: nc.id,
                 setor: { id: editor.usuario.setorId, nome: "Qualidade" },
-                responsaveis: [{ id: editor.usuario.id, nome: editor.usuario.nome }],
+                responsaveis: [{ id: editor.usuario.id, nome: editor.usuario.nome, apelido: null, foto: null }],
             }),
         ]);
     });

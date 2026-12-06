@@ -22,6 +22,7 @@ import { definirAprovador, useListarNC, useListarPendencias } from "@/api/gerado
 import { BrilhoIridescente } from "@/components/brilho-iridescente";
 import { EsqueletoDeLista, EstadoDaTela, TelaDaConsulta } from "@/components/estado-da-tela";
 import { EtapaNC } from "@/components/etapa-nc";
+import { AvisoDoApelido } from "@/components/eu/aviso-do-apelido";
 import { ListaDoQueFalta } from "@/components/lista-do-que-falta";
 import { AvatarDaPessoa } from "@/components/shell/avatar-da-pessoa";
 import { Button } from "@/components/ui/button";
@@ -78,6 +79,7 @@ export function Pendencias() {
     return (
         <section aria-labelledby="titulo-pendencias" className="flex flex-col gap-6">
             <BrilhoIridescente />
+            {eu && <AvisoDoApelido eu={eu} />}
             <TelaDaConsulta consulta={consulta} esqueleto={<EsqueletoDeLista />}>
                 {({ data }) => {
                     const grupos = agruparPendencias(data.itens);
@@ -88,7 +90,7 @@ export function Pendencias() {
                     return (
                         <>
                             <header className="flex items-start gap-4">
-                                {eu && <AvatarDaPessoa nome={eu.nome} className="hidden size-14 text-lg sm:flex" />}
+                                {eu && <AvatarDaPessoa pessoa={eu} className="hidden size-14 text-lg sm:flex" />}
                                 <div className="min-w-0 flex-1">
                                     <p className="text-sm text-muted-foreground first-letter:uppercase">
                                         {new Intl.DateTimeFormat("pt-BR", {
@@ -100,7 +102,7 @@ export function Pendencias() {
                                     </p>
                                     <h1 id="titulo-pendencias" className="mt-1 text-2xl font-semibold">
                                         {saudacao()}
-                                        {eu ? `, ${eu.nome.split(" ")[0]}` : ""}
+                                        {eu ? `, ${eu.apelido ?? eu.nome.split(" ")[0]}` : ""}
                                     </h1>
                                     <p className="mt-1 text-muted-foreground">{fraseDoDia(data.itens, data.cortada)}</p>
                                     {data.cortada && (
@@ -344,7 +346,7 @@ function MaisUrgente({ pendencia, hoje, euId }: { pendencia: Pendencia; hoje: st
                                 {pendencia.responsaveis.slice(0, 3).map((pessoa) => (
                                     <AvatarDaPessoa
                                         key={pessoa.id}
-                                        nome={pessoa.nome}
+                                        pessoa={pessoa}
                                         className="size-5 text-[0.6rem] ring-2 ring-card"
                                     />
                                 ))}

@@ -9,7 +9,7 @@ import {
     DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { rotuloDosPapeis } from "@/lib/pessoa";
+import { nomeDeChamada, rotuloDosPapeis } from "@/lib/pessoa";
 import { useEu, useSair } from "@/lib/sessao";
 
 // O Shell/Menu da pessoa (ui-ux.md §6.1, item 4): no fim da doca, abre para cima. Por enquanto: quem é, Minha conta e
@@ -25,14 +25,14 @@ export function MenuDaPessoa() {
         <DropdownMenu>
             <DropdownMenuTrigger
                 className="flex min-h-11 items-center gap-1 rounded-full px-1.5 hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
-                aria-label={`Menu de ${eu.nome}`}
+                aria-label={`Menu de ${nomeDeChamada(eu)}`}
             >
-                <AvatarDaPessoa nome={eu.nome} />
+                <AvatarDaPessoa pessoa={eu} />
                 <ChevronUp className="size-4 text-muted-foreground" aria-hidden />
             </DropdownMenuTrigger>
             <DropdownMenuContent side="top" align="end" sideOffset={12} className="w-64">
                 <DropdownMenuLabel className="flex flex-col gap-0.5 font-normal">
-                    <span className="font-semibold text-foreground">{eu.nome}</span>
+                    <span className="font-semibold text-foreground">{nomeDeChamada(eu)}</span>
                     <span className="text-muted-foreground">
                         {eu.setor.nome} · {rotuloDosPapeis(eu.papeis)}
                     </span>

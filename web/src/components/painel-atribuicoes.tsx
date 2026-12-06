@@ -15,6 +15,7 @@ import { AvatarDaPessoa } from "@/components/shell/avatar-da-pessoa";
 import { Button } from "@/components/ui/button";
 import { useAcao } from "@/lib/acao";
 import { podeNoPainel } from "@/lib/atribuicoes";
+import { nomeDeChamada } from "@/lib/pessoa";
 import { ROTULO } from "@/lib/rotulos";
 import { useEu } from "@/lib/sessao";
 
@@ -86,12 +87,12 @@ export function PainelAtribuicoes({
                         const ehResponsavel = responsaveis.includes(pessoa.id);
                         return (
                             <li key={pessoa.id} className="flex min-w-0 items-center gap-3 py-2.5">
-                                <AvatarDaPessoa nome={pessoa.nome} />
+                                <AvatarDaPessoa pessoa={pessoa} />
                                 {/* O nome em cima e as etiquetas embaixo: lado a lado, a lateral de 21rem cortava o nome
                                     ("Aprovador Te…"; C-10, 10.3) */}
                                 <span className="flex min-w-0 flex-1 flex-col items-start gap-1">
                                     <span className="max-w-full truncate text-sm font-medium" title={pessoa.nome}>
-                                        {pessoa.nome}
+                                        {nomeDeChamada(pessoa)}
                                         {pessoa.id === eu?.id && <span className="text-muted-foreground"> (você)</span>}
                                     </span>
                                     <span className="flex flex-wrap gap-1.5">
@@ -106,8 +107,8 @@ export function PainelAtribuicoes({
                                         type="button"
                                         size="icon"
                                         variant="ghost"
-                                        aria-label={`Tirar ${pessoa.nome} dos responsáveis`}
-                                        onClick={() => pedirRemocao(pessoa.id, pessoa.nome)}
+                                        aria-label={`Tirar ${nomeDeChamada(pessoa)} dos responsáveis`}
+                                        onClick={() => pedirRemocao(pessoa.id, nomeDeChamada(pessoa))}
                                     >
                                         <X aria-hidden="true" />
                                     </Button>

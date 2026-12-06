@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { Papel } from "../../compartilhado/entidades/papeis.js";
+import { RespostaApelido } from "../../compartilhado/entidades/resposta-apelido.js";
 import { TelaInicial } from "../../compartilhado/entidades/tela-inicial.js";
 import { EMAIL } from "../../compartilhado/validacao/tetos.js";
 
@@ -43,6 +44,17 @@ export const euRespostaSchema = z.object({
     papeis: z.array(z.enum(Papel)),
     telaInicial: z.enum(TelaInicial).nullable(),
     telasIniciais: z.array(z.enum(TelaInicial)),
+    // O apelido aprovado, o pedido à espera do ADMIN e a foto (a chave, usada como versão no endereço da foto: plano
+    // C-6 §2.3). O aviso da resposta do ADMIN aparece até o visto, com quem respondeu
+    apelido: z.string().nullable(),
+    apelidoPedido: z.string().nullable(),
+    foto: z.string().nullable(),
+    avisoDoApelido: z
+        .object({
+            resposta: z.enum(RespostaApelido),
+            por: z.object({ id: z.uuid(), nome: z.string() }).nullable(),
+        })
+        .nullable(),
 });
 
 export type DefinirSenhaInput = z.infer<typeof definirSenhaSchema>;

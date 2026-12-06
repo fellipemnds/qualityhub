@@ -37,6 +37,14 @@ export type AcaoAuditada =
     | "DEFINIR_SENHA"
     | "LOGIN"
     | "SAIR_DE_TODOS"
+    // O apelido e a foto (M7, C-6): os da própria pessoa e as respostas do ADMIN
+    | "PEDIR_APELIDO"
+    | "CANCELAR_PEDIDO_APELIDO"
+    | "REMOVER_APELIDO"
+    | "APROVAR_APELIDO"
+    | "RECUSAR_APELIDO"
+    | "TROCAR_FOTO"
+    | "REMOVER_FOTO"
     // Setores
     | "CRIAR_SETOR"
     | "RENOMEAR_SETOR"

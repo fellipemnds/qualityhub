@@ -1,3 +1,4 @@
+import { SELECT_PESSOA_RESUMIDA } from "../../../compartilhado/pessoa/pessoa-resumida.js";
 import type { ClientePrisma } from "../../../compartilhado/prisma/tipos.js";
 import { daNC } from "../../../compartilhado/registro/registro.repository.js";
 import { Prisma } from "../../../generated/prisma/client.js";
@@ -6,14 +7,14 @@ import type { Conteudo, mencoesDoConteudo } from "./conteudo.schema.js";
 const COMO_RESPOSTA = {
     id: true,
     naoConformidadeId: true,
-    autor: { select: { id: true, nome: true } },
+    autor: { select: SELECT_PESSOA_RESUMIDA },
     conteudo: true,
     respostaAId: true,
     criadoEm: true,
     editadoEm: true,
     // As menções resolvidas: o nó do conteúdo guarda só o id (4.5). O anexo excluído some daqui (a cascata), e a tela o
     // mostra como removido
-    mencoesDeUsuario: { select: { usuario: { select: { id: true, nome: true } } } },
+    mencoesDeUsuario: { select: { usuario: { select: SELECT_PESSOA_RESUMIDA } } },
     mencoesDeRegistro: { select: { registro: { select: { id: true, tipo: true, codigo: true } } } },
     mencoesDeAnexo: { select: { anexo: { select: { id: true, nomeOriginal: true } } } },
 } as const satisfies Prisma.ComentarioSelect;

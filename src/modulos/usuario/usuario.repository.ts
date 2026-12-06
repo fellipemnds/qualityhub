@@ -1,6 +1,8 @@
 import type { Papel } from "../../compartilhado/entidades/papeis.js";
+import type { RespostaApelido } from "../../compartilhado/entidades/resposta-apelido.js";
 import type { TelaInicial } from "../../compartilhado/entidades/tela-inicial.js";
 import { catalogo } from "../../compartilhado/permissoes/catalogo.js";
+import { SELECT_PESSOA_RESUMIDA } from "../../compartilhado/pessoa/pessoa-resumida.js";
 import type { ClientePrisma } from "../../compartilhado/prisma/tipos.js";
 import type { Prisma } from "../../generated/prisma/client.js";
 
@@ -13,6 +15,9 @@ const camposParaAdmin = {
     desativadoEm: true,
     setor: { select: { id: true, nome: true } },
     papeisRecebidos: { select: { papel: true }, orderBy: { papel: "asc" } },
+    apelido: true,
+    apelidoPedido: true,
+    foto: true,
 } satisfies Prisma.UsuarioSelect;
 
 const desativadoEmPorSituacao = { ATIVO: null, INATIVO: { not: null } } as const;
@@ -21,14 +26,25 @@ export const usuarioRepository = {
     // Uma página com um item a mais, para o paginar() saber se há próxima
     async listar(
         tx: ClientePrisma,
-        filtros: { busca?: string; situacao?: "ATIVO" | "INATIVO"; setorId?: number; cursor?: string; limit: number },
+        filtros: {
+            busca?: string;
+            situacao?: "ATIVO" | "INATIVO";
+            setorId?: number;
+            comPedidoDeApelido?: boolean;
+            cursor?: string;
+            limit: number;
+        },
     ) {
         const contem = { contains: filtros.busca, mode: "insensitive" } as const;
 
         return tx.usuario.findMany({
             where: {
                 OR: filtros.busca === undefined ? undefined : [{ nome: contem }, { email: contem }],
-                desativadoEm: filtros.situacao && desativadoEmPorSituacao[filtros.situacao],
+                // O pedido de quem saiu não espera resposta: o filtro dos pedidos traz só os ativos
+                desativadoEm: filtros.comPedidoDeApelido
+                    ? null
+                    : filtros.situacao && desativadoEmPorSituacao[filtros.situacao],
+                apelidoPedido: filtros.comPedidoDeApelido ? { not: null } : undefined,
                 setorId: filtros.setorId,
                 id: { gt: filtros.cursor },
             },
@@ -46,7 +62,14 @@ export const usuarioRepository = {
         return tx.usuario.findMany({
             where: {
                 desativadoEm: null,
-                nome: filtros.busca === undefined ? undefined : { contains: filtros.busca, mode: "insensitive" },
+                // O apelido também acha a pessoa (6.7): "Bel" acha a Isabel
+                OR:
+                    filtros.busca === undefined
+                        ? undefined
+                        : [
+                              { nome: { contains: filtros.busca, mode: "insensitive" } },
+                              { apelido: { contains: filtros.busca, mode: "insensitive" } },
+                          ],
                 AND: [
                     { papeisRecebidos: filtros.papel === undefined ? undefined : { some: { papel: filtros.papel } } },
                     {
@@ -57,7 +80,7 @@ export const usuarioRepository = {
                 ],
                 id: { gt: filtros.cursor },
             },
-            select: { id: true, nome: true, setor: { select: { id: true, nome: true } } },
+            select: { ...SELECT_PESSOA_RESUMIDA, setor: { select: { id: true, nome: true } } },
             orderBy: { id: "asc" },
             take: filtros.limit + 1,
         });
@@ -121,8 +144,69 @@ export const usuarioRepository = {
                 telaInicial: true,
                 setor: { select: { id: true, nome: true } },
                 papeisRecebidos: { select: { papel: true } },
+                apelido: true,
+                apelidoPedido: true,
+                apelidoResposta: true,
+                apelidoRespostaVistaEm: true,
+                foto: true,
             },
         });
+    },
+
+    // A chave da foto, ou null se a pessoa não existe (a foto: plano C-6 §3)
+    async buscarFoto(tx: ClientePrisma, id: string) {
+        return tx.usuario.findUnique({ where: { id }, select: { foto: true } });
+    },
+
+    async gravarFoto(tx: ClientePrisma, id: string, foto: string | null) {
+        await tx.usuario.update({ where: { id }, data: { foto } });
+    },
+
+    // Um pedido novo troca o anterior e apaga o aviso de uma resposta antiga, visto ou não (P3)
+    async pedirApelido(tx: ClientePrisma, id: string, apelido: string) {
+        await tx.usuario.update({
+            where: { id },
+            data: { apelidoPedido: apelido, apelidoResposta: null, apelidoRespostaVistaEm: null },
+        });
+    },
+
+    // Os três abaixo gravam só se há o que mudar, num UPDATE só: o count diz se mudou (e se vai para a auditoria)
+    async cancelarPedidoDeApelido(tx: ClientePrisma, id: string) {
+        const { count } = await tx.usuario.updateMany({
+            where: { id, apelidoPedido: { not: null } },
+            data: { apelidoPedido: null },
+        });
+        return count > 0;
+    },
+
+    async removerApelido(tx: ClientePrisma, id: string) {
+        const { count } = await tx.usuario.updateMany({
+            where: { id, apelido: { not: null } },
+            data: { apelido: null },
+        });
+        return count > 0;
+    },
+
+    async marcarAvisoDoApelidoVisto(tx: ClientePrisma, id: string) {
+        await tx.usuario.updateMany({
+            where: { id, apelidoResposta: { not: null }, apelidoRespostaVistaEm: null },
+            data: { apelidoRespostaVistaEm: new Date() },
+        });
+    },
+
+    // A resposta do ADMIN vale só para o pedido que ele viu: o UPDATE condicional confere e trava a linha no mesmo comando
+    // (como o B19). Se a pessoa trocou ou cancelou o pedido no meio, nada muda e o count é 0 (plano C-6 §2.5)
+    async responderApelido(tx: ClientePrisma, id: string, pedidoVisto: string, resposta: RespostaApelido) {
+        const { count } = await tx.usuario.updateMany({
+            where: { id, apelidoPedido: pedidoVisto },
+            data: {
+                apelido: resposta === "APROVADO" ? pedidoVisto : undefined,
+                apelidoPedido: null,
+                apelidoResposta: resposta,
+                apelidoRespostaVistaEm: null,
+            },
+        });
+        return count > 0;
     },
 
     async alterarTelaInicial(tx: ClientePrisma, id: string, telaInicial: TelaInicial | null) {

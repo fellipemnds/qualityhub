@@ -21,6 +21,7 @@ import { Button } from "@/components/ui/button";
 import { useAcao } from "@/lib/acao";
 import { paraOEditor } from "@/lib/conteudo";
 import { linhaDoHistorico } from "@/lib/historico";
+import { nomeDeChamada } from "@/lib/pessoa";
 import { useEu } from "@/lib/sessao";
 
 const POR_PAGINA = 30;
@@ -326,7 +327,7 @@ function CartaoDoComentario({
                 <div className="flex flex-col gap-2 border-l-2 pl-3">
                     <EditorDeComentario
                         ncId={ncId}
-                        rotulo={`Resposta a ${comentario.autor.nome}`}
+                        rotulo={`Resposta a ${nomeDeChamada(comentario.autor)}`}
                         textoDoBotao="Responder"
                         dica="Escreva uma resposta"
                         focar
@@ -423,10 +424,10 @@ function MensagemComAcoes({
 function Mensagem({ mensagem }: { mensagem: Mensagem }) {
     return (
         <div className="flex gap-3">
-            <AvatarDaPessoa nome={mensagem.autor.nome} className="size-7" />
+            <AvatarDaPessoa pessoa={mensagem.autor} className="size-7" />
             <div className="flex min-w-0 flex-1 flex-col gap-1">
                 <p className="text-sm">
-                    <span className="font-semibold">{mensagem.autor.nome}</span>{" "}
+                    <span className="font-semibold">{nomeDeChamada(mensagem.autor)}</span>{" "}
                     <span className="text-muted-foreground tabular-nums">
                         {HORA.format(new Date(mensagem.criadoEm))}
                         {mensagem.editadoEm && " · editado"}

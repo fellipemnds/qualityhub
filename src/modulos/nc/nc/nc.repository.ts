@@ -1,4 +1,5 @@
 import type { EstadoRegistro } from "../../../compartilhado/entidades/estados.js";
+import { SELECT_PESSOA_RESUMIDA } from "../../../compartilhado/pessoa/pessoa-resumida.js";
 import type { ClientePrisma } from "../../../compartilhado/prisma/tipos.js";
 import { LIMITE_PADRAO_PAGINACAO } from "../../../compartilhado/registro/paginacao-cursor.js";
 import type { Prisma } from "../../../generated/prisma/client.js";
@@ -43,7 +44,7 @@ export const INCLUIR_FILHOS = {
 // pessoas das pendências
 export const RESPONSAVEIS = {
     where: { funcao: "COLABORADOR" },
-    select: { usuario: { select: { id: true, nome: true } } },
+    select: { usuario: { select: SELECT_PESSOA_RESUMIDA } },
     orderBy: { atribuidoEm: "asc" },
 } as const;
 

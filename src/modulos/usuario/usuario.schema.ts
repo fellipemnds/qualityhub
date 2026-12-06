@@ -2,6 +2,7 @@ import { z } from "zod";
 import { EstadoRegistro } from "../../compartilhado/entidades/estados.js";
 import { Papel } from "../../compartilhado/entidades/papeis.js";
 import { TipoRegistro } from "../../compartilhado/entidades/tipos-registro.js";
+import { pessoaResumidaSchema } from "../../compartilhado/pessoa/pessoa-resumida.js";
 import { paginacaoCursorSchema } from "../../compartilhado/registro/paginacao-cursor.js";
 import { EMAIL, TEXTO_CURTO } from "../../compartilhado/validacao/tetos.js";
 
@@ -35,9 +36,7 @@ export const pessoaFiltrosListagemSchema = z
     .extend(paginacaoCursorSchema.shape);
 
 // Só o que identifica a pessoa na tela: e-mail e papéis ficam com o ADMIN (E3)
-export const pessoaRespostaSchema = z.object({
-    id: z.uuid(),
-    nome: z.string(),
+export const pessoaRespostaSchema = pessoaResumidaSchema.extend({
     setor: z.object({ id: z.number().int(), nome: z.string() }),
 });
 
@@ -74,6 +73,8 @@ export const usuarioFiltrosListagemSchema = z
         situacao: z.enum(["ATIVO", "INATIVO"]).optional(),
         // As pessoas de um setor, no painel da T-12 (decisão (m))
         setorId: z.coerce.number().int().positive().optional(),
+        // Só as pessoas ativas com um pedido de apelido à espera (a T-09, "2 pedidos de apelido")
+        comPedidoDeApelido: z.stringbool().optional(),
     })
     .extend(paginacaoCursorSchema.shape);
 
@@ -87,6 +88,10 @@ export const usuarioRespostaSchema = z.object({
     papeis: z.array(z.enum(Papel)),
     criadoEm: z.date(),
     desativadoEm: z.date().nullable(),
+    // O apelido aprovado, o pedido à espera ("Pede: Bel", na T-09) e a foto (a chave, como versão: plano C-6 §2.3)
+    apelido: z.string().nullable(),
+    apelidoPedido: z.string().nullable(),
+    foto: z.string().nullable(),
 });
 
 export type CriarUsuarioInput = z.infer<typeof criarUsuarioSchema>;

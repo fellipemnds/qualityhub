@@ -1,8 +1,10 @@
+import { armazenamento } from "../../compartilhado/armazenamento/armazenamento.js";
 import { atribuicaoRepository } from "../../compartilhado/atribuicao/atribuicao.repository.js";
 import { auditoriaRepository } from "../../compartilhado/auditoria/auditoria.repository.js";
 import { EntidadeAuditada } from "../../compartilhado/auditoria/entidades-auditadas.js";
 import type { Ator } from "../../compartilhado/entidades/ator.js";
 import type { Papel } from "../../compartilhado/entidades/papeis.js";
+import type { RespostaApelido } from "../../compartilhado/entidades/resposta-apelido.js";
 import {
     NaoEncontradoError,
     SemPermissaoError,
@@ -19,6 +21,7 @@ import {
 } from "../../compartilhado/registro/paginacao-cursor.js";
 import { emitirConvite } from "../auth/emitir-convite.js";
 import { tokenAcessoRepository } from "../auth/token-acesso.repository.js";
+import { removerFotoNaTransacao } from "../foto/remover-foto.js";
 import { conferirSetor } from "../setor/conferir-setor.js";
 import { setorRepository } from "../setor/setor.repository.js";
 import { usuarioRepository } from "./usuario.repository.js";
@@ -95,7 +98,42 @@ async function registrarConvite(
     });
 }
 
+// O ADMIN responde ao pedido que viu (o valor vem no corpo): se a pessoa trocou ou cancelou o pedido no meio, 409, e nada
+// muda (plano C-6 §2.5). Na trilha, o apelido de antes e o de depois
+async function responderApelido(ator: Ator, id: string, pedidoVisto: string, resposta: RespostaApelido) {
+    exigirGerenciarUsuarios(ator);
+
+    return prisma.$transaction(async (tx) => {
+        const antes = await buscarParaAdminOuFalhar(tx, id);
+        if (!(await usuarioRepository.responderApelido(tx, id, pedidoVisto, resposta))) {
+            throw new TransicaoInvalidaError("O pedido mudou ou foi cancelado: abra a pessoa de novo.");
+        }
+        const depois = await buscarParaAdminOuFalhar(tx, id);
+
+        await auditoriaRepository.registrar(tx, {
+            entidade: EntidadeAuditada.USUARIO,
+            entidadeId: id,
+            acao: resposta === "APROVADO" ? "APROVAR_APELIDO" : "RECUSAR_APELIDO",
+            usuarioId: ator.id,
+            antes: { apelido: antes.apelido, apelidoPedido: pedidoVisto },
+            depois: { apelido: depois.apelido },
+        });
+
+        return comPapeis(depois);
+    });
+}
+
 export const usuarioService = {
+    // O ADMIN aprova o próprio pedido também (pergunta 8): ele já muda o próprio nome completo
+    async aprovarApelido(ator: Ator, id: string, pedidoVisto: string) {
+        return responderApelido(ator, id, pedidoVisto, "APROVADO");
+    },
+
+    // Recusar não pede motivo (pergunta 5); o apelido de antes fica
+    async recusarApelido(ator: Ator, id: string, pedidoVisto: string) {
+        return responderApelido(ator, id, pedidoVisto, "RECUSADO");
+    },
+
     async listarUsuarios(ator: Ator, filtros: UsuarioFiltrosListagemInput) {
         exigirGerenciarUsuarios(ator);
 
@@ -215,7 +253,9 @@ export const usuarioService = {
     async inativarUsuario(ator: Ator, id: string) {
         exigirGerenciarUsuarios(ator);
 
-        return prisma.$transaction(async (tx) => {
+        // Inativar tira a foto (pergunta 4: quem saiu não precisa dela); o arquivo sai depois do commit
+        let fotoRemovida = null as string | null;
+        const usuario = await prisma.$transaction(async (tx) => {
             // Trava a pessoa antes de ler, como no revogar (B33)
             await usuarioRepository.travar(tx, id);
             const antes = await buscarParaAdminOuFalhar(tx, id);
@@ -230,6 +270,7 @@ export const usuarioService = {
             await usuarioRepository.inativar(tx, id);
             // Um convite pendente não pode voltar a valer se a pessoa for reativada (F5)
             await tokenAcessoRepository.revogarPendentes(tx, id);
+            fotoRemovida = await removerFotoNaTransacao(tx, id, ator.id);
             const depois = await buscarParaAdminOuFalhar(tx, id);
 
             await auditoriaRepository.registrar(tx, {
@@ -243,6 +284,9 @@ export const usuarioService = {
 
             return comPapeis(depois);
         });
+        if (fotoRemovida !== null) await armazenamento.apagar(fotoRemovida);
+
+        return usuario;
     },
 
     // Reativar (E2): a pessoa volta a entrar e a aparecer nas opções; as sessões de antes continuam derrubadas

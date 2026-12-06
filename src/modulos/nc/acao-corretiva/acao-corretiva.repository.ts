@@ -1,4 +1,5 @@
 import type { EstadoRegistro } from "../../../compartilhado/entidades/estados.js";
+import { SELECT_PESSOA_RESUMIDA } from "../../../compartilhado/pessoa/pessoa-resumida.js";
 import type { ClientePrisma } from "../../../compartilhado/prisma/tipos.js";
 import type { AcaoCorretivaCriacaoInput, AcaoCorretivaRascunhoInput } from "./acao-corretiva.schema.js";
 
@@ -38,7 +39,7 @@ export const acaoCorretivaRepository = {
                     include: {
                         atribuicoes: {
                             where: { funcao: "APROVADOR" },
-                            include: { usuario: { select: { id: true, nome: true } } },
+                            include: { usuario: { select: SELECT_PESSOA_RESUMIDA } },
                         },
                     },
                 },

@@ -8,7 +8,7 @@ const LINHA = {
     tipo: "CONTENCAO",
     registroId: "abc",
     codigo: "CT-2026-0011",
-    pessoa: "Ana Lima",
+    pessoa: { id: "u1", nome: "Ana Lima", apelido: null, foto: null },
 } as const;
 
 describe("linhaDoHistorico", () => {
@@ -24,6 +24,12 @@ describe("linhaDoHistorico", () => {
     it("a NC não tem endereço (é a página aberta); o rascunho, sem código; a ação nova, pelo nome técnico", () => {
         expect(linhaDoHistorico({ ...LINHA, tipo: "NAO_CONFORMIDADE", codigo: null, acao: "ALGO_NOVO" })).toMatchObject(
             { frase: "Ana Lima ALGO_NOVO", item: "Rascunho · Não Conformidade", caminho: null },
+        );
+    });
+
+    it("com apelido, a frase chama a pessoa por ele (RN-52)", () => {
+        expect(linhaDoHistorico({ ...LINHA, pessoa: { ...LINHA.pessoa, apelido: "Aninha" } }).frase).toBe(
+            "Aninha publicou",
         );
     });
 });

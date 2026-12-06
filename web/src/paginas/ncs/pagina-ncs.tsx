@@ -36,6 +36,7 @@ import {
     semVisao,
     type Visao,
 } from "@/lib/filtros-da-lista";
+import { nomeDeChamada } from "@/lib/pessoa";
 import { ROTULO } from "@/lib/rotulos";
 import { useEu } from "@/lib/sessao";
 import { cn } from "@/lib/utils";
@@ -551,12 +552,12 @@ function ComQuem({ pessoas }: { pessoas: NC["responsaveis"] }) {
     return (
         <span className="flex items-center gap-1">
             {visiveis.map((p) => (
-                <span key={p.id} title={p.nome}>
-                    <AvatarDaPessoa nome={p.nome} className="size-6" />
+                <span key={p.id} title={nomeDeChamada(p)}>
+                    <AvatarDaPessoa pessoa={p} className="size-6" />
                 </span>
             ))}
             {resto > 0 && <span className="text-xs text-muted-foreground">+{resto}</span>}
-            <span className="sr-only">Com {pessoas.map((p) => p.nome).join(", ")}</span>
+            <span className="sr-only">Com {pessoas.map(nomeDeChamada).join(", ")}</span>
         </span>
     );
 }

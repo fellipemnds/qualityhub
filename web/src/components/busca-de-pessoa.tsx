@@ -2,8 +2,15 @@ import { useState } from "react";
 import { type ListarPessoasPapel, useListarPessoas } from "@/api/gerado";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { nomeDeChamada } from "@/lib/pessoa";
 
-export type Pessoa = { id: string; nome: string; setor: { nome: string } };
+export type Pessoa = {
+    id: string;
+    nome: string;
+    apelido?: string | null;
+    foto?: string | null;
+    setor: { nome: string };
+};
 
 // A busca de uma pessoa pelo nome (GET /pessoas), com os 8 primeiros resultados. Quem está em "fora" não aparece; o
 // papel, quando vem, restringe a busca (o aprovador precisa ter o papel APROVADOR, RN-18)
@@ -54,8 +61,10 @@ export function BuscaDePessoa({
                                         setBusca("");
                                     }}
                                 >
-                                    <span className="font-medium">{pessoa.nome}</span>
-                                    <span className="text-muted-foreground">{pessoa.setor.nome}</span>
+                                    <span className="font-medium">{nomeDeChamada(pessoa)}</span>
+                                    <span className="text-muted-foreground">
+                                        {pessoa.apelido ? `${pessoa.nome} · ${pessoa.setor.nome}` : pessoa.setor.nome}
+                                    </span>
                                 </button>
                             </li>
                         ))

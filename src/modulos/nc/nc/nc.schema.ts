@@ -5,6 +5,7 @@ import { ClassificacaoNC } from "../../../compartilhado/entidades/classificacao-
 import { EstadoRegistro } from "../../../compartilhado/entidades/estados.js";
 import { OrigemNC } from "../../../compartilhado/entidades/origem-nc.js";
 import { TipoRegistro } from "../../../compartilhado/entidades/tipos-registro.js";
+import { pessoaResumidaSchema } from "../../../compartilhado/pessoa/pessoa-resumida.js";
 import { paginacaoCursorSchema } from "../../../compartilhado/registro/paginacao-cursor.js";
 import { TEXTO_CURTO, TEXTO_LONGO } from "../../../compartilhado/validacao/tetos.js";
 import { GrupoFechamento, RequisitoFechamento } from "./avaliar-fechamento.js";
@@ -129,7 +130,7 @@ const etapaEIndicadores = {
 export const ncItemDaListaSchema = ncRespostaSchema.extend({
     ...etapaEIndicadores,
     setor: z.object({ id: z.number().int(), nome: z.string() }).nullable(),
-    responsaveis: z.array(z.object({ id: z.uuid(), nome: z.string() })),
+    responsaveis: z.array(pessoaResumidaSchema),
 });
 
 const filhoBasico = {
@@ -187,5 +188,5 @@ export const historicoNCItemSchema = z.object({
     tipo: z.enum(TipoRegistro),
     registroId: z.uuid(),
     codigo: z.string().nullable(),
-    pessoa: z.string(),
+    pessoa: pessoaResumidaSchema,
 });

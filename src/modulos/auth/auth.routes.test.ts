@@ -486,7 +486,145 @@ describe("GET /auth/eu", () => {
             papeis: expect.arrayContaining(["EDITOR", "APROVADOR", "GERENTE"]),
             telaInicial: "PENDENCIAS",
             telasIniciais: ["PENDENCIAS", "NCS", "RELATORIOS"],
+            apelido: null,
+            apelidoPedido: null,
+            foto: null,
+            avisoDoApelido: null,
         });
+    });
+});
+
+// O apelido da própria pessoa (M7, RN-52, plano C-6 §5: P1–P4, C1, C2, R1, V1)
+describe("POST /auth/eu/apelido", () => {
+    it("grava o pedido, que aparece no GET /auth/eu e vai para a auditoria", async () => {
+        // Prepara
+        const editor = await loginComo("editor");
+
+        // Chama: o espaço em volta sai
+        const eu = await chamar(editor, "POST", "/api/auth/eu/apelido", 200, { apelido: "  Bel " });
+
+        // Confere
+        expect(eu).toMatchObject({ apelido: null, apelidoPedido: "Bel" });
+        expect(await chamar(editor, "GET", "/api/auth/eu", 200)).toMatchObject({ apelidoPedido: "Bel" });
+        expect(
+            await prisma.auditoria.findMany({ where: { entidadeId: editor.usuario.id, acao: "PEDIR_APELIDO" } }),
+        ).toMatchObject([{ usuarioId: editor.usuario.id, depois: { apelidoPedido: "Bel" } }]);
+    });
+
+    it.each([
+        ["vazio", { apelido: "" }],
+        ["só espaços", { apelido: "   " }],
+        ["41 caracteres", { apelido: "a".repeat(41) }],
+        ["quebra de linha", { apelido: "Bel\nBeto" }],
+        ["o U+202E, que inverte o texto", { apelido: "Bel\u202Eotob" }],
+        ["um campo a mais", { apelido: "Bel", nome: "Outro" }],
+    ])("recusa com 400 o apelido %s, sem gravar nada", async (_caso, corpo) => {
+        // Prepara
+        const editor = await loginComo("editor");
+
+        // Chama
+        await chamar(editor, "POST", "/api/auth/eu/apelido", 400, corpo);
+
+        // Confere
+        const usuario = await prisma.usuario.findUniqueOrThrow({ where: { id: editor.usuario.id } });
+        expect(usuario.apelidoPedido).toBeNull();
+    });
+
+    it("um pedido novo troca o anterior e apaga o aviso da resposta antiga", async () => {
+        // Prepara: uma resposta ainda não vista
+        const editor = await loginComo("editor");
+        await prisma.usuario.update({
+            where: { id: editor.usuario.id },
+            data: { apelidoPedido: "Bel", apelidoResposta: "RECUSADO" },
+        });
+
+        // Chama
+        const eu = await chamar(editor, "POST", "/api/auth/eu/apelido", 200, { apelido: "Beto" });
+
+        // Confere
+        expect(eu).toMatchObject({ apelidoPedido: "Beto", avisoDoApelido: null });
+    });
+
+    it("sem sessão, 401", async () => {
+        // Chama e confere
+        const resposta = await app.inject({ method: "POST", url: "/api/auth/eu/apelido", payload: { apelido: "Bel" } });
+        expect(resposta.statusCode).toBe(401);
+    });
+});
+
+describe("DELETE /auth/eu/apelido", () => {
+    it("cancela o pedido; o apelido aprovado fica, e o cancelamento vai para a auditoria", async () => {
+        // Prepara
+        const editor = await loginComo("editor");
+        await prisma.usuario.update({
+            where: { id: editor.usuario.id },
+            data: { apelido: "Bel", apelidoPedido: "Beto" },
+        });
+
+        // Chama
+        const eu = await chamar(editor, "DELETE", "/api/auth/eu/apelido", 200);
+
+        // Confere
+        expect(eu).toMatchObject({ apelido: "Bel", apelidoPedido: null });
+        expect(
+            await prisma.auditoria.count({ where: { entidadeId: editor.usuario.id, acao: "CANCELAR_PEDIDO_APELIDO" } }),
+        ).toBe(1);
+    });
+
+    it("sem pedido, responde como está e não vai para a auditoria", async () => {
+        // Prepara
+        const editor = await loginComo("editor");
+
+        // Chama
+        await chamar(editor, "DELETE", "/api/auth/eu/apelido", 200);
+
+        // Confere
+        expect(await prisma.auditoria.count({ where: { acao: "CANCELAR_PEDIDO_APELIDO" } })).toBe(0);
+    });
+});
+
+describe("DELETE /auth/eu/apelido/aprovado", () => {
+    it("volta ao nome sem aprovação; o pedido à espera fica; sem apelido, nada muda", async () => {
+        // Prepara
+        const editor = await loginComo("editor");
+        await prisma.usuario.update({
+            where: { id: editor.usuario.id },
+            data: { apelido: "Bel", apelidoPedido: "Beto" },
+        });
+
+        // Chama
+        const eu = await chamar(editor, "DELETE", "/api/auth/eu/apelido/aprovado", 200);
+        await chamar(editor, "DELETE", "/api/auth/eu/apelido/aprovado", 200);
+
+        // Confere: uma remoção só na auditoria
+        expect(eu).toMatchObject({ apelido: null, apelidoPedido: "Beto" });
+        expect(
+            await prisma.auditoria.count({ where: { entidadeId: editor.usuario.id, acao: "REMOVER_APELIDO" } }),
+        ).toBe(1);
+    });
+});
+
+describe("POST /auth/eu/apelido/visto", () => {
+    it("tira o aviso, e repetir o visto não muda nada", async () => {
+        // Prepara: uma resposta ainda não vista
+        const editor = await loginComo("editor");
+        await prisma.usuario.update({ where: { id: editor.usuario.id }, data: { apelidoResposta: "APROVADO" } });
+        expect(await chamar(editor, "GET", "/api/auth/eu", 200)).toMatchObject({
+            avisoDoApelido: { resposta: "APROVADO", por: null },
+        });
+
+        // Chama
+        const eu = await chamar(editor, "POST", "/api/auth/eu/apelido/visto", 200);
+        const vistoEm = (await prisma.usuario.findUniqueOrThrow({ where: { id: editor.usuario.id } }))
+            .apelidoRespostaVistaEm;
+        await chamar(editor, "POST", "/api/auth/eu/apelido/visto", 200);
+
+        // Confere
+        expect(eu).toMatchObject({ avisoDoApelido: null });
+        expect(vistoEm).not.toBeNull();
+        expect(
+            (await prisma.usuario.findUniqueOrThrow({ where: { id: editor.usuario.id } })).apelidoRespostaVistaEm,
+        ).toEqual(vistoEm);
     });
 });
 

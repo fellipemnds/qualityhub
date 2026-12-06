@@ -37,9 +37,8 @@ export const atribuicaoService = {
         const pessoas = await atribuicaoRepository.listarPessoasDoRegistro(prisma, registroId, paginacao.cursor, limit);
 
         return paginar(
-            pessoas.map(({ id, nome, desativadoEm, atribuicoesRecebidas }) => ({
-                id,
-                nome,
+            pessoas.map(({ desativadoEm, atribuicoesRecebidas, ...pessoa }) => ({
+                ...pessoa,
                 ativo: desativadoEm === null,
                 funcoes: atribuicoesRecebidas,
             })),

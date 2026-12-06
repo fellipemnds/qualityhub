@@ -3,6 +3,7 @@ import type {
     ListarAnexosDaNC200ItensDaPaginaItem,
     ListarPessoas200ItensDaPaginaItem,
 } from "@/api/gerado";
+import { nomeDeChamada } from "@/lib/pessoa";
 import { ROTULO } from "@/lib/rotulos";
 
 // Uma linha do menu do @ ou do #: o nó que entra no comentário (conteudo.schema.ts, NOS_DE_MENCAO), o id, o que a
@@ -17,7 +18,13 @@ export type Sugestao = {
 
 // O @: quem comenta, sem o visualizador (o GET /pessoas?mencionavel=true já filtra), com o setor embaixo
 export function sugestoesDePessoas(pessoas: ListarPessoas200ItensDaPaginaItem[]): Sugestao[] {
-    return pessoas.map((p) => ({ no: "mencaoPessoa", id: p.id, rotulo: p.nome, detalhe: p.setor.nome }));
+    // Com apelido, o nome completo vai embaixo: é por ele que quem procura reconhece a pessoa
+    return pessoas.map((p) => ({
+        no: "mencaoPessoa",
+        id: p.id,
+        rotulo: nomeDeChamada(p),
+        detalhe: p.apelido ? `${p.nome} · ${p.setor.nome}` : p.setor.nome,
+    }));
 }
 
 // A classificação tem por texto o valor (MAIOR), que a tela escreve "Maior"; sem texto, o tipo do item

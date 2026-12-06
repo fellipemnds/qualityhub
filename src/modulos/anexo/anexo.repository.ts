@@ -1,3 +1,4 @@
+import { SELECT_PESSOA_RESUMIDA } from "../../compartilhado/pessoa/pessoa-resumida.js";
 import type { ClientePrisma } from "../../compartilhado/prisma/tipos.js";
 import { daNC } from "../../compartilhado/registro/registro.repository.js";
 
@@ -9,7 +10,7 @@ const COMO_RESPOSTA = {
     tamanhoBytes: true,
     enviadoEm: true,
     chave: true,
-    enviadoPor: { select: { id: true, nome: true } },
+    enviadoPor: { select: SELECT_PESSOA_RESUMIDA },
 } as const;
 
 export const anexoRepository = {
