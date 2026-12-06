@@ -163,13 +163,13 @@ Skills: `accessibility-engineering`, `/desenhar` (a janela "?" e a busca, se o F
 
 Skills: `documentation-and-adrs`, `ci-cd-and-automation`, `security-and-hardening`.
 
-| #   | Tarefa                                                                                         | Pronto quando                                              | Depende | Tamanho |
-| --- | ---------------------------------------------------------------------------------------------- | ---------------------------------------------------------- | ------- | ------- |
-| 9.1 | A limpeza de anexos órfãos (TRD §10.4)                                                         | Rotina com teste; roda sem apagar anexo ligado             | —       | M       |
-| 9.2 | ✅ A validade do convite: 72 h no primeiro acesso, ~24 h na redefinição (C6)                   | Teste das duas validades                                   | —       | S       |
-| 9.3 | ✅ "Em andamento com ela" na T-09 e as contagens de pessoas nos setores                        | Testes de API; as duas telas                               | —       | M       |
-| 9.4 | QH-3 (o código morto da auditoria), QH-7 (variáveis do CSS, Code Connect, foco), Redocly no CI | Cada um no seu item; o CI com o Redocly                    | —       | M       |
-| 9.5 | Homologação, PWA e "Andon" nos documentos                                                      | Decidir com Matthew o que ainda vale (o nome é provisório) | —       | S       |
+| #   | Tarefa                                                                                                                                                | Pronto quando                                                                        | Depende | Tamanho |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ | ------- | ------- |
+| 9.1 | ✅ A limpeza de anexos órfãos (TRD §10.4): diária, só do lado do disco; a `Usuario.foto` conta quando a C-6 entrar                                    | Rotina com teste; roda sem apagar anexo ligado                                       | —       | M       |
+| 9.2 | ✅ A validade do convite: 72 h no primeiro acesso, ~24 h na redefinição (C6)                                                                          | Teste das duas validades                                                             | —       | S       |
+| 9.3 | ✅ "Em andamento com ela" na T-09 e as contagens de pessoas nos setores                                                                               | Testes de API; as duas telas                                                         | —       | M       |
+| 9.4 | QH-3 (o código morto da auditoria), QH-7 (variáveis do CSS, Code Connect, foco), Redocly no CI                                                        | Cada um no seu item; o CI com o Redocly                                              | —       | M       |
+| 9.5 | ✅ O PWA mínimo (o manifest e os ícones provisórios, sem offline) e o "Andon" fora dos documentos que valem; a homologação, depois da primeira semana | O Chrome aceita instalar (sem erro de instalabilidade); o histórico como foi escrito | —       | S       |
 
 **A 9.5, decidida por Matthew (2026-12-05):** (1) a **homologação** vale, depois da primeira semana de uso: uma
 segunda cópia no mesmo servidor, com outro banco, para ensaiar cada deploy; (2) o **PWA** vale, na versão mínima (o
@@ -231,17 +231,18 @@ C-2 e C-3:
 
 ## Histórico
 
-| Data       | Mudança                                                                                          |
-| ---------- | ------------------------------------------------------------------------------------------------ |
-| 2026-12-04 | v1.0 — o nível C em nove fases depois do deploy, com a comparação com o Figma (Claude, a pedido) |
-| 2026-12-04 | v1.1 — o checkpoint da C-2 (a 2.8, a 2.9 e a 3.5) e o B39 na 3.1                                 |
-| 2026-12-04 | v1.2 — a C-10, a interface nas telas médias (768 a 1280 px), a pedido de Matthew                 |
-| 2026-12-04 | v1.3 — a 10.1 e a 10.2 antecipadas para logo depois da C-3 (Matthew)                             |
-| 2026-12-04 | v1.4 — C-3 concluída (PR #23), com o checkpoint e a lista em cartão abaixo de 1024 px            |
-| 2026-12-04 | v1.5 — a 10.1 e a 10.2 feitas (o levantamento e a regra 9 do DESIGN.md); a 10.3 fica no fim      |
-| 2026-12-04 | v1.6 — a 4.2 feita (o plano em `docs/specs/c4-plano-4.2.md`), na NC só                           |
-| 2026-12-05 | v1.7 — a 4.3 feita: o painel Atividade na NC e nos filhos                                        |
-| 2026-12-05 | v1.8 — a 4.4 feita: o editor Tiptap, com o JSON validado só pelos nós da D-2                     |
-| 2026-12-05 | v1.9 — a 4.5 e a 4.6 feitas: as menções, a pendência Mencionado e as respostas em fio            |
-| 2026-12-05 | v1.10 — a revisão da fase: B41, B42, a edição do comentário na tela e o Criar outra ação         |
-| 2026-12-05 | v1.11 — C-4 concluída (PR #25, `32fcd66`); a C-5 aberta na `entrega/2026-12-05-c5-relatorios`    |
+| Data       | Mudança                                                                                             |
+| ---------- | --------------------------------------------------------------------------------------------------- |
+| 2026-12-04 | v1.0 — o nível C em nove fases depois do deploy, com a comparação com o Figma (Claude, a pedido)    |
+| 2026-12-04 | v1.1 — o checkpoint da C-2 (a 2.8, a 2.9 e a 3.5) e o B39 na 3.1                                    |
+| 2026-12-04 | v1.2 — a C-10, a interface nas telas médias (768 a 1280 px), a pedido de Matthew                    |
+| 2026-12-04 | v1.3 — a 10.1 e a 10.2 antecipadas para logo depois da C-3 (Matthew)                                |
+| 2026-12-04 | v1.4 — C-3 concluída (PR #23), com o checkpoint e a lista em cartão abaixo de 1024 px               |
+| 2026-12-04 | v1.5 — a 10.1 e a 10.2 feitas (o levantamento e a regra 9 do DESIGN.md); a 10.3 fica no fim         |
+| 2026-12-04 | v1.6 — a 4.2 feita (o plano em `docs/specs/c4-plano-4.2.md`), na NC só                              |
+| 2026-12-05 | v1.7 — a 4.3 feita: o painel Atividade na NC e nos filhos                                           |
+| 2026-12-05 | v1.8 — a 4.4 feita: o editor Tiptap, com o JSON validado só pelos nós da D-2                        |
+| 2026-12-05 | v1.9 — a 4.5 e a 4.6 feitas: as menções, a pendência Mencionado e as respostas em fio               |
+| 2026-12-05 | v1.10 — a revisão da fase: B41, B42, a edição do comentário na tela e o Criar outra ação            |
+| 2026-12-05 | v1.11 — C-4 concluída (PR #25, `32fcd66`); a C-5 aberta na `entrega/2026-12-05-c5-relatorios`       |
+| 2026-12-06 | v1.12 — C-5 concluída (PR #26); a 9.1 (a limpeza dos órfãos) e a 9.5 (o PWA mínimo e o nome) feitas |
