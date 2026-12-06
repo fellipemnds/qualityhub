@@ -1,5 +1,6 @@
 import type { FastifyReply, FastifyRequest } from "fastify";
 import { CredenciaisInvalidasError } from "../../compartilhado/errors/errors.js";
+import type { ApelidoInput } from "../../compartilhado/validacao/apelido.js";
 import type { AlterarEuInput, DefinirSenhaInput, LoginInput } from "./auth.schema.js";
 import { authService } from "./auth.service.js";
 import { COOKIE_SESSAO, OPCOES_COOKIE_SESSAO } from "./cookie-sessao.js";
@@ -50,6 +51,22 @@ export const authController = {
 
     async alterarEu(request: FastifyRequest<{ Body: AlterarEuInput }>, reply: FastifyReply) {
         return reply.status(200).send(await authService.alterarEu(request.user, request.body));
+    },
+
+    async pedirApelido(request: FastifyRequest<{ Body: ApelidoInput }>, reply: FastifyReply) {
+        return reply.status(200).send(await authService.pedirApelido(request.user, request.body.apelido));
+    },
+
+    async cancelarPedidoDeApelido(request: FastifyRequest, reply: FastifyReply) {
+        return reply.status(200).send(await authService.cancelarPedidoDeApelido(request.user));
+    },
+
+    async voltarAoNome(request: FastifyRequest, reply: FastifyReply) {
+        return reply.status(200).send(await authService.voltarAoNome(request.user));
+    },
+
+    async marcarAvisoDoApelidoVisto(request: FastifyRequest, reply: FastifyReply) {
+        return reply.status(200).send(await authService.marcarAvisoDoApelidoVisto(request.user));
     },
 
     // Apaga o cookie deste navegador. As outras sessões continuam: para elas, o sair-de-todos

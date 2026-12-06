@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { app } from "../../app.js";
+import { auditoriaRepository } from "../../compartilhado/auditoria/auditoria.repository.js";
 import { prisma } from "../../compartilhado/prisma/cliente.js";
 import {
     abrirDuasConexoes,
@@ -162,6 +163,9 @@ describe("GET /usuarios", () => {
             papeis: ["ADMIN"],
             criadoEm: expect.any(String),
             desativadoEm: null,
+            apelido: null,
+            apelidoPedido: null,
+            foto: null,
         });
     });
 
@@ -993,5 +997,164 @@ describe("POST /usuarios/:id/convite", () => {
         // Chama e confere
         await chamar(admin, "POST", "/api/usuarios/00000000-0000-0000-0000-000000000000/convite", 404);
         await chamar(gerente, "POST", `/api/usuarios/${visualizador.usuario.id}/convite`, 403);
+    });
+});
+
+// A resposta do ADMIN ao pedido de apelido (M7, RN-52, plano C-6 §5: A1–A7, L1)
+describe("POST /usuarios/:id/apelido/aprovar e /recusar", () => {
+    async function comPedido(apelido = "Bel") {
+        const editor = await loginComo("editor");
+        const { admin } = await perfisDeFora();
+        await chamar(editor, "POST", "/api/auth/eu/apelido", 200, { apelido });
+        return { editor, admin };
+    }
+
+    it("aprovar: o apelido vale, o aviso APROVADO aparece para a pessoa com quem respondeu, e a auditoria registra", async () => {
+        // Prepara
+        const { editor, admin } = await comPedido();
+
+        // Chama
+        const resposta = await chamar(admin, "POST", `/api/usuarios/${editor.usuario.id}/apelido/aprovar`, 200, {
+            apelido: "Bel",
+        });
+
+        // Confere
+        expect(resposta).toMatchObject({ apelido: "Bel", apelidoPedido: null });
+        expect(await chamar(editor, "GET", "/api/auth/eu", 200)).toMatchObject({
+            apelido: "Bel",
+            avisoDoApelido: { resposta: "APROVADO", por: { id: admin.usuario.id, nome: admin.usuario.nome } },
+        });
+        expect(
+            await prisma.auditoria.findMany({ where: { entidadeId: editor.usuario.id, acao: "APROVAR_APELIDO" } }),
+        ).toMatchObject([
+            { usuarioId: admin.usuario.id, antes: { apelido: null, apelidoPedido: "Bel" }, depois: { apelido: "Bel" } },
+        ]);
+    });
+
+    it("recusar: o apelido de antes fica, e o aviso diz RECUSADO", async () => {
+        // Prepara: a pessoa já tinha um apelido aprovado
+        const { editor, admin } = await comPedido("Beto");
+        await prisma.usuario.update({ where: { id: editor.usuario.id }, data: { apelido: "Bel" } });
+
+        // Chama
+        const resposta = await chamar(admin, "POST", `/api/usuarios/${editor.usuario.id}/apelido/recusar`, 200, {
+            apelido: "Beto",
+        });
+
+        // Confere
+        expect(resposta).toMatchObject({ apelido: "Bel", apelidoPedido: null });
+        expect(await chamar(editor, "GET", "/api/auth/eu", 200)).toMatchObject({
+            avisoDoApelido: { resposta: "RECUSADO" },
+        });
+        expect(await prisma.auditoria.count({ where: { acao: "RECUSAR_APELIDO" } })).toBe(1);
+    });
+
+    it("o ADMIN aprova o valor que viu: se o pedido já é outro, 409, e nada muda", async () => {
+        // Prepara: o ADMIN abriu a pessoa com "Bel", e ela trocou para "Beto"
+        const { editor, admin } = await comPedido("Bel");
+        await chamar(editor, "POST", "/api/auth/eu/apelido", 200, { apelido: "Beto" });
+
+        // Chama
+        const resposta = await chamar(admin, "POST", `/api/usuarios/${editor.usuario.id}/apelido/aprovar`, 409, {
+            apelido: "Bel",
+        });
+
+        // Confere
+        expect(resposta.mensagem).toContain("O pedido mudou");
+        expect(await prisma.usuario.findUniqueOrThrow({ where: { id: editor.usuario.id } })).toMatchObject({
+            apelido: null,
+            apelidoPedido: "Beto",
+        });
+        expect(await prisma.auditoria.count({ where: { acao: "APROVAR_APELIDO" } })).toBe(0);
+    });
+
+    it("sem pedido, 409", async () => {
+        // Prepara
+        const editor = await loginComo("editor");
+        const { admin } = await perfisDeFora();
+
+        // Chama e confere
+        await chamar(admin, "POST", `/api/usuarios/${editor.usuario.id}/apelido/recusar`, 409, { apelido: "Bel" });
+    });
+
+    it("quem não é ADMIN recebe 403, com um id que existe e com um que não existe", async () => {
+        // Prepara
+        const { editor } = await comPedido();
+        const gerente = await loginComo("gerente");
+
+        // Chama e confere
+        await chamar(gerente, "POST", `/api/usuarios/${editor.usuario.id}/apelido/aprovar`, 403, { apelido: "Bel" });
+        await chamar(gerente, "POST", "/api/usuarios/00000000-0000-0000-0000-000000000000/apelido/aprovar", 403, {
+            apelido: "Bel",
+        });
+    });
+
+    it("pessoa que não existe, 404", async () => {
+        // Prepara
+        const { admin } = await perfisDeFora();
+
+        // Chama e confere
+        await chamar(admin, "POST", "/api/usuarios/00000000-0000-0000-0000-000000000000/apelido/aprovar", 404, {
+            apelido: "Bel",
+        });
+    });
+
+    // A corrida (A7): a pessoa pede outro apelido enquanto o ADMIN aprova. O UPDATE condicional trava a linha: o pedido
+    // novo espera e grava depois. No fim, o apelido aprovado vale e o pedido novo fica à espera
+    it("um pedido novo no meio da aprovação espera, e fica à espera depois dela", async () => {
+        // Prepara
+        const { editor, admin } = await comPedido("Bel");
+        await abrirDuasConexoes();
+        const pausa = pausarNoMeio(auditoriaRepository, "registrar", () =>
+            statusDe(editor, "POST", "/api/auth/eu/apelido", { apelido: "Beto" }),
+        );
+
+        // Chama
+        await chamar(admin, "POST", `/api/usuarios/${editor.usuario.id}/apelido/aprovar`, 200, { apelido: "Bel" });
+
+        // Confere
+        expect(await pausa.outra()).toBe(200);
+        expect(await prisma.usuario.findUniqueOrThrow({ where: { id: editor.usuario.id } })).toMatchObject({
+            apelido: "Bel",
+            apelidoPedido: "Beto",
+        });
+    });
+});
+
+describe("GET /usuarios?comPedidoDeApelido=true", () => {
+    it("traz só as pessoas ativas com um pedido à espera", async () => {
+        // Prepara: o editor pede; o gerente pediu e saiu
+        const editor = await loginComo("editor");
+        const gerente = await loginComo("gerente");
+        const { admin } = await perfisDeFora();
+        await chamar(editor, "POST", "/api/auth/eu/apelido", 200, { apelido: "Bel" });
+        await prisma.usuario.update({
+            where: { id: gerente.usuario.id },
+            data: { apelidoPedido: "Gê", desativadoEm: new Date() },
+        });
+
+        // Chama
+        const resposta = await chamar(admin, "GET", "/api/usuarios?comPedidoDeApelido=true", 200);
+
+        // Confere
+        expect(resposta.itensDaPagina).toEqual([
+            expect.objectContaining({ id: editor.usuario.id, apelidoPedido: "Bel" }),
+        ]);
+    });
+});
+
+// A segunda trava da foto, no banco (M1): duas pessoas nunca têm a mesma chave, e remover a de uma nunca apaga a de outra
+describe("Usuario.foto (índice único)", () => {
+    it("o banco recusa a mesma chave de foto em duas pessoas", async () => {
+        // Prepara
+        const editor = await loginComo("editor");
+        const gerente = await loginComo("gerente");
+        const chave = "0190a000-0000-7000-8000-000000000001";
+        await prisma.usuario.update({ where: { id: editor.usuario.id }, data: { foto: chave } });
+
+        // Chama e confere
+        await expect(
+            prisma.usuario.update({ where: { id: gerente.usuario.id }, data: { foto: chave } }),
+        ).rejects.toMatchObject({ code: "P2002" });
     });
 });

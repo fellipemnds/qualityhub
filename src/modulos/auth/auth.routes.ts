@@ -3,6 +3,7 @@ import type { FastifyInstance } from "fastify";
 import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import z from "zod";
 import { erroSchema } from "../../compartilhado/errors/erro.schema.js";
+import { apelidoSchema } from "../../compartilhado/validacao/apelido.js";
 import { autenticar } from "../../middlewares/autenticar.js";
 import { authController } from "./auth.controller.js";
 import { alterarEuSchema, definirSenhaSchema, euRespostaSchema, type LoginInput, loginSchema } from "./auth.schema.js";
@@ -69,6 +70,39 @@ export async function authRoutes(app: FastifyInstance) {
             response: { 200: euRespostaSchema, "4xx": erroSchema },
         },
         handler: authController.alterarEu,
+    });
+    // O apelido da própria pessoa (M7, RN-52): pede, cancela o pedido, volta ao nome e marca o aviso como visto
+    app.withTypeProvider<ZodTypeProvider>().route({
+        method: "POST",
+        url: "/auth/eu/apelido",
+        onRequest: [autenticar],
+        schema: {
+            operationId: "pedirApelido",
+            body: apelidoSchema,
+            response: { 200: euRespostaSchema, "4xx": erroSchema },
+        },
+        handler: authController.pedirApelido,
+    });
+    app.withTypeProvider<ZodTypeProvider>().route({
+        method: "DELETE",
+        url: "/auth/eu/apelido",
+        onRequest: [autenticar],
+        schema: { operationId: "cancelarPedidoDeApelido", response: { 200: euRespostaSchema, "4xx": erroSchema } },
+        handler: authController.cancelarPedidoDeApelido,
+    });
+    app.withTypeProvider<ZodTypeProvider>().route({
+        method: "DELETE",
+        url: "/auth/eu/apelido/aprovado",
+        onRequest: [autenticar],
+        schema: { operationId: "voltarAoNome", response: { 200: euRespostaSchema, "4xx": erroSchema } },
+        handler: authController.voltarAoNome,
+    });
+    app.withTypeProvider<ZodTypeProvider>().route({
+        method: "POST",
+        url: "/auth/eu/apelido/visto",
+        onRequest: [autenticar],
+        schema: { operationId: "marcarAvisoDoApelidoVisto", response: { 200: euRespostaSchema, "4xx": erroSchema } },
+        handler: authController.marcarAvisoDoApelidoVisto,
     });
     app.withTypeProvider<ZodTypeProvider>().route({
         method: "POST",

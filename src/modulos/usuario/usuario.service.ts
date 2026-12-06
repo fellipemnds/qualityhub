@@ -3,6 +3,7 @@ import { auditoriaRepository } from "../../compartilhado/auditoria/auditoria.rep
 import { EntidadeAuditada } from "../../compartilhado/auditoria/entidades-auditadas.js";
 import type { Ator } from "../../compartilhado/entidades/ator.js";
 import type { Papel } from "../../compartilhado/entidades/papeis.js";
+import type { RespostaApelido } from "../../compartilhado/entidades/resposta-apelido.js";
 import {
     NaoEncontradoError,
     SemPermissaoError,
@@ -95,7 +96,42 @@ async function registrarConvite(
     });
 }
 
+// O ADMIN responde ao pedido que viu (o valor vem no corpo): se a pessoa trocou ou cancelou o pedido no meio, 409, e nada
+// muda (plano C-6 §2.5). Na trilha, o apelido de antes e o de depois
+async function responderApelido(ator: Ator, id: string, pedidoVisto: string, resposta: RespostaApelido) {
+    exigirGerenciarUsuarios(ator);
+
+    return prisma.$transaction(async (tx) => {
+        const antes = await buscarParaAdminOuFalhar(tx, id);
+        if (!(await usuarioRepository.responderApelido(tx, id, pedidoVisto, resposta))) {
+            throw new TransicaoInvalidaError("O pedido mudou ou foi cancelado: abra a pessoa de novo.");
+        }
+        const depois = await buscarParaAdminOuFalhar(tx, id);
+
+        await auditoriaRepository.registrar(tx, {
+            entidade: EntidadeAuditada.USUARIO,
+            entidadeId: id,
+            acao: resposta === "APROVADO" ? "APROVAR_APELIDO" : "RECUSAR_APELIDO",
+            usuarioId: ator.id,
+            antes: { apelido: antes.apelido, apelidoPedido: pedidoVisto },
+            depois: { apelido: depois.apelido },
+        });
+
+        return comPapeis(depois);
+    });
+}
+
 export const usuarioService = {
+    // O ADMIN aprova o próprio pedido também (pergunta 8): ele já muda o próprio nome completo
+    async aprovarApelido(ator: Ator, id: string, pedidoVisto: string) {
+        return responderApelido(ator, id, pedidoVisto, "APROVADO");
+    },
+
+    // Recusar não pede motivo (pergunta 5); o apelido de antes fica
+    async recusarApelido(ator: Ator, id: string, pedidoVisto: string) {
+        return responderApelido(ator, id, pedidoVisto, "RECUSADO");
+    },
+
     async listarUsuarios(ator: Ator, filtros: UsuarioFiltrosListagemInput) {
         exigirGerenciarUsuarios(ator);
 

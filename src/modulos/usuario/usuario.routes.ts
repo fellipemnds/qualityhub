@@ -2,6 +2,7 @@ import type { FastifyInstance } from "fastify";
 import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import { erroSchema } from "../../compartilhado/errors/erro.schema.js";
 import { paginacaoCursorSchema, paginaSchema } from "../../compartilhado/registro/paginacao-cursor.js";
+import { apelidoSchema } from "../../compartilhado/validacao/apelido.js";
 import { autenticar } from "../../middlewares/autenticar.js";
 import { usuarioController } from "./usuario.controller.js";
 import {
@@ -154,5 +155,32 @@ export async function usuarioRoutes(app: FastifyInstance) {
             response: { 200: usuarioRespostaSchema, "4xx": erroSchema },
         },
         handler: usuarioController.revogarPapel,
+    });
+
+    // A resposta do ADMIN ao pedido de apelido (M7, RN-52), com o valor que ele viu no corpo (plano C-6 §2.5)
+    app.withTypeProvider<ZodTypeProvider>().route({
+        method: "POST",
+        url: "/usuarios/:id/apelido/aprovar",
+        onRequest: [autenticar],
+        schema: {
+            operationId: "aprovarApelido",
+            params: buscarUsuarioIdSchema,
+            body: apelidoSchema,
+            response: { 200: usuarioRespostaSchema, "4xx": erroSchema },
+        },
+        handler: usuarioController.aprovarApelido,
+    });
+
+    app.withTypeProvider<ZodTypeProvider>().route({
+        method: "POST",
+        url: "/usuarios/:id/apelido/recusar",
+        onRequest: [autenticar],
+        schema: {
+            operationId: "recusarApelido",
+            params: buscarUsuarioIdSchema,
+            body: apelidoSchema,
+            response: { 200: usuarioRespostaSchema, "4xx": erroSchema },
+        },
+        handler: usuarioController.recusarApelido,
     });
 }
