@@ -24,7 +24,7 @@ import { ChecklistFechamento } from "@/components/checklist-fechamento";
 import { ColunasDoItem, FaixaDaLateral } from "@/components/colunas-do-item";
 import { Confirmar, type PedidoDeConfirmacao } from "@/components/confirmar";
 import { DialogoMotivo, type PedidoDeMotivo } from "@/components/dialogo-motivo";
-import { TelaDaConsulta } from "@/components/estado-da-tela";
+import { EsqueletoDeDetalhe, TelaDaConsulta } from "@/components/estado-da-tela";
 import { EtapaNC, IndicadoresDaNC } from "@/components/etapa-nc";
 import { Campo, CampoOrigem, Grupo, type Origem } from "@/components/formulario";
 import { ItensDaNC } from "@/components/itens-da-nc";
@@ -56,6 +56,7 @@ export function DetalheNC() {
     return (
         <TelaDaConsulta
             consulta={nc}
+            esqueleto={<EsqueletoDeDetalhe />}
             linkDoNaoEncontrado={
                 <Button variant="outline" asChild>
                     <Link to="/ncs">Ver as NCs</Link>

@@ -20,7 +20,7 @@ import {
 import { Link } from "react-router";
 import { definirAprovador, useListarNC, useListarPendencias } from "@/api/gerado";
 import { BrilhoIridescente } from "@/components/brilho-iridescente";
-import { EsqueletoDeLista, EstadoDaTela, TelaDaConsulta } from "@/components/estado-da-tela";
+import { EsqueletoDeLista, EsqueletoDePendencias, EstadoDaTela, TelaDaConsulta } from "@/components/estado-da-tela";
 import { EtapaNC } from "@/components/etapa-nc";
 import { AvisoDoApelido } from "@/components/eu/aviso-do-apelido";
 import { ListaDoQueFalta } from "@/components/lista-do-que-falta";
@@ -80,7 +80,7 @@ export function Pendencias() {
         <section aria-labelledby="titulo-pendencias" className="flex flex-col gap-6">
             <BrilhoIridescente />
             {eu && <AvisoDoApelido eu={eu} />}
-            <TelaDaConsulta consulta={consulta} esqueleto={<EsqueletoDeLista />}>
+            <TelaDaConsulta consulta={consulta} esqueleto={<EsqueletoDePendencias />}>
                 {({ data }) => {
                     const grupos = agruparPendencias(data.itens);
                     const emDia = tiposEmDia(data.itens, eu?.papeis ?? []);

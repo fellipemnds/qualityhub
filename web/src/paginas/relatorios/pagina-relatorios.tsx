@@ -11,7 +11,7 @@ import {
     useRelatorioNcsAbertas,
     useRelatorioTempoFechamento,
 } from "@/api/gerado";
-import { EsqueletoDeLista, TelaDaConsulta } from "@/components/estado-da-tela";
+import { EsqueletoDeBloco, TelaDaConsulta } from "@/components/estado-da-tela";
 import { Button } from "@/components/ui/button";
 import { diaNaTela, hojeEmSaoPaulo } from "@/lib/datas";
 import { linkDaLista } from "@/lib/filtros-da-lista";
@@ -82,18 +82,24 @@ export function Relatorios() {
 
             <div className="grid gap-10 lg:grid-cols-2 xl:grid-cols-4 xl:gap-0 xl:divide-x">
                 <Coluna id="titulo-abertas" titulo="NCs abertas" link={linkDaLista(periodo)}>
-                    <TelaDaConsulta consulta={abertas} esqueleto={<EsqueletoDeLista />}>
+                    <TelaDaConsulta consulta={abertas} esqueleto={<EsqueletoDeBloco />}>
                         {({ data }) => <NcsAbertas dados={data} />}
                     </TelaDaConsulta>
                 </Coluna>
                 <Coluna id="titulo-tempo" titulo="Tempo médio até fechar">
-                    <TelaDaConsulta consulta={tempo}>{({ data }) => <TempoMedio dados={data} />}</TelaDaConsulta>
+                    <TelaDaConsulta consulta={tempo} esqueleto={<EsqueletoDeBloco />}>
+                        {({ data }) => <TempoMedio dados={data} />}
+                    </TelaDaConsulta>
                 </Coluna>
                 <Coluna id="titulo-atrasados" titulo="Atrasadas" link="/ncs?visao=vencidas">
-                    <TelaDaConsulta consulta={atrasados}>{({ data }) => <Atrasados dados={data} />}</TelaDaConsulta>
+                    <TelaDaConsulta consulta={atrasados} esqueleto={<EsqueletoDeBloco />}>
+                        {({ data }) => <Atrasados dados={data} />}
+                    </TelaDaConsulta>
                 </Coluna>
                 <Coluna id="titulo-eficacia" titulo="Eficácia">
-                    <TelaDaConsulta consulta={eficacia}>{({ data }) => <Eficacia dados={data} />}</TelaDaConsulta>
+                    <TelaDaConsulta consulta={eficacia} esqueleto={<EsqueletoDeBloco />}>
+                        {({ data }) => <Eficacia dados={data} />}
+                    </TelaDaConsulta>
                 </Coluna>
             </div>
         </section>

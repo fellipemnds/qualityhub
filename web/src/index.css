@@ -174,3 +174,17 @@
         transparent 1px 5px
     );
 }
+
+/* O "reduzir movimento" (DESIGN.md regra 5; C-8 8.4): nada se move, em lugar nenhum. As peças já param uma a uma
+   (motion-reduce:), e esta regra pega o que vem pronto (as janelas, as folhas, os menus e as setas do shadcn). Fora de
+   camada de propósito: assim ela vence as utilidades do Tailwind (que ficam em @layer) sem !important */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+        animation-duration: 0.01ms;
+        animation-iteration-count: 1;
+        transition-duration: 0.01ms;
+        scroll-behavior: auto;
+    }
+}
