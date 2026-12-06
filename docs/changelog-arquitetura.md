@@ -400,6 +400,9 @@ abaixo são **exceções de prazo**, de Matthew, e valem para esta entrega.
   decidida por Matthew** ao critério de licença. Entra no código na C0,
   decorativo (`aria-hidden`), parado com o "reduzir movimento" e com o
   fundo liso sem WebGL2. Substituiu o Estuary do asciify (decisão (o)).
+  **Na C-8 (2026-12-06)** entrou só no login: a capa da NC ficou plana na
+  decisão (u). E sem dependência de verdade: o original usa o `ogl`, e o
+  código é o porte do protótipo para WebGL2 puro (`web/src/lib/prism.ts`).
 - **A capa da NC de vidro, com a refração desenhada por nós (2026-10-29,
   decisão (s)).** A barra preta saiu; ficou uma barra de vidro líquido com
   a luz atrás. O Liquid Glass de verdade só funciona no Chrome, então a
