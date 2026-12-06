@@ -164,3 +164,13 @@
         @apply font-sans;
     }
 }
+
+/* O hachurado quer dizer "o recorte" (ui-ux.md §7.12): o período na régua e o Parcialmente eficaz na barra. Sem cor,
+   só o traço do texto */
+@utility hachura {
+    background-image: repeating-linear-gradient(
+        135deg,
+        color-mix(in oklab, var(--foreground) 45%, transparent) 0 1px,
+        transparent 1px 5px
+    );
+}

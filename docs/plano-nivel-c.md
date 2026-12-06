@@ -110,13 +110,22 @@ Skills: `spec-driven-development` (a spec primeiro), `planejador` (xhigh: migrat
 Skills: `spec-driven-development` (a regra do "O que mudou" com a analista), `dataviz`, `source-driven-development`
 (Recharts, entra no changelog). **🧑?** o primeiro gráfico.
 
-| #   | Tarefa                                                                     | Pronto quando                                                              | Depende | Tamanho |
-| --- | -------------------------------------------------------------------------- | -------------------------------------------------------------------------- | ------- | ------- |
-| 5.1 | A régua do período e a comparação com o período anterior nas rotas do B5   | Teste das datas na virada do mês e no fuso de São Paulo (`hojeEmSaoPaulo`) | B5      | M       |
-| 5.2 | O "O que mudou" com a regra da analista                                    | Regra escrita no PRD antes do código; teste                                | 5.1     | M       |
-| 5.3 | O gráfico de linha (`Chart` do shadcn, Recharts), sem cor, com a dica no ↗ | O changelog com a dependência; o peso do pacote medido                     | 5.1     | M       |
-| 5.4 | Os números levam à lista filtrada (usa os filtros da C-3)                  | Clique e teclado                                                           | 3.3     | S       |
-| 5.5 | O PDF com o logo em vetor                                                  | Bloqueado até a empresa mandar o vetor (ou vetorizar, `docs/marca.md`)     | 5.3     | M       |
+| #   | Tarefa                                                                                                                                                                                          | Pronto quando                                                              | Depende | Tamanho |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- | ------- | ------- |
+| 5.1 | A régua do período e a comparação com o período anterior nas rotas do B5 ✅ (5.1a `ncs-abertas`; 5.1b `tempo-fechamento` e `eficacia`)                                                          | Teste das datas na virada do mês e no fuso de São Paulo (`hojeEmSaoPaulo`) | B5      | M       |
+| 5.2 | ✅ O "O que mudou" com a regra (PRD RF-19, Matthew; `web/src/lib/o-que-mudou.ts`)                                                                                                               | Regra escrita no PRD antes do código; teste                                | 5.1     | M       |
+| 5.3 | ✅ A tela com a régua e o gráfico de linha (Recharts direto, 116,5 kB gzip à parte), sem cor; o ↗ é a 5.4                                                                                       | O changelog com a dependência; o peso do pacote medido                     | 5.1     | M       |
+| 5.4 | ✅ Os números levam à lista filtrada (o recorte `?de=&ate=` vira uma pílula na lista, com o `publicada`; o tempo médio e a eficácia sem ↗: a lista não filtra por fechamento nem por resultado) | Clique e teclado                                                           | 3.3     | S       |
+| 5.5 | O PDF com o logo em vetor                                                                                                                                                                       | Bloqueado até a empresa mandar o vetor (ou vetorizar, `docs/marca.md`)     | 5.3     | M       |
+
+**Decisões de Matthew (2026-12-05):**
+
+1. **O "O que mudou" (5.2)**, provisório até a analista opinar: (a) as NCs com prazo vencido viram sempre uma frase,
+   com o ⚠ vermelho; (b) o número de NCs abertas vira frase se mudou mais de 20% em relação ao período anterior, com
+   pelo menos 3 de diferença; (c) o setor ou a origem que mais cresceu. A regra entra no PRD antes do código.
+2. **O Recharts (5.3)** aprovado, carregado só na tela de relatórios (entra no changelog com o código).
+3. **De quem:** de Claude, toda a fase, o primeiro gráfico também.
+4. **O PDF (5.5)** fica por último, à espera do logo em vetor.
 
 ### Fase C-6: apelido e foto (M7)
 
@@ -161,6 +170,11 @@ Skills: `documentation-and-adrs`, `ci-cd-and-automation`, `security-and-hardenin
 | 9.3 | ✅ "Em andamento com ela" na T-09 e as contagens de pessoas nos setores                                                                               | Testes de API; as duas telas                                                         | —       | M       |
 | 9.4 | QH-3 (o código morto da auditoria), QH-7 (variáveis do CSS, Code Connect, foco), Redocly no CI                                                        | Cada um no seu item; o CI com o Redocly                                              | —       | M       |
 | 9.5 | ✅ O PWA mínimo (o manifest e os ícones provisórios, sem offline) e o "Andon" fora dos documentos que valem; a homologação, depois da primeira semana | O Chrome aceita instalar (sem erro de instalabilidade); o histórico como foi escrito | —       | S       |
+
+**A 9.5, decidida por Matthew (2026-12-05):** (1) a **homologação** vale, depois da primeira semana de uso: uma
+segunda cópia no mesmo servidor, com outro banco, para ensaiar cada deploy; (2) o **PWA** vale, na versão mínima (o
+ícone e a tela cheia, sem offline; o ícone provisório enquanto a marca não fecha); (3) **"Andon" sai dos documentos que
+valem**, trocado por QualityHub; o histórico fica como foi escrito.
 
 ### Fase C-10: a interface nas telas médias (pedido de Matthew, 2026-12-04)
 
@@ -230,3 +244,4 @@ C-2 e C-3:
 | 2026-12-05 | v1.8 — a 4.4 feita: o editor Tiptap, com o JSON validado só pelos nós da D-2                     |
 | 2026-12-05 | v1.9 — a 4.5 e a 4.6 feitas: as menções, a pendência Mencionado e as respostas em fio            |
 | 2026-12-05 | v1.10 — a revisão da fase: B41, B42, a edição do comentário na tela e o Criar outra ação         |
+| 2026-12-05 | v1.11 — C-4 concluída (PR #25, `32fcd66`); a C-5 aberta na `entrega/2026-12-05-c5-relatorios`    |

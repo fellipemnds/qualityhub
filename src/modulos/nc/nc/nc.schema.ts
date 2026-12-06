@@ -61,6 +61,8 @@ export const ncFiltrosListagemSchema = z
         vencido: z.stringbool().optional(),
         // Publicada e ainda não terminada (Aberta ou Em aprovação): a coluna Suas NCs da T-03 (3.5)
         emAndamento: z.stringbool().optional(),
+        // Publicada e não cancelada (Aberta, Em aprovação ou Fechada): o recorte dos relatórios (C-5 5.4)
+        publicada: z.stringbool().optional(),
     })
     .extend(paginacaoCursorSchema.shape);
 
