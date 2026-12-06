@@ -20,6 +20,7 @@ import { temCaractereNulo } from "./compartilhado/validacao/caractere-nulo.js";
 import { interfaceDaDocumentacao } from "./interface-documentacao.js";
 import { exigirMesmaOrigemNaEscrita } from "./middlewares/fetch-metadata.js";
 import { anexoRoutes } from "./modulos/anexo/anexo.routes.js";
+import { agendarLimpezaDeAnexos } from "./modulos/anexo/limpeza-de-orfaos.js";
 import { authRoutes } from "./modulos/auth/auth.routes.js";
 import { COOKIE_SESSAO } from "./modulos/auth/cookie-sessao.js";
 import { acaoCorretivaRoutes } from "./modulos/nc/acao-corretiva/acao-corretiva.routes.js";
@@ -136,6 +137,9 @@ app.register(
     },
     { prefix: "/api" },
 );
+
+// A limpeza dos arquivos de anexo sem registro (TRD §10.4)
+agendarLimpezaDeAnexos(app);
 
 const MENSAGENS_ERRO_CLIENTE: Record<number, string> = {
     400: "Corpo da requisição inválido.",
