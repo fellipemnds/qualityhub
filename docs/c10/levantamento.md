@@ -51,3 +51,13 @@ Fora da faixa, anotado para não se perder: a **375 px**, a linha da pendência 
     - a lateral dos itens a 1024 px: o nome em cima e o selo embaixo, ou a lateral em 18rem com o nome inteiro;
     - Pendências a 768 px: "Suas NCs" antes das gavetas, recolhida, ou um link no topo;
     - a 375 px, o rótulo da pendência com o título antes do código.
+
+## Feito na 10.3 (2026-12-05)
+
+1. **Lista de NCs:** de 1024 a 1279 px, 5 colunas; o Setor e a Detecção embaixo do título. A partir de 1280, as 7.
+2. **NC e itens:** abaixo de 1024 px (o celular também), as Atribuições e os Anexos são a faixa de resumos da A3, logo
+   depois da capa. O `useTelaLarga` (`web/src/lib/tela.ts`) escolhe entre a faixa e a lateral.
+3. **Atribuições:** o nome em cima e as etiquetas embaixo, em toda largura (a lateral tem 21rem em todas).
+4. **Pendências:** abaixo de 1024 px, o link "Suas NCs em andamento" logo depois do mais urgente; a lista continua no fim.
+5. **A 375 px:** o rótulo da pendência vai até duas linhas, em vez de pôr o título antes do código (a função do rótulo
+   é a mesma das outras telas).

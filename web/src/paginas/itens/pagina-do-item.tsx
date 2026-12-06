@@ -26,6 +26,7 @@ import { itensDoQueFalta } from "@/lib/o-que-falta";
 import { textoDoPrazo } from "@/lib/pendencias";
 import { ROTULO } from "@/lib/rotulos";
 import { useEu } from "@/lib/sessao";
+import { useTelaLarga } from "@/lib/tela";
 import { cn } from "@/lib/utils";
 import { type CampoDoItem, type ConfigDoItem, efeitoDaConclusao, type Valores } from "./config";
 
@@ -635,7 +636,10 @@ function Leiaute({
 }) {
     // A mesma consulta da SecaoAnexos (a mesma chave): o resumo não pede de novo
     const lista = useListarAnexos(registroId, { limit: 100 });
-    const faixa = largura === "faixa";
+    // Abaixo de 1024 px, a faixa também nos outros itens: as Atribuições e os Anexos logo depois da capa, recolhidos,
+    // e não no fim da página (C-10, 10.3)
+    const telaLarga = useTelaLarga();
+    const faixa = largura === "faixa" || !telaLarga;
     return (
         <ColunasDoItem
             faixa={faixa}

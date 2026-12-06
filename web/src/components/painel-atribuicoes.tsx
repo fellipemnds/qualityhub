@@ -87,15 +87,19 @@ export function PainelAtribuicoes({
                         return (
                             <li key={pessoa.id} className="flex min-w-0 items-center gap-3 py-2.5">
                                 <AvatarDaPessoa nome={pessoa.nome} />
-                                <span className="min-w-0 flex-1 truncate text-sm font-medium" title={pessoa.nome}>
-                                    {pessoa.nome}
-                                    {pessoa.id === eu?.id && <span className="text-muted-foreground"> (você)</span>}
-                                </span>
-                                <span className="flex flex-wrap justify-end gap-1.5">
-                                    {!pessoa.ativo && <Etiqueta>Inativa</Etiqueta>}
-                                    {pessoa.funcoes.map((f) => (
-                                        <Etiqueta key={f.funcao}>{ROTULO.funcao[f.funcao]}</Etiqueta>
-                                    ))}
+                                {/* O nome em cima e as etiquetas embaixo: lado a lado, a lateral de 21rem cortava o nome
+                                    ("Aprovador Te…"; C-10, 10.3) */}
+                                <span className="flex min-w-0 flex-1 flex-col items-start gap-1">
+                                    <span className="max-w-full truncate text-sm font-medium" title={pessoa.nome}>
+                                        {pessoa.nome}
+                                        {pessoa.id === eu?.id && <span className="text-muted-foreground"> (você)</span>}
+                                    </span>
+                                    <span className="flex flex-wrap gap-1.5">
+                                        {!pessoa.ativo && <Etiqueta>Inativa</Etiqueta>}
+                                        {pessoa.funcoes.map((f) => (
+                                            <Etiqueta key={f.funcao}>{ROTULO.funcao[f.funcao]}</Etiqueta>
+                                        ))}
+                                    </span>
                                 </span>
                                 {pode.responsaveis && ehResponsavel && (
                                     <Button
