@@ -9,6 +9,34 @@ documento de arquitetura.
 
 ## Decisões já aplicadas
 
+### O apelido e a foto (2026-12-06, C-6, M7)
+
+O plano está no `docs/specs/c6-plano.md`, com as respostas de Matthew
+(§6.1). O que vale registrar como decisão de arquitetura:
+
+- **A chave como versão da foto.** O endereço é
+  `/api/usuarios/:id/foto?v=<chave>`: trocar a foto troca a chave, e o
+  navegador nunca mostra a velha, sem precisar de `ETag` nem de cache. A
+  resposta vai com `no-store` (dado pessoal).
+- **O tipo pelos bytes também na leitura**, e não só no envio, como nos
+  anexos: um arquivo trocado no disco por fora não vira HTML servido pelo
+  sistema.
+- **O `UPDATE` condicional** no aprovar e no recusar do apelido: o corpo
+  leva o pedido que o `ADMIN` viu, e o `updateMany` só grava se o pedido
+  ainda for esse (a mesma ideia da trava do B19, sem ler antes). Zero linhas
+  → 409 "o pedido mudou".
+- **O módulo `foto/`**, fora de `usuario/` e de `anexo/`: usa o
+  armazenamento dos anexos e o `usuarioRepository`, e tem o parser de
+  `application/octet-stream` só dele (com o `bodyLimit` de 1 MB).
+- **O recorte no navegador**, com a `react-easy-crop` (dependência nova,
+  aprovada por Matthew): a pessoa enquadra num círculo, e o `canvas` manda
+  512 px em JPEG. O servidor confere as dimensões pelo cabeçalho da imagem
+  (até 1024 px), sem biblioteca de imagem.
+- **A pessoa resumida num lugar só** (`compartilhado/pessoa/pessoa-resumida.ts`):
+  o `select` e o schema de `{ id, nome, apelido, foto }`, usados nos 7
+  lugares da API. No histórico da NC, o `pessoa` deixou de ser texto e virou
+  esse objeto.
+
 ### A limpeza dos anexos órfãos (2026-12-06, C-9 9.1)
 
 O TRD §10.4 pedia uma rotina **semanal** que removesse o que sobrou **de

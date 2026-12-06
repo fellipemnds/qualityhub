@@ -127,16 +127,21 @@ Skills: `spec-driven-development` (a regra do "O que mudou" com a analista), `da
 3. **De quem:** de Claude, toda a fase, o primeiro gráfico também.
 4. **O PDF (5.5)** fica por último, à espera do logo em vetor.
 
-### Fase C-6: apelido e foto (M7)
+### Fase C-6: apelido e foto (M7) ✅ (2026-12-06)
 
 Skills: `planejador` (xhigh: migration), `security-and-hardening` (a imagem enviada), a biblioteca do recorte no
 changelog. Usa o armazenamento dos anexos (B1).
 
-| #   | Tarefa                                                                                 | Pronto quando                                                                   | Depende | Tamanho |
-| --- | -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- | ------- | ------- |
-| 6.1 | A migration M7 e as rotas do apelido (pedir, cancelar, aprovar, recusar, visto)        | Testes de API, inclusive a rota do "visto" que o esquema §6.8 ainda não definiu | —       | M       |
-| 6.2 | A foto (trocar, remover), pela validação de conteúdo dos anexos                        | Teste com arquivo que mente a extensão                                          | 6.1     | M       |
-| 6.3 | As telas: o Eu e o Minha conta, os pedidos na T-09, o aviso na T-03, o avatar com foto | Conferido nos dois tamanhos                                                     | 6.2     | M       |
+| #   | Tarefa                                                                                    | Pronto quando                                                                   | Depende | Tamanho |
+| --- | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- | ------- | ------- |
+| 6.1 | ✅ A migration M7 e as rotas do apelido (pedir, cancelar, aprovar, recusar, visto)        | Testes de API, inclusive a rota do "visto" que o esquema §6.8 ainda não definiu | —       | M       |
+| 6.2 | ✅ A foto (trocar, remover), pela validação de conteúdo dos anexos                        | Teste com arquivo que mente a extensão                                          | 6.1     | M       |
+| 6.3 | ✅ As telas: o Eu e o Minha conta, os pedidos na T-09, o aviso na T-03, o avatar com foto | Conferido nos dois tamanhos                                                     | 6.2     | M       |
+
+Feita pelo `docs/specs/c6-plano.md` (6.1 a 6.8 lá; as respostas de Matthew no §6.1): o recorte com a
+`react-easy-crop`, as dimensões conferidas no servidor, o voltar ao nome sem aprovação, inativar apaga a foto, o aviso
+com quem respondeu também na tela Eu, o apelido e a foto nos 7 lugares da API e nos 12 avatares, e o teste de
+restauração conferindo as fotos.
 
 ### Fase C-7: a Investigação no celular, uma etapa por tela
 
@@ -165,7 +170,7 @@ Skills: `documentation-and-adrs`, `ci-cd-and-automation`, `security-and-hardenin
 
 | #   | Tarefa                                                                                                                                                | Pronto quando                                                                        | Depende | Tamanho |
 | --- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ | ------- | ------- |
-| 9.1 | ✅ A limpeza de anexos órfãos (TRD §10.4): diária, só do lado do disco; a `Usuario.foto` conta quando a C-6 entrar                                    | Rotina com teste; roda sem apagar anexo ligado                                       | —       | M       |
+| 9.1 | ✅ A limpeza de anexos órfãos (TRD §10.4): diária, só do lado do disco; conta também a `Usuario.foto` (C-6)                                           | Rotina com teste; roda sem apagar anexo ligado                                       | —       | M       |
 | 9.2 | ✅ A validade do convite: 72 h no primeiro acesso, ~24 h na redefinição (C6)                                                                          | Teste das duas validades                                                             | —       | S       |
 | 9.3 | ✅ "Em andamento com ela" na T-09 e as contagens de pessoas nos setores                                                                               | Testes de API; as duas telas                                                         | —       | M       |
 | 9.4 | QH-3 (o código morto da auditoria), QH-7 (variáveis do CSS, Code Connect, foco), Redocly no CI                                                        | Cada um no seu item; o CI com o Redocly                                              | —       | M       |
@@ -246,3 +251,4 @@ C-2 e C-3:
 | 2026-12-05 | v1.10 — a revisão da fase: B41, B42, a edição do comentário na tela e o Criar outra ação            |
 | 2026-12-05 | v1.11 — C-4 concluída (PR #25, `32fcd66`); a C-5 aberta na `entrega/2026-12-05-c5-relatorios`       |
 | 2026-12-06 | v1.12 — C-5 concluída (PR #26); a 9.1 (a limpeza dos órfãos) e a 9.5 (o PWA mínimo e o nome) feitas |
+| 2026-12-06 | v1.13 — C-6 feita: o apelido e a foto (M7), pelo `docs/specs/c6-plano.md`                           |
