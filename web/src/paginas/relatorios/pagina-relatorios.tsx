@@ -11,7 +11,7 @@ import {
     useRelatorioNcsAbertas,
     useRelatorioTempoFechamento,
 } from "@/api/gerado";
-import { EsqueletoDeLista, TelaDaConsulta } from "@/components/estado-da-tela";
+import { EsqueletoDeBloco, TelaDaConsulta } from "@/components/estado-da-tela";
 import { Button } from "@/components/ui/button";
 import { diaNaTela, hojeEmSaoPaulo } from "@/lib/datas";
 import { linkDaLista } from "@/lib/filtros-da-lista";
@@ -82,18 +82,24 @@ export function Relatorios() {
 
             <div className="grid gap-10 lg:grid-cols-2 xl:grid-cols-4 xl:gap-0 xl:divide-x">
                 <Coluna id="titulo-abertas" titulo="NCs abertas" link={linkDaLista(periodo)}>
-                    <TelaDaConsulta consulta={abertas} esqueleto={<EsqueletoDeLista />}>
+                    <TelaDaConsulta consulta={abertas} esqueleto={<EsqueletoDeBloco />}>
                         {({ data }) => <NcsAbertas dados={data} />}
                     </TelaDaConsulta>
                 </Coluna>
                 <Coluna id="titulo-tempo" titulo="Tempo médio até fechar">
-                    <TelaDaConsulta consulta={tempo}>{({ data }) => <TempoMedio dados={data} />}</TelaDaConsulta>
+                    <TelaDaConsulta consulta={tempo} esqueleto={<EsqueletoDeBloco />}>
+                        {({ data }) => <TempoMedio dados={data} />}
+                    </TelaDaConsulta>
                 </Coluna>
                 <Coluna id="titulo-atrasados" titulo="Atrasadas" link="/ncs?visao=vencidas">
-                    <TelaDaConsulta consulta={atrasados}>{({ data }) => <Atrasados dados={data} />}</TelaDaConsulta>
+                    <TelaDaConsulta consulta={atrasados} esqueleto={<EsqueletoDeBloco />}>
+                        {({ data }) => <Atrasados dados={data} />}
+                    </TelaDaConsulta>
                 </Coluna>
                 <Coluna id="titulo-eficacia" titulo="Eficácia">
-                    <TelaDaConsulta consulta={eficacia}>{({ data }) => <Eficacia dados={data} />}</TelaDaConsulta>
+                    <TelaDaConsulta consulta={eficacia} esqueleto={<EsqueletoDeBloco />}>
+                        {({ data }) => <Eficacia dados={data} />}
+                    </TelaDaConsulta>
                 </Coluna>
             </div>
         </section>
@@ -176,13 +182,13 @@ function Regua({
             </div>
             <fieldset className="flex flex-wrap gap-1">
                 <legend className="sr-only">Período</legend>
+                {/* O nome é o texto que se vê (3M, 3 meses), não o longo: quem usa a voz diz o que vê (WCAG 2.5.3) */}
                 {ATALHOS.map((a) => (
                     <Button
                         key={a.atalho}
                         size="sm"
                         variant={a.atalho === atalho.atalho ? "secondary" : "ghost"}
                         aria-pressed={a.atalho === atalho.atalho}
-                        aria-label={a.longo}
                         className="min-h-11 rounded-full sm:min-h-8"
                         onClick={() => aoEscolher(a)}
                     >

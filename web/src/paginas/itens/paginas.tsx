@@ -16,7 +16,7 @@ import {
     useListarAtribuicoes,
 } from "@/api/gerado";
 import { EstadoBadge } from "@/components/estado-badge";
-import { EsqueletoDeLista, TelaDaConsulta } from "@/components/estado-da-tela";
+import { EsqueletoDeDetalhe, EsqueletoDeLista, TelaDaConsulta } from "@/components/estado-da-tela";
 import { ListaDoQueFalta } from "@/components/lista-do-que-falta";
 import { TextoComLinks } from "@/components/texto-com-links";
 import { Button } from "@/components/ui/button";
@@ -40,7 +40,7 @@ export function PaginaClassificacao() {
     const { id = "" } = useParams();
     const consulta = useBuscarPorIdClassificacao(id);
     return (
-        <TelaDaConsulta consulta={consulta} linkDoNaoEncontrado={voltar}>
+        <TelaDaConsulta consulta={consulta} esqueleto={<EsqueletoDeDetalhe />} linkDoNaoEncontrado={voltar}>
             {({ data }) => (
                 // Sem portão (Q22), nunca reprovada
                 <PaginaDoItem key={data.id} item={{ ...data, ultimoMotivoReprovacao: null }} config={CLASSIFICACAO} />
@@ -53,7 +53,7 @@ export function PaginaContencao() {
     const { id = "" } = useParams();
     const consulta = useBuscarPorIdContencao(id);
     return (
-        <TelaDaConsulta consulta={consulta} linkDoNaoEncontrado={voltar}>
+        <TelaDaConsulta consulta={consulta} esqueleto={<EsqueletoDeDetalhe />} linkDoNaoEncontrado={voltar}>
             {({ data }) => <PaginaDoItem key={data.id} item={data} config={CONTENCAO} />}
         </TelaDaConsulta>
     );
@@ -63,7 +63,7 @@ export function PaginaInvestigacao() {
     const { id = "" } = useParams();
     const consulta = useBuscarPorIdInvestigacao(id);
     return (
-        <TelaDaConsulta consulta={consulta} linkDoNaoEncontrado={voltar}>
+        <TelaDaConsulta consulta={consulta} esqueleto={<EsqueletoDeDetalhe />} linkDoNaoEncontrado={voltar}>
             {({ data }) => (
                 <PaginaDoItem
                     key={data.id}
@@ -89,7 +89,7 @@ export function PaginaAcaoCorretiva() {
     const { id = "" } = useParams();
     const consulta = useBuscarPorIdAcaoCorretiva(id);
     return (
-        <TelaDaConsulta consulta={consulta} linkDoNaoEncontrado={voltar}>
+        <TelaDaConsulta consulta={consulta} esqueleto={<EsqueletoDeDetalhe />} linkDoNaoEncontrado={voltar}>
             {({ data }) => (
                 <PaginaDoItem
                     key={data.id}
@@ -110,7 +110,7 @@ export function PaginaVerificacao() {
     const { id = "" } = useParams();
     const consulta = useBuscarPorIdVerificacao(id);
     return (
-        <TelaDaConsulta consulta={consulta} linkDoNaoEncontrado={voltar}>
+        <TelaDaConsulta consulta={consulta} esqueleto={<EsqueletoDeDetalhe />} linkDoNaoEncontrado={voltar}>
             {({ data }) => <VerificacaoComAcao key={data.id} verificacao={data} />}
         </TelaDaConsulta>
     );

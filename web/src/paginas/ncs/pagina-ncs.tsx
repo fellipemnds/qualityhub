@@ -491,6 +491,7 @@ function LinhaDaNC({ nc }: { nc: NC }) {
         <li>
             <Link
                 to={`/ncs/${nc.id}`}
+                data-linha
                 className={cn(
                     "block rounded-lg border bg-card px-3 py-3 hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring lg:items-center lg:rounded-none lg:border-0 lg:border-b lg:bg-transparent",
                     COLUNAS,

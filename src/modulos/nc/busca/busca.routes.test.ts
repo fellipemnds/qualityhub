@@ -25,6 +25,8 @@ describe("GET /registros/busca", () => {
                 tipo: "NAO_CONFORMIDADE",
                 codigo: expect.stringMatching(/^NC-\d{4}-0001$/),
                 texto: "Vazamento de óleo na linha 2",
+                estado: "ABERTO",
+                nc: { id: nc.id, codigo: expect.stringMatching(/^NC-\d{4}-0001$/) },
             },
         ]);
         expect(todos.itens.map((item: { id: string }) => item.id)).toEqual([investigacao.id, nc.id]);
@@ -37,6 +39,38 @@ describe("GET /registros/busca", () => {
 
         // Chama e confere
         expect((await chamar(editor, "GET", "/api/registros/busca?q=NC", 200)).itens).toHaveLength(10);
+    });
+
+    // C-8 8.1: a busca da doca e do Ctrl K procura também no texto, filtra por tipo e conta por tipo
+    it("acha pelo texto de cada tipo (o título da NC, o real problema da investigação), sem diferenciar maiúscula", async () => {
+        // Prepara: a NC "Vazamento de óleo na linha 2" e a investigação "Vedação da bomba hidráulica..."
+        const { editor, nc, investigacao } = await investigacaoAberta();
+
+        // Chama
+        const peloTitulo = await chamar(editor, "GET", "/api/registros/busca?q=LINHA%202", 200);
+        const peloProblema = await chamar(editor, "GET", "/api/registros/busca?q=bomba%20hidr", 200);
+
+        // Confere
+        expect(peloTitulo.itens.map((i: { id: string }) => i.id)).toEqual([nc.id]);
+        expect(peloProblema.itens).toEqual([
+            expect.objectContaining({
+                id: investigacao.id,
+                tipo: "INVESTIGACAO",
+                nc: expect.objectContaining({ id: nc.id }),
+            }),
+        ]);
+    });
+
+    it("o tipo limita os itens; as contagens por tipo valem para a busca inteira, sem o filtro do tipo", async () => {
+        // Prepara: a NC e a investigação, os dois códigos com "-20" (o ano)
+        const { editor, investigacao } = await investigacaoAberta();
+
+        // Chama
+        const resposta = await chamar(editor, "GET", "/api/registros/busca?q=-20&tipo=INVESTIGACAO", 200);
+
+        // Confere
+        expect(resposta.itens.map((i: { id: string }) => i.id)).toEqual([investigacao.id]);
+        expect(resposta.contagens).toEqual({ NAO_CONFORMIDADE: 1, INVESTIGACAO: 1 });
     });
 
     it("quem não vê NC recebe 403", async () => {

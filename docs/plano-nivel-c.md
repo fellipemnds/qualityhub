@@ -156,13 +156,13 @@ Skills: `figma-design-to-code` (frames 518:68264 a 518:69333), `accessibility-en
 
 Skills: `accessibility-engineering`, `/desenhar` (a janela "?" e a busca, se o Figma não tiver frame).
 
-| #   | Tarefa                                                                                  | Pronto quando                                                             | Depende | Tamanho |
-| --- | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- | ------- | ------- |
-| 8.1 | Buscar na doca e o Ctrl K (a janela de busca, decisão (e) do `ui-ux.md`)                | Usa a busca do B4 e a das pessoas; teste do atalho fora de campo de texto | 3.3     | M       |
-| 8.2 | Os atalhos do conjunto curto (?, J/K, Enter, Esc, G+P/N), desligáveis no menu da pessoa | Teste de cada atalho; nenhum dispara dentro de campo                      | 8.1     | M       |
-| 8.3 | As jornadas do teste com colegas feitas só com teclado; foco visível; rótulos (G5)      | Auditoria com axe sem erro nas telas principais                           | 8.2     | M       |
-| 8.4 | Esqueletos com forma, "O mais urgente", faixa de resumo, brilho; "reduzir movimento"    | Um esqueleto por tipo de tela; nada se move com a preferência ligada      | —       | M       |
-| 8.5 | O Prism no login e na capa da NC (licença decidida, changelog)                          | Fundo liso sem WebGL2; medido num PC fraco e num celular de verdade       | 8.4     | S       |
+| #   | Tarefa                                                                                     | Pronto quando                                                             | Depende | Tamanho |
+| --- | ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------- | ------- | ------- |
+| 8.1 | ✅ Buscar na doca e o Ctrl K (a janela de busca, decisão (e) do `ui-ux.md`)                | Usa a busca do B4 e a das pessoas; teste do atalho fora de campo de texto | 3.3     | M       |
+| 8.2 | ✅ Os atalhos do conjunto curto (?, J/K, Enter, Esc, G+P/N), desligáveis no menu da pessoa | Teste de cada atalho; nenhum dispara dentro de campo                      | 8.1     | M       |
+| 8.3 | ✅ As jornadas do teste com colegas feitas só com teclado; foco visível; rótulos (G5)      | Auditoria com axe sem erro nas telas principais                           | 8.2     | M       |
+| 8.4 | ✅ Esqueletos com forma, "O mais urgente", faixa de resumo, brilho; "reduzir movimento"    | Um esqueleto por tipo de tela; nada se move com a preferência ligada      | —       | M       |
+| 8.5 | ✅ O Prism no login (licença decidida, changelog; a capa da NC ficou plana na decisão (u)) | Fundo liso sem WebGL2; medido num PC fraco e num celular de verdade       | 8.4     | S       |
 
 ### Fase C-9: casa em ordem
 
@@ -236,19 +236,21 @@ C-2 e C-3:
 
 ## Histórico
 
-| Data       | Mudança                                                                                             |
-| ---------- | --------------------------------------------------------------------------------------------------- |
-| 2026-12-04 | v1.0 — o nível C em nove fases depois do deploy, com a comparação com o Figma (Claude, a pedido)    |
-| 2026-12-04 | v1.1 — o checkpoint da C-2 (a 2.8, a 2.9 e a 3.5) e o B39 na 3.1                                    |
-| 2026-12-04 | v1.2 — a C-10, a interface nas telas médias (768 a 1280 px), a pedido de Matthew                    |
-| 2026-12-04 | v1.3 — a 10.1 e a 10.2 antecipadas para logo depois da C-3 (Matthew)                                |
-| 2026-12-04 | v1.4 — C-3 concluída (PR #23), com o checkpoint e a lista em cartão abaixo de 1024 px               |
-| 2026-12-04 | v1.5 — a 10.1 e a 10.2 feitas (o levantamento e a regra 9 do DESIGN.md); a 10.3 fica no fim         |
-| 2026-12-04 | v1.6 — a 4.2 feita (o plano em `docs/specs/c4-plano-4.2.md`), na NC só                              |
-| 2026-12-05 | v1.7 — a 4.3 feita: o painel Atividade na NC e nos filhos                                           |
-| 2026-12-05 | v1.8 — a 4.4 feita: o editor Tiptap, com o JSON validado só pelos nós da D-2                        |
-| 2026-12-05 | v1.9 — a 4.5 e a 4.6 feitas: as menções, a pendência Mencionado e as respostas em fio               |
-| 2026-12-05 | v1.10 — a revisão da fase: B41, B42, a edição do comentário na tela e o Criar outra ação            |
-| 2026-12-05 | v1.11 — C-4 concluída (PR #25, `32fcd66`); a C-5 aberta na `entrega/2026-12-05-c5-relatorios`       |
-| 2026-12-06 | v1.12 — C-5 concluída (PR #26); a 9.1 (a limpeza dos órfãos) e a 9.5 (o PWA mínimo e o nome) feitas |
-| 2026-12-06 | v1.13 — C-6 feita: o apelido e a foto (M7), pelo `docs/specs/c6-plano.md`                           |
+| Data       | Mudança                                                                                                                                                                                          |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 2026-12-04 | v1.0 — o nível C em nove fases depois do deploy, com a comparação com o Figma (Claude, a pedido)                                                                                                 |
+| 2026-12-04 | v1.1 — o checkpoint da C-2 (a 2.8, a 2.9 e a 3.5) e o B39 na 3.1                                                                                                                                 |
+| 2026-12-04 | v1.2 — a C-10, a interface nas telas médias (768 a 1280 px), a pedido de Matthew                                                                                                                 |
+| 2026-12-04 | v1.3 — a 10.1 e a 10.2 antecipadas para logo depois da C-3 (Matthew)                                                                                                                             |
+| 2026-12-04 | v1.4 — C-3 concluída (PR #23), com o checkpoint e a lista em cartão abaixo de 1024 px                                                                                                            |
+| 2026-12-04 | v1.5 — a 10.1 e a 10.2 feitas (o levantamento e a regra 9 do DESIGN.md); a 10.3 fica no fim                                                                                                      |
+| 2026-12-04 | v1.6 — a 4.2 feita (o plano em `docs/specs/c4-plano-4.2.md`), na NC só                                                                                                                           |
+| 2026-12-05 | v1.7 — a 4.3 feita: o painel Atividade na NC e nos filhos                                                                                                                                        |
+| 2026-12-05 | v1.8 — a 4.4 feita: o editor Tiptap, com o JSON validado só pelos nós da D-2                                                                                                                     |
+| 2026-12-05 | v1.9 — a 4.5 e a 4.6 feitas: as menções, a pendência Mencionado e as respostas em fio                                                                                                            |
+| 2026-12-05 | v1.10 — a revisão da fase: B41, B42, a edição do comentário na tela e o Criar outra ação                                                                                                         |
+| 2026-12-05 | v1.11 — C-4 concluída (PR #25, `32fcd66`); a C-5 aberta na `entrega/2026-12-05-c5-relatorios`                                                                                                    |
+| 2026-12-06 | v1.12 — C-5 concluída (PR #26); a 9.1 (a limpeza dos órfãos) e a 9.5 (o PWA mínimo e o nome) feitas                                                                                              |
+| 2026-12-06 | v1.13 — C-6 feita: o apelido e a foto (M7), pelo `docs/specs/c6-plano.md`                                                                                                                        |
+| 2026-12-06 | v1.14 — C-8: a 8.1 (a busca, Ctrl K e a lupa) e a 8.2 (os atalhos) feitas                                                                                                                        |
+| 2026-12-06 | v1.15 — C-8 concluída: a 8.3 (axe sem erro em 17 telas, o foco no Tab), a 8.4 (os esqueletos, o reduzir movimento) e a 8.5 (o Prism no login); a medição num celular de verdade fica com Matthew |

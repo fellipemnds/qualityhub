@@ -3,6 +3,8 @@ import type { ListarAnexosDaNC200ItensDaPaginaItem } from "@/api/gerado";
 import { proximoIndice, sugestoesDeItensEAnexos, sugestoesDePessoas } from "@/lib/sugestoes-de-mencao";
 
 const ID = "00000000-0000-4000-8000-000000000001";
+// O estado e a NC que a busca também devolve (C-8): a sugestão do # não os usa
+const DA_NC = { estado: "ABERTO", nc: { id: ID, codigo: "NC-2026-0001" } } as const;
 
 describe("sugestoesDePessoas", () => {
     it("o @ mostra o nome e o setor", () => {
@@ -34,8 +36,8 @@ describe("sugestoesDeItensEAnexos", () => {
     it("os itens com código primeiro, com o tipo (o ícone do menu), depois os anexos; sem texto, o tipo do item", () => {
         const lista = sugestoesDeItensEAnexos(
             [
-                { id: "a", tipo: "ACAO_CORRETIVA", codigo: "AC-2026-0001", texto: " Trocar a peça " },
-                { id: "b", tipo: "CONTENCAO", codigo: "CT-2026-0002", texto: null },
+                { id: "a", tipo: "ACAO_CORRETIVA", codigo: "AC-2026-0001", texto: " Trocar a peça ", ...DA_NC },
+                { id: "b", tipo: "CONTENCAO", codigo: "CT-2026-0002", texto: null, ...DA_NC },
             ],
             [anexo],
         );
@@ -49,13 +51,17 @@ describe("sugestoesDeItensEAnexos", () => {
 
     it("a classificação mostra o valor como a tela escreve", () => {
         expect(
-            sugestoesDeItensEAnexos([{ id: "a", tipo: "CLASSIFICACAO", codigo: "CL-2026-0001", texto: "MAIOR" }], [])[0]
-                ?.detalhe,
+            sugestoesDeItensEAnexos(
+                [{ id: "a", tipo: "CLASSIFICACAO", codigo: "CL-2026-0001", texto: "MAIOR", ...DA_NC }],
+                [],
+            )[0]?.detalhe,
         ).toBe("Maior");
     });
 
     it("um item sem código não entra (rascunho não se menciona, D-6)", () => {
-        expect(sugestoesDeItensEAnexos([{ id: "a", tipo: "CONTENCAO", codigo: null, texto: "x" }], [])).toEqual([]);
+        expect(
+            sugestoesDeItensEAnexos([{ id: "a", tipo: "CONTENCAO", codigo: null, texto: "x", ...DA_NC }], []),
+        ).toEqual([]);
     });
 });
 

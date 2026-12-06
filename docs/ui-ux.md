@@ -435,12 +435,12 @@ em `components/` (os do shadcn/ui, em `components/ui/`).
 
 ### 5.2 De estado de tela (`fluxo-app.md` §8)
 
-| Componente                       | Base     | Uso                                                                                                                                                                                                  |
-| -------------------------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `EstadoVazio`                    | —        | Ícone + frase + ação que resolve                                                                                                                                                                     |
-| `Esqueleto`                      | Skeleton | Forma da tela enquanto carrega, em `fundo/selecao`, com a pulsação suave do shadcn (parada com o "reduzir movimento"). O ASCII do ASCII Reveal foi testado e ficou de fora (decisão (t), 2026-10-29) |
-| `ErroComRetry`                   | Alert    | Mensagem + "Tentar de novo"                                                                                                                                                                          |
-| `SemPermissao` / `NaoEncontrado` | —        | Página inteira com link de volta                                                                                                                                                                     |
+| Componente                       | Base     | Uso                                                                                                                                                                                                                                                                                                                          |
+| -------------------------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `EstadoVazio`                    | —        | Ícone + frase + ação que resolve                                                                                                                                                                                                                                                                                             |
+| `Esqueleto`                      | Skeleton | Forma da tela enquanto carrega, em `fundo/selecao`, com a pulsação suave do shadcn (parada com o "reduzir movimento"). O ASCII do ASCII Reveal foi testado e ficou de fora (decisão (t), 2026-10-29). Um por tipo de tela (C-8, 8.4): lista, detalhe (NC e filhos), a T-03 e o bloco dos relatórios, em `estado-da-tela.tsx` |
+| `ErroComRetry`                   | Alert    | Mensagem + "Tentar de novo"                                                                                                                                                                                                                                                                                                  |
+| `SemPermissao` / `NaoEncontrado` | —        | Página inteira com link de volta                                                                                                                                                                                                                                                                                             |
 
 ---
 
@@ -530,6 +530,18 @@ da NC, a descrição dos filhos), só nos itens publicados (RN-11).
   digitar, os recentes.
 - **O vazio:** "Nada com “<busca>”. Procure pelo código (NC-2026-0042)
   ou por outra palavra."
+- **Como ficou (C-8, 2026-12-06):** `JanelaDeBusca`
+  (`components/shell/janela-de-busca.tsx`). O campo é um _combobox_ (as
+  setas e o Enter ficam nele, pelo `aria-activedescendant`), e a busca
+  espera 200 ms depois da última tecla. Os grupos são **NCs** e
+  **Itens**, nessa ordem; cada linha traz o código, o tipo, o texto
+  (`textoDoItem`, o mesmo do `#`) e o estado. **Sem o trecho que bateu**
+  embaixo: a API não o devolve (fica para quando a busca for por
+  relevância). Os **recentes são só itens** (os 6 últimos abertos pela
+  busca, `lib/recentes.ts`, no navegador), não as buscas. O vazio ficou
+  "Nada com “<busca>”. Tente parte do código (NC-2026-0042) ou outra
+  palavra." O Ir para mostra os destinos do papel, menos os de
+  administração.
 
 As alternativas (o trilho estreito à esquerda, colado ou flutuante, e o
 trilho com uma barra fina no topo) estão na mesma seção do Figma, como
@@ -620,6 +632,15 @@ só no computador). Além do Tab, Enter e Esc da acessibilidade (§9):
    listas, Em qualquer tela), cada tecla numa caixinha (a **Tecla**, um
    átomo novo), o interruptor embaixo e o Fechar. O menu da pessoa ganhou
    o **Minha conta** e o **Atalhos de teclado**. Os atalhos entram na C8.
+5. **Como ficou (C-8, 2026-12-06):** a regra das teclas é a função pura
+   `lerTecla` (`lib/atalhos.ts`, com teste); o `ProvedorDoTeclado`
+   (`components/shell/teclado.tsx`) ouve a janela inteira e trata uma
+   janela aberta como um campo (lá, só o Esc dela age). O **J/K anda
+   pelas linhas marcadas com `data-linha`** (as das gavetas da T-03 e as
+   da T-04), pondo o foco no link da linha; o Enter é o do próprio link.
+   O **Ctrl K vale também dentro de um campo** (o navegador não usa a
+   combinação para escrever). O interruptor guarda a escolha em
+   `qh.atalhos`, no navegador.
 
 ### 6.2 A personalidade: os gestos da casa
 
@@ -1323,7 +1344,9 @@ luz desenhada como tinta (`lightMode`). Os outros valores, os do exemplo do Reac
 protótipo descartável: https://claude.ai/artifact/WKunQ3US2x77UHBkYZcfKy. É a **exceção** ao "orbe girando como enfeite" do `docs/marca.md` (a regra continua
 valendo no resto) e ao critério de licença da escada (MIT + Commons Clause: pode usar no produto, até pago, mas não
 revender o componente); as duas, decisão de Matthew. O caminho até ele (o tecido e o prisma no Figma, que não mostra
-shader) fica na seção da decisão.
+shader) fica na seção da decisão. **Como ficou (C-8, 8.5, 2026-12-06):** `lib/prism.ts`, o porte do protótipo para
+WebGL2 puro, sem o `ogl` do original (nenhuma dependência nova), só com os valores acima; para quando a aba some ou o
+canvas sai da tela. Só no login e na definição de senha (a `TelaDeAcesso`): a capa da NC ficou plana na decisão (u).
 
 **Antes, a (o)** (2026-10-28), **suspensa no mesmo dia** (Matthew): as telas
 de acesso ficam sem fundo (o organismo e a faixa escondidos no Figma, não apagados; no celular, o conteúdo começa a 80 px
@@ -1988,3 +2011,5 @@ tokens.
 | 2026-11-03 | v1.58 — §4.2: a NC cancelada mostra a etapa onde parou (Matthew, na B4)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | 2026-11-03 | v1.59 — §10.3: os filhos sem título no MVP, revisável pelo teste da B4 (Matthew)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | 2026-12-06 | v1.60 — §6.1: o enquadramento da foto num círculo (C-6)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| 2026-12-06 | v1.61 — §6.1: a busca e os atalhos como ficaram (C-8, 8.1 e 8.2)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| 2026-12-06 | v1.62 — §5.2 e §7.7: os esqueletos por tipo de tela e o Prism como ficaram (C-8, 8.4 e 8.5)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |

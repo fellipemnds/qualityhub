@@ -81,6 +81,78 @@ export function EsqueletoDeLista({ linhas = 5 }: { linhas?: number }) {
     );
 }
 
+// Os esqueletos com a forma de cada tipo de tela (C-8, 8.4): a lista acima; abaixo, o detalhe (a capa e as duas
+// colunas da NC e dos filhos), a T-03 (a saudação, o mais urgente, as gavetas e a coluna das NCs) e o bloco solto
+// (um cartão dos relatórios). Os nomes das chaves são fixos: as peças não mudam de ordem
+function Carregando({ children, className }: { children: ReactNode; className?: string }) {
+    return (
+        <div className={cn("flex flex-col gap-6", className)} role="status" aria-busy="true">
+            <span className="sr-only">Carregando…</span>
+            {children}
+        </div>
+    );
+}
+
+export function EsqueletoDeDetalhe() {
+    return (
+        <Carregando>
+            <div className="flex flex-col gap-3 rounded-xl border p-6">
+                <Esqueleto className="h-8 w-2/3 max-w-md" />
+                <Esqueleto className="h-5 w-48" />
+            </div>
+            <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
+                <div className="flex flex-col gap-4 rounded-xl border p-6">
+                    <Esqueleto className="h-6 w-32" />
+                    {["a", "b", "c", "d"].map((chave) => (
+                        <div key={chave} className="flex flex-col gap-2">
+                            <Esqueleto className="h-4 w-24" />
+                            <Esqueleto className="h-9 w-full" />
+                        </div>
+                    ))}
+                </div>
+                <div className="flex flex-col gap-6">
+                    <Esqueleto className="h-48 w-full rounded-xl" />
+                    <Esqueleto className="h-36 w-full rounded-xl" />
+                </div>
+            </div>
+        </Carregando>
+    );
+}
+
+export function EsqueletoDePendencias() {
+    return (
+        <Carregando>
+            <div className="flex items-start gap-4">
+                <Esqueleto className="hidden size-14 rounded-full sm:block" />
+                <div className="flex flex-1 flex-col gap-2">
+                    <Esqueleto className="h-4 w-40" />
+                    <Esqueleto className="h-8 w-56" />
+                    <Esqueleto className="h-4 w-72 max-w-full" />
+                </div>
+            </div>
+            <Esqueleto className="h-24 w-full rounded-xl" />
+            <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
+                <div className="flex flex-col gap-3">
+                    <Esqueleto className="h-6 w-36" />
+                    {["a", "b", "c"].map((chave) => (
+                        <Esqueleto key={chave} className="h-28 w-full rounded-xl" />
+                    ))}
+                </div>
+                <Esqueleto className="hidden h-72 w-full rounded-xl lg:block" />
+            </div>
+        </Carregando>
+    );
+}
+
+export function EsqueletoDeBloco() {
+    return (
+        <Carregando className="gap-3">
+            <Esqueleto className="h-5 w-40" />
+            <Esqueleto className="h-36 w-full" />
+        </Carregando>
+    );
+}
+
 type Resposta = { status: number; data: unknown };
 
 // Uma tela que depende de uma consulta: o esqueleto enquanto carrega, o Estado da tela no erro (403, 404, rede, 5xx)
