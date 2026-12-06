@@ -3758,7 +3758,20 @@ export type MarcarMencoesVistas4xx = {
 export type BuscarRegistrosParams = {
   /** @maxLength 200 */
   q?: string;
+  tipo?: BuscarRegistrosTipo;
 };
+
+export type BuscarRegistrosTipo = typeof BuscarRegistrosTipo[keyof typeof BuscarRegistrosTipo];
+
+
+export const BuscarRegistrosTipo = {
+  NAO_CONFORMIDADE: 'NAO_CONFORMIDADE',
+  CLASSIFICACAO: 'CLASSIFICACAO',
+  CONTENCAO: 'CONTENCAO',
+  INVESTIGACAO: 'INVESTIGACAO',
+  ACAO_CORRETIVA: 'ACAO_CORRETIVA',
+  VERIFICACAO: 'VERIFICACAO',
+} as const;
 
 export type BuscarRegistros200ItensItemTipo = typeof BuscarRegistros200ItensItemTipo[keyof typeof BuscarRegistros200ItensItemTipo];
 
@@ -3772,6 +3785,24 @@ export const BuscarRegistros200ItensItemTipo = {
   VERIFICACAO: 'VERIFICACAO',
 } as const;
 
+export type BuscarRegistros200ItensItemEstado = typeof BuscarRegistros200ItensItemEstado[keyof typeof BuscarRegistros200ItensItemEstado];
+
+
+export const BuscarRegistros200ItensItemEstado = {
+  RASCUNHO: 'RASCUNHO',
+  ABERTO: 'ABERTO',
+  EM_APROVACAO: 'EM_APROVACAO',
+  FECHADO: 'FECHADO',
+  CANCELADO: 'CANCELADO',
+} as const;
+
+export type BuscarRegistros200ItensItemNc = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  /** @nullable */
+  codigo: string | null;
+};
+
 export type BuscarRegistros200ItensItem = {
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   id: string;
@@ -3780,10 +3811,13 @@ export type BuscarRegistros200ItensItem = {
   codigo: string | null;
   /** @nullable */
   texto: string | null;
+  estado: BuscarRegistros200ItensItemEstado;
+  nc: BuscarRegistros200ItensItemNc;
 };
 
 export type BuscarRegistros200 = {
   itens: BuscarRegistros200ItensItem[];
+  contagens: Partial<Record<'NAO_CONFORMIDADE' | 'CLASSIFICACAO' | 'CONTENCAO' | 'INVESTIGACAO' | 'ACAO_CORRETIVA' | 'VERIFICACAO', number>>;
 };
 
 export type BuscarRegistros4xx = {

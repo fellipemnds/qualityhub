@@ -11042,6 +11042,22 @@
             "in": "query",
             "name": "q",
             "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "NAO_CONFORMIDADE",
+                "CLASSIFICACAO",
+                "CONTENCAO",
+                "INVESTIGACAO",
+                "ACAO_CORRETIVA",
+                "VERIFICACAO"
+              ]
+            },
+            "in": "query",
+            "name": "tipo",
+            "required": false
           }
         ],
         "responses": {
@@ -11084,20 +11100,73 @@
                               "string",
                               "null"
                             ]
+                          },
+                          "estado": {
+                            "type": "string",
+                            "enum": [
+                              "RASCUNHO",
+                              "ABERTO",
+                              "EM_APROVACAO",
+                              "FECHADO",
+                              "CANCELADO"
+                            ]
+                          },
+                          "nc": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              "codigo": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "codigo"
+                            ],
+                            "additionalProperties": false
                           }
                         },
                         "required": [
                           "id",
                           "tipo",
                           "codigo",
-                          "texto"
+                          "texto",
+                          "estado",
+                          "nc"
                         ],
                         "additionalProperties": false
+                      }
+                    },
+                    "contagens": {
+                      "type": "object",
+                      "propertyNames": {
+                        "type": "string",
+                        "enum": [
+                          "NAO_CONFORMIDADE",
+                          "CLASSIFICACAO",
+                          "CONTENCAO",
+                          "INVESTIGACAO",
+                          "ACAO_CORRETIVA",
+                          "VERIFICACAO"
+                        ]
+                      },
+                      "additionalProperties": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
                       }
                     }
                   },
                   "required": [
-                    "itens"
+                    "itens",
+                    "contagens"
                   ],
                   "additionalProperties": false
                 }
