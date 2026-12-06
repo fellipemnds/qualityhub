@@ -524,8 +524,17 @@ vice-versa), a rotina de limpeza (§10.4) resolve.
   texto antigo dizia o contrário). Quem avisa que o sistema caiu é o
   **monitor externo gratuito**, por e-mail: obrigatório, e não um extra
   (sem TI, ninguém mais vai perceber).
-- **Limpeza de anexos órfãos:** rotina semanal que compara armazenamento
-  e tabela e remove o que sobrou de um lado só (com log do que removeu).
+- **Limpeza de anexos órfãos** (9.1, 2026-12-06): o próprio servidor, 10
+  minutos depois de subir e uma vez por dia (`modulos/anexo/limpeza-de-orfaos.ts`),
+  compara a pasta e a tabela. **Diária, e não semanal** como dizia a
+  primeira versão: o deploy reinicia o servidor, e uma semana nunca
+  chegaria ao fim. O arquivo sem anexo, com mais de uma hora (o disco grava
+  antes do banco), sai, com o log das chaves. O **anexo sem arquivo só vai
+  para o log**, e não é apagado: um volume montado errado levaria todos os
+  anexos do banco. Com o banco sem nenhum anexo e arquivos antigos no
+  disco, ela não apaga nada e registra um erro (o `DATABASE_URL` errado).
+  Quando a foto da pessoa (C-6) entrar na mesma pasta, a `Usuario.foto`
+  conta como em uso.
 - **Configuração** só por variáveis de ambiente, com `.env` fora do Git.
   Variáveis: `DATABASE_URL`, `JWT_SECRET`, `ANEXO_TAMANHO_MAXIMO`,
   `NODE_ENV`, mais as do armazenamento escolhido. Faltou alguma
@@ -685,3 +694,4 @@ backend — só a fase de deploy.
 | 2026-09-30 | v1.2 — convenção de dia de calendário (meia-noite UTC, lido em UTC; "hoje" pelo `hojeEmSaoPaulo()`), testes em `TZ=UTC` (§6, B11)                                                                                                          |
 | 2026-10-02 | v1.5 — coerência documental: Vitest, Testcontainers e Biome no "como está" (§3.1); ferramentas do `CONSTRAINTS.md` e `@fastify/helmet` nos acréscimos (§3.2); dívidas resolvidas riscadas (§12); risco do Prisma ligado à exceção X1 (§13) |
 | 2026-11-18 | v1.6 — o risco do Prisma 7 resolvido pelo Prisma 7.10.1, e a exceção X1 encerrada (§13)                                                                                                                                                    |
+| 2026-12-06 | v1.7 — §10.4: a limpeza dos anexos órfãos, diária, só do lado do disco (9.1) |

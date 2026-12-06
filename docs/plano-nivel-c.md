@@ -165,7 +165,7 @@ Skills: `documentation-and-adrs`, `ci-cd-and-automation`, `security-and-hardenin
 
 | #   | Tarefa                                                                                                                                                | Pronto quando                                                                        | Depende | Tamanho |
 | --- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ | ------- | ------- |
-| 9.1 | A limpeza de anexos órfãos (TRD §10.4)                                                                                                                | Rotina com teste; roda sem apagar anexo ligado                                       | —       | M       |
+| 9.1 | ✅ A limpeza de anexos órfãos (TRD §10.4): diária, só do lado do disco; a `Usuario.foto` conta quando a C-6 entrar | Rotina com teste; roda sem apagar anexo ligado | — | M |
 | 9.2 | ✅ A validade do convite: 72 h no primeiro acesso, ~24 h na redefinição (C6)                                                                          | Teste das duas validades                                                             | —       | S       |
 | 9.3 | ✅ "Em andamento com ela" na T-09 e as contagens de pessoas nos setores                                                                               | Testes de API; as duas telas                                                         | —       | M       |
 | 9.4 | QH-3 (o código morto da auditoria), QH-7 (variáveis do CSS, Code Connect, foco), Redocly no CI                                                        | Cada um no seu item; o CI com o Redocly                                              | —       | M       |
@@ -245,3 +245,4 @@ C-2 e C-3:
 | 2026-12-05 | v1.9 — a 4.5 e a 4.6 feitas: as menções, a pendência Mencionado e as respostas em fio            |
 | 2026-12-05 | v1.10 — a revisão da fase: B41, B42, a edição do comentário na tela e o Criar outra ação         |
 | 2026-12-05 | v1.11 — C-4 concluída (PR #25, `32fcd66`); a C-5 aberta na `entrega/2026-12-05-c5-relatorios`    |
+| 2026-12-06 | v1.12 — C-5 concluída (PR #26); a 9.1 (a limpeza dos órfãos) e a 9.5 (o PWA mínimo e o nome) feitas |
