@@ -176,13 +176,13 @@ function Regua({
             </div>
             <fieldset className="flex flex-wrap gap-1">
                 <legend className="sr-only">Período</legend>
+                {/* O nome é o texto que se vê (3M, 3 meses), não o longo: quem usa a voz diz o que vê (WCAG 2.5.3) */}
                 {ATALHOS.map((a) => (
                     <Button
                         key={a.atalho}
                         size="sm"
                         variant={a.atalho === atalho.atalho ? "secondary" : "ghost"}
                         aria-pressed={a.atalho === atalho.atalho}
-                        aria-label={a.longo}
                         className="min-h-11 rounded-full sm:min-h-8"
                         onClick={() => aoEscolher(a)}
                     >

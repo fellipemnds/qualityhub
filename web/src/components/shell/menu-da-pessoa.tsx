@@ -27,8 +27,9 @@ export function MenuDaPessoa() {
         <DropdownMenu>
             <DropdownMenuTrigger
                 className="flex min-h-11 items-center gap-1 rounded-full px-1.5 hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
-                aria-label={`Menu de ${nomeDeChamada(eu)}`}
             >
+                {/* O nome pelo conteúdo, não pelo aria-label: as iniciais do avatar são texto visível que o rótulo não traz */}
+                <span className="sr-only">Menu de {nomeDeChamada(eu)}</span>
                 <AvatarDaPessoa pessoa={eu} />
                 <ChevronUp className="size-4 text-muted-foreground" aria-hidden />
             </DropdownMenuTrigger>
