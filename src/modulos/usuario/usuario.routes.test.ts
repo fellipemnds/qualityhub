@@ -679,7 +679,13 @@ describe("GET /pessoas", () => {
 
         // Confere
         expect(resposta.itensDaPagina).toEqual([
-            { id: editor.usuario.id, nome: "editor", setor: { id: editor.usuario.setorId, nome: "Qualidade" } },
+            {
+                id: editor.usuario.id,
+                nome: "editor",
+                apelido: null,
+                foto: null,
+                setor: { id: editor.usuario.setorId, nome: "Qualidade" },
+            },
         ]);
     });
 

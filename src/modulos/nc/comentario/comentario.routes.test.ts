@@ -333,7 +333,9 @@ describe("As menções no comentário (4.5)", () => {
 
         // Confere: a menção à pessoa nasce não vista (a pendência "Mencionado")
         expect(comentario.mencoes).toEqual({
-            pessoas: [{ id: aprovador.usuario.id, nome: await nomeDe(aprovador.usuario.id) }],
+            pessoas: [
+                { id: aprovador.usuario.id, nome: await nomeDe(aprovador.usuario.id), apelido: null, foto: null },
+            ],
             // O nc do cenário é o corpo da criação, sem código: o código vem da publicação
             itens: [{ id: nc.id, tipo: "NAO_CONFORMIDADE", codigo: expect.stringMatching(/^NC-\d{4}-0001$/) }],
             anexos: [{ id: anexo.id, nome: "laudo.pdf" }],

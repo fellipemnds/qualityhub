@@ -1,6 +1,7 @@
 import z from "zod";
 import { EstadoRegistro } from "../../compartilhado/entidades/estados.js";
 import { TipoRegistro } from "../../compartilhado/entidades/tipos-registro.js";
+import { pessoaResumidaSchema } from "../../compartilhado/pessoa/pessoa-resumida.js";
 import { SituacaoDoPrazo } from "./situacao-do-prazo.js";
 
 // Os tipos de pendência na ordem de urgência (esquema-backend §4.4): a lista sai nesta ordem, e o primeiro item é o
@@ -43,7 +44,7 @@ export const pendenciaSchema = z.object({
     // Quando o item mudou pela última vez (o "Enviada há 1 dia" do Aprovar)
     atualizadoEm: z.date(),
     // Os responsáveis do item, no cartão do mais urgente
-    responsaveis: z.array(z.object({ id: z.uuid(), nome: z.string() })),
+    responsaveis: z.array(pessoaResumidaSchema),
 });
 
 // A lista inteira, com teto (decisão de Matthew, 2026-12-04): as pendências de uma pessoa são poucas, e a tela agrupa

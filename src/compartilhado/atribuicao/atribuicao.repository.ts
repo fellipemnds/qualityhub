@@ -1,4 +1,5 @@
 import type { FuncaoAtribuicao } from "../entidades/funcoes-atribuicao.js";
+import { SELECT_PESSOA_RESUMIDA } from "../pessoa/pessoa-resumida.js";
 import type { ClientePrisma } from "../prisma/tipos.js";
 
 export const atribuicaoRepository = {
@@ -12,8 +13,7 @@ export const atribuicaoRepository = {
         return cliente.usuario.findMany({
             where: { atribuicoesRecebidas: { some: { registroId } }, id: { gt: cursor } },
             select: {
-                id: true,
-                nome: true,
+                ...SELECT_PESSOA_RESUMIDA,
                 desativadoEm: true,
                 atribuicoesRecebidas: {
                     where: { registroId },

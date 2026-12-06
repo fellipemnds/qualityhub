@@ -657,7 +657,7 @@ describe("GET /investigacoes/:id, com hipóteses e ações", () => {
                 prazo: daAcao.prazo,
                 planoAprovado: true,
                 instrucoesVerificacao: daAcao.instrucoesVerificacao,
-                aprovador: { id: aprovador.usuario.id, nome: aprovador.usuario.nome },
+                aprovador: { id: aprovador.usuario.id, nome: aprovador.usuario.nome, apelido: null, foto: null },
                 verificacao: null,
             },
         ]);

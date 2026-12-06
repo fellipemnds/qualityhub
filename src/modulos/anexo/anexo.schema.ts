@@ -1,4 +1,5 @@
 import z from "zod";
+import { pessoaResumidaSchema } from "../../compartilhado/pessoa/pessoa-resumida.js";
 import { paginacaoCursorSchema } from "../../compartilhado/registro/paginacao-cursor.js";
 import { TEXTO_CURTO } from "../../compartilhado/validacao/tetos.js";
 
@@ -24,5 +25,5 @@ export const anexoRespostaSchema = z.object({
     tipoMime: z.string(),
     tamanhoBytes: z.number().int(),
     enviadoEm: z.date(),
-    enviadoPor: z.object({ id: z.uuid(), nome: z.string() }),
+    enviadoPor: pessoaResumidaSchema,
 });

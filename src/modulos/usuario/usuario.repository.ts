@@ -2,6 +2,7 @@ import type { Papel } from "../../compartilhado/entidades/papeis.js";
 import type { RespostaApelido } from "../../compartilhado/entidades/resposta-apelido.js";
 import type { TelaInicial } from "../../compartilhado/entidades/tela-inicial.js";
 import { catalogo } from "../../compartilhado/permissoes/catalogo.js";
+import { SELECT_PESSOA_RESUMIDA } from "../../compartilhado/pessoa/pessoa-resumida.js";
 import type { ClientePrisma } from "../../compartilhado/prisma/tipos.js";
 import type { Prisma } from "../../generated/prisma/client.js";
 
@@ -61,7 +62,14 @@ export const usuarioRepository = {
         return tx.usuario.findMany({
             where: {
                 desativadoEm: null,
-                nome: filtros.busca === undefined ? undefined : { contains: filtros.busca, mode: "insensitive" },
+                // O apelido também acha a pessoa (6.7): "Bel" acha a Isabel
+                OR:
+                    filtros.busca === undefined
+                        ? undefined
+                        : [
+                              { nome: { contains: filtros.busca, mode: "insensitive" } },
+                              { apelido: { contains: filtros.busca, mode: "insensitive" } },
+                          ],
                 AND: [
                     { papeisRecebidos: filtros.papel === undefined ? undefined : { some: { papel: filtros.papel } } },
                     {
@@ -72,7 +80,7 @@ export const usuarioRepository = {
                 ],
                 id: { gt: filtros.cursor },
             },
-            select: { id: true, nome: true, setor: { select: { id: true, nome: true } } },
+            select: { ...SELECT_PESSOA_RESUMIDA, setor: { select: { id: true, nome: true } } },
             orderBy: { id: "asc" },
             take: filtros.limit + 1,
         });

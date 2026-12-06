@@ -4,6 +4,7 @@ import { EstadoRegistro } from "../../../compartilhado/entidades/estados.js";
 import { MetodoInvestigacao } from "../../../compartilhado/entidades/metodo-investigacao.js";
 import { ResultadoVerificacao } from "../../../compartilhado/entidades/resultado-verificacao.js";
 import { TipoRegistro } from "../../../compartilhado/entidades/tipos-registro.js";
+import { pessoaResumidaSchema } from "../../../compartilhado/pessoa/pessoa-resumida.js";
 import { paginacaoCursorSchema } from "../../../compartilhado/registro/paginacao-cursor.js";
 import { TEXTO_LONGO } from "../../../compartilhado/validacao/tetos.js";
 import { hipoteseRespostaSchema } from "./hipotese.schema.js";
@@ -66,7 +67,7 @@ export const investigacaoDetalheRespostaSchema = investigacaoRespostaSchema.exte
             planoAprovado: z.boolean(),
             // O Check de efetividade: como conferir, quem confere e a verificação, quando já nasceu
             instrucoesVerificacao: z.string().nullable(),
-            aprovador: z.object({ id: z.uuid(), nome: z.string() }).nullable(),
+            aprovador: pessoaResumidaSchema.nullable(),
             verificacao: z
                 .object({
                     id: z.uuid(),

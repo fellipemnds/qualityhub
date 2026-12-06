@@ -2,6 +2,7 @@ import { z } from "zod";
 import { EstadoRegistro } from "../../compartilhado/entidades/estados.js";
 import { Papel } from "../../compartilhado/entidades/papeis.js";
 import { TipoRegistro } from "../../compartilhado/entidades/tipos-registro.js";
+import { pessoaResumidaSchema } from "../../compartilhado/pessoa/pessoa-resumida.js";
 import { paginacaoCursorSchema } from "../../compartilhado/registro/paginacao-cursor.js";
 import { EMAIL, TEXTO_CURTO } from "../../compartilhado/validacao/tetos.js";
 
@@ -35,9 +36,7 @@ export const pessoaFiltrosListagemSchema = z
     .extend(paginacaoCursorSchema.shape);
 
 // Só o que identifica a pessoa na tela: e-mail e papéis ficam com o ADMIN (E3)
-export const pessoaRespostaSchema = z.object({
-    id: z.uuid(),
-    nome: z.string(),
+export const pessoaRespostaSchema = pessoaResumidaSchema.extend({
     setor: z.object({ id: z.number().int(), nome: z.string() }),
 });
 

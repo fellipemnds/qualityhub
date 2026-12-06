@@ -1,4 +1,5 @@
 import type { Prisma } from "../../generated/prisma/client.js";
+import { SELECT_PESSOA_RESUMIDA } from "../pessoa/pessoa-resumida.js";
 import type { ClientePrisma } from "../prisma/tipos.js";
 import type { AcaoAuditada } from "./acoes-auditadas.js";
 
@@ -49,7 +50,7 @@ export const auditoriaRepository = {
             where: { entidadeId: { in: ids }, id: { lt: pagina.cursor } },
             orderBy: { id: "desc" },
             take: pagina.limit + 1,
-            include: { usuario: { select: { nome: true } } },
+            include: { usuario: { select: SELECT_PESSOA_RESUMIDA } },
         });
     },
 };
