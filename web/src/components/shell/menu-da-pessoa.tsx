@@ -1,6 +1,7 @@
-import { ChevronUp, LogOut, MonitorSmartphone, UserRound } from "lucide-react";
+import { ChevronUp, Keyboard, LogOut, MonitorSmartphone, UserRound } from "lucide-react";
 import { Link } from "react-router";
 import { AvatarDaPessoa } from "@/components/shell/avatar-da-pessoa";
+import { useTeclado } from "@/components/shell/teclado";
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -12,10 +13,11 @@ import {
 import { nomeDeChamada, rotuloDosPapeis } from "@/lib/pessoa";
 import { useEu, useSair } from "@/lib/sessao";
 
-// O Shell/Menu da pessoa (ui-ux.md §6.1, item 4): no fim da doca, abre para cima. Por enquanto: quem é, Minha conta e
-// as duas saídas. A Tela inicial, os Atalhos de teclado e a assinatura da empresa entram depois
+// O Shell/Menu da pessoa (ui-ux.md §6.1, item 4): no fim da doca, abre para cima: quem é, Minha conta, os Atalhos de
+// teclado e as duas saídas. A Tela inicial e a assinatura da empresa entram depois
 export function MenuDaPessoa() {
     const eu = useEu();
+    const { abrirAtalhos } = useTeclado();
     const { sair, sairDeTodos, pendente } = useSair();
     if (!eu) {
         return null;
@@ -43,6 +45,10 @@ export function MenuDaPessoa() {
                         <UserRound aria-hidden />
                         Minha conta
                     </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem onSelect={abrirAtalhos}>
+                    <Keyboard aria-hidden />
+                    Atalhos de teclado
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem disabled={pendente} onSelect={() => void sair()}>

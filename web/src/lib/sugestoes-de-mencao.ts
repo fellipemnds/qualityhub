@@ -28,7 +28,7 @@ export function sugestoesDePessoas(pessoas: ListarPessoas200ItensDaPaginaItem[])
 }
 
 // A classificação tem por texto o valor (MAIOR), que a tela escreve "Maior"; sem texto, o tipo do item
-function textoDoItem(i: BuscarRegistros200ItensItem): string {
+export function textoDoItem(i: Pick<BuscarRegistros200ItensItem, "tipo" | "texto">): string {
     const texto = i.texto?.trim();
     if (!texto) return ROTULO.tipo[i.tipo];
     return i.tipo === "CLASSIFICACAO" && texto in ROTULO.classificacao
