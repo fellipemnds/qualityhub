@@ -115,7 +115,7 @@ Skills: `spec-driven-development` (a regra do "O que mudou" com a analista), `da
 | 5.1 | A régua do período e a comparação com o período anterior nas rotas do B5 ✅ (5.1a `ncs-abertas`; 5.1b `tempo-fechamento` e `eficacia`) | Teste das datas na virada do mês e no fuso de São Paulo (`hojeEmSaoPaulo`) | B5      | M       |
 | 5.2 | ✅ O "O que mudou" com a regra (PRD RF-19, Matthew; `web/src/lib/o-que-mudou.ts`)                                                      | Regra escrita no PRD antes do código; teste                                | 5.1     | M       |
 | 5.3 | ✅ A tela com a régua e o gráfico de linha (Recharts direto, 116,5 kB gzip à parte), sem cor; o ↗ é a 5.4                              | O changelog com a dependência; o peso do pacote medido                     | 5.1     | M       |
-| 5.4 | Os números levam à lista filtrada (usa os filtros da C-3)                                                                              | Clique e teclado                                                           | 3.3     | S       |
+| 5.4 | ✅ Os números levam à lista filtrada (o recorte `?de=&ate=` vira uma pílula na lista, com o `publicada`; o tempo médio e a eficácia sem ↗: a lista não filtra por fechamento nem por resultado)                                                                              | Clique e teclado                                                           | 3.3     | S       |
 | 5.5 | O PDF com o logo em vetor                                                                                                              | Bloqueado até a empresa mandar o vetor (ou vetorizar, `docs/marca.md`)     | 5.3     | M       |
 
 **Decisões de Matthew (2026-12-05):**

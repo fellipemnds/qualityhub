@@ -14,6 +14,7 @@ import {
 import { EsqueletoDeLista, TelaDaConsulta } from "@/components/estado-da-tela";
 import { Button } from "@/components/ui/button";
 import { diaNaTela, hojeEmSaoPaulo } from "@/lib/datas";
+import { linkDaLista } from "@/lib/filtros-da-lista";
 import { GRUPOS } from "@/lib/itens-da-nc";
 import { oQueMudou } from "@/lib/o-que-mudou";
 import { saudacao } from "@/lib/pendencias";
@@ -80,7 +81,7 @@ export function Relatorios() {
             )}
 
             <div className="grid gap-10 lg:grid-cols-2 xl:grid-cols-4 xl:gap-0 xl:divide-x">
-                <Coluna id="titulo-abertas" titulo="NCs abertas">
+                <Coluna id="titulo-abertas" titulo="NCs abertas" link={linkDaLista(periodo)}>
                     <TelaDaConsulta consulta={abertas} esqueleto={<EsqueletoDeLista />}>
                         {({ data }) => <NcsAbertas dados={data} />}
                     </TelaDaConsulta>
@@ -88,7 +89,7 @@ export function Relatorios() {
                 <Coluna id="titulo-tempo" titulo="Tempo médio até fechar">
                     <TelaDaConsulta consulta={tempo}>{({ data }) => <TempoMedio dados={data} />}</TelaDaConsulta>
                 </Coluna>
-                <Coluna id="titulo-atrasados" titulo="Atrasadas">
+                <Coluna id="titulo-atrasados" titulo="Atrasadas" link="/ncs?visao=vencidas">
                     <TelaDaConsulta consulta={atrasados}>{({ data }) => <Atrasados dados={data} />}</TelaDaConsulta>
                 </Coluna>
                 <Coluna id="titulo-eficacia" titulo="Eficácia">
@@ -237,11 +238,20 @@ function OQueMudou({
 }
 
 // As colunas não têm caixa: uma linha fina as separa no computador (ui-ux.md §7.12)
-function Coluna({ id, titulo, children }: { id: string; titulo: string; children: ReactNode }) {
+// O ↗ do título abre a lista de NCs daquele relatório, quando a lista tem o filtro que o reproduz (J12, spec C-5 §2)
+function Coluna({ id, titulo, link, children }: { id: string; titulo: string; link?: string; children: ReactNode }) {
     return (
         <section aria-labelledby={id} className="flex min-w-0 flex-col gap-3 xl:px-6 xl:first:pl-0 xl:last:pr-0">
             <h2 id={id} className="text-sm font-medium text-muted-foreground">
-                {titulo}
+                {link ? (
+                    <Link to={link} className="inline-flex items-center gap-1 hover:text-foreground hover:underline">
+                        {titulo}
+                        <ArrowUpRight aria-hidden="true" className="size-4" />
+                        <span className="sr-only">: ver na lista de NCs</span>
+                    </Link>
+                ) : (
+                    titulo
+                )}
             </h2>
             {children}
         </section>
@@ -256,15 +266,26 @@ function NcsAbertas({ dados }: { dados: RelatorioNcsAbertas200 }) {
     const [por, setPor] = useState<"setor" | "origem">("setor");
     const linhas =
         por === "setor"
-            ? dados.porSetor.map((l) => ({ chave: String(l.setorId), rotulo: l.setor ?? "Sem setor", n: l.quantidade }))
+            ? dados.porSetor.map((l) => ({
+                  chave: String(l.setorId),
+                  rotulo: l.setor ?? "Sem setor",
+                  n: l.quantidade,
+                  // A lista não filtra "sem setor" nem "sem origem": essas linhas ficam sem link
+                  link: l.setorId === null ? undefined : linkDaLista(dados.periodo, { setorId: l.setorId }),
+              }))
             : dados.porOrigem.map((l) => ({
                   chave: String(l.origem),
                   rotulo: l.origem ? ROTULO.origem[l.origem] : "Sem origem",
                   n: l.quantidade,
+                  link: l.origem === null ? undefined : linkDaLista(dados.periodo, { origem: l.origem }),
               }));
     return (
         <>
-            <NumeroGrande>{dados.total}</NumeroGrande>
+            <NumeroGrande>
+                <Link to={linkDaLista(dados.periodo)} className="hover:underline">
+                    {dados.total}
+                </Link>
+            </NumeroGrande>
             <Comparacao diferenca={dados.total - dados.anterior.total} unidade={String} />
             {dados.total > 0 && (
                 <>
@@ -287,7 +308,13 @@ function NcsAbertas({ dados }: { dados: RelatorioNcsAbertas200 }) {
                         {linhas.map((linha) => (
                             <li key={linha.chave}>
                                 <div className="flex justify-between gap-2">
-                                    <span className="truncate">{linha.rotulo}</span>
+                                    {linha.link ? (
+                                        <Link to={linha.link} className="truncate underline-offset-2 hover:underline">
+                                            {linha.rotulo}
+                                        </Link>
+                                    ) : (
+                                        <span className="truncate">{linha.rotulo}</span>
+                                    )}
                                     <span className="shrink-0 tabular-nums text-muted-foreground">
                                         {linha.n} · {porcentagem(linha.n, dados.total)}%
                                     </span>

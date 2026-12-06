@@ -534,6 +534,24 @@ describe("GET /nc, os filtros da T-04 (B4)", () => {
         expect(soAbertas.itensDaPagina.map((item: { id: string }) => item.id)).toEqual([nc.id]);
     });
 
+    it("publicada: aberta, em aprovação ou fechada, sem o rascunho e a cancelada (o recorte dos relatórios, C-5 5.4)", async () => {
+        // Prepara: uma aberta, uma fechada (direto no banco: o filtro só olha o estado), um rascunho e uma cancelada
+        const { editor, gerente, nc } = await ncPublicada();
+        await chamar(editor, "POST", "/api/nc", 201, { titulo: "NC que fica em rascunho" });
+        const { id: fechada } = await ncAbertaSemAprovador(editor, "Rebarba na peça usinada");
+        await prisma.registro.update({ where: { id: fechada }, data: { estado: "FECHADO" } });
+        const cancelada = await ncAbertaSemAprovador(editor, "NC que vai ser cancelada");
+        await chamar(gerente, "POST", `/api/nc/${cancelada.id}/cancelar`, 200, { motivo: "Duplicada." });
+
+        // Chama
+        const resposta = await chamar(editor, "GET", "/api/nc?publicada=true", 200);
+        const contagens = await chamar(editor, "GET", "/api/nc/contagens?publicada=true", 200);
+
+        // Confere
+        expect(resposta.itensDaPagina.map((item: { id: string }) => item.id).sort()).toEqual([nc.id, fechada].sort());
+        expect(contagens.visoes.todas).toBe(2);
+    });
+
     it("vencido: a NC com uma ação em aberto de prazo passado, a mesma regra do indicador", async () => {
         // Prepara: a ação aberta, com o prazo de ontem; e uma NC sem ação
         const { editor, nc, acao } = await levarAcaoCorretivaAte("ABERTO");

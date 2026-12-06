@@ -1,4 +1,4 @@
-import { ChevronDown, ListFilter, Plus, Search, TriangleAlert } from "lucide-react";
+import { ChevronDown, ListFilter, Plus, Search, TriangleAlert, X } from "lucide-react";
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import {
@@ -28,11 +28,11 @@ import {
     filtrado as algumFiltro,
     comVisao,
     type Filtros,
+    filtrosDaUrl,
     maisFiltrosLigados,
     PERIODOS,
     type Periodo,
     parametros,
-    SEM_FILTRO,
     semVisao,
     type Visao,
 } from "@/lib/filtros-da-lista";
@@ -62,10 +62,13 @@ const COLUNAS =
 // entra se a analista pedir
 export function PaginaNCs() {
     const eu = useEu();
-    // A aba pode vir no link: o "Ver todas as suas NCs" da T-03 abre a Minhas
+    // A aba e os filtros podem vir no link: o "Ver todas as suas NCs" da T-03 abre a Minhas; os relatórios (C-5 5.4)
+    // trazem o recorte, o setor, a origem ou a aba Vencidas
     const [busca] = useSearchParams();
-    const [visao, setVisao] = useState<Visao>(() => (busca.get("visao") === "minhas" ? "minhas" : "todas"));
-    const [filtros, setFiltros] = useState<Filtros>(SEM_FILTRO);
+    const [visao, setVisao] = useState<Visao>(() =>
+        VISOES.some((v) => v.valor === busca.get("visao")) ? (busca.get("visao") as Visao) : "todas",
+    );
+    const [filtros, setFiltros] = useState<Filtros>(() => filtrosDaUrl(busca));
     const [texto, setTexto] = useState("");
     const [agrupado, setAgrupado] = useState(false);
     // Só as opções do filtro: os ativos, que qualquer pessoa vê (o nome de cada NC vem nela, B39)
@@ -190,12 +193,25 @@ export function PaginaNCs() {
                                 tudo: "Qualquer data",
                                 valor: filtros.periodo,
                                 opcoes: opcoesDe(PERIODOS),
-                                aoMudar: (periodo) => filtrar({ periodo: periodo as Periodo | "" }),
+                                aoMudar: (periodo) => filtrar({ periodo: periodo as Periodo | "", recorte: null }),
                             },
                         ]}
                         semAprovador={filtros.semAprovador}
                         aoMudarSemAprovador={(semAprovador) => filtrar({ semAprovador })}
                     />
+                    {filtros.recorte && (
+                        <Button
+                            variant="secondary"
+                            size="sm"
+                            className="shrink-0 rounded-full"
+                            aria-label="Tirar o recorte do relatório"
+                            onClick={() => filtrar({ recorte: null })}
+                        >
+                            Do relatório: {diaNaTela(filtros.recorte.de)} a {diaNaTela(filtros.recorte.ate)}, sem
+                            rascunho e canceladas
+                            <X aria-hidden />
+                        </Button>
+                    )}
                 </div>
                 <Agrupar agrupado={agrupado} aoMudar={setAgrupado} />
             </div>

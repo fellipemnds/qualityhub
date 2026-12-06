@@ -868,6 +868,7 @@ export type ListarNCParams = {
   semAprovador?: string;
   vencido?: string;
   emAndamento?: string;
+  publicada?: string;
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   cursor?: string;
   /**
@@ -1920,6 +1921,7 @@ export type ContarNCParams = {
   setorId?: number;
   semAprovador?: string;
   emAndamento?: string;
+  publicada?: string;
 };
 
 export type ContarNCEstado = typeof ContarNCEstado[keyof typeof ContarNCEstado];
@@ -2026,6 +2028,7 @@ export type ContarNCPorEtapaParams = {
   semAprovador?: string;
   vencido?: string;
   emAndamento?: string;
+  publicada?: string;
 };
 
 export type ContarNCPorEtapaEstado = typeof ContarNCPorEtapaEstado[keyof typeof ContarNCPorEtapaEstado];
