@@ -177,7 +177,8 @@ Os `estado/*`, o `marca/toque` e os `luz/*` não têm par no shadcn: viram vari�
 
 A pasta do front se decide na C0; os caminhos abaixo são relativos à raiz do código do front,
 com os componentes do shadcn/ui em `components/ui/` e os nossos em `components/`
-(`docs/ui-ux.md` §5). O Code Connect fica a provar na C0; enquanto isso, esta tabela é a ponte.
+(`docs/ui-ux.md` §5). O Code Connect não entrou (QH-7, 2026-12-07): o conector do Figma o recusa sem um plano
+Organization ou Enterprise. Esta tabela é a ponte.
 
 ### 3.1 Átomos
 
