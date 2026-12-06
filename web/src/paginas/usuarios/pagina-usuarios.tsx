@@ -86,7 +86,7 @@ export function PaginaUsuarios() {
                                                     )
                                                 }
                                             >
-                                                <AvatarDaPessoa nome={usuario.nome} />
+                                                <AvatarDaPessoa pessoa={usuario} />
                                                 <span className="flex min-w-0 flex-1 flex-col">
                                                     <span className="truncate font-semibold">{usuario.nome}</span>
                                                     <span className="truncate text-sm text-muted-foreground">

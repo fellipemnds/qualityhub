@@ -30,6 +30,7 @@ import { Textarea } from "@/components/ui/textarea";
 import type { Recusa } from "@/lib/acao";
 import { hojeEmSaoPaulo } from "@/lib/datas";
 import { faltaParaPublicar } from "@/lib/nova-nc";
+import { nomeDeChamada } from "@/lib/pessoa";
 import { useEu } from "@/lib/sessao";
 
 // T-05 Nova NC (ui-ux.md §7.6): os campos em três grupos, com a regra como ajuda fixa, e os responsáveis. O que falta
@@ -313,20 +314,20 @@ function Responsaveis({
     return (
         <div className="flex flex-col gap-3">
             <ul className="flex flex-wrap gap-2" aria-label="Responsáveis escolhidos">
-                <li className="rounded-full bg-muted px-3 py-1 text-sm">{eu?.nome ?? "Você"} (você)</li>
+                <li className="rounded-full bg-muted px-3 py-1 text-sm">{eu ? nomeDeChamada(eu) : "Você"} (você)</li>
                 {escolhidos.map((pessoa) => (
                     <li
                         key={pessoa.id}
                         className="flex items-center gap-1 rounded-full bg-muted py-1 pr-1 pl-3 text-sm"
                     >
-                        {pessoa.nome}
+                        {nomeDeChamada(pessoa)}
                         {travados.includes(pessoa.id) ? (
                             <span className="w-2" />
                         ) : (
                             <button
                                 type="button"
                                 className="rounded-full p-1 hover:bg-background focus-visible:outline-2 focus-visible:outline-ring"
-                                aria-label={`Tirar ${pessoa.nome}`}
+                                aria-label={`Tirar ${nomeDeChamada(pessoa)}`}
                                 onClick={() => aoMudar(escolhidos.filter((p) => p.id !== pessoa.id))}
                             >
                                 <X className="size-3.5" aria-hidden />

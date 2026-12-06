@@ -1,5 +1,6 @@
 import type { HistoricoNC200ItensDaPaginaItem } from "@/api/gerado";
 import { GRUPOS } from "@/lib/itens-da-nc";
+import { nomeDeChamada } from "@/lib/pessoa";
 import { ROTULO } from "@/lib/rotulos";
 
 // O que a auditoria grava, como a tela conta (B7). Ação fora da lista aparece com o nome técnico: acrescente-a
@@ -39,7 +40,7 @@ export function linhaDoHistorico(linha: HistoricoNC200ItensDaPaginaItem) {
     const grupo = GRUPOS.find((g) => g.tipo === linha.tipo);
     return {
         quando: QUANDO.format(new Date(linha.registradoEm)),
-        frase: `${linha.pessoa} ${FEZ[linha.acao] ?? linha.acao}`,
+        frase: `${nomeDeChamada(linha.pessoa)} ${FEZ[linha.acao] ?? linha.acao}`,
         item: `${linha.codigo ?? "Rascunho"} · ${ROTULO.tipo[linha.tipo]}`,
         caminho: grupo ? `${grupo.caminho}/${linha.registroId}` : null,
     };

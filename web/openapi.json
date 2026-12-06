@@ -258,6 +258,73 @@
                           "USUARIOS"
                         ]
                       }
+                    },
+                    "apelido": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "apelidoPedido": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "foto": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "avisoDoApelido": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "resposta": {
+                              "type": "string",
+                              "enum": [
+                                "APROVADO",
+                                "RECUSADO"
+                              ]
+                            },
+                            "por": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "id": {
+                                      "type": "string",
+                                      "format": "uuid",
+                                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                    },
+                                    "nome": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "id",
+                                    "nome"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "resposta",
+                            "por"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     }
                   },
                   "required": [
@@ -267,7 +334,11 @@
                     "setor",
                     "papeis",
                     "telaInicial",
-                    "telasIniciais"
+                    "telasIniciais",
+                    "apelido",
+                    "apelidoPedido",
+                    "foto",
+                    "avisoDoApelido"
                   ],
                   "additionalProperties": false
                 }
@@ -407,6 +478,73 @@
                           "USUARIOS"
                         ]
                       }
+                    },
+                    "apelido": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "apelidoPedido": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "foto": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "avisoDoApelido": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "resposta": {
+                              "type": "string",
+                              "enum": [
+                                "APROVADO",
+                                "RECUSADO"
+                              ]
+                            },
+                            "por": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "id": {
+                                      "type": "string",
+                                      "format": "uuid",
+                                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                    },
+                                    "nome": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "id",
+                                    "nome"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "resposta",
+                            "por"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     }
                   },
                   "required": [
@@ -416,7 +554,790 @@
                     "setor",
                     "papeis",
                     "telaInicial",
-                    "telasIniciais"
+                    "telasIniciais",
+                    "apelido",
+                    "apelidoPedido",
+                    "foto",
+                    "avisoDoApelido"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "mensagem": {
+                      "type": "string"
+                    },
+                    "error": {}
+                  },
+                  "required": [
+                    "mensagem"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/eu/apelido": {
+      "post": {
+        "operationId": "pedirApelido",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "apelido": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  }
+                },
+                "required": [
+                  "apelido"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "nome": {
+                      "type": "string"
+                    },
+                    "email": {
+                      "type": "string"
+                    },
+                    "setor": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "nome": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "nome"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "papeis": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "VISUALIZADOR",
+                          "EDITOR",
+                          "APROVADOR",
+                          "GERENTE",
+                          "ADMIN"
+                        ]
+                      }
+                    },
+                    "telaInicial": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "PENDENCIAS",
+                            "NCS",
+                            "RELATORIOS",
+                            "USUARIOS"
+                          ]
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "telasIniciais": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "PENDENCIAS",
+                          "NCS",
+                          "RELATORIOS",
+                          "USUARIOS"
+                        ]
+                      }
+                    },
+                    "apelido": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "apelidoPedido": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "foto": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "avisoDoApelido": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "resposta": {
+                              "type": "string",
+                              "enum": [
+                                "APROVADO",
+                                "RECUSADO"
+                              ]
+                            },
+                            "por": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "id": {
+                                      "type": "string",
+                                      "format": "uuid",
+                                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                    },
+                                    "nome": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "id",
+                                    "nome"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "resposta",
+                            "por"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "nome",
+                    "email",
+                    "setor",
+                    "papeis",
+                    "telaInicial",
+                    "telasIniciais",
+                    "apelido",
+                    "apelidoPedido",
+                    "foto",
+                    "avisoDoApelido"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "mensagem": {
+                      "type": "string"
+                    },
+                    "error": {}
+                  },
+                  "required": [
+                    "mensagem"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "cancelarPedidoDeApelido",
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "nome": {
+                      "type": "string"
+                    },
+                    "email": {
+                      "type": "string"
+                    },
+                    "setor": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "nome": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "nome"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "papeis": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "VISUALIZADOR",
+                          "EDITOR",
+                          "APROVADOR",
+                          "GERENTE",
+                          "ADMIN"
+                        ]
+                      }
+                    },
+                    "telaInicial": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "PENDENCIAS",
+                            "NCS",
+                            "RELATORIOS",
+                            "USUARIOS"
+                          ]
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "telasIniciais": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "PENDENCIAS",
+                          "NCS",
+                          "RELATORIOS",
+                          "USUARIOS"
+                        ]
+                      }
+                    },
+                    "apelido": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "apelidoPedido": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "foto": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "avisoDoApelido": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "resposta": {
+                              "type": "string",
+                              "enum": [
+                                "APROVADO",
+                                "RECUSADO"
+                              ]
+                            },
+                            "por": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "id": {
+                                      "type": "string",
+                                      "format": "uuid",
+                                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                    },
+                                    "nome": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "id",
+                                    "nome"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "resposta",
+                            "por"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "nome",
+                    "email",
+                    "setor",
+                    "papeis",
+                    "telaInicial",
+                    "telasIniciais",
+                    "apelido",
+                    "apelidoPedido",
+                    "foto",
+                    "avisoDoApelido"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "mensagem": {
+                      "type": "string"
+                    },
+                    "error": {}
+                  },
+                  "required": [
+                    "mensagem"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/eu/apelido/aprovado": {
+      "delete": {
+        "operationId": "voltarAoNome",
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "nome": {
+                      "type": "string"
+                    },
+                    "email": {
+                      "type": "string"
+                    },
+                    "setor": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "nome": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "nome"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "papeis": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "VISUALIZADOR",
+                          "EDITOR",
+                          "APROVADOR",
+                          "GERENTE",
+                          "ADMIN"
+                        ]
+                      }
+                    },
+                    "telaInicial": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "PENDENCIAS",
+                            "NCS",
+                            "RELATORIOS",
+                            "USUARIOS"
+                          ]
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "telasIniciais": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "PENDENCIAS",
+                          "NCS",
+                          "RELATORIOS",
+                          "USUARIOS"
+                        ]
+                      }
+                    },
+                    "apelido": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "apelidoPedido": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "foto": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "avisoDoApelido": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "resposta": {
+                              "type": "string",
+                              "enum": [
+                                "APROVADO",
+                                "RECUSADO"
+                              ]
+                            },
+                            "por": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "id": {
+                                      "type": "string",
+                                      "format": "uuid",
+                                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                    },
+                                    "nome": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "id",
+                                    "nome"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "resposta",
+                            "por"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "nome",
+                    "email",
+                    "setor",
+                    "papeis",
+                    "telaInicial",
+                    "telasIniciais",
+                    "apelido",
+                    "apelidoPedido",
+                    "foto",
+                    "avisoDoApelido"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "mensagem": {
+                      "type": "string"
+                    },
+                    "error": {}
+                  },
+                  "required": [
+                    "mensagem"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/eu/apelido/visto": {
+      "post": {
+        "operationId": "marcarAvisoDoApelidoVisto",
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "nome": {
+                      "type": "string"
+                    },
+                    "email": {
+                      "type": "string"
+                    },
+                    "setor": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "nome": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "nome"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "papeis": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "VISUALIZADOR",
+                          "EDITOR",
+                          "APROVADOR",
+                          "GERENTE",
+                          "ADMIN"
+                        ]
+                      }
+                    },
+                    "telaInicial": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "PENDENCIAS",
+                            "NCS",
+                            "RELATORIOS",
+                            "USUARIOS"
+                          ]
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "telasIniciais": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "PENDENCIAS",
+                          "NCS",
+                          "RELATORIOS",
+                          "USUARIOS"
+                        ]
+                      }
+                    },
+                    "apelido": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "apelidoPedido": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "foto": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "avisoDoApelido": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "resposta": {
+                              "type": "string",
+                              "enum": [
+                                "APROVADO",
+                                "RECUSADO"
+                              ]
+                            },
+                            "por": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "id": {
+                                      "type": "string",
+                                      "format": "uuid",
+                                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                    },
+                                    "nome": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "id",
+                                    "nome"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "resposta",
+                            "por"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "nome",
+                    "email",
+                    "setor",
+                    "papeis",
+                    "telaInicial",
+                    "telasIniciais",
+                    "apelido",
+                    "apelidoPedido",
+                    "foto",
+                    "avisoDoApelido"
                   ],
                   "additionalProperties": false
                 }
@@ -482,6 +1403,580 @@
         "responses": {
           "204": {
             "description": "Default Response"
+          },
+          "4XX": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "mensagem": {
+                      "type": "string"
+                    },
+                    "error": {}
+                  },
+                  "required": [
+                    "mensagem"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/eu/foto": {
+      "put": {
+        "operationId": "trocarMinhaFoto",
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "nome": {
+                      "type": "string"
+                    },
+                    "email": {
+                      "type": "string"
+                    },
+                    "setor": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "nome": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "nome"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "papeis": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "VISUALIZADOR",
+                          "EDITOR",
+                          "APROVADOR",
+                          "GERENTE",
+                          "ADMIN"
+                        ]
+                      }
+                    },
+                    "telaInicial": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "PENDENCIAS",
+                            "NCS",
+                            "RELATORIOS",
+                            "USUARIOS"
+                          ]
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "telasIniciais": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "PENDENCIAS",
+                          "NCS",
+                          "RELATORIOS",
+                          "USUARIOS"
+                        ]
+                      }
+                    },
+                    "apelido": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "apelidoPedido": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "foto": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "avisoDoApelido": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "resposta": {
+                              "type": "string",
+                              "enum": [
+                                "APROVADO",
+                                "RECUSADO"
+                              ]
+                            },
+                            "por": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "id": {
+                                      "type": "string",
+                                      "format": "uuid",
+                                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                    },
+                                    "nome": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "id",
+                                    "nome"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "resposta",
+                            "por"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "nome",
+                    "email",
+                    "setor",
+                    "papeis",
+                    "telaInicial",
+                    "telasIniciais",
+                    "apelido",
+                    "apelidoPedido",
+                    "foto",
+                    "avisoDoApelido"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "mensagem": {
+                      "type": "string"
+                    },
+                    "error": {}
+                  },
+                  "required": [
+                    "mensagem"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "removerMinhaFoto",
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "nome": {
+                      "type": "string"
+                    },
+                    "email": {
+                      "type": "string"
+                    },
+                    "setor": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "nome": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "nome"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "papeis": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "VISUALIZADOR",
+                          "EDITOR",
+                          "APROVADOR",
+                          "GERENTE",
+                          "ADMIN"
+                        ]
+                      }
+                    },
+                    "telaInicial": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "PENDENCIAS",
+                            "NCS",
+                            "RELATORIOS",
+                            "USUARIOS"
+                          ]
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "telasIniciais": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "PENDENCIAS",
+                          "NCS",
+                          "RELATORIOS",
+                          "USUARIOS"
+                        ]
+                      }
+                    },
+                    "apelido": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "apelidoPedido": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "foto": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "avisoDoApelido": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "resposta": {
+                              "type": "string",
+                              "enum": [
+                                "APROVADO",
+                                "RECUSADO"
+                              ]
+                            },
+                            "por": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "id": {
+                                      "type": "string",
+                                      "format": "uuid",
+                                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                    },
+                                    "nome": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "id",
+                                    "nome"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "resposta",
+                            "por"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "nome",
+                    "email",
+                    "setor",
+                    "papeis",
+                    "telaInicial",
+                    "telasIniciais",
+                    "apelido",
+                    "apelidoPedido",
+                    "foto",
+                    "avisoDoApelido"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "mensagem": {
+                      "type": "string"
+                    },
+                    "error": {}
+                  },
+                  "required": [
+                    "mensagem"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/usuarios/{id}/foto": {
+      "delete": {
+        "operationId": "removerFotoDoUsuario",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "nome": {
+                      "type": "string"
+                    },
+                    "email": {
+                      "type": "string"
+                    },
+                    "setor": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "nome": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "nome"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "papeis": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "VISUALIZADOR",
+                          "EDITOR",
+                          "APROVADOR",
+                          "GERENTE",
+                          "ADMIN"
+                        ]
+                      }
+                    },
+                    "criadoEm": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "desativadoEm": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "apelido": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "apelidoPedido": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "foto": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "nome",
+                    "email",
+                    "setor",
+                    "papeis",
+                    "criadoEm",
+                    "desativadoEm",
+                    "apelido",
+                    "apelidoPedido",
+                    "foto"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "mensagem": {
+                      "type": "string"
+                    },
+                    "error": {}
+                  },
+                  "required": [
+                    "mensagem"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "operationId": "verFotoDoUsuario",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "in": "query",
+            "name": "v",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A imagem, com o tipo dela",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string",
+                  "description": "A imagem, com o tipo dela"
+                }
+              }
+            }
           },
           "4XX": {
             "description": "Default Response",
@@ -643,6 +2138,14 @@
           },
           {
             "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "comPedidoDeApelido",
+            "required": false
+          },
+          {
+            "schema": {
               "type": "string",
               "format": "uuid",
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
@@ -731,6 +2234,24 @@
                                 "type": "null"
                               }
                             ]
+                          },
+                          "apelido": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "apelidoPedido": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "foto": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
                           }
                         },
                         "required": [
@@ -740,7 +2261,10 @@
                           "setor",
                           "papeis",
                           "criadoEm",
-                          "desativadoEm"
+                          "desativadoEm",
+                          "apelido",
+                          "apelidoPedido",
+                          "foto"
                         ],
                         "additionalProperties": false
                       }
@@ -868,6 +2392,18 @@
                           "nome": {
                             "type": "string"
                           },
+                          "apelido": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "foto": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
                           "setor": {
                             "type": "object",
                             "properties": {
@@ -890,6 +2426,8 @@
                         "required": [
                           "id",
                           "nome",
+                          "apelido",
+                          "foto",
                           "setor"
                         ],
                         "additionalProperties": false
@@ -1019,6 +2557,24 @@
                           "type": "null"
                         }
                       ]
+                    },
+                    "apelido": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "apelidoPedido": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "foto": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     }
                   },
                   "required": [
@@ -1028,7 +2584,10 @@
                     "setor",
                     "papeis",
                     "criadoEm",
-                    "desativadoEm"
+                    "desativadoEm",
+                    "apelido",
+                    "apelidoPedido",
+                    "foto"
                   ],
                   "additionalProperties": false
                 }
@@ -1158,6 +2717,24 @@
                           "type": "null"
                         }
                       ]
+                    },
+                    "apelido": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "apelidoPedido": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "foto": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     }
                   },
                   "required": [
@@ -1167,7 +2744,10 @@
                     "setor",
                     "papeis",
                     "criadoEm",
-                    "desativadoEm"
+                    "desativadoEm",
+                    "apelido",
+                    "apelidoPedido",
+                    "foto"
                   ],
                   "additionalProperties": false
                 }
@@ -1474,6 +3054,24 @@
                           "type": "null"
                         }
                       ]
+                    },
+                    "apelido": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "apelidoPedido": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "foto": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     }
                   },
                   "required": [
@@ -1483,7 +3081,10 @@
                     "setor",
                     "papeis",
                     "criadoEm",
-                    "desativadoEm"
+                    "desativadoEm",
+                    "apelido",
+                    "apelidoPedido",
+                    "foto"
                   ],
                   "additionalProperties": false
                 }
@@ -1592,6 +3193,24 @@
                           "type": "null"
                         }
                       ]
+                    },
+                    "apelido": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "apelidoPedido": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "foto": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     }
                   },
                   "required": [
@@ -1601,7 +3220,10 @@
                     "setor",
                     "papeis",
                     "criadoEm",
-                    "desativadoEm"
+                    "desativadoEm",
+                    "apelido",
+                    "apelidoPedido",
+                    "foto"
                   ],
                   "additionalProperties": false
                 }
@@ -1736,6 +3358,24 @@
                           "type": "null"
                         }
                       ]
+                    },
+                    "apelido": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "apelidoPedido": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "foto": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     }
                   },
                   "required": [
@@ -1745,7 +3385,10 @@
                     "setor",
                     "papeis",
                     "criadoEm",
-                    "desativadoEm"
+                    "desativadoEm",
+                    "apelido",
+                    "apelidoPedido",
+                    "foto"
                   ],
                   "additionalProperties": false
                 }
@@ -1869,6 +3512,24 @@
                           "type": "null"
                         }
                       ]
+                    },
+                    "apelido": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "apelidoPedido": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "foto": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     }
                   },
                   "required": [
@@ -1878,7 +3539,330 @@
                     "setor",
                     "papeis",
                     "criadoEm",
-                    "desativadoEm"
+                    "desativadoEm",
+                    "apelido",
+                    "apelidoPedido",
+                    "foto"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "mensagem": {
+                      "type": "string"
+                    },
+                    "error": {}
+                  },
+                  "required": [
+                    "mensagem"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/usuarios/{id}/apelido/aprovar": {
+      "post": {
+        "operationId": "aprovarApelido",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "apelido": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  }
+                },
+                "required": [
+                  "apelido"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "nome": {
+                      "type": "string"
+                    },
+                    "email": {
+                      "type": "string"
+                    },
+                    "setor": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "nome": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "nome"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "papeis": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "VISUALIZADOR",
+                          "EDITOR",
+                          "APROVADOR",
+                          "GERENTE",
+                          "ADMIN"
+                        ]
+                      }
+                    },
+                    "criadoEm": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "desativadoEm": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "apelido": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "apelidoPedido": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "foto": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "nome",
+                    "email",
+                    "setor",
+                    "papeis",
+                    "criadoEm",
+                    "desativadoEm",
+                    "apelido",
+                    "apelidoPedido",
+                    "foto"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "mensagem": {
+                      "type": "string"
+                    },
+                    "error": {}
+                  },
+                  "required": [
+                    "mensagem"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/usuarios/{id}/apelido/recusar": {
+      "post": {
+        "operationId": "recusarApelido",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "apelido": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  }
+                },
+                "required": [
+                  "apelido"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "nome": {
+                      "type": "string"
+                    },
+                    "email": {
+                      "type": "string"
+                    },
+                    "setor": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "nome": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "nome"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "papeis": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "VISUALIZADOR",
+                          "EDITOR",
+                          "APROVADOR",
+                          "GERENTE",
+                          "ADMIN"
+                        ]
+                      }
+                    },
+                    "criadoEm": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "desativadoEm": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "apelido": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "apelidoPedido": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "foto": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "nome",
+                    "email",
+                    "setor",
+                    "papeis",
+                    "criadoEm",
+                    "desativadoEm",
+                    "apelido",
+                    "apelidoPedido",
+                    "foto"
                   ],
                   "additionalProperties": false
                 }
@@ -2989,11 +4973,25 @@
                                 },
                                 "nome": {
                                   "type": "string"
+                                },
+                                "apelido": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "foto": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
                                 }
                               },
                               "required": [
                                 "id",
-                                "nome"
+                                "nome",
+                                "apelido",
+                                "foto"
                               ],
                               "additionalProperties": false
                             }
@@ -4610,7 +6608,36 @@
                             ]
                           },
                           "pessoa": {
-                            "type": "string"
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              "nome": {
+                                "type": "string"
+                              },
+                              "apelido": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "foto": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "nome",
+                              "apelido",
+                              "foto"
+                            ],
+                            "additionalProperties": false
                           }
                         },
                         "required": [
@@ -6158,11 +8185,25 @@
                         },
                         "nome": {
                           "type": "string"
+                        },
+                        "apelido": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "foto": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
                         }
                       },
                       "required": [
                         "id",
-                        "nome"
+                        "nome",
+                        "apelido",
+                        "foto"
                       ],
                       "additionalProperties": false
                     },
@@ -6446,11 +8487,25 @@
                               },
                               "nome": {
                                 "type": "string"
+                              },
+                              "apelido": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "foto": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
                               }
                             },
                             "required": [
                               "id",
-                              "nome"
+                              "nome",
+                              "apelido",
+                              "foto"
                             ],
                             "additionalProperties": false
                           }
@@ -6856,11 +8911,25 @@
                         },
                         "nome": {
                           "type": "string"
+                        },
+                        "apelido": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "foto": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
                         }
                       },
                       "required": [
                         "id",
-                        "nome"
+                        "nome",
+                        "apelido",
+                        "foto"
                       ],
                       "additionalProperties": false
                     },
@@ -7144,11 +9213,25 @@
                               },
                               "nome": {
                                 "type": "string"
+                              },
+                              "apelido": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "foto": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
                               }
                             },
                             "required": [
                               "id",
-                              "nome"
+                              "nome",
+                              "apelido",
+                              "foto"
                             ],
                             "additionalProperties": false
                           }
@@ -7420,7 +9503,36 @@
                                     ]
                                   },
                                   "pessoa": {
-                                    "type": "string"
+                                    "type": "object",
+                                    "properties": {
+                                      "id": {
+                                        "type": "string",
+                                        "format": "uuid",
+                                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                      },
+                                      "nome": {
+                                        "type": "string"
+                                      },
+                                      "apelido": {
+                                        "type": [
+                                          "string",
+                                          "null"
+                                        ]
+                                      },
+                                      "foto": {
+                                        "type": [
+                                          "string",
+                                          "null"
+                                        ]
+                                      }
+                                    },
+                                    "required": [
+                                      "id",
+                                      "nome",
+                                      "apelido",
+                                      "foto"
+                                    ],
+                                    "additionalProperties": false
                                   }
                                 },
                                 "required": [
@@ -7465,11 +9577,25 @@
                                   },
                                   "nome": {
                                     "type": "string"
+                                  },
+                                  "apelido": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ]
+                                  },
+                                  "foto": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ]
                                   }
                                 },
                                 "required": [
                                   "id",
-                                  "nome"
+                                  "nome",
+                                  "apelido",
+                                  "foto"
                                 ],
                                 "additionalProperties": false
                               },
@@ -7753,11 +9879,25 @@
                                         },
                                         "nome": {
                                           "type": "string"
+                                        },
+                                        "apelido": {
+                                          "type": [
+                                            "string",
+                                            "null"
+                                          ]
+                                        },
+                                        "foto": {
+                                          "type": [
+                                            "string",
+                                            "null"
+                                          ]
                                         }
                                       },
                                       "required": [
                                         "id",
-                                        "nome"
+                                        "nome",
+                                        "apelido",
+                                        "foto"
                                       ],
                                       "additionalProperties": false
                                     }
@@ -7858,11 +9998,25 @@
                                         },
                                         "nome": {
                                           "type": "string"
+                                        },
+                                        "apelido": {
+                                          "type": [
+                                            "string",
+                                            "null"
+                                          ]
+                                        },
+                                        "foto": {
+                                          "type": [
+                                            "string",
+                                            "null"
+                                          ]
                                         }
                                       },
                                       "required": [
                                         "id",
-                                        "nome"
+                                        "nome",
+                                        "apelido",
+                                        "foto"
                                       ],
                                       "additionalProperties": false
                                     },
@@ -8146,11 +10300,25 @@
                                               },
                                               "nome": {
                                                 "type": "string"
+                                              },
+                                              "apelido": {
+                                                "type": [
+                                                  "string",
+                                                  "null"
+                                                ]
+                                              },
+                                              "foto": {
+                                                "type": [
+                                                  "string",
+                                                  "null"
+                                                ]
                                               }
                                             },
                                             "required": [
                                               "id",
-                                              "nome"
+                                              "nome",
+                                              "apelido",
+                                              "foto"
                                             ],
                                             "additionalProperties": false
                                           }
@@ -8371,11 +10539,25 @@
                               },
                               "nome": {
                                 "type": "string"
+                              },
+                              "apelido": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "foto": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
                               }
                             },
                             "required": [
                               "id",
-                              "nome"
+                              "nome",
+                              "apelido",
+                              "foto"
                             ],
                             "additionalProperties": false
                           },
@@ -8659,11 +10841,25 @@
                                     },
                                     "nome": {
                                       "type": "string"
+                                    },
+                                    "apelido": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ]
+                                    },
+                                    "foto": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ]
                                     }
                                   },
                                   "required": [
                                     "id",
-                                    "nome"
+                                    "nome",
+                                    "apelido",
+                                    "foto"
                                   ],
                                   "additionalProperties": false
                                 }
@@ -8987,6 +11183,18 @@
                           "nome": {
                             "type": "string"
                           },
+                          "apelido": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "foto": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
                           "ativo": {
                             "type": "boolean"
                           },
@@ -9018,6 +11226,8 @@
                         "required": [
                           "id",
                           "nome",
+                          "apelido",
+                          "foto",
                           "ativo",
                           "funcoes"
                         ],
@@ -12748,11 +14958,25 @@
                                   },
                                   "nome": {
                                     "type": "string"
+                                  },
+                                  "apelido": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ]
+                                  },
+                                  "foto": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ]
                                   }
                                 },
                                 "required": [
                                   "id",
-                                  "nome"
+                                  "nome",
+                                  "apelido",
+                                  "foto"
                                 ],
                                 "additionalProperties": false
                               },
@@ -17765,11 +19989,25 @@
                         },
                         "nome": {
                           "type": "string"
+                        },
+                        "apelido": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "foto": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
                         }
                       },
                       "required": [
                         "id",
-                        "nome"
+                        "nome",
+                        "apelido",
+                        "foto"
                       ],
                       "additionalProperties": false
                     }
@@ -17892,11 +20130,25 @@
                               },
                               "nome": {
                                 "type": "string"
+                              },
+                              "apelido": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "foto": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
                               }
                             },
                             "required": [
                               "id",
-                              "nome"
+                              "nome",
+                              "apelido",
+                              "foto"
                             ],
                             "additionalProperties": false
                           }
@@ -18050,11 +20302,25 @@
                               },
                               "nome": {
                                 "type": "string"
+                              },
+                              "apelido": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "foto": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
                               }
                             },
                             "required": [
                               "id",
-                              "nome"
+                              "nome",
+                              "apelido",
+                              "foto"
                             ],
                             "additionalProperties": false
                           }
@@ -18521,11 +20787,25 @@
                                 },
                                 "nome": {
                                   "type": "string"
+                                },
+                                "apelido": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "foto": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
                                 }
                               },
                               "required": [
                                 "id",
-                                "nome"
+                                "nome",
+                                "apelido",
+                                "foto"
                               ],
                               "additionalProperties": false
                             }

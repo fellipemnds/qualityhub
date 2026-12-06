@@ -9,6 +9,16 @@ export function iniciais(nome: string): string {
     return (primeira + ultima).toUpperCase();
 }
 
+// Como a tela chama a pessoa (RN-52): o apelido aprovado, quando existe; o nome completo fica na T-09 e nos relatórios
+export function nomeDeChamada(pessoa: { nome: string; apelido?: string | null }): string {
+    return pessoa.apelido ?? pessoa.nome;
+}
+
+// O endereço da foto, com a chave como versão (TRD §8): a foto trocada tem outra chave, e o navegador não usa a velha
+export function urlDaFoto(pessoa: { id: string; foto?: string | null }): string | undefined {
+    return pessoa.foto ? `/api/usuarios/${pessoa.id}/foto?v=${pessoa.foto}` : undefined;
+}
+
 // Os papéis na ordem da hierarquia do PRD, com os nomes do mapa único (lib/rotulos.ts)
 export function rotuloDosPapeis(papeis: BuscarEu200PapeisItem[]): string {
     const ordenados = (Object.keys(ROTULO.papel) as BuscarEu200PapeisItem[]).filter((p) => papeis.includes(p));

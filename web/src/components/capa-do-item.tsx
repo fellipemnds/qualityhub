@@ -12,6 +12,7 @@ import {
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import type { AcaoDoItem } from "@/lib/acoes-disponiveis";
+import { nomeDeChamada } from "@/lib/pessoa";
 import type { ROTULO } from "@/lib/rotulos";
 
 type Estado = keyof typeof ROTULO.estado;
@@ -193,9 +194,9 @@ function Envolvidos({ pessoas }: { pessoas: { id: string; nome: string }[] }) {
     return (
         <ul aria-label="Envolvidos" className="flex items-center gap-1">
             {visiveis.map((p) => (
-                <li key={p.id} title={p.nome}>
-                    <AvatarDaPessoa nome={p.nome} className="size-6" />
-                    <span className="sr-only">{p.nome}</span>
+                <li key={p.id} title={nomeDeChamada(p)}>
+                    <AvatarDaPessoa pessoa={p} className="size-6" />
+                    <span className="sr-only">{nomeDeChamada(p)}</span>
                 </li>
             ))}
             {resto > 0 && <li className="text-xs text-muted-foreground">+{resto}</li>}

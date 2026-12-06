@@ -129,7 +129,7 @@ function PainelDaPessoa({ pessoa }: { pessoa: BuscarUsuario200 }) {
     return (
         <div className="flex flex-col gap-8">
             <header className="flex items-center gap-4">
-                <AvatarDaPessoa nome={pessoa.nome} className="size-14 text-lg" />
+                <AvatarDaPessoa pessoa={pessoa} className="size-14 text-lg" />
                 <div className="min-w-0">
                     <h2 className="truncate text-2xl font-semibold">{pessoa.nome}</h2>
                     <p className="truncate text-muted-foreground">

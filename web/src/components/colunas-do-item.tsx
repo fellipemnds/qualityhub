@@ -115,14 +115,14 @@ export function FaixaDaLateral({
             <Resumo titulo="Atribuições" painel={atribuicoes}>
                 {aprovador && (
                     <>
-                        <AvatarDaPessoa nome={aprovador.nome} className="size-6" />
+                        <AvatarDaPessoa pessoa={aprovador} className="size-6" />
                         <span className="rounded-full bg-foreground px-2 py-0.5 text-xs text-background">
                             Aprovador
                         </span>
                     </>
                 )}
                 {responsaveis.slice(0, 3).map((p) => (
-                    <AvatarDaPessoa key={p.id} nome={p.nome} className="size-6" />
+                    <AvatarDaPessoa key={p.id} pessoa={p} className="size-6" />
                 ))}
                 <span className="rounded-full bg-muted px-2 py-0.5 text-xs">
                     {responsaveis.length === 1 ? "1 responsável" : `${responsaveis.length} responsáveis`}

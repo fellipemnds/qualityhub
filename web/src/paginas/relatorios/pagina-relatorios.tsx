@@ -63,7 +63,7 @@ export function Relatorios() {
                 </p>
                 <h1 id="titulo-relatorios" className="mt-1 text-2xl font-semibold">
                     {saudacao()}
-                    {eu ? `, ${eu.nome.split(" ")[0]}` : ""}
+                    {eu ? `, ${eu.apelido ?? eu.nome.split(" ")[0]}` : ""}
                 </h1>
                 <p className="mt-1 text-muted-foreground">{resumo(dadosAtrasados, dadosAbertas)}</p>
             </header>

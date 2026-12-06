@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { useAcao } from "@/lib/acao";
 import { recusaAntesDeEnviar, TIPOS_ACEITOS, tamanhoNaTela } from "@/lib/anexos";
 import { explicarErro } from "@/lib/erros";
+import { nomeDeChamada } from "@/lib/pessoa";
 
 type Anexo = ListarAnexos200ItensDaPaginaItem;
 // O "tentar de novo" só aparece quando a rede caiu: a recusa do servidor (tipo, tamanho) não muda com outra tentativa
@@ -267,7 +268,7 @@ function ItemDoAnexo({ anexo, aoRemover }: { anexo: Anexo; aoRemover?: () => voi
                     {anexo.nomeOriginal}
                 </a>
                 <p className="truncate text-muted-foreground">
-                    {tamanhoNaTela(anexo.tamanhoBytes)} · {anexo.enviadoPor.nome} · {quando}
+                    {tamanhoNaTela(anexo.tamanhoBytes)} · {nomeDeChamada(anexo.enviadoPor)} · {quando}
                 </p>
             </div>
             {aoRemover && (

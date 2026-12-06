@@ -33,7 +33,7 @@ export function Eu() {
         <>
             <h1 className="text-2xl font-semibold">{eu.nome}</h1>
             <div className="mt-4 flex items-center gap-4">
-                <AvatarDaPessoa nome={eu.nome} className="size-14 text-base" />
+                <AvatarDaPessoa pessoa={eu} className="size-14 text-base" />
                 <dl className="text-sm">
                     <dt className="sr-only">E-mail</dt>
                     <dd>{eu.email}</dd>

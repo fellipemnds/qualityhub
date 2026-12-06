@@ -3,6 +3,7 @@ import { Link } from "react-router";
 import type { BuscarPorIdInvestigacao200AcoesCorretivasItem } from "@/api/gerado";
 import { AvatarDaPessoa } from "@/components/shell/avatar-da-pessoa";
 import { TextoComLinks } from "@/components/texto-com-links";
+import { nomeDeChamada } from "@/lib/pessoa";
 import { andamentoDaAcao, type SituacaoDoPasso } from "./a3";
 
 const ICONE: Record<SituacaoDoPasso, typeof CircleCheck> = {
@@ -81,8 +82,8 @@ function Acao({ acao }: { acao: BuscarPorIdInvestigacao200AcoesCorretivasItem })
                             <dd className="mt-1 flex items-center gap-2">
                                 {acao.aprovador ? (
                                     <>
-                                        <AvatarDaPessoa nome={acao.aprovador.nome} className="size-6" />
-                                        {acao.aprovador.nome}
+                                        <AvatarDaPessoa pessoa={acao.aprovador} className="size-6" />
+                                        {nomeDeChamada(acao.aprovador)}
                                     </>
                                 ) : (
                                     "O aprovador da ação, quando for definido"

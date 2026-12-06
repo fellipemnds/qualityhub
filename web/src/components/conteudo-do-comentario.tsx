@@ -5,6 +5,7 @@ import type { ComentarNC201Mencoes, ComentarNCBodyConteudo } from "@/api/gerado"
 import { TextoComLinks } from "@/components/texto-com-links";
 import { ehEnderecoWeb } from "@/lib/conteudo";
 import { caminhoDoItem } from "@/lib/itens-da-nc";
+import { nomeDeChamada } from "@/lib/pessoa";
 
 export type Mencoes = ComentarNC201Mencoes;
 
@@ -38,7 +39,7 @@ function Trecho({ no, mencoes }: { no: No; mencoes: Mencoes }) {
     if (no.type === "hardBreak") return <br />;
     if (no.type === "mencaoPessoa") {
         const pessoa = mencoes.pessoas.find((p) => p.id === no.attrs.id);
-        return <span className="font-medium">@{pessoa?.nome ?? "pessoa"}</span>;
+        return <span className="font-medium">@{pessoa ? nomeDeChamada(pessoa) : "pessoa"}</span>;
     }
     if (no.type === "mencaoItem") {
         const item = mencoes.itens.find((i) => i.id === no.attrs.id);
