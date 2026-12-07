@@ -23,7 +23,7 @@ export function Doca() {
     return (
         <nav
             aria-label="Principal"
-            className="fixed bottom-4 left-1/2 z-40 hidden -translate-x-1/2 items-center gap-1 rounded-full border bg-card p-1.5 shadow-sm md:flex"
+            className="fixed bottom-4 left-1/2 z-40 hidden -translate-x-1/2 items-center gap-1 rounded-full border bg-card p-1.5 shadow-sm md:flex print:hidden"
         >
             <button
                 type="button"

@@ -1630,6 +1630,12 @@ separa os trechos por **textura**, não por tom: liso (Eficaz), hachurado
 (Parcialmente eficaz) e só o contorno (Não eficaz), com a legenda igual.
 Distingue sem cor, também para quem não enxerga cores.
 
+**O PDF (C-5 5.5, 2026-12-07):** o **Baixar PDF** no topo da T-08 abre a
+impressão do navegador, e o PDF sai dela. No papel: o nome do sistema e
+"Relatórios" no lugar da saudação, a data, a frase do período (sem o trilho
+e sem os atalhos), o "O que mudou" e as quatro colunas em duas, sempre no
+claro. **Sem o logo da empresa** (decisão de Matthew, 2026-12-07).
+
 ### 7.13 T-09 Usuários (com a T-10 e a T-11)
 
 Decisão (l) da B2 (2026-10-26): as três telas viram **uma**, a A (lista +
@@ -2025,3 +2031,4 @@ tokens.
 | 2026-12-06 | v1.61 — §6.1: a busca e os atalhos como ficaram (C-8, 8.1 e 8.2)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | 2026-12-06 | v1.62 — §5.2 e §7.7: os esqueletos por tipo de tela e o Prism como ficaram (C-8, 8.4 e 8.5)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | 2026-12-07 | v1.63 — §7.5: a A3 no celular como ficou (C-7)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| 2026-12-07 | v1.64 — §7.12: o PDF dos relatórios, pela impressão, sem o logo da empresa (C-5 5.5)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |

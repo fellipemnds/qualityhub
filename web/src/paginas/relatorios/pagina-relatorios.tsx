@@ -1,4 +1,4 @@
-import { ArrowUpRight, TriangleAlert } from "lucide-react";
+import { ArrowUpRight, FileDown, TriangleAlert } from "lucide-react";
 import { lazy, type ReactNode, Suspense, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import {
@@ -16,6 +16,7 @@ import { Button } from "@/components/ui/button";
 import { diaNaTela, hojeEmSaoPaulo } from "@/lib/datas";
 import { linkDaLista } from "@/lib/filtros-da-lista";
 import { GRUPOS } from "@/lib/itens-da-nc";
+import { NOME_DO_SISTEMA } from "@/lib/marca";
 import { oQueMudou } from "@/lib/o-que-mudou";
 import { saudacao } from "@/lib/pendencias";
 import { ATALHOS, mesesDaRegua, type Periodo, periodoDoAtalho } from "@/lib/periodo";
@@ -52,20 +53,35 @@ export function Relatorios() {
 
     return (
         <section aria-labelledby="titulo-relatorios" className="flex flex-col gap-8">
-            <header>
-                <p className="text-sm text-muted-foreground first-letter:uppercase">
-                    {new Intl.DateTimeFormat("pt-BR", {
-                        timeZone: "America/Sao_Paulo",
-                        weekday: "long",
-                        day: "numeric",
-                        month: "long",
-                    }).format(new Date())}
-                </p>
-                <h1 id="titulo-relatorios" className="mt-1 text-2xl font-semibold">
-                    {saudacao()}
-                    {eu ? `, ${eu.apelido ?? eu.nome.split(" ")[0]}` : ""}
-                </h1>
-                <p className="mt-1 text-muted-foreground">{resumo(dadosAtrasados, dadosAbertas)}</p>
+            <header className="flex flex-wrap items-start justify-between gap-4">
+                <div>
+                    {/* No papel, o nome do sistema e o da tela no lugar da saudação (o PDF, C-5 5.5). Sem o logo da
+                        empresa: Matthew decidiu ir sem ele (2026-12-07) */}
+                    <p className="hidden text-sm text-muted-foreground print:block">{NOME_DO_SISTEMA} · Relatórios</p>
+                    <p className="text-sm text-muted-foreground first-letter:uppercase">
+                        {new Intl.DateTimeFormat("pt-BR", {
+                            timeZone: "America/Sao_Paulo",
+                            weekday: "long",
+                            day: "numeric",
+                            month: "long",
+                        }).format(new Date())}
+                    </p>
+                    <h1 id="titulo-relatorios" className="mt-1 text-2xl font-semibold">
+                        <span className="print:hidden">
+                            {saudacao()}
+                            {eu ? `, ${eu.apelido ?? eu.nome.split(" ")[0]}` : ""}
+                        </span>
+                        <span className="hidden print:inline">Relatórios</span>
+                    </h1>
+                    <p className="mt-1 text-muted-foreground">{resumo(dadosAtrasados, dadosAbertas)}</p>
+                </div>
+                {/* O PDF é o da impressão do navegador ("Salvar como PDF"): o CSS de impressão (index.css) tira a doca, a
+                    régua e o escuro. shortcut: o nome do arquivo é o título da aba; um PDF gerado no servidor, se a
+                    empresa pedir um modelo fixo */}
+                <Button variant="outline" className="min-h-11 sm:min-h-9 print:hidden" onClick={() => window.print()}>
+                    <FileDown aria-hidden="true" />
+                    Baixar PDF
+                </Button>
             </header>
 
             <Regua
@@ -80,7 +96,7 @@ export function Relatorios() {
                 <OQueMudou abertas={dadosAbertas} atrasadas={dadosAtrasados.itens.length} atalho={atalho} />
             )}
 
-            <div className="grid gap-10 lg:grid-cols-2 xl:grid-cols-4 xl:gap-0 xl:divide-x">
+            <div className="grid gap-10 lg:grid-cols-2 xl:grid-cols-4 xl:gap-0 xl:divide-x print:grid-cols-2 print:gap-8 print:divide-x-0">
                 <Coluna id="titulo-abertas" titulo="NCs abertas" link={linkDaLista(periodo)}>
                     <TelaDaConsulta consulta={abertas} esqueleto={<EsqueletoDeBloco />}>
                         {({ data }) => <NcsAbertas dados={data} />}
@@ -161,7 +177,7 @@ function Regua({
     return (
         <div className="flex flex-col gap-3">
             {/* O trilho são os últimos 24 meses, com o período hachurado; a frase embaixo diz o mesmo em texto */}
-            <div aria-hidden="true">
+            <div aria-hidden="true" className="print:hidden">
                 <div className="flex justify-between text-xs text-muted-foreground">
                     <span>{meses[0]?.mes.slice(0, 4)}</span>
                     <span>{hoje.slice(0, 4)}</span>
@@ -180,7 +196,7 @@ function Regua({
                     ))}
                 </div>
             </div>
-            <fieldset className="flex flex-wrap gap-1">
+            <fieldset className="flex flex-wrap gap-1 print:hidden">
                 <legend className="sr-only">Período</legend>
                 {/* O nome é o texto que se vê (3M, 3 meses), não o longo: quem usa a voz diz o que vê (WCAG 2.5.3) */}
                 {ATALHOS.map((a) => (
@@ -247,7 +263,10 @@ function OQueMudou({
 // O ↗ do título abre a lista de NCs daquele relatório, quando a lista tem o filtro que o reproduz (J12, spec C-5 §2)
 function Coluna({ id, titulo, link, children }: { id: string; titulo: string; link?: string; children: ReactNode }) {
     return (
-        <section aria-labelledby={id} className="flex min-w-0 flex-col gap-3 xl:px-6 xl:first:pl-0 xl:last:pr-0">
+        <section
+            aria-labelledby={id}
+            className="flex min-w-0 flex-col gap-3 break-inside-avoid xl:px-6 xl:first:pl-0 xl:last:pr-0 print:px-0"
+        >
             <h2 id={id} className="text-sm font-medium text-muted-foreground">
                 {link ? (
                     <Link to={link} className="inline-flex items-center gap-1 hover:text-foreground hover:underline">
@@ -405,7 +424,7 @@ function Atrasados({ dados }: { dados: RelatorioAtrasados200 }) {
                     : "Nada atrasado hoje."}
             </p>
             {dados.itens.length > 0 && (
-                <ul className="flex max-h-80 flex-col gap-2 overflow-y-auto text-sm">
+                <ul className="flex max-h-80 flex-col gap-2 overflow-y-auto text-sm print:max-h-none print:overflow-visible">
                     {dados.itens.map((item) => (
                         <li key={item.registro.id}>
                             <div className="flex justify-between gap-2">

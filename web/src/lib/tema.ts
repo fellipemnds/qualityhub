@@ -5,4 +5,7 @@ export function seguirTemaDoAparelho() {
     const aplicar = () => document.documentElement.classList.toggle("dark", escuro.matches);
     aplicar();
     escuro.addEventListener("change", aplicar);
+    // O papel é sempre claro (o PDF dos relatórios, C-5 5.5): o escuro sai antes de imprimir e volta depois
+    window.addEventListener("beforeprint", () => document.documentElement.classList.remove("dark"));
+    window.addEventListener("afterprint", aplicar);
 }
