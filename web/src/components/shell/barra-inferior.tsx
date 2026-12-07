@@ -24,7 +24,7 @@ export function BarraInferior() {
     ];
 
     return (
-        <div className="fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 flex items-center gap-2 md:hidden">
+        <div className="fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 flex items-center gap-2 md:hidden print:hidden">
             <nav
                 aria-label="Principal"
                 className="flex flex-1 items-center justify-around rounded-full border bg-card p-1.5 shadow-sm"

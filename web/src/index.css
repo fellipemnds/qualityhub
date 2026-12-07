@@ -188,3 +188,17 @@
         scroll-behavior: auto;
     }
 }
+
+/* O papel (o PDF dos relatórios, C-5 5.5): o fundo branco, as margens da folha, e as texturas do gráfico e da barra da
+   eficácia impressas (sem o exact, o navegador tira os fundos, e o hachurado some). O escuro sai pelo lib/tema.ts */
+@media print {
+    @page {
+        margin: 14mm;
+    }
+    :root {
+        --background: var(--color-grafite-0);
+    }
+    * {
+        print-color-adjust: exact;
+    }
+}
