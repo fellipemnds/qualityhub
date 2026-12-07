@@ -403,15 +403,17 @@ com a coleção "Tema" (19 cores, 4 modos) e as páginas "Marca", "Fonte" e
 
 ## 6. Próximo passo
 
-**Agora (2026-12-06, noite, na nuvem):** o nível C fechado (a 5.5 em 2026-12-07, sem o logo da empresa). Os detalhes de cada fase estão na mensagem do merge e no `docs/plano-nivel-c.md` (o checkpoint de cada fase). Na nuvem não se alcança a VPS: o deploy é de Matthew.
+**Agora (2026-12-06, noite, na nuvem):** o nível C fechado (a 5.5 em 2026-12-07, sem o logo da empresa). Os detalhes de cada fase estão na mensagem do merge e no `docs/plano-nivel-c.md` (o checkpoint de cada fase). Na nuvem não se alcança a VPS: a subida é de Matthew.
 
-**O roteiro do deploy (segunda, 07/12, pelo PC):**
+**O roteiro da produção: a primeira subida** (Matthew, 2026-12-07: a VPS **ainda não existe**; não é um deploy de atualização, e não há banco para zerar nem a consulta do `PARCIALMENTE_EFICAZ` a rodar). Tudo pelo `SETUP.md` §14, na ordem:
 
-1. Na VPS, `docker compose exec backup backup.sh agora` (`SETUP.md` §14.7).
-2. O deploy da `main` (`SETUP.md` §14.7; voltar atrás, §14.8). As migrations da C-4 (o feed, a M8), da C-6 (o apelido e a foto) e da busca sobem nele.
-3. **Zerar o banco**, como Matthew decidiu. Zerado, a consulta do `PARCIALMENTE_EFICAZ` (a M8, também na memória do projeto) não é preciso. Se decidir **não** zerar, rodar antes: `SELECT count(*) FROM "Verificacao" WHERE resultado = 'PARCIALMENTE_EFICAZ';`.
-4. O primeiro ADMIN (`SETUP.md` §14.4) e o convite das pessoas (J11). Depois, as jornadas J1 a J8 do `docs/teste-manual.md` §3 no celular de verdade, em produção, até "Concluída".
-5. Com a analista: a revisão do guia de operação e do `docs/conhecido-nao-resolvido.md` (falam com gente de fora). Matthew: medir o Prism do login num celular e num PC fraco de verdade, e o passeio da C-4 (Matthew explicar a fase).
+1. **O que depende de fora** (o supervisor e a TI da Nortetel; é o caminho crítico, não o código): a VPS (Ubuntu 24.04, SSH com chave, só 22, 80 e 443), o registro **A** do subdomínio, sem AAAA, e a autorização dos dados (§14.1, passos 1 e 3).
+2. **O que Matthew prepara sozinho, antes de a VPS chegar:** o bucket do backup na Oracle Cloud, em São Paulo, com a chave S3; os dois _checks_ no healthchecks.io; o monitor do site (§14.1, passos 5 e 6). O repositório é público: o `git clone` não precisa de _deploy key_.
+3. **Na VPS:** o Docker, os dois `.env` (as senhas da cifragem guardadas **antes** de ofuscar, no gerenciador e no envelope com o supervisor), o front, o `docker compose build` e o `up -d` (§14.1 a §14.3). As migrations rodam sozinhas e criam o banco vazio.
+4. **Antes de qualquer dado real:** o primeiro ADMIN (§14.4); o canário, o backup, o teste de restauração e o alarme provocado (§14.5); o teste a frio no 4G (§14.6).
+5. **Depois:** o convite das pessoas (J11), as jornadas J1 a J8 do `docs/teste-manual.md` §3 no celular, em produção, e o Baixar PDF dos relatórios no celular. Com a analista: a revisão do guia de operação e do `docs/conhecido-nao-resolvido.md`. Matthew: medir o Prism num celular e num PC fraco, e o passeio da C-4.
+
+**O risco:** Matthew entra de férias. Sem a VPS antes disso, a produção sobe sem ele, ou fica para a volta. A volta atrás com migration (§14.8) é "só Matthew, ou alguém com ele ao telefone".
 
 **Dúvidas para averiguar** (o recomendado foi seguido em cada uma; nada aqui bloqueia o deploy):
 
@@ -423,7 +425,7 @@ com a coleção "Tema" (19 cores, 4 modos) e as páginas "Marca", "Fonte" e
 - **5.5 (o PDF):** sai pela impressão do navegador ("Salvar como PDF"), não gerado no servidor; o nome do arquivo é o título da aba; no papel vai só o agrupamento escolhido das NCs abertas (por setor ou por origem), não os dois.
 - **9.4 e o plano:** o Code Connect ficou de fora (o conector do Figma pede o plano Organization ou Enterprise; a tabela do `DESIGN.md` é a ponte); o Redocly roda pelo `npx` com a versão fixa, fora do `package.json`; no `plano-nivel-c.md`, as linhas da C-1 à C-4 e da C-10 sem o ✅ de cada item, embora as fases estejam mescladas.
 
-**Próximo:** o deploy (o roteiro acima). Depois, só coisas novas, e as dúvidas acima que Matthew quiser mudar.
+**Próximo:** pedir a VPS e o subdomínio (o roteiro acima, passo 1). Depois, só coisas novas, e as dúvidas acima que Matthew quiser mudar.
 
 **Agora (2026-12-05, fim da manhã, na nuvem):** a **C-4 fechou** (PR #25, `32fcd66`, mesclado por Claude com a autorização de Matthew, CI verde). A revisão da fase trouxe: o **B42** (o corpo aninhado fundo dava 500 sem login, `1652889`), a edição do comentário e o Excluir da resposta na tela, o "Criar outra ação" só para o gerente ou o editor responsável pela ação anterior, e os documentos conferidos com o código (o feed lê só a `Auditoria`; o aviso errado sobre as verificações parcialmente eficazes antigas, corrigido no esquema M8). A branch remota `entrega/2026-12-05-c4-feed` continua no GitHub (não apagada sem pedido). **Parei aqui de propósito:** a C-5 (relatórios) não anda sozinha. A 5.2 precisa da regra da analista, a 5.3 traz uma dependência nova (Recharts) e o primeiro gráfico é 🧑?, e a 5.5 espera o logo em vetor; a C-6 tem migration (o plano do `planejador` em xhigh, aprovado por Matthew antes do código). E a `main` é o que sobe na segunda: **nada novo entra nela antes do deploy** sem Matthew. **Próximo:** (1) ~~a contagem das verificações parcialmente eficazes na produção~~: **não precisa** (Matthew, 05/12: o banco de produção vai ser zerado antes do uso real, então dá zero); (2) `backup.sh agora` e o deploy (as migrations da 4.2 e da M8); (3) ~~as escolhas das menções~~: **aprovadas** por Matthew (05/12); o `VISUALIZADOR` saiu do `@` (PR #27, `cafee80`) e o menu do `#` ganhou o ícone de cada tipo (PR #28, `03fafff`); (4) o último item do "pronto quando" da C-4: Matthew explicar o que a fase mudou; (5) o `/comecar-fase` da C-5, ou outra ordem pelo retorno da primeira semana de uso.
 
