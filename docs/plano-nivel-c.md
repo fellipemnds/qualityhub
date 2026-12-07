@@ -110,13 +110,13 @@ Skills: `spec-driven-development` (a spec primeiro), `planejador` (xhigh: migrat
 Skills: `spec-driven-development` (a regra do "O que mudou" com a analista), `dataviz`, `source-driven-development`
 (Recharts, entra no changelog). **🧑?** o primeiro gráfico.
 
-| #   | Tarefa                                                                                                                                                                                          | Pronto quando                                                              | Depende | Tamanho |
-| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- | ------- | ------- |
-| 5.1 | A régua do período e a comparação com o período anterior nas rotas do B5 ✅ (5.1a `ncs-abertas`; 5.1b `tempo-fechamento` e `eficacia`)                                                          | Teste das datas na virada do mês e no fuso de São Paulo (`hojeEmSaoPaulo`) | B5      | M       |
-| 5.2 | ✅ O "O que mudou" com a regra (PRD RF-19, Matthew; `web/src/lib/o-que-mudou.ts`)                                                                                                               | Regra escrita no PRD antes do código; teste                                | 5.1     | M       |
-| 5.3 | ✅ A tela com a régua e o gráfico de linha (Recharts direto, 116,5 kB gzip à parte), sem cor; o ↗ é a 5.4                                                                                       | O changelog com a dependência; o peso do pacote medido                     | 5.1     | M       |
-| 5.4 | ✅ Os números levam à lista filtrada (o recorte `?de=&ate=` vira uma pílula na lista, com o `publicada`; o tempo médio e a eficácia sem ↗: a lista não filtra por fechamento nem por resultado) | Clique e teclado                                                           | 3.3     | S       |
-| 5.5 | O PDF com o logo em vetor                                                                                                                                                                       | Bloqueado até a empresa mandar o vetor (ou vetorizar, `docs/marca.md`)     | 5.3     | M       |
+| #   | Tarefa                                                                                                                                                                                          | Pronto quando                                                                 | Depende | Tamanho |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- | ------- | ------- |
+| 5.1 | A régua do período e a comparação com o período anterior nas rotas do B5 ✅ (5.1a `ncs-abertas`; 5.1b `tempo-fechamento` e `eficacia`)                                                          | Teste das datas na virada do mês e no fuso de São Paulo (`hojeEmSaoPaulo`)    | B5      | M       |
+| 5.2 | ✅ O "O que mudou" com a regra (PRD RF-19, Matthew; `web/src/lib/o-que-mudou.ts`)                                                                                                               | Regra escrita no PRD antes do código; teste                                   | 5.1     | M       |
+| 5.3 | ✅ A tela com a régua e o gráfico de linha (Recharts direto, 116,5 kB gzip à parte), sem cor; o ↗ é a 5.4                                                                                       | O changelog com a dependência; o peso do pacote medido                        | 5.1     | M       |
+| 5.4 | ✅ Os números levam à lista filtrada (o recorte `?de=&ate=` vira uma pílula na lista, com o `publicada`; o tempo médio e a eficácia sem ↗: a lista não filtra por fechamento nem por resultado) | Clique e teclado                                                              | 3.3     | S       |
+| 5.5 | ✅ O PDF dos relatórios, pela impressão do navegador, **sem o logo da empresa** (Matthew, 2026-12-07)                                                                                           | O PDF claro, sem a doca e a régua, conferido no claro, no escuro e no celular | 5.3     | M       |
 
 **Decisões de Matthew (2026-12-05):**
 
@@ -125,7 +125,7 @@ Skills: `spec-driven-development` (a regra do "O que mudou" com a analista), `da
    pelo menos 3 de diferença; (c) o setor ou a origem que mais cresceu. A regra entra no PRD antes do código.
 2. **O Recharts (5.3)** aprovado, carregado só na tela de relatórios (entra no changelog com o código).
 3. **De quem:** de Claude, toda a fase, o primeiro gráfico também.
-4. **O PDF (5.5)** fica por último, à espera do logo em vetor.
+4. **O PDF (5.5)** fica por último, à espera do logo em vetor. Revisto em 2026-12-07: vai sem o logo da empresa.
 
 ### Fase C-6: apelido e foto (M7) ✅ (2026-12-06)
 
@@ -256,3 +256,4 @@ C-2 e C-3:
 | 2026-12-06 | v1.15 — C-8 concluída: a 8.3 (axe sem erro em 17 telas, o foco no Tab), a 8.4 (os esqueletos, o reduzir movimento) e a 8.5 (o Prism no login); a medição num celular de verdade fica com Matthew |
 | 2026-12-07 | v1.16 — C-7: a A3 em etapas no celular de quem preenche (7.1) e a leitura corrida do aprovador (7.2)                                                                                             |
 | 2026-12-07 | v1.17 — 9.4: a QH-3 (o código morto), a QH-7 conferida (o Code Connect fica de fora, pelo plano do Figma) e o Redocly no CI, com o OpenAPI em dia                                                |
+| 2026-12-07 | v1.18 — 5.5: o PDF dos relatórios pela impressão, sem o logo da empresa (decisão de Matthew); o nível C fechado                                                                                  |

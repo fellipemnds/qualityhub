@@ -392,6 +392,14 @@ abaixo são **exceções de prazo**, de Matthew, e valem para esta entrega.
   componente do Figma → arquivo React**, no lugar do Code Connect enquanto
   ele não funcionar pelo conector (B2). Uma mudança de token mexe no Figma,
   no `DESIGN.md` e no CSS no mesmo commit.
+- **O PDF dos relatórios pela impressão, sem o logo da empresa (2026-12-07, C-5
+  5.5).** Matthew decidiu ir sem o logo da empresa (o vetor não chegou). O
+  "Baixar PDF" da T-08 chama a impressão do navegador ("Salvar como PDF"), com
+  o CSS de impressão no `index.css`: o papel sempre claro (o `lib/tema.ts` tira o
+  escuro no `beforeprint`), sem a doca, sem os controles da régua, com o nome do
+  sistema no lugar da saudação, e as texturas impressas (`print-color-adjust`).
+  Nenhuma dependência e nenhuma rota nova. Um PDF gerado no servidor, com
+  modelo fixo, fica para se a empresa pedir.
 - **O OpenAPI conferido no CI (2026-12-07, C-9 9.4).** O CI gera o OpenAPI
   do código e falha se ele não for igual ao `web/openapi.json` (de onde o
   Orval tira o cliente do front), e o passa no Redocly (`@redocly/cli`,

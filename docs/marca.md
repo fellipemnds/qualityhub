@@ -352,7 +352,8 @@ no login, no menu e no relatório, nos dois modos):
 - **No mínimo 96 px de largura** (com menos, a linha de apoio some).
 - **O arquivo:** só há PNG (500 px, com transparência), que basta para a
   tela. Para o PDF dos relatórios e o e-mail, o vetor: pedir à empresa ou
-  vetorizar (C7). O arquivo **não entra no repositório** por enquanto
+  vetorizar (C7). **Revisto em 2026-12-07:** o PDF dos relatórios foi sem o
+  logo da empresa (decisão de Matthew; o vetor não chegou). O arquivo **não entra no repositório** por enquanto
   (repositório público, marca da empresa): decidir na C0.
 
 ## Como escolher entre as direções

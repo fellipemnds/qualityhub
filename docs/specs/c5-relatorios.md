@@ -51,6 +51,6 @@ A regra entra no PRD (RF-19) antes do código, e a função pura que a aplica te
 4. **5.3** A tela: a régua (os atalhos; o arrastar fica para depois), as quatro colunas, a linha do tempo médio
    (Recharts, carregado só ali) e a barra da eficácia por textura.
 5. **5.4** O ↗ e os números levam à lista filtrada.
-6. **5.5** O PDF, por último, quando o logo em vetor chegar.
+6. **5.5** O PDF, por último, quando o logo em vetor chegar. Feito em 2026-12-07 sem o logo da empresa (decisão de Matthew): a impressão do navegador, com o CSS de impressão.
 
 Cada uma com a `/verificar`, conferida a 375, 1024 e 1440 px (a regra 9 do `DESIGN.md`).
