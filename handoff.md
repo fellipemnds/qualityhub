@@ -5,7 +5,7 @@
 > computador". Aqui fica só o que muda de sessão para sessão; o que é
 > estável mora nos documentos apontados.
 
-**Última atualização:** 2026-12-06, noite (na **nuvem**, sozinho: Matthew dormindo, com a ordem "finalizar tudo e fazer deploy com o plano todo finalizado; se tiver dúvida, segue o recomendado e depois lista"). **O `docs/plano-nivel-c.md` está feito, inteiro**: a 5.5 (o PDF dos relatórios) saiu em 2026-12-07 sem o logo da empresa, por decisão de Matthew (PR #36). Mesclados nesta rodada, cada um com o CI verde: C-10 #30, C-5 #26, C-9 #29 e #31, C-6 #32, C-8 #33, C-7 #34 e a 9.4 #35. O roteiro do deploy e a lista das dúvidas para averiguar estão no §6, no topo. As seções abaixo do topo de cada uma guardam o estado de antes, para referência.
+**Última atualização:** 2026-12-07 (na **nuvem**). **Matthew entrou de férias, e o pedido da VPS ficou para janeiro**: a produção não subiu e sobe na volta, pelo roteiro do §6. O código está pronto e todo na `main` (o nível C inteiro, até o PR #37). O que mudou da subida e por que ela ficou para janeiro está no topo do §6.
 
 ## 1. Objetivo
 
@@ -403,9 +403,18 @@ com a coleção "Tema" (19 cores, 4 modos) e as páginas "Marca", "Fonte" e
 
 ## 6. Próximo passo
 
+**Agora (2026-12-07, férias):** Matthew entrou de férias, e o e-mail ao supervisor pedindo a VPS, o subdomínio e a autorização dos dados ficou para **janeiro**. Nada sobe em dezembro, e a equipe não usa o sistema até lá.
+
+**Na volta, antes de pedir a VPS (na ordem):**
+
+1. `/retomar`: a `main` em dia (o último merge de 2026 é o `5421fbb`, PR #37) e o ambiente.
+2. **As dependências de um mês parado:** o CI só roda no push e no PR, sem execução agendada, então vulnerabilidade nova de dezembro só aparece no primeiro PR de janeiro (o `osv-scanner` do job `dependencias`). Abrir uma branch, `npm outdated` e `npm audit` (raiz e `web/`), atualizar o que o `osv-scanner` acusar, a suíte completa e o CI verde. Nunca o `npm audit fix --force` (`CONSTRAINTS.md` §5).
+3. O e-mail ao supervisor: a VPS, o subdomínio (só o registro A) e a autorização dos dados. Enquanto ele não responde, o bucket do backup e os avisos (`SETUP.md` §14.1, passos 5 e 6).
+4. O roteiro da primeira subida, logo abaixo.
+
 **Agora (2026-12-06, noite, na nuvem):** o nível C fechado (a 5.5 em 2026-12-07, sem o logo da empresa). Os detalhes de cada fase estão na mensagem do merge e no `docs/plano-nivel-c.md` (o checkpoint de cada fase). Na nuvem não se alcança a VPS: a subida é de Matthew.
 
-**O roteiro da produção: a primeira subida** (Matthew, 2026-12-07: a VPS **ainda não existe**; não é um deploy de atualização, e não há banco para zerar nem a consulta do `PARCIALMENTE_EFICAZ` a rodar). Tudo pelo `SETUP.md` §14, na ordem:
+**O roteiro da produção: a primeira subida** (Matthew, 2026-12-07: a VPS **ainda não existe**, pedida em janeiro; não é um deploy de atualização, e não há banco para zerar nem a consulta do `PARCIALMENTE_EFICAZ` a rodar). Tudo pelo `SETUP.md` §14, na ordem:
 
 1. **O que depende de fora** (o supervisor e a TI da Nortetel; é o caminho crítico, não o código): a VPS (Ubuntu 24.04, SSH com chave, só 22, 80 e 443), o registro **A** do subdomínio, sem AAAA, e a autorização dos dados (§14.1, passos 1 e 3).
 2. **O que Matthew prepara sozinho, antes de a VPS chegar:** o bucket do backup na Oracle Cloud, em São Paulo, com a chave S3; os dois _checks_ no healthchecks.io; o monitor do site (§14.1, passos 5 e 6). O repositório é público: o `git clone` não precisa de _deploy key_.
@@ -413,7 +422,7 @@ com a coleção "Tema" (19 cores, 4 modos) e as páginas "Marca", "Fonte" e
 4. **Antes de qualquer dado real:** o primeiro ADMIN (§14.4); o canário, o backup, o teste de restauração e o alarme provocado (§14.5); o teste a frio no 4G (§14.6).
 5. **Depois:** o convite das pessoas (J11), as jornadas J1 a J8 do `docs/teste-manual.md` §3 no celular, em produção, e o Baixar PDF dos relatórios no celular. Com a analista: a revisão do guia de operação e do `docs/conhecido-nao-resolvido.md`. Matthew: medir o Prism num celular e num PC fraco, e o passeio da C-4.
 
-**O risco:** Matthew entra de férias. Sem a VPS antes disso, a produção sobe sem ele, ou fica para a volta. A volta atrás com migration (§14.8) é "só Matthew, ou alguém com ele ao telefone".
+**Desde 2026-12-07:** a produção fica para a volta das férias, porque a VPS só é pedida em janeiro. A volta atrás com migration (§14.8) continua "só Matthew, ou alguém com ele ao telefone".
 
 **Dúvidas para averiguar** (o recomendado foi seguido em cada uma; nada aqui bloqueia o deploy):
 
