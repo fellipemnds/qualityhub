@@ -34,7 +34,7 @@ Tamanhos como no plano de implementação: S (1–2 arquivos), M (3–5), L (div
 (com a suíte completa e o diff-cover quando toca o backend) e, se tiver tela, conferida no navegador a 1280 e a 375 px
 (e a 1024 px, depois da 10.2).
 
-### Fase C-1: Q22, a regra de quem aprova (risco alto, primeiro)
+### Fase C-1: Q22, a regra de quem aprova (risco alto, primeiro) ✅ (2026-12-04)
 
 **Feita em 2026-12-04, na entrega** (Matthew puxou do nível C: a equipe só usa na volta das férias, e o banco é zerado
 antes, então o levantamento 1.1 não teve dado real a tratar). O índice único (item, pessoa) na `Atribuicao` também entrou, com a limpeza dos dados da regra antiga antes dele.
@@ -52,7 +52,7 @@ Skills: `planejador` (xhigh), `doubt-driven-development`, `test-driven-developme
 Checkpoint C-1: suíte completa verde; o PRD (RN-27, RN-29, RN-46), o esquema e o "conhecido" atualizados; Matthew revisa
 o diff do service antes do merge.
 
-### Fase C-2: as telas dos itens iguais ao Figma
+### Fase C-2: as telas dos itens iguais ao Figma ✅ (2026-12-04)
 
 Skills: `figma-design-to-code`, `frontend-ui-engineering`, `incremental-implementation`. Sem backend novo, salvo onde dito.
 
@@ -74,7 +74,7 @@ confere o protótipo contra a referência. **Comparados em 04/12** (no checkpoin
 Verificação (510:66857) batem depois do `681f7f2` (os cartões de rádio com o efeito e o "Sobre a ação" no topo); a A3
 virou a 2.8 e a 2.9; a T-03 (542:18539) virou a 3.5. Os frames de celular da lista ficam para a C-3.
 
-### Fase C-3: a lista de NCs (T-04) igual ao Figma
+### Fase C-3: a lista de NCs (T-04) igual ao Figma ✅ (2026-12-04)
 
 Skills: `api-and-interface-design` (as mudanças no `GET /nc`), `figma-design-to-code`.
 
@@ -91,7 +91,7 @@ contrato da API em dia (esquema v1.75) e a etapa no SQL no changelog; o levantam
 encavalada entre 768 e 1023 px, consertada antes do merge (a tabela só a partir de 1024 px). **C-3 concluída** (PR #23,
 `34e0249`).
 
-### Fase C-4: o feed, os comentários e as menções (C4)
+### Fase C-4: o feed, os comentários e as menções (C4) ✅ (2026-12-05)
 
 Skills: `spec-driven-development` (a spec primeiro), `planejador` (xhigh: migration e XSS), `security-and-hardening`,
 `source-driven-development` (Tiptap). **🧑?** o schema do JSON do Tiptap.
@@ -105,7 +105,7 @@ Skills: `spec-driven-development` (a spec primeiro), `planejador` (xhigh: migrat
 | 4.5 | ✅ Menções (`@` pessoa, `#` item) e a pendência "Mencionado" na T-03                                                                      | Teste da pendência; a menção de quem não vê a NC é recusada                                                                                                                                                                                               | 4.4      | M       |
 | 4.6 | ✅ A resposta em fio (o comentário com o pai)                                                                                             | Um nível só; teste. As respostas de cada raiz no feed ganham teto (L4: hoje vêm todas, achado 7 da revisão da 4.2)                                                                                                                                        | 4.4      | S       |
 
-### Fase C-5: relatórios completos (T-08, depois do B5)
+### Fase C-5: relatórios completos (T-08, depois do B5) ✅ (2026-12-06)
 
 Skills: `spec-driven-development` (a regra do "O que mudou" com a analista), `dataviz`, `source-driven-development`
 (Recharts, entra no changelog). **🧑?** o primeiro gráfico.
@@ -143,7 +143,7 @@ Feita pelo `docs/specs/c6-plano.md` (6.1 a 6.8 lá; as respostas de Matthew no �
 com quem respondeu também na tela Eu, o apelido e a foto nos 7 lugares da API e nos 12 avatares, e o teste de
 restauração conferindo as fotos.
 
-### Fase C-7: a Investigação no celular, uma etapa por tela
+### Fase C-7: a Investigação no celular, uma etapa por tela ✅ (2026-12-06)
 
 Skills: `figma-design-to-code` (frames 518:68264 a 518:69333), `accessibility-engineering`.
 
@@ -152,7 +152,7 @@ Skills: `figma-design-to-code` (frames 518:68264 a 518:69333), `accessibility-en
 | 7.1 | ✅ O stepper no celular: uma seção da A3 por tela, com o índice e o salvar | Abaixo de 640 px; o computador igual ao de hoje; nada perdido ao trocar de etapa | 2.2     | M       |
 | 7.2 | ✅ A leitura corrida do aprovador no celular                               | Só leitura, tudo numa rolagem                                                    | 7.1     | S       |
 
-### Fase C-8: teclado, busca e acabamento
+### Fase C-8: teclado, busca e acabamento ✅ (2026-12-06)
 
 Skills: `accessibility-engineering`, `/desenhar` (a janela "?" e a busca, se o Figma não tiver frame).
 
@@ -164,7 +164,7 @@ Skills: `accessibility-engineering`, `/desenhar` (a janela "?" e a busca, se o F
 | 8.4 | ✅ Esqueletos com forma, "O mais urgente", faixa de resumo, brilho; "reduzir movimento"    | Um esqueleto por tipo de tela; nada se move com a preferência ligada      | —       | M       |
 | 8.5 | ✅ O Prism no login (licença decidida, changelog; a capa da NC ficou plana na decisão (u)) | Fundo liso sem WebGL2; medido num PC fraco e num celular de verdade       | 8.4     | S       |
 
-### Fase C-9: casa em ordem
+### Fase C-9: casa em ordem ✅ (2026-12-06)
 
 Skills: `documentation-and-adrs`, `ci-cd-and-automation`, `security-and-hardening`.
 
@@ -181,7 +181,7 @@ segunda cópia no mesmo servidor, com outro banco, para ensaiar cada deploy; (2)
 ícone e a tela cheia, sem offline; o ícone provisório enquanto a marca não fecha); (3) **"Andon" sai dos documentos que
 valem**, trocado por QualityHub; o histórico fica como foi escrito.
 
-### Fase C-10: a interface nas telas médias (pedido de Matthew, 2026-12-04)
+### Fase C-10: a interface nas telas médias (pedido de Matthew, 2026-12-04) ✅ (2026-12-06)
 
 As telas foram desenhadas e conferidas a 1440 px e a 375 px. Entre as duas (o notebook de 13", a janela dividida, o
 tablet deitado, de 768 a 1280 px), as colunas ficam achatadas: na T-04 a 1024 px, a etapa quebra em duas linhas e o
@@ -257,4 +257,4 @@ C-2 e C-3:
 | 2026-12-07 | v1.16 — C-7: a A3 em etapas no celular de quem preenche (7.1) e a leitura corrida do aprovador (7.2)                                                                                             |
 | 2026-12-07 | v1.17 — 9.4: a QH-3 (o código morto), a QH-7 conferida (o Code Connect fica de fora, pelo plano do Figma) e o Redocly no CI, com o OpenAPI em dia                                                |
 | 2026-12-07 | v1.18 — 5.5: o PDF dos relatórios pela impressão, sem o logo da empresa (decisão de Matthew); o nível C fechado                                                                                  |
-| 2026-12-07 | v1.19 — o ✅ de cada item da C-1 à C-4 e da C-10, que faltava nas linhas (as fases já estavam mescladas)                                                                                         |
+| 2026-12-07 | v1.19 — o ✅ de cada item da C-1 à C-4 e da C-10, e o ✅ com a data do merge no título de cada fase (as fases já estavam mescladas)                                                              |
